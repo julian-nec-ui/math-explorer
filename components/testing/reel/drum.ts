@@ -49,7 +49,7 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
   const build = () => {
     const phone = is(PHONE), flat = !phone && is(FLAT), wideRoom = is(ROOMY), tall = window.innerHeight > window.innerWidth, rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const on = (c: string, v: boolean) => root.classList.toggle(c, v), hist = root.querySelector<HTMLElement>('.hist');
-    on('elem', elem); on('cmp', phone || flat); on('nol', false); on('nar', false); on('fold', false); on('more', !!dock.querySelector('.opts')); on('ph', phone); on('fl', flat); on('big', is(BIG)); on('w64', is(WIDE)); on('low', phone && window.innerHeight < 576); on('terse', !phone && !tall && window.innerHeight < 48 * 16);
+    on('elem', elem); on('cmp', phone || flat); on('nol', false); on('noq', false); on('nar', false); on('fold', false); on('more', !!dock.querySelector('.opts')); on('ph', phone); on('fl', flat); on('big', is(BIG)); on('w64', is(WIDE)); on('low', phone && window.innerHeight < 576); on('terse', !phone && !tall && window.innerHeight < 48 * 16);
     const st = stage.clientWidth;
     if (!st) return;
     // as wide as the frame lets it, beside the ladder of icons; three things side by side where each has the room for its example
@@ -73,11 +73,16 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
     lab.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none'; m.style.width = `${w}px`; lab.append(bench); bench.append(m); document.body.append(lab);
     const zoom = (i: number, f: number) => { machine.style.setProperty(`--f${i}`, String(f)); bench.style.setProperty(`--f${i}`, String(f)); };
     // (the test's own choices on one row: without their names, then each one as a single key)
-    m.innerHTML = `<div class="card">${face(levels[0], 0, pic)}</div>`;
+    bench.className = machine.className; m.innerHTML = `<div class="card">${face(levels[0], 0, pic)}</div>`;
     const top = (q: string) => [...m.querySelectorAll<HTMLElement>(q)].map(e => e.offsetTop), split = (q: string) => new Set(top(q)).size > 1, put1 = (c: string) => { on(c, true); lab.className = root.className; };
-    if (!small && split('.opts .mxp-tray')) { put1('nol'); if (split('.opts .mxp-tray')) put1('cmp'); }
-    if (split('.opts .mxp-tray')) put1('nar');
-    if (!phone && !elem && split('.dk>.qs, .dk>.keys') && top('.dk>.keys')[0] > top('.dk>.qs')[0] + rem * 1.5) put1('fold');
+    // (measured with the minutes in their place, whether the timer is on or not: `.measure .room`. First beside the two keys, then above them)
+    // (by their middles: they are not equally high)
+    const rows1 = (q: string) => { const a = [...m.querySelectorAll<HTMLElement>(q)].filter(e => e.offsetHeight).map(e => e.offsetTop + e.offsetHeight / 2); return Math.max(...a) - Math.min(...a) < rem * 0.8; };
+    const tight = () => !rows1('.opts .mxp-tray') || !rows1('.qs>.lab, .qs>.seg, .qs>.tmr');
+    if (!small && root.classList.contains('more') && tight()) { put1('nol'); if (elem && tight()) put1('noq'); if (tight()) { on('nol', false); on('noq', false); put1('fold'); if (tight()) put1('nol'); if (tight()) put1('noq'); } }
+    if (small && split('.opts .mxp-tray')) put1('nar');
+    if (phone && root.classList.contains('more')) { const s = m.querySelector('.seg'), q = m.querySelector('.dk'); if (s && q && s.getBoundingClientRect().right > q.getBoundingClientRect().right + 1) put1('slim'); }
+    if (!phone && !elem && !root.classList.contains('more') && split('.dk>.qs, .dk>.keys') && top('.dk>.keys')[0] > top('.dk>.qs')[0] + rem * 1.5) put1('fold');
     // (s7, only on the smallest phones: the names of the things go too, so that the keys stay on the screen)
     const most = small ? 7 : 6;
     for (let n = 0; n <= most; n++) {

@@ -22,8 +22,10 @@ type Props = {
   more: boolean; time?: string; hint: string; spin: boolean; onStart: () => void; onShow: () => void; last?: readonly { at: number; body: ReactNode }[];
   /** the test's own choices, above the keys; `fitKey`: changes when they take more room, or less */
   options?: ReactNode; fitKey?: string;
+  /** the timer: its two keys (drawn with the class they are given), the minutes; `note`: what there is to say about the time, in the sentence above */
+  timer?: { on: boolean; tray: (className: string) => ReactNode; control: ReactNode }; note?: ReactNode;
 };
-export function LevelReel({ shields, level, onLevel, count, onCount, more, time = 'No time limit', hint, spin, onStart, onShow, last = [], options, fitKey = '' }: Props): ReactElement {
+export function LevelReel({ shields, level, onLevel, count, onCount, more, time = 'No time limit', hint, spin, onStart, onShow, last = [], options, fitKey = '', timer, note }: Props): ReactElement {
   const root = useRef<HTMLDivElement>(null), dock = useRef<HTMLDivElement>(null), drum = useRef<Drum | null>(null);
   // (what the drum tells, and the numbers it starts with: read when it needs them)
   const now = useRef({ onLevel, count, level, spin });
@@ -51,20 +53,23 @@ export function LevelReel({ shields, level, onLevel, count, onCount, more, time 
   useCountSlide(seg, more, at, COUNTS.length - 1, k => pick(COUNTS[k]));
   return (
     <div ref={root} className="mxdr" data-level-reel>
-      <p className="lead"><span className="more">A test of <b><span key={count} className={`qn ${moved ? 'roll' : ''}`}>{count}</span> questions</b>. </span>Choose a level, then press <b className="g">Start&nbsp;test</b>.<span className="more"> {hint}</span></p>
+      <p className="lead">{note ? <span key="note" className="says">{note}</span> : <span key="lead" className="says"><span className="more">A test of <b><span key={count} className={`qn ${moved ? 'roll' : ''}`}>{count}</span> questions</b>. </span>Choose a level, then press <b className="g">Start&nbsp;test</b>.<span className="more"> {hint}</span></span>}</p>
       <div className="stage">
         <div className="machine" tabIndex={0} role="group" aria-label="Level: the arrows up and down turn it">
           <div className="well">
             <div className="reel" /><div className="shade" />
             <div ref={dock} className="dk live">
-              {options && <div className="opts">{options}</div>}
-              {more && <div className="qs">
-                <span className="ql"><KeyIcon n="list" />Questions</span>
-                <div ref={seg} className="seg" role="radiogroup" aria-label="How many questions"
+              {options && <div className="opts">{options}{timer?.tray('chip')}</div>}
+              {(more || timer) && <div className={`qs ${timer?.on ? 'timed' : ''}`}>
+                {/* (a phone: the minutes come in the place of the word, which goes) */}
+                <span className="lab"><span className="ql"><KeyIcon n="list" />{more ? 'Questions' : `${count} questions`}</span>{timer?.control}</span>
+                {more && <div ref={seg} className="seg" role="radiogroup" aria-label="How many questions"
                   onKeyDown={e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); const k = Math.max(0, Math.min(2, at + d)); pick(COUNTS[k]); (e.currentTarget.querySelectorAll('button')[k] as HTMLElement).focus(); }}>
                   <i className="th" aria-hidden="true"><span className="on">{COUNTS.map(n => <span key={n}>{n}</span>)}</span></i>
                   {COUNTS.map(n => <button key={n} type="button" role="radio" aria-checked={n === count} tabIndex={n === count ? 0 : -1} onClick={() => pick(n)}>{n}</button>)}
-                </div>
+                </div>}
+                {/* (elsewhere: the timer's two keys go to the left, and the minutes come in at their right) */}
+                {timer && <div className="tmr">{timer.tray('')}<span className="room">{timer.control}</span></div>}
               </div>}
               <div className="keys">
                 <button type="button" className={START_TEST} onClick={onStart}><KeyWords n="play" t="Start test" /></button>

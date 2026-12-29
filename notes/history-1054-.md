@@ -1,5 +1,12 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1144 — Draw it: a line, a curve, a shape or a solid drawn by hand becomes the exact one; two new subjects (27–28 Dec)
+Julian approved the mock-up ("Draw by hand"), then: do them all, excellent on a phone both ways, the voice in step with the drawing, new values, no text over lines.
+- The key Draw it before Back, on nine subjects: Slope & Lines, Functions, Quadratic, Systems, Pythagoras, Volume, Areas, Flat Shapes, Sine & Cosine. How it is made: R28.
+- On a tablet held upright the row of keys had no room for it (Back fell on a second row): there the key has no icon.
+- Checked with made-up hands on 412×860, 360×640, 844×390, 740×360, 820×1180, 1180×820, 1440×900, 2056×1203 (not every subject on every size). TO CHECK by Julian: a real finger, the real voice.
+- Left open here, done in 1145: the lessons and tests, the other solids of Areas, Explain it on the other subjects.
+
 ### 1143 — Scrolling by finger while it explains: the slides add up; Resume explanation in one fixed place (27 Dec)
 Julian, on his phone: two slides are too few (three short or two long); after Resume ONE slide stopped it again; the key seemed to follow the page. Then: slides far apart are not messing about — "a cumulative effect?".
 - **Why one slide after Resume:** slides made while it was held stayed counted. Now every pause and every Resume empties the count (`afresh`), and nothing is counted while it is held.

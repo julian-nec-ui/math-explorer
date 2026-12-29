@@ -31,10 +31,24 @@ export function Setup({ t, back = false }: { t: AdditionTest; back?: boolean }):
   const own = t.history.filter(h => !h.timed && !h.timeUp && h.level === t.level && h.total > 0).slice(0, 3);
   const avg = own.length ? own.reduce((n, h) => n + h.ms / h.total, 0) / own.length / 1000 * t.count : null;
   const plus = (t.op === 'add' || t.op === 'sub') && !!t.setFloat;
+  // (it. 1159, Julian: "with the timer or without, the card stays as it is; nothing grows, nothing moves out of its place") the timer's two
+  // keys, and the minutes beside them, always there and only seen with the timer on (reel.css `.tmr`); what there is to say about the time
+  // stands in the sentence above the drum
+  const timer = (className: string) => <ReelOption className={className} name="Timer" value={t.timerOn} set={t.setTimerOn} of={[{ v: false, label: 'No time' }, { v: true, label: 'Timer' }]} />;
+  const mins = (
+    <div className="mins" inert={!t.timerOn}>
+      <Stepper label="One minute less" onClick={() => t.setMinutes(t.minutes - 1)} disabled={t.minutes <= MIN_MINUTES}>−</Stepper>
+      <SevenSeg text={`${String(t.minutes).padStart(2, '0')}:00`} color={tooShort ? '#fbbf24' : undefined} label={`Time for the test: ${t.minutes} minute${t.minutes === 1 ? '' : 's'}`} />
+      <Stepper label="One minute more" onClick={() => t.setMinutes(t.minutes + 1)} disabled={t.minutes >= MAX_MINUTES}>+</Stepper>
+    </div>
+  );
+  // (it. 895) too little time for the grade: a warning (it can still be started); or the child's own pace (the tests of this level without a timer)
+  const note = tooShort ? <><b className="text-amber-300">Too little time.</b> Give it at least <b className="text-amber-300">{mmss(least)}</b><span className="more"> for {t.count} questions{grade ? ` in ${grade}${gradeSuffix(grade)} Grade` : ''}, about {Math.round(perQ)} seconds each. You can still start</span>.</>
+    : t.timerOn && avg !== null ? <>Your own pace: about <b className="text-sky-300">{mmss(Math.max(1, Math.round(avg)))}</b>.<span className="more"> Try <b className="text-sky-300">{Math.ceil(avg / 60)} minute{Math.ceil(avg / 60) === 1 ? '' : 's'}</b>, then a little less each time.</span></> : undefined;
   return (
     <LevelReel shields={shields} level={LEVELS.findIndex(l => l.id === t.level)} onLevel={n => { t.setLevel(LEVELS[n].id); t.setCount(COUNTS[0]); }} count={t.count} onCount={t.setCount} more={manyQuestions(TAB[t.op], grade)}
       time={t.timerOn ? `${t.minutes} minute${t.minutes === 1 ? '' : 's'}` : 'No time limit'} hint="Write the answers or pick them, with a timer or without." spin={!back} onStart={t.start} onShow={t.showMe}
-      fitKey={`${plus}${t.op}${t.timerOn}${tooShort}${t.timerOn && avg !== null}`}
+      fitKey={`${plus}${t.op}`} timer={{ on: t.timerOn, tray: c => timer(c), control: mins }} note={note}
       options={<>
         <ReelOption name="Answers" value={t.mode} set={t.setMode} of={[{ v: 'write', label: 'Write it' }, { v: 'choice', label: 'Multiple choices', short: 'Pick one' }]} />
         {/* (it. 328, Julian) whole numbers or numbers with a decimal point */}
@@ -43,27 +57,6 @@ export function Setup({ t, back = false }: { t: AdditionTest; back?: boolean }):
         {t.op === 'div' && <ReelOption name="Result" value={t.divResult} set={t.setDivResult} of={[{ v: 'remainder', label: 'Remainder', title: 'The quotient and what is left over (59 : 7 = 8 r 3)' }, { v: 'decimals', label: 'Decimals', title: 'Go on after the point, up to 3 decimals (59 : 7 = 8.428)' }]} />}
         {/* (it. 313, Julian) fractions: positive only, or each with its sign as in Learning */}
         {t.op === 'frac' && <ReelOption name="Numbers" value={t.fracSigns} set={t.setFracSigns} of={[{ v: false, label: 'Positive', title: 'Positive fractions only' }, { v: true, label: '+ / −', title: 'Each fraction with its sign: (−2/3) + (+1/4)' }]} />}
-        <ReelOption name="Timer" value={t.timerOn} set={t.setTimerOn} of={[{ v: false, label: 'No time' }, { v: true, label: 'Timer' }]}>
-          {t.timerOn && (
-            <div className="mins">
-              <Stepper label="One minute less" onClick={() => t.setMinutes(t.minutes - 1)} disabled={t.minutes <= MIN_MINUTES}>−</Stepper>
-              <SevenSeg text={formatElapsed(t.minutes * 60_000)} label={`Time for the test: ${t.minutes} minute${t.minutes === 1 ? '' : 's'}`} />
-              <Stepper label="One minute more" onClick={() => t.setMinutes(t.minutes + 1)} disabled={t.minutes >= MAX_MINUTES}>+</Stepper>
-            </div>
-          )}
-        </ReelOption>
-        {/* (it. 895) too little time for the grade: a warning (the parent can still start) */}
-        {tooShort && (
-          <p role="note" className="note rounded-lg border border-amber-500/45 bg-amber-500/10 px-3 py-2 text-[0.8rem] leading-snug text-amber-100">
-            <b className="text-amber-300">Too little time{grade ? ` for ${grade}${gradeSuffix(grade)} Grade` : ''}.</b> For {t.count} questions we suggest at least <b className="text-amber-300">{mmss(least)}</b>, about {Math.round(perQ)} seconds each. You can still start.
-          </p>
-        )}
-        {/* (it. 895) the child's own pace (tests of this level without a timer): a timer to begin with */}
-        {t.timerOn && avg !== null && (
-          <p role="note" className="note rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-2 text-[0.8rem] leading-snug text-sky-100">
-            The last {own.length === 1 ? 'test' : `${own.length} tests`} without a timer: about <b className="text-sky-300">{mmss(Math.max(1, Math.round(avg)))}</b> for {t.count} questions. Try <b className="text-sky-300">{Math.ceil(avg / 60)} minute{Math.ceil(avg / 60) === 1 ? '' : 's'}</b>, then a little less each time.
-          </p>
-        )}
       </>}
       last={t.history.map(h => { const l = LEVELS.find(x => x.id === h.level); return { at: h.at, body: <>{new Date(h.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · <span style={{ color: l?.color }}>{l?.label}</span> · <b>{h.score} / {h.total}</b> · {formatElapsed(h.ms)}{h.float ? ' · float' : ''}{h.dm ? ' · decimals' : ''}{h.sg ? ' · + / −' : ''}{h.choice ? ' · choice' : ''}{h.timeUp ? " · time's up" : ''}</> }; })} />
   );
