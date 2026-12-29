@@ -41,7 +41,7 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
   const stops = [...rail.querySelectorAll<HTMLElement>('.stop')], disc = rail.querySelector('.disc') as HTMLElement;
   type Card = { strips: HTMLElement[]; solid: HTMLElement; docks: HTMLElement[] };
   type Geo = { H: number; S: number; flat: number; up: number; dn: number; b: number[]; top: number; HH: number };
-  type Hand = { x: number; y: number; p: number; id: number; moved: boolean; t: number; ly: number; v: number };
+  type Hand = { x: number; y: number; p: number; id: number; moved: boolean; t: number; ly: number; v: number; rail: number };
   let G: Geo = { H: 1, S: 1, flat: 1, up: 1, dn: 1, b: [], top: 0, HH: 1 }, cards: Card[] = [];
   let to = at, pos = at, vel = 0, lag = at, lagV = 0, intro: number | null = null, raf = 0, then = 0, drag = null as Hand | null, pic = '', late = false;
 
@@ -229,6 +229,7 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
     if (intro !== null) { const u = Math.max(0, Math.min(1, (t - intro) / WINDOW)); pos = to - TURN * (1 - easeIn(u)); if (u >= 1) { intro = null; pos = lag = to; vel = lagV = 0; rest(); return; } }
     // (the light and the words: a slower wheel behind the drum, calm, never past its place)
     if (intro !== null) { lag = to === 0 ? Math.min(0, pos) : -1 + clamp(pos - to + 1) * (to + 1); lagV = 0; } else for (let i = 0; i < 4; i++) { lagV += (-62 * (lag - pos) - 15.75 * lagV) * dt / 4; lag += lagV * dt / 4; }
+    if (drag?.rail) { lag = pos; lagV = 0; }
     const calm = Math.abs(lag - pos) < 0.002 && Math.abs(lagV) < 0.01; if (calm && intro === null) lag = pos;
     if (intro === null && !drag) { // a heavy drum that falls into its notch: it goes a hair past it and comes back
       for (let i = 0; i < 4; i++) { vel += (-120 * (pos - to) - 15 * vel) * dt / 4; pos += vel * dt / 4; }
@@ -246,18 +247,24 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
   const step = (d: number) => { settle(); const n = to + d; if (n < 0 || n > last) { vel += d * 1.5; go(); return; } level(n); go(); };
 
   // the hand: a finger or the mouse holds the drum; drawn down, the next one comes from above
-  const down = (e: PointerEvent) => { if (e.button || (e.target as HTMLElement).closest('.stop, .qs')) return; settle(); drag = { x: e.clientX, y: e.clientY, p: pos, id: e.pointerId, moved: false, t: performance.now(), ly: e.clientY, v: 0 }; vel = 0; };
+  const down = (e: PointerEvent) => { if (e.button || (e.target as HTMLElement).closest('.qs')) return; settle();
+    // (it. 1157, Julian) on the ladder of icons the hand holds the light: it stays under the finger, up is up, one icon a level. `rail`: how far apart they are
+    const rail = (e.target as HTMLElement).closest('.rail') && last > 0 ? (stops[0].offsetTop - stops[last].offsetTop) / last : 0;
+    drag = { rail, x: e.clientX, y: e.clientY, p: pos, id: e.pointerId, moved: false, t: performance.now(), ly: e.clientY, v: 0 }; vel = 0; };
   const move = (e: PointerEvent) => {
     if (!drag || e.pointerId !== drag.id) return;
     const d = e.clientY - drag.y; if (!drag.moved) { const x = Math.abs(e.clientX - drag.x); if (Math.max(Math.abs(d), x) < 5) return; if (x > Math.abs(d)) { drag = null; go(); return; } drag.moved = true; machine.setPointerCapture(drag.id); machine.classList.add('held'); }
     const n = performance.now(); drag.v = (e.clientY - drag.ly) / Math.max(1, n - drag.t); drag.t = n; drag.ly = e.clientY;
-    const lo = Math.max(0, to - 1), hi = Math.min(last, to + 1), give = (x: number) => 0.16 * (1 - Math.exp(-x / 0.35)); let p = drag.p + d / G.S;
+    const far = drag.rail ? last : 1, lo = Math.max(0, to - far), hi = Math.min(last, to + far), give = (x: number) => 0.16 * (1 - Math.exp(-x / 0.35)); let p = drag.p + (drag.rail ? -d / drag.rail : d / G.S);
     if (p < lo) p = lo - give(lo - p); if (p > hi) p = hi + give(p - hi);
-    pos = p; draw(); go();
+    pos = p; if (drag.rail) { lag = p; lagV = 0; } draw(); go();
   };
   const lift = (e: PointerEvent) => {
     if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; machine.classList.remove('held'); if (d.moved) noClick();
+    if (!d.moved && d.rail) { go(); return; } // (a press: `pick`)
     if (!d.moved) { const y = e.clientY - machine.getBoundingClientRect().top; if (e.type === 'pointerup') { if (y < G.top - 4) step(1); else if (y > G.top + G.H + 4 && y < G.HH) step(-1); } go(); return; }
+    // (let go on the ladder: the nearest one; a quick or a short slide, the next one that way)
+    if (d.rail) { const n = Math.round(pos), way = Math.sign(pos - to); level(Math.max(0, Math.min(last, n !== to ? n : Math.abs(pos - to) > 0.28 || Math.abs(d.v) > 0.35 ? to + way : to))); go(); return; }
     const m = pos - to; if (Math.abs(m) > 0.16 || Math.abs(d.v) > 0.45) level(Math.max(0, Math.min(last, to + (Math.abs(d.v) > 0.45 ? Math.sign(d.v) : Math.sign(m)))));
     vel = d.v * 1000 / G.S * 0.6; go();
   };

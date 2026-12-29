@@ -1,5 +1,13 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1142 — A phone held sideways: the explanation's window at the left, gliding there; a finger holds the explanation only when the child means to go (27 Dec)
+Julian: at Explain to Me the window with the cylinder jumped to the right; he wants it at the left, coming there in one flow, the picture a little smaller. And one small slide stopped the explanation: "two slides one after the other, or a long one — then the child leaves; Resume in the middle of the screen".
+- The room for the voice's box (`cardAside`, MathExplorer) is at the right now for every board with the teacher's wand ([data-say-wand]: Volume, Areas, boardShell's subjects), VoiceDock and the Back / Next bar with it. Boards with a balloon (Ratios, Proportions …) as they were: window right, balloon left.
+- `useSideGlide` (pageMotion.ts), only a phone sideways: the new layout is there at once and settles in 1–2 frames, so every frame goes from the old measures to the live ones. The window is an empty copy whose edge glides (the real one bare meanwhile): its words are never laid out again. Widening back, what stands beside the picture fades in only when the edge has passed it.
+- ResumeHold, a finger only (phone, tablet; Learning and Lessons): `SOON` 2.5 s between two slides, whatever length and way; `LONG` 40% of the screen, the finger's way or the page's after a flick. The wheel, the keys and our own bar hold at once, as before. A slide that starts on the voice's box does not count.
+- The key's place: the middle (was 58% down); beside the voice's box if it would cover it (sideways 31 px left). New storage key `math-explorer-resume-at`: places dragged before are forgotten.
+- Checked: Volume, Areas, Pythagoras, Functions, Intervals on 844×390, Volume on 740×360, 1180×820; the gestures on 412×860, 844×390, 820×1180, 1180×820 (Volume). Lessons' gestures not tried apart. TO CONFIRM by Julian: his phone, the 2.5 s.
+
 ### 1141 — X, Y, Z sliders (Volume, Areas): at 180° the knob stays at the right end (27 Dec)
 An old fault, on every screen (Julian had seen it too, thought it a glitch): dragged to the right end, 180° was written -180° and the knob jumped to the left end; the shape did not move (the same place).
 - `wrapDeg` in VolSpinControls: from -180 to 180 the number is kept as it is; only past an end (spinning) it goes over to the other.
