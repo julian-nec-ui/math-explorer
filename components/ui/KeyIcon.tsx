@@ -19,6 +19,8 @@ const ICONS = {
   close: line(<path d="M6 6l12 12M18 6L6 18" />),
   eye: line(<><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="2.8" /></>),
   pencil: line(<path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z" />),
+  // (it. 1172, Julian: "the white wavy line under it, as writing")
+  write: line(<path d="M6.5 14.6l.9-3.7L16 2.3a1.7 1.7 0 0 1 2.4 0l.9.9a1.7 1.7 0 0 1 0 2.4l-8.600 8.600zM14.300 4.100l3.300 3.300M3 20.300c1.700-2.900 3.300-2.900 4.500 0s2.800 2.900 4.500 0 3.300-2.900 4.500 0 2.800 2.400 4.500-.6" strokeWidth="2.2" />),
   flag: line(<path d="M5.5 21V4M5.5 4.5h12l-2.6 4 2.6 4h-12" />),
   download: line(<path d="M12 4v11M7.2 10.6L12 15.4l4.8-4.8M4.5 20h15" />),
   minus: line(<><circle cx="12" cy="12" r="8.5" /><path d="M8 12h8" /></>),

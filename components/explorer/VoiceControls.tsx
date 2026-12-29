@@ -52,7 +52,7 @@ export function SilentNote({ paused, onSpeaker, onWords }: { paused: boolean; on
   );
 }
 
-export function VoiceControls({ on, onPicked, up = false, className = '', words = false }: { on: boolean; onPicked?: () => void; up?: boolean; className?: string; words?: boolean }): ReactElement {
+export function VoiceControls({ on, onPicked, up = false, className = '', words = false, menuOnly = false }: { on: boolean; onPicked?: () => void; up?: boolean; className?: string; words?: boolean; /** (it. 1172) which voice, nothing else: a window that always speaks */ menuOnly?: boolean }): ReactElement {
   const only = useVoiceOnly();
   const [menu, setMenu] = useState(false);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
@@ -116,7 +116,7 @@ export function VoiceControls({ on, onPicked, up = false, className = '', words 
   return (
     <div ref={box} className={`${/\babsolute\b/.test(className) ? '' : 'relative'} flex items-center gap-1 ${className}`}>
       {words && <WordsToggle hidden={hidden} pulse={silent} onToggle={() => setVoiceOnly(!hidden)} />}
-      <button type="button" onClick={() => setVoiceOn(!on)} aria-pressed={on} aria-label={on ? 'Stop reading aloud' : 'Read aloud'} {...(silent ? { 'data-no-pause': '' } : {})}
+      {!menuOnly && <button type="button" onClick={() => setVoiceOn(!on)} aria-pressed={on} aria-label={on ? 'Stop reading aloud' : 'Read aloud'} {...(silent ? { 'data-no-pause': '' } : {})}
         className={`group relative w-7 h-7 flex items-center justify-center rounded-full ${ROUND} ${silent ? RING : ''} cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 ${on ? 'text-[#86efa3]' : 'text-zinc-400'}`}>
         <svg viewBox="0 0 16 16" className="w-4 h-4" aria-hidden="true">
           <path d="M2.5 6h2.5l3.5-3v10l-3.5-3h-2.5z" fill="currentColor" />
@@ -124,7 +124,7 @@ export function VoiceControls({ on, onPicked, up = false, className = '', words 
             : <path d="M10.5 6l3 4M13.5 6l-3 4" fill="none" stroke="#ff4d4d" strokeWidth="1.7" strokeLinecap="round" />}
         </svg>
         <Tip>{on ? 'Stop reading aloud' : 'Read aloud'}</Tip>
-      </button>
+      </button>}
       <button type="button" onClick={() => { setVoices(englishVoices()); setMenu(m => !m); }} aria-expanded={menu} aria-label="Choose the voice"
         className={`group relative w-6 h-7 flex items-center justify-center rounded-full cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 ${on ? 'text-[#86efa3]' : 'text-zinc-400'}`}>
         <svg viewBox="0 0 10 10" className={`w-3.5 h-3.5 transition-transform duration-200 ${menu ? 'rotate-180' : ''}`} aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>

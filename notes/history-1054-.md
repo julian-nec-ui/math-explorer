@@ -1,5 +1,10 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1157 — Testing: the ladder of the four levels goes by a finger too (28 Dec)
+Julian: on a phone a slide on the four icons at the right did nothing (on a desktop two fingers on the trackpad did).
+- `drum.ts`: a hand that came down on an icon was left out (only a press and the wheel were heard there), on every touch screen. Now the light stays under it (R30). The numbers' own slide (10, 15, 20) is as it was.
+- Checked by touch on phones and tablets, upright and sideways, and by mouse on his desktop's size, 7 sizes: one level, two, three at once, a short slide, past the end, a press; back to 10 each time; the page doesn't move. To try by Julian: a real phone.
+
 ### 1156 — Testing's drum stops without a blink: the number, the edges, the keys (28 Dec)
 Julian saw three: "10" beside First steps written again each time a card came back, once 15 or 20 had been picked on it; the edges glinting as the drum arrived; then (made by the repair of the second) the numbers, the keys and the line above them going dim and bright.
 - "10": the class with the number's animation stayed on the card, and a card goes through `display: none` as it turns, so the browser played it again each time. Played once now, from code.

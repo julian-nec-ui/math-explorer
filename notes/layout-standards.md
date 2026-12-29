@@ -42,6 +42,7 @@ Nu încape? Se schimbă AȘEZAREA, niciodată distanța: întâi pleacă iconiț
 | Tabletă 1024 | 101 · 34 | 150 · 52 | același rând | același rând, la margine | ~174–195 | 992 |
 | De la 1180–1280 | 101 · 34 | **91, lângă comutator** · 52 | același rând | lângă Step delay | ~116–136 | ecranul − 35, cu card − 15 |
 | Al lui Julian | 114 · 46 | 101 · 71, lată 592 | același rând | 133×48 | ~153–172 | 2006–2033 |
+- „Draw it” / „Write it” (clasa 1): același loc, pe rândul lui Step delay, înaintea lui Back.
 Deci rămân pentru exercițiu, fără derulare: ~345–365 px din 568 la cel mai mic telefon, ~460–475 din 664 la 390, ~580–590 din 780 la 412; culcat ~270–280 din 390; tabletă în picioare 750–815 (768) și 950–970 (820); tabletă culcată 530–660; laptop 1280×720 ~565; la Julian ~990–1015.
 Lățimi care încap la limită: rama cu cei trei cere 298 px doar cu cuvinte și ~340 cu iconițe; la 320 px How to use scrie doar „How to”.
 
@@ -72,6 +73,8 @@ Se fac pe `boardShell.tsx`, niciodată de la zero (R21, R23). Fereastra pe calcu
 | ALEGE și rămâne (tab, nivel, caz) | rotunjit, ridicat; cel ales aprins și apăsat | 34 (`.mxq`) | `ui/keys.css` |
 | ALEGERE din două | un comutator pe o șină, butonul alunecă, AMÂNDOUĂ cuvintele se văd | 34–38 | `reel/ReelOption.tsx`, `ModeToggle.tsx` |
 | Închide o fereastră | ✕ în colțul ei, pe curba ei, niciodată înăuntru | colțul | `ui/CloseX.tsx` |
+| Cheia mare a unei ferestre pentru cei mici (steaua, OK din Write it) | placă de metal periat în colțul de jos, pe curba ferestrei, sub ✕ | 66 telefon, 76 rest (22 px: 105); culcat 92, pe coloana din dreapta | `write/write.css` `.wr-metal` |
+| Cartonașe de ales (o cifră) | mari, câte o culoare mată fiecare, se aprind când sunt spuse | cel mult 156 și 23% din ecran | `.wr-card` |
 | Back | ca o plăcuță metalică, săgeată + cuvânt | 32 telefon, 36 rest | `BoardBack.tsx` |
 - Start / înainte = verde; Back, Next, Show me how = albastru; Stop = roșu; roșul pentru greșit. Nivelurile: #4ade80, #38bdf8, #a78bfa, #fbbf24.
 - Cuvintele: 40% din înălțimea butonului; iconița 1,18 × cuvintele. Un buton care nu are ce face e STINS (opacitate 0,42), nu ascuns, dacă dispariția lui ar muta vecinii.

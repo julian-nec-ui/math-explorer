@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 29 Dec 2026, after iteration 1171) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 29 Dec 2026, after iteration 1172) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -13,7 +13,7 @@ where). The newest entries are in the Journal at the very bottom.
 4. To know that nothing changed: `claude-tools/refactor/README.md` (made again in a new session: the cloud workspace is LOST between sessions, the project's folder is not).
 5. Git: `-c user.name=julian-nec-ui -c user.email=julian.neacsu@gmail.com`; Julian pushes. Deleting is blocked in the folder: a lock left by git (.git/*.lock) is moved aside (`mv`), a file is deleted only after device_request_delete_permission. Never committed: `public/mock-*.html`, `package.json` (his).
 6. The next request = the last iteration + 1 (line 5).
-7. Subjects all built, up to Square Roots (R26), Flat Shapes (grade 6) and Sine & Cosine (grade 11, R28); Volume and Areas = R27; Draw it on nine subjects = R28; the window and the proportions of the boards = R29; Testing's levels on a drum = R30. To try on a real phone / tablet: Draw it with a finger and with the real voice (it. 1144–1149), the strip beside the figure (it. 1114), Testing's drum and the swipe for the questions under a finger and the keys on its card (it. 1151–1153), the voice on "r′", "B′".
+7. Subjects all built, up to Square Roots (R26), Flat Shapes (grade 6) and Sine & Cosine (grade 11, R28); Volume and Areas = R27; Draw it on nine subjects = R28; the window and the proportions of the boards = R29; Testing's levels on a drum = R30; Write it (a sum by hand, grade 1) = R31. To try on a real phone / tablet: Draw it with a finger and with the real voice (it. 1144–1149), the strip beside the figure (it. 1114), Testing's drum and the swipe for the questions under a finger and the keys on its card (it. 1151–1153), Write it with a child's finger and the real voice (it. 1172), the voice on "r′", "B′".
 
 ### 0a. ⚠ STANDARDELE AȘEZĂRII (Julian, 29 Dec 2026) — permanente
 **`notes/layout-standards.md`**: ce loc rămâne pe fiecare ecran, unde stau straturile de butoane, marginile, distanțele, mărimile, formele, mișcările, gesturile, pașii pentru o pagină nouă. Nucleul aplicației: NU se șterge, NU se mută în history. Orice pagină, fereastră sau buton nou PORNEȘTE de acolo, nu de la calcule noi; apoi se verifică doar ce e nou. O regulă de așezare nouă sau o cifră schimbată în cod se scrie acolo în același commit. Se măsoară din nou cu `claude-tools/measure-layout.js`.
@@ -96,6 +96,7 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 | the numbers of an exercise, New Numbers | explorer/useProblem.ts, problem.ts, useGradeNumbers.ts; math/numbers.ts |
 | **Explain to Me**: steps, pause, Back / Next | explorer/useExplanation.ts; math/explain.ts (what a board says), math/timing.ts (pauses); PauseNav.tsx, PlayerBar.tsx, ResumeHold.tsx |
 | the balloon | explorer/ExplainBalloon.tsx (what is drawn); its hooks: useBalloonGlide.ts (it moves), useBalloonFit.ts (width, place), useBalloonVoice.ts, useBalloonMenu.ts; balloonPlace.ts, balloonHold.ts, AddStrip.tsx |
+| **Write it**, a sum written by hand (R31) | write/: WriteBoard.tsx (the window), pad.ts (the paper), reader.ts + sums.ts (what is read), neat.ts, say.ts (all its words), demo.ts (« ? » and How to use); its stop: explorer/tours/writeStop.ts |
 | **Draw it**, the drawing board | draw/ (R28): DrawBoard.tsx, pad.ts, subjects.ts, one file a subject; its stop in How to use: explorer/tours/drawStop.ts |
 | the explanation's window on a computer, its size (R29) | operations/grade8/fullWindow.ts, boardShell.tsx; explorer/css/volume.css, app/css/keys-rows.css (`--k-solids-*`) |
 | a graph's points, how thick its lines are | operations/grade8/graphPoint.tsx (`GraphPoint`, `MEET`), fnGeo.tsx (`thin`); the drawing board: draw/pad.ts (`dot`, `THIN`) |
@@ -301,6 +302,17 @@ Aici intră numai schimbările mari, la care ne putem întoarce când depanăm c
 nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu de găsit (cauză + soluție). NU intră retușurile
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
+
+### R31 — ⚠ „Write it”: ADUNAREA ȘI SCĂDEREA SCRISE DE MÂNĂ, clasa 1 (`components/write/`; it. 1172, 29 Dec 2026)
+Copilul scrie cu degetul, pe un rând sau în coloană, câți digiți încap; tabla citește, spune și corectează. **Fără AI**: geometrie. Doar la clasa 1, Addition și Subtraction (`writes` în `MathExplorer.tsx`); cheia stă exact unde e „Draw it” la celelalte.
+- **Citirea**, `reader.ts`: fiecare semn e o listă de modele (drumuri SVG); `apart` = cât de departe e forma, `walk` = cum merge mâna pe linie (de unde pleacă, unde se întoarce): asta deosebește un 8 subțire de 1, un 2 colțuros de 4. `HAND` = cele 59 de cifre desenate de Julian (toate sunt și în pagina lui „Catalog de semne”). `edge`: 1 sau 7 = cât de lungă și cât de urcată e liniuța de sus; 0, 6 sau 9 = cât din semn e cercul.
+- **Foaia**, `sums.ts`: două linii care se taie = +; două linii una sub alta care NU se taie = `=`, la orice unghi, drepte sau curbate, niciodată cifre (Julian); două cercuri unul pe altul = 8. Rândurile, linia coloanei, apoi cea mai bună tăiere în semne (număr, semn, număr). Ce e după = sau sub linie e răspunsul copilului (`given`).
+- **Sub 95 % sigur, ÎNTREABĂ** (`SURE`): semnul e încercuit pe foaie, vocea spune „Did you mean 7, or 1?”, 2–3 cartonașe mari, fiecare cu culoarea lui, se aprind când sunt numite, apoi creionul (niciunul: îl scrie din nou pe o foaie curată, `AgainSheet.tsx`). Ce răspunde se ține minte pe dispozitiv (`math-explorer-write-signs`). Semnele prea strâmbe se îndreaptă puțin (`neat.ts`), cel întrebat se scrie din nou.
+- **Steaua are trei înțelesuri** (`Star` în `pad.ts`): lipsește ceva (fără = nu dă răspunsul: „Now write equals”, un = punctat pe foaie); `= ?` spune cât face; ✓ verifică răspunsul copilului. Corect, greșit sau spus de tablă: până la 10 + 10 se numără cu bile, cu voce; la numere mai mari un răspuns greșit trimite la cheia albastră (Explain it: `setExample`, apoi Explain to Me pornește cu numerele copilului).
+- **FĂRĂ TEXT în fereastră (Julian: „e clasă prea mică, nu o să citească”)**: cifre, semne, iconițe și vocea; toate cuvintele sunt în `say.ts`. Vorbește mereu, și cu 🔊 oprit în rest; lângă difuzor se alege doar vocea (`VoiceControls` `menuOnly`), fără Aa. `story` = ce se spune și ce se întâmplă la fiecare cuvânt (`Cue`); o voce care nu vine niciodată nu blochează nimic (limita din `tell`).
+- **Explicația ei**: o singură demonstrație, `demo.ts`, jucată și de „?” din fereastră, și de How to use (`writeStop.ts`, prin `ctl.ts`). Foaia copilului se pune deoparte și revine. În How to use fereastra tace, iar bara turului urcă deasupra cheilor (`mx-tour-lift`).
+- **Fereastra**: telefon și tabletă (deget) = tot ecranul; calculator = locul exercițiului, ca R28. ✕ în colțul de sus, steaua (la rescris, OK) în colțul de jos de sub el; metal periat: tungsten, cobalt, verde închis; steaua albă, metalică. Rândul bilelor își ține mereu locul: foaia nu se mișcă sub mână.
+- **Măsurat**: pe scris foarte strâmb făcut de calculator, 96–100 % din adunări; pe semnele lui Julian, fiecare citit fără să fie printre modele, 76 din 78. Cu degetul unui copil NU s-a măsurat încă.
 
 ### R30 — ⚠ TESTING: cele patru niveluri pe un TAMBUR ca la păcănele, la toate materiile; 10 / 15 / 20 de întrebări; culorile ca la jocuri; totul pe cardul nivelului (it. 1151–1171, 28–29 Dec 2026)
 Cerut de Julian, ales pe mostre. Unde: `components/testing/reel/` (harta, §2). Un singur tambur pentru toate: `probTry.tsx` (materiile) și `TestSetup.tsx` (cele cinci operații).
@@ -755,6 +767,7 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 - The same "blocked" rule for division (divisor 0) as for fractions.
 
 ## Open items
+- **Write it, the next steps (Julian, 29 Dec 2026), only when he asks:** more grades; ×, ÷; then equations (degree 1 and 2, systems with 2 or 3 unknowns, functions), letters in print and cursive. The reader takes a new sign as a few models (`reader.ts` `M`).
 - **The data on a server, with a database (Julian, 27 Dec 2026): planned, not begun; SQL or not is NOT decided.** Kept for it: lib/api.ts, axios, server/index.ts (port 4000). Only lib/testStore.ts would change (notes/reference.md, 6c: the
   browser's copy stays as the offline buffer). To decide with him first: SQL or not, whose results (accounts are only in the browser today: lib/accounts.ts), where the server runs (GitHub Pages can't).
 - `clsx` and `tailwind-merge` in package.json have no user since 27 Dec; told Julian (`pnpm remove clsx tailwind-merge`), his to do.
@@ -788,6 +801,13 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
+
+### 1172 — Write it: a sum written by hand in grade 1, read, said, checked and corrected; no words, only the voice (29 Dec)
+Julian: a child of grade 1 writes 1 + 1 = with a finger, presses something cheerful and gets the answer, without any AI; what is not clear is asked; the crooked sign is corrected; it speaks and shows no writing; the child may write the answer too, and hears if it is right, and why.
+- The whole of it: R31. It began as a trial page (his 78 drawings taught it the way of the hand), then a mock-up over the real page, then here.
+- His words behind the choices: two lines one under the other are never digits, whatever their angle; under 95 % sure one asks; the child writes the whole row, with =, to learn what it means.
+- `KeyIcon` `write`: a pencil and a wavy line under it. `VoiceControls` `menuOnly`. How to use: one more stop in grade 1 (`skip` elsewhere).
+- Checked with a made-up voice: nine screens from 320 × 568 to his; without =, asked for, right, wrong, in a column; turned while it asks; « ? » and How to use upright, sideways and on his screen; the other grades and Draw it as they were. NOT yet: a real finger, a real voice.
 
 ### 1171 — The test's clock in the level's colour, with a timer or without, to the end (29 Dec)
 Julian: the time left or the time gone by in the test's own colour, as where the timer is set; it was white.
@@ -884,8 +904,3 @@ Julian: Stop test, down in the right corner, is very awkward; put it up, on the 
 - What he saw on the phone: turning it during a test took the test away, Stop test with it. It was so before this too; I had opened every size by itself and never turned one. `TestWindow.tsx` repaired (R30).
 - On a narrow phone held sideways the question was twice as high as the screen, and its picture grew with it: beside the keys now. The room kept under the picture for Stop test is given back to the picture.
 - Checked: 9 to 11 sizes on Systems and Division, some of them on Volume, Tenths, Quadratic Equations, Addition, Multiplication, Fractions; turned three times during a test on 4 devices; stopped with and without answers; also on his own localhost:3000. To try by Julian: a real phone.
-
-### 1157 — Testing: the ladder of the four levels goes by a finger too (28 Dec)
-Julian: on a phone a slide on the four icons at the right did nothing (on a desktop two fingers on the trackpad did).
-- `drum.ts`: a hand that came down on an icon was left out (only a press and the wheel were heard there), on every touch screen. Now the light stays under it (R30). The numbers' own slide (10, 15, 20) is as it was.
-- Checked by touch on phones and tablets, upright and sideways, and by mouse on his desktop's size, 7 sizes: one level, two, three at once, a short slide, past the end, a press; back to 10 each time; the page doesn't move. To try by Julian: a real phone.

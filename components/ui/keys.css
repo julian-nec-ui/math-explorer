@@ -24,6 +24,8 @@
 /* (it. 1087, Julian) under the mouse every key goes darker by 13% (they went lighter: 1.08, the boards' 1.07 and 1.1), as Home's Start keys */
 @media (hover: hover) { .mxk:hover:not(:disabled), .mxb:hover:not(:disabled), .mxq:hover:not(:disabled) { filter: brightness(0.87); } }
 .mxk-ex { --m: #22488e; --t: #3466b8; }
+/* (it. 1172) Write it, as Draw it; its icon a little bigger: a pencil and its line */
+.mxk-wr { --m: #8a4a12; --t: #b4651f; } .mxk-wr.mxk svg { width: 1.45em; height: 1.45em; }
 .mxk-nw { --m: #1c5c51; --t: #2a7f70; }
 .mxk-st { --m: #7c1a1a; --t: #a82a2a; }
 .mxk-pa { --m: #a4650a; --t: #c57c10; }
