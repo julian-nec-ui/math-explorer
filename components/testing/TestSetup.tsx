@@ -1,13 +1,13 @@
 "use client";
 
 import { useMemo, type ReactElement } from 'react';
-import SevenSeg, { formatElapsed } from '../math/SevenSeg';
+import { formatElapsed } from '../math/SevenSeg';
 import { LEVELS, type Op } from './model/additionModel';
-import { MAX_MINUTES, MIN_MINUTES, type AdditionTest } from './useAdditionTest';
-import { Stepper } from './testUi';
-import { useGrade, gradeSuffix, manyQuestions } from '../roadmap/grades';
-import { COUNTS, LevelReel, shieldsFrom } from './reel/LevelReel';
+import { type AdditionTest } from './useAdditionTest';
+import { useGrade, manyQuestions } from '../roadmap/grades';
+import { COUNTS, LevelReel, factsOf, shieldsFrom } from './reel/LevelReel';
 import { ReelOption, SIGN } from './reel/ReelOption';
+import { Minutes, TimerSwitch, timeNote, timeWords } from './reel/timeBits';
 import { basicWords } from './reel/basicWords';
 
 // (it. 895, Julian — macheta de386fd5) the least time a timer should give, from the number of questions: seconds for one
@@ -15,7 +15,6 @@ import { basicWords } from './reel/basicWords';
 // harder levels (more digits, carries)
 const PER_Q: Record<number, number> = { 1: 20, 2: 15, 3: 12 };
 const LEVEL_X: Record<string, number> = { beginner: 1, medium: 1.5, advanced: 2, pro: 2.5 };
-const mmss = (sec: number) => `${Math.floor(sec / 60)} min${sec % 60 ? ` ${Math.round(sec % 60)} s` : ''}`;
 const TAB: Record<Op, string> = { add: 'addition', sub: 'subtraction', mul: 'multiplication', div: 'division', frac: 'fractions' };
 
 // (it. 1151, Julian) the levels on the drum, as every other subject (reel/LevelReel.tsx); beside it the test's own choices: how the answers
@@ -31,24 +30,12 @@ export function Setup({ t, back = false }: { t: AdditionTest; back?: boolean }):
   const own = t.history.filter(h => !h.timed && !h.timeUp && h.level === t.level && h.total > 0).slice(0, 3);
   const avg = own.length ? own.reduce((n, h) => n + h.ms / h.total, 0) / own.length / 1000 * t.count : null;
   const plus = (t.op === 'add' || t.op === 'sub') && !!t.setFloat;
-  // (it. 1159, Julian: "with the timer or without, the card stays as it is; nothing grows, nothing moves out of its place") the timer's two
-  // keys, and the minutes beside them, always there and only seen with the timer on (reel.css `.tmr`); what there is to say about the time
-  // stands in the sentence above the drum
-  const timer = (className: string) => <ReelOption className={className} name="Timer" value={t.timerOn} set={t.setTimerOn} of={[{ v: false, label: 'No time', sign: SIGN.free }, { v: true, label: 'Timer', sign: SIGN.clock }]} />;
-  const mins = (
-    <div className="mins" inert={!t.timerOn}>
-      <Stepper label="One minute less" onClick={() => t.setMinutes(t.minutes - 1)} disabled={t.minutes <= MIN_MINUTES}>−</Stepper>
-      <SevenSeg text={`${String(t.minutes).padStart(2, '0')}:00`} color={tooShort ? '#fbbf24' : undefined} label={`Time for the test: ${t.minutes} minute${t.minutes === 1 ? '' : 's'}`} />
-      <Stepper label="One minute more" onClick={() => t.setMinutes(t.minutes + 1)} disabled={t.minutes >= MAX_MINUTES}>+</Stepper>
-    </div>
-  );
-  // (it. 895) too little time for the grade: a warning (it can still be started); or the child's own pace (the tests of this level without a timer)
-  const note = tooShort ? <><b className="text-amber-300">Too little time.</b> Give it at least <b className="text-amber-300">{mmss(least)}</b><span className="more"> for {t.count} questions{grade ? ` in ${grade}${gradeSuffix(grade)} Grade` : ''}, about {Math.round(perQ)} seconds each. You can still start</span>.</>
-    : t.timerOn && avg !== null ? <>Your own pace: about <b className="text-sky-300">{mmss(Math.max(1, Math.round(avg)))}</b>.<span className="more"> Try <b className="text-sky-300">{Math.ceil(avg / 60)} minute{Math.ceil(avg / 60) === 1 ? '' : 's'}</b>, then a little less each time.</span></> : undefined;
+  // (it. 1159, Julian: "with the timer or without, the card stays as it is; nothing grows, nothing moves out of its place"; the bits: reel/timeBits.tsx)
   return (
     <LevelReel shields={shields} level={LEVELS.findIndex(l => l.id === t.level)} onLevel={n => { t.setLevel(LEVELS[n].id); t.setCount(COUNTS[0]); }} count={t.count} onCount={t.setCount} more={manyQuestions(TAB[t.op], grade)}
-      time={t.timerOn ? `${t.minutes} minute${t.minutes === 1 ? '' : 's'}` : 'No time limit'} hint="Write the answers or pick them, with a timer or without." spin={!back} onStart={t.start} onShow={t.showMe}
-      fitKey={`${plus}${t.op}`} timer={{ on: t.timerOn, tray: c => timer(c), control: mins }} note={note}
+      time={timeWords(t.timerOn, t.minutes)} hint="Write the answers or pick them, with a timer or without." spin={!back} onStart={t.start} onShow={t.showMe}
+      about={manyQuestions(TAB[t.op], grade) ? n => factsOf('Write each answer digit by digit, or pick the right one of four: you choose on the card. You can go back and change it until you finish.', t.history.filter(h => h.level === LEVELS[n].id).map(h => ({ ...h, time: formatElapsed(h.ms) }))) : undefined}
+      fitKey={`${plus}${t.op}`} timer={{ on: t.timerOn, tray: <TimerSwitch on={t.timerOn} set={t.setTimerOn} />, control: <Minutes on={t.timerOn} n={t.minutes} set={t.setMinutes} short={tooShort} /> }} note={timeNote({ on: t.timerOn, short: tooShort, perQ, count: t.count, grade, avg })}
       options={<>
         <ReelOption name="Answers" value={t.mode} set={t.setMode} of={[{ v: 'write', label: 'Write it', sign: SIGN.write }, { v: 'choice', label: 'Multiple choices', short: 'Pick one', sign: SIGN.pick }]} />
         {/* (it. 328, Julian) whole numbers or numbers with a decimal point */}

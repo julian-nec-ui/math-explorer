@@ -6,9 +6,12 @@
 import { REEL_ICONS } from './reelIcons';
 import type { ReelThing } from './reelWords';
 import { noClick, onePush } from './onePush';
+import { turnCard } from './turnCard';
 
 export type DrumLevel = { label: string; color: string; icon: string; tag: string; say: string; k: readonly ReelThing[] };
-export type DrumOptions = { root: HTMLElement; dock: HTMLElement; levels: readonly DrumLevel[]; at: number; count: number; elem: boolean; time: string; intro: boolean; onLevel: (n: number) => void };
+/** what stands on the back of a level's card: a name, a few words, or lines of two parts */
+export type Fact = { icon: string; name: string; text?: string; rows?: readonly (readonly [string, string])[] };
+export type DrumOptions = { /** the back of each card, if it can be turned over */ about?: (level: number) => readonly Fact[]; root: HTMLElement; dock: HTMLElement; levels: readonly DrumLevel[]; at: number; count: number; elem: boolean; time: string; intro: boolean; onLevel: (n: number) => void };
 export type Drum = { count: (n: number) => void; to: (n: number) => void; time: (t: string) => void; fit: () => void; sync: () => void; stop: () => void };
 
 const N = 24; // strips in a shield
@@ -22,21 +25,23 @@ const is = (q: string) => window.matchMedia(q).matches;
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const icon = (n: string, w = 2, cls = '') => `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${REEL_ICONS[n] ?? ''}</svg>`;
 const SHIELD = '<svg viewBox="0 0 54 60" aria-hidden="true"><path d="M27 2 50 9v21c0 15-11 24-23 28C15 54 4 45 4 30V9z" fill="color-mix(in srgb,var(--c) 17%,#11151c)" stroke="var(--c)" stroke-width="2.600" stroke-linejoin="round"/><path d="M27 7 45.500 12.600V30" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.400" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// (Explore's sign: a card's one face, the other, an arrow going round)
+const flipKey = (word: string) => `<button type="button" class="mxf" aria-label="${word === 'More' ? 'More about this test: turn the card over' : 'Turn the card back'}"><svg viewBox="0 0 20 16" aria-hidden="true"><rect x="1.500" y="3" width="7" height="10" rx="1.500" fill="none" stroke="currentColor" stroke-width="1.600"/><rect x="11.500" y="3" width="7" height="10" rx="1.500" fill="currentColor" opacity=".55"/><path d="M5 1.600C8 0 12 0 15 1.600M13.400.400 15.300 1.700 13.600 3.200" fill="none" stroke="currentColor" stroke-width="1.400" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${word}</span></button>`;
 const div = (cls: string, html = '') => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; return e; };
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const soft = (x: number) => x * x * (3 - 2 * x);
 // a place in the layout, not where a coming-in frame draws it
 const topOf = (e: HTMLElement | null) => { let y = 0; for (let x = e; x; x = x.offsetParent as HTMLElement | null) y += x.offsetTop; return y; };
 
-export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spin, onLevel }: DrumOptions): Drum {
+export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spin, onLevel, about }: DrumOptions): Drum {
   const $ = <T extends HTMLElement>(q: string) => root.querySelector<T>(q) as T;
   const stage = $('.stage'), machine = $('.machine'), reel = $('.reel'), rail = $('.rail'), last = levels.length - 1;
   let limit = time;
   // how many questions each card shows: 10, but the one in front, where they are picked
   const shown = levels.map((_, i) => (i === at ? count : 10)), put = (n: number) => String((n - 10) / 5);
   // the numbers and the keys as a picture, for the cards that turn
-  const picture = () => dock.innerHTML.replace(/--at:\s*[-\d.]+/, '--at: 0');
-  const face = (l: DrumLevel, i: number, dk: string) => `<div class="hd"><div class="badge">${SHIELD}${icon(l.icon, 2.1, 'ic')}</div><div><div class="ttl">${l.label}<span class="bars">${levels.map((_, b) => `<i class="${b <= i ? 'y' : ''}" style="height:${40 + b * 20}%"></i>`).join('')}</span></div><div class="tag">${esc(l.tag)} · <span class="qn">${shown[i]}</span> questions<span class="opt"> · <span class="tm">${esc(limit)}</span></span></div></div>${icon(l.icon, 1.5, 'wm')}</div><p class="say">${esc(l.say)}</p><div class="skills">${l.k.map(k => `<div class="sk">${icon(k[0], 1.9)}<div><b>${esc(k[1])}</b><span>${esc(k[2])}</span><em class="eg">${esc(k[3])}</em></div></div>`).join('')}</div><div class="dk">${dk}</div>`;
+  const picture = () => dock.innerHTML.replace(/--at:\s*[-\d.]+/, '--at: 0').replace(/--v:\s*([-\d.]+)/g, (_, v) => `--v: ${Math.round(Number(v))}`).replaceAll('sw held', 'sw');
+  const face = (l: DrumLevel, i: number, dk: string) => `<div class="hd"><div class="badge">${SHIELD}${icon(l.icon, 2.1, 'ic')}</div><div><div class="ttl">${l.label}<span class="bars">${levels.map((_, b) => `<i class="${b <= i ? 'y' : ''}" style="height:${40 + b * 20}%"></i>`).join('')}</span></div><div class="tag">${esc(l.tag)} · <span class="qn">${shown[i]}</span> questions<span class="opt"> · <span class="tm">${esc(limit)}</span></span></div></div>${about ? flipKey('More') : icon(l.icon, 1.5, 'wm')}</div><p class="say">${esc(l.say)}</p><div class="skills">${l.k.map(k => `<div class="sk">${icon(k[0], 1.9)}<div><b>${esc(k[1])}</b><span>${esc(k[2])}</span><em class="eg">${esc(k[3])}</em></div></div>`).join('')}</div><div class="dk">${dk}</div>`;
   rail.innerHTML = levels.map((l, i) => `<button type="button" class="stop" data-i="${i}" aria-label="${l.label}" title="${l.label}">${icon(l.icon, 2.4)}${icon(l.icon, 2.4, 'ink')}</button>`).join('') + '<i class="disc"></i>';
   const stops = [...rail.querySelectorAll<HTMLElement>('.stop')], disc = rail.querySelector('.disc') as HTMLElement;
   type Card = { strips: HTMLElement[]; solid: HTMLElement; docks: HTMLElement[] };
@@ -49,7 +54,7 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
   const build = () => {
     const phone = is(PHONE), flat = !phone && is(FLAT), wideRoom = is(ROOMY), tall = window.innerHeight > window.innerWidth, rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const on = (c: string, v: boolean) => root.classList.toggle(c, v), hist = root.querySelector<HTMLElement>('.hist');
-    on('elem', elem); on('cmp', phone || flat); on('nol', false); on('noq', false); on('nar', false); on('sg', false); on('xs', false); on('fold', false); on('more', !!dock.querySelector('.opts')); on('ph', phone); on('fl', flat); on('big', is(BIG)); on('w64', is(WIDE)); on('low', phone && window.innerHeight < 576); on('terse', !phone && !tall && window.innerHeight < 48 * 16);
+    on('elem', elem); on('cmp', phone || flat); on('nol', false); on('noq', false); on('nar', false); on('sg', false); on('xs', false); on('short', false); on('nob', false); on('fold', false); on('more', !!dock.querySelector('.opts')); on('ph', phone); on('fl', flat); on('big', is(BIG)); on('w64', is(WIDE)); on('low', phone && window.innerHeight < 576); on('terse', !phone && !tall && window.innerHeight < 48 * 16);
     const st = stage.clientWidth;
     if (!st) return;
     // as wide as the frame lets it, beside the ladder of icons; three things side by side where each has the room for its example
@@ -77,20 +82,24 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
     const top = (q: string) => [...m.querySelectorAll<HTMLElement>(q)].map(e => e.offsetTop), split = (q: string) => new Set(top(q)).size > 1, put1 = (c: string) => { on(c, true); lab.className = root.className; };
     // (measured with the minutes in their place, whether the timer is on or not: `.measure .room`. First beside the two keys, then above them)
     // (by their middles: they are not equally high)
-    const rows1 = (q: string) => { const a = [...m.querySelectorAll<HTMLElement>(q)].filter(e => e.offsetHeight).map(e => e.offsetTop + e.offsetHeight / 2); return Math.max(...a) - Math.min(...a) < rem * 0.8; };
-    const tight = () => !rows1('.opts .mxp-tray') || !rows1('.qs>.lab, .qs>.seg, .qs>.tmr');
+    const rows1 = (q: string) => { const a = [...m.querySelectorAll<HTMLElement>(q)].filter(e => e.offsetHeight).map(e => e.offsetTop + e.offsetHeight / 2); return !a.length || Math.max(...a) - Math.min(...a) < rem * 0.8; };
+    const tight = () => !rows1('.opts>.opt2') || !rows1('.qs>.lab, .qs>.seg, .qs>.tmr');
     if (!small && root.classList.contains('more') && tight()) { put1('nol'); if (elem && tight()) put1('noq'); if (tight()) { on('nol', false); on('noq', false); put1('fold'); if (tight()) put1('nol'); if (tight()) put1('noq'); } }
     // (a phone: smaller words, then signs with the chosen one's word under them)
-    if (small && split('.opts .mxp-tray')) { put1('nar'); if (split('.opts .mxp-tray')) put1('sg'); }
-    const narrow = root.classList.contains('sg');
-    const out = () => { const d = m.querySelector('.dk')!.getBoundingClientRect().right + 1; return [...m.querySelectorAll('.seg, .keys .mxk')].some(e => e.getBoundingClientRect().right > d); };
+    if (small && !rows1('.opts>.opt2')) { put1('nar'); if (!rows1('.opts>.opt2')) put1('sg'); }
+    // (« More »: its sign alone where the word would push the level's name)
+    if (small && about) {
+      // (by the widest name of the four)
+      const tt = m.querySelector<HTMLElement>('.ttl')!, k = m.querySelector('.mxf')!, was = tt.firstChild!.textContent, rg = document.createRange(), near = () => { rg.selectNodeContents(tt); return rg.getBoundingClientRect().right > k.getBoundingClientRect().left - rem * 0.3; };
+      tt.firstChild!.textContent = 'Advanced'; if (phone && near()) put1('nob'); if (flat || near()) put1('short'); tt.firstChild!.textContent = was;
+    }
+    const out = () => { const d = m.querySelector('.dk')!.getBoundingClientRect().right + 1; return [...m.querySelectorAll('.seg, .keys .mxk, .opts .sw')].some(e => e.getBoundingClientRect().right > d); };
     if (small && root.classList.contains('more')) { if (phone && out()) put1('slim'); if (out() || (flat && W < rem * 30)) put1('xs'); }
     if (!phone && !elem && !root.classList.contains('more') && split('.dk>.qs, .dk>.keys') && top('.dk>.keys')[0] > top('.dk>.qs')[0] + rem * 1.5) put1('fold');
-    // (only on the smallest phones: s7, the choices as signs; s8, the names of the things go too, so that the keys stay on the screen)
+    // (only on the smallest phones: s7, the rows of the foot closer; s8, the names of the things go too, so that the keys stay on the screen)
     const most = small ? 8 : 6;
     for (let n = 0; n <= most; n++) {
       if (n) machine.classList.add(`s${n}`);
-      on('sg', narrow || (n === 7 && root.classList.contains('more'))); lab.className = root.className;
       bench.className = machine.className; m.innerHTML = '';
       // every shield as high as the highest
       const all = levels.map((l, i) => { const c = div('card', face(l, i, pic)); m.append(c); return c; });
@@ -157,6 +166,8 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
     dock.style.left = `${reel.offsetLeft + slot.x}px`; dock.style.top = `${G.top + H - slot.b - slot.h}px`; dock.style.width = `${slot.w}px`; dock.style.height = `${slot.h}px`;
     paint();
     shade(); draw();
+    // (measured again with its back in front: it stays so)
+    if (turned) { over = backOf(to); cards[to].solid.style.visibility = 'hidden'; }
   };
 
   // ——— the numbers and the keys on the cards that turn ———
@@ -174,6 +185,38 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
   // (Julian) the cards that went out: 10 again, for when they come back. Going up, the old card is gone and nobody sees it; going down, its foot
   // stays in sight above: there the light slides back to 10, as the drum falls into its place
   const forget = () => shown.forEach((n, i) => { if (i !== to && n !== 10) tell(i, 10, true); });
+
+  // ——— the card turned over ———
+  // `turned`: its back is in front; `turning`: ends the turn at once; `next`: what waits for it to lie down
+  let turned = false, turning = null as null | (() => void), next = null as null | (() => void), over = null as HTMLElement | null;
+  const backOf = (i: number) => {
+    const l = levels[i], b = div('card back', `<div class="hd"><div><div class="ttl">Good to know</div><div class="tag">${l.label} · ${esc(l.tag)}</div></div>${flipKey('Back')}</div><div class="facts">${about!(i).map(a => `<div class="fa">${icon(a.icon, 1.9)}<div><b>${esc(a.name)}</b>${a.text ? `<span>${esc(a.text)}</span>` : ''}${(a.rows ?? []).map(([x, y]) => `<span class="ro"><b>${esc(x)}</b><i>${esc(y)}</i></span>`).join('')}</div></div>`).join('')}</div>`);
+    b.style.cssText = `--c:${l.color};height:${G.H}px;top:${G.top}px`; reel.append(b);
+    // (one size of letters for all of it, the biggest that fits)
+    const box = b.querySelector<HTMLElement>('.facts')!;
+    const over = () => box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1; let f = 1.18;
+    do { f -= 0.03; b.style.setProperty('--bf', f.toFixed(2)); } while (f > 0.72 && over());
+    // (the smallest phones: not smaller than that; the words go up under the finger)
+    if (over()) { b.style.setProperty('--bf', '.8'); box.classList.add('long'); }
+    return b;
+  };
+  const lie = () => {
+    const c = cards[to]; turning = null; root.classList.toggle('turned', turned); c.solid.style.visibility = turned ? 'hidden' : '';
+    if (!turned) { over?.remove(); over = null; }
+    draw(); if (late) { late = false; build(); }
+    const f = next; next = null; f?.();
+  };
+  const turn = (on: boolean, then?: () => void) => {
+    if (then) next = then;
+    if (turning) return;
+    if (on === turned) { const f = next; next = null; f?.(); return; }
+    if (!about || drag || intro !== null || Math.abs(pos - to) > 0.001) return;
+    const c = cards[to], key = document.activeElement?.closest('.mxf'); turned = on; if (on) { over?.remove(); over = backOf(to); } if (!over) return;
+    root.classList.add('turned');
+    const land = () => { lie(); if (key) (on ? over : c.solid)?.querySelector<HTMLElement>('.mxf')?.focus({ preventScroll: true }); };
+    if (is('(prefers-reduced-motion: reduce)')) { land(); return; }
+    turning = turnCard(c.solid, over, on, land); draw();
+  };
 
   // ——— the drawing ———
   // where a piece `s` above the middle of the front shield stands: straight up in front, then round the upper or the lower roll
@@ -208,7 +251,7 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
       // it: the two are drawn a part of a pixel apart, and changed at once every edge and letter gave a start
       if (front !== (c.solid.style.display !== 'none')) { c.solid.style.display = front ? '' : 'none'; if (front) { house(c.solid); c.solid.animate([{ opacity: 0 }, { opacity: 1 }], 200); } }
       c.strips.forEach((e, j) => {
-        if (Math.abs(off) > G.H * 1.6) { e.style.display = 'none'; return; }
+        if (Math.abs(off) > G.H * 1.6 || (i === to && (turned || turning))) { e.style.display = 'none'; return; }
         const [y, z, t] = place(off + G.H / 2 - (G.b[j] + G.b[j + 1]) / 2);
         if (Math.abs(t) > 1.5) { e.style.display = 'none'; return; }
         e.style.display = ''; e.style.transform = `translate3d(0,${mid - y - (G.b[j + 1] - G.b[j]) / 2}px,${z}px) rotateX(${t * 180 / Math.PI}deg)`;
@@ -232,7 +275,7 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
 
   // ——— the moving ———
   // (at rest: what had to be measured again meanwhile)
-  const rest = () => { forget(); if (late) { late = false; build(); } else draw(); };
+  const rest = () => { forget(); if (late && !turning) { late = false; build(); } else draw(); };
   function tick(t: number) {
     raf = 0; const dt = Math.min(0.032, Math.max(0, (t - then) / 1000)); then = t;
     if (intro !== null) { const u = Math.max(0, Math.min(1, (t - intro) / WINDOW)); pos = to - TURN * (1 - easeIn(u)); if (u >= 1) { intro = null; pos = lag = to; vel = lagV = 0; rest(); return; } }
@@ -253,10 +296,14 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
   const level = (n: number) => { if (n === to) return; to = n; tell(n, 10); onLevel(n); };
   // (touched while it still comes in: it no longer waits, it falls into place)
   const settle = () => { if (intro === null) return; intro = null; pos -= levels.length * Math.round((pos - to) / levels.length); vel = 0; lag = Math.max(-1, Math.min(last, lag)); go(); };
-  const step = (d: number) => { settle(); const n = to + d; if (n < 0 || n > last) { vel += d * 1.5; go(); return; } level(n); go(); };
+  const step = (d: number) => { if (turned || turning) { turn(false, () => step(d)); return; } settle(); const n = to + d; if (n < 0 || n > last) { vel += d * 1.5; go(); return; } level(n); go(); };
 
+  let flat = null as { x: number; y: number; id: number; key: boolean; long: boolean } | null;
   // the hand: a finger or the mouse holds the drum; drawn down, the next one comes from above
-  const down = (e: PointerEvent) => { if (e.button || (e.target as HTMLElement).closest('.qs')) return; settle();
+  const down = (e: PointerEvent) => { if (e.button || (e.target as HTMLElement).closest('.qs')) return;
+    // (the back in front: a press turns it back; drawn up or down, the drum turns once it is back)
+    if (turned || turning) { if (!(e.target as HTMLElement).closest('.rail')) flat = { x: e.clientX, y: e.clientY, id: e.pointerId, key: !!(e.target as HTMLElement).closest('.mxf'), long: !!(e.target as HTMLElement).closest('.long') }; return; }
+    settle();
     // (it. 1157, Julian) on the ladder of icons the hand holds the light: it stays under the finger, up is up, one icon a level. `rail`: how far apart they are
     const rail = (e.target as HTMLElement).closest('.rail') && last > 0 ? (stops[0].offsetTop - stops[last].offsetTop) / last : 0;
     drag = { rail, x: e.clientX, y: e.clientY, p: pos, id: e.pointerId, moved: false, t: performance.now(), ly: e.clientY, v: 0 }; vel = 0; };
@@ -269,6 +316,11 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
     pos = p; if (drag.rail) { lag = p; lagV = 0; } draw(); go();
   };
   const lift = (e: PointerEvent) => {
+    if (flat && e.pointerId === flat.id) {
+      const f = flat, dy = e.clientY - f.y, dx = e.clientX - f.x; flat = null; if (e.type === 'pointercancel' || turning) return;
+      if (f.long && Math.abs(dy) > 8) return; if (Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx)) { noClick(); step(dy > 0 ? 1 : -1); } else if (!f.key && Math.abs(dx) < 8 && Math.abs(dy) < 8) turn(false);
+      return;
+    }
     if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; machine.classList.remove('held'); if (d.moved) noClick();
     if (!d.moved && d.rail) { go(); return; } // (a press: `pick`)
     if (!d.moved) { const y = e.clientY - machine.getBoundingClientRect().top; if (e.type === 'pointerup') { if (y < G.top - 4) step(1); else if (y > G.top + G.H + 4 && y < G.HH) step(-1); } go(); return; }
@@ -278,16 +330,17 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
     vel = d.v * 1000 / G.S * 0.6; go();
   };
   // two fingers on a trackpad, or a mouse wheel: up, the next one; one push, one shield
-  const push = onePush(step), wheel = (e: WheelEvent) => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) && !(e.target as HTMLElement).closest('.qs')) push(e); }; // (left and right: how many questions, useCountSlide.ts)
-  const key = (e: KeyboardEvent) => { if ((e.target as HTMLElement).closest('.dk')) return; const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); step(d); } };
-  const pick = (e: Event) => { const b = (e.target as HTMLElement).closest<HTMLElement>('.stop'); if (b) { settle(); level(Number(b.dataset.i)); go(); } };
+  const push = onePush(step), wheel = (e: WheelEvent) => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) && !(e.target as HTMLElement).closest('.qs, .long')) push(e); }; // (left and right: how many questions, useCountSlide.ts)
+  const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && turned) { e.stopPropagation(); turn(false); return; } if ((e.target as HTMLElement).closest('.dk')) return; const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); step(d); } };
+  const pick = (e: Event) => { const b = (e.target as HTMLElement).closest<HTMLElement>('.stop'); if (b) { const n = Number(b.dataset.i); if (turned || turning) { turn(false, () => { level(n); go(); }); return; } settle(); level(n); go(); } };
+  const flip = (e: Event) => { if ((e.target as HTMLElement).closest('.mxf')) turn(!turned); };
   machine.addEventListener('pointerdown', down); window.addEventListener('pointermove', move); window.addEventListener('pointerup', lift); window.addEventListener('pointercancel', lift);
-  machine.addEventListener('wheel', wheel, { passive: false }); machine.addEventListener('keydown', key); rail.addEventListener('click', pick);
+  machine.addEventListener('wheel', wheel, { passive: false }); machine.addEventListener('keydown', key); rail.addEventListener('click', pick); machine.addEventListener('click', flip);
   // the frame changes size (a phone turned, the window drawn): measured again
   let seen = '', timer = 0;
   const frame = root.closest<HTMLElement>('.steps-scroll') ?? document.body, size = () => `${frame.clientWidth} ${frame.clientHeight} ${window.innerWidth} ${window.innerHeight}`;
   const again = () => { if (size() === seen) return; window.clearTimeout(timer); timer = window.setTimeout(fit, 120); };
-  function fit() { seen = size(); if (raf || drag) { late = true; return; } pos = lag = to; vel = lagV = 0; build(); }
+  function fit() { seen = size(); if (raf || drag || turning) { late = true; return; } pos = lag = to; vel = lagV = 0; build(); }
   const ro = new ResizeObserver(again); ro.observe(frame); window.addEventListener('resize', again);
 
   const calm = is('(prefers-reduced-motion: reduce)');
@@ -306,7 +359,7 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
     stop() {
       if (raf) cancelAnimationFrame(raf); window.clearTimeout(timer); ro.disconnect(); window.removeEventListener('resize', again);
       machine.removeEventListener('pointerdown', down); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', lift); window.removeEventListener('pointercancel', lift);
-      machine.removeEventListener('wheel', wheel); machine.removeEventListener('keydown', key); rail.removeEventListener('click', pick); house($('.well')); reel.innerHTML = rail.innerHTML = '';
+      machine.removeEventListener('wheel', wheel); machine.removeEventListener('keydown', key); rail.removeEventListener('click', pick); machine.removeEventListener('click', flip); next = null; turning?.(); house($('.well')); reel.innerHTML = rail.innerHTML = '';
     },
   };
 }

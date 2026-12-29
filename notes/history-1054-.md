@@ -1,5 +1,13 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1146 — The explanation's window fills the page; cards, lines, dots and keys in proportion (28 Dec)
+Julian: the cards too big, above all too wide; the graphs' lines 30% thinner; the red point half as big and calmer; the window 5 px from the left, the right and the foot; the keys a little smaller; Learning · Lessons · Testing and How to Use a little higher. And the general rule, now in section 4. How it is made: R29.
+- Explain to Me / New Numbers / Stop: 5% less high, 1.5% narrower; Back smaller, its circle too, a new arrow, a little bigger. The mode's window and How to Use: 2.1rem high.
+- Found on the way and repaired: on a short tab of a phone the "Ex. 4 of 4" was cut at its left (`min-w` on the carousel's tabs); on a phone the names A and B of Union stood on x's dashed line.
+- Before → after on his screen: 33 px → 5 px at the sides, 92 → 5 at the foot.
+- Checked on 2056×1203, 1920×1080, 1440×900, 1280×720, 820×1180, 1180×820, 412×860, 844×390 (not every subject on every size), an explanation to its end, the drawing board, lessons, a test, a PDF, How to use.
+- Left open: on Volume, at the start, "D = 15" touches the circle's front edge and "r = 12" the thin line of the base (so before too).
+
 ### 1145 — Draw it, the three things left: lessons and tests of the two new subjects, all of Areas' solids, Explain it on four more (28 Dec)
 Julian: "let's go on with what you had to do". One after the other, each shown to him.
 - **Lessons and tests**: Flat Shapes 6 lessons, Sine & Cosine 5, each Learn / Show me / Try it and its PDF; the test with its four levels. The makers of the six subjects of grade 8 and of these two are one table now (`askMakers.ts`, moved out of g8Model.tsx).

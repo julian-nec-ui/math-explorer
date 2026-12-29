@@ -1,6 +1,6 @@
 /* (it. 1151, Julian: "the four levels turn like a slot machine, from above") The Testing tab's levels on a drum: LevelReel.tsx, drum.ts.
    The drum sets on `.mxdr`: ph (a phone upright), fl (a phone sideways), big / w64 (wide screens), low, slim (the smallest phones), fold (the two keys under the numbers), elem (always 10 questions), more (the
-   test has its own choices), nol (they stand without their names), noq (the questions too, only their sign), cmp (a phone: one key under the other), nar (smaller words), sg (signs), xs (320 px); and on `.machine`: wide, rows, s1 … s8
+   test has its own choices), nol (they stand without their names), noq (the questions too, only their sign), cmp (a phone), nar (smaller words), sg (signs), xs (320 px); and on `.machine`: wide, rows, s1 … s8
    (less room in height: first the examples go, then the sentence, the small lines). `.dk` = the foot of a card, with the numbers and the keys:
    the real ones in `.well`, their picture in the cards that turn */
 .mxdr { flex: 1 0 auto; display: flex; flex-direction: column; gap: 0.7rem; min-width: 0; width: 100%; }
@@ -180,7 +180,17 @@
 .mxdr .opts { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1.2rem; min-width: 0; }
 .mxdr .opt2 { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem; }
 .mxdr .ol { font-weight: 800; font-size: .95rem; color: #d4d4d8; }
-.mxdr .sm, .mxdr.nol .ol { display: none; }
+.mxdr .sm, .mxdr.nol .ol, .mxdr .si, .mxdr .wd { display: none; }
+/* (it. 1161, Julian: "as Learning · Lessons · Testing") a choice of two: one track, a knob that slides from one word to the other; `--v`: where it is
+   (useSwitch.ts: a press, the mouse, a finger, two fingers on a trackpad) */
+.mxdr .sw { --in: 3px; position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: var(--in); border-radius: .7rem; background: #0c0d10; box-shadow: inset 0 2px 5px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.06); touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.mxdr .sw .kn { position: absolute; left: var(--in); top: var(--in); bottom: var(--in); width: calc(50% - var(--in)); border-radius: .5rem; transform: translateX(calc(var(--v,0)*100%)); transition: transform .5s cubic-bezier(.35,.9,.3,1); background: linear-gradient(180deg,color-mix(in srgb,var(--p,#7d2247) 82%,white),var(--p,#7d2247) 45%,color-mix(in srgb,var(--p,#7d2247) 78%,black)); box-shadow: inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(0,0,0,.45),0 1px 4px rgba(0,0,0,.7),0 0 10px color-mix(in srgb,var(--p,#7d2247) 50%,transparent); }
+.mxdr .sw button { position: relative; display: flex; align-items: center; justify-content: center; height: calc(var(--k-pick) - 6px); padding: 0 .8rem; font-size: .84rem; font-weight: 800; white-space: nowrap; color: #9aa1ad; transition: color .35s; }
+.mxdr .sw button[aria-checked=true] { color: #fff; }
+@media (hover: hover) { .mxdr .sw button:not([aria-checked=true]):hover { color: #e4e4e7; } }
+.mxdr .sw button:focus-visible { outline: 2px solid #dbe6f0; outline-offset: -2px; border-radius: .5rem; }
+.mxdr .sw.held, .mxdr .sw.held button { cursor: grabbing; }
+.mxdr .sw.held .kn { transition: none; }
 .mxdr .mins { display: flex; align-items: center; justify-content: center; gap: .5rem; white-space: nowrap; }
 /* (it. 1159, Julian) the test's own choices: two rows at the left, the two keys at the right of them, one over the other. With the timer or
    without, everything has its place: nothing grows, nothing goes under anything else, the card is the same */
@@ -191,8 +201,8 @@
 .mxdr.more.fold:not(.ph, .fl) .dk { grid-template-columns: minmax(0,1fr); }
 .mxdr.more.fold:not(.ph, .fl) .keys { grid-area: auto; flex-direction: row; }
 .mxdr.more.fold:not(.ph, .fl) .keys .mxk { flex: 1; --kh: 2.9rem; }
-.mxdr .chip, .mxdr:not(.ph, .fl) .lab .mins, .mxdr.elem.noq .lab { display: none; }
-/* the timer: its two keys slide to the left, the minutes come in softly in the place kept for them */
+.mxdr:not(.ph, .fl) .chip, .mxdr.elem.noq .lab { display: none; }
+/* the timer: its switch slides to the left, the minutes come in softly in the place kept for them */
 .mxdr .tmr { display: flex; align-items: center; margin-left: auto; }
 .mxdr .tmr .opt2 { flex-wrap: nowrap; }
 .mxdr .room { display: grid; grid-template-columns: 0fr; opacity: 0; visibility: hidden; transition: grid-template-columns .5s cubic-bezier(.35,.9,.3,1), opacity .3s, visibility 0s .3s; }
@@ -203,51 +213,55 @@
 .mxdr.more:not(.ph, .fl) .seg { grid-template-columns: repeat(3,3.2rem); }
 .mxdr.more:not(.ph, .fl) .seg .th { width: 3.2rem; }
 .mxdr.more:not(.ph, .fl) .qs { gap: .5rem .9rem; }
-/* a phone: the word goes, the minutes come, one in the place of the other */
 /* no room beside the minutes: the sign alone, its word is in the title above */
 .mxdr.noq .ql { font-size: 0; gap: 0; }
 .mxdr .lab { display: grid; align-items: center; }
 .mxdr .lab > * { grid-area: 1/1; justify-self: start; transition: opacity .35s, translate .45s cubic-bezier(.35,.9,.3,1), visibility 0s; }
 .mxdr .lab .mins { opacity: 0; visibility: hidden; translate: .6rem 0; transition: opacity .25s, translate .45s, visibility 0s .25s; }
-.mxdr:is(.ph, .fl) .timed .lab .ql { opacity: 0; visibility: hidden; translate: -.6rem 0; transition: opacity .25s, translate .45s, visibility 0s .25s; }
-.mxdr:is(.ph, .fl) .timed .lab .mins { opacity: 1; visibility: visible; translate: none; transition: opacity .4s .15s, translate .45s .1s cubic-bezier(.35,.9,.3,1), visibility 0s; }
+/* a phone: the word « Timer » goes, the minutes come, one in the place of the other */
+.mxdr:is(.ph, .fl) .chip.timed .lab .ql { opacity: 0; visibility: hidden; translate: -.6rem 0; transition: opacity .25s, translate .45s, visibility 0s .25s; }
+.mxdr:is(.ph, .fl) .chip.timed .lab .mins { opacity: 1; visibility: visible; translate: none; transition: opacity .4s .15s, translate .45s .1s cubic-bezier(.35,.9,.3,1), visibility 0s; }
 .mxdr:is(.ph, .fl) .tmr { display: none; }
 .mxdr:is(.ph, .fl) .mins { gap: .35rem; }
 .mxdr:is(.ph, .fl) .mins > div { zoom: .8; }
 .mxdr.more.ph .qs, .mxdr.more.fl .qs { gap: .5rem; }
 .mxdr.more.ph .seg { grid-template-columns: repeat(3,2.7rem); padding: .2rem; }
 .mxdr.more.ph .seg .th { left: .2rem; top: .2rem; bottom: .2rem; width: 2.7rem; }
+.mxdr.ph.slim .chip .sw button { font-size: .74rem; }
+.mxdr.fl.slim .ol { font-size: .8rem; }
 .mxdr.more.slim .mins { gap: .25rem; }
 .mxdr.more.slim .mins button { width: 1.75rem; }
 .mxdr.more.slim .mins > div { zoom: .64; }
 .mxdr.more.slim:is(.ph, .fl) .seg { grid-template-columns: repeat(3,2.2rem); padding-inline: .2rem; }
 .mxdr.more.slim:is(.ph, .fl) .seg .th { left: .2rem; width: 2.2rem; }
-.mxdr.more.slim .opts .mxp { padding: 0 .15rem; }
-.mxdr.more.slim .opts { gap: .25rem; }
-.mxdr.more.fl.slim .opts .mxp { padding: 0 .3rem; }
 .mxdr.more.fl.slim .bars { display: none; }
-.mxdr:is(.ph, .fl) .chip { display: contents; }
 /* the sentence above: another one, in the same place */
 .mxdr .lead .says { display: inline-block; animation: mxdr-says .4s ease-out; }
 @keyframes mxdr-says { from { opacity: 0; } }
-.mxdr.cmp .opts { justify-content: stretch; gap: .5rem; }
-.mxdr.cmp .opt2 { display: contents; }
-.mxdr.cmp .ol, .mxdr.cmp .lg, .mxdr .si, .mxdr .wd { display: none; }
-/* (it. 1160) the two of them one under the other, both seen */
-.mxdr.cmp .mxp-tray { flex: 1 1 0; flex-direction: column; gap: 4px; }
-.mxdr.cmp .opts .mxp { display: flex; align-items: center; justify-content: center; width: 100%; height: 1.8rem; border-radius: .5rem; }
-.mxdr.cmp .opts .mxp:not(.is-on) { color: #c3c8d2; }
+/* (one choice alone always has room for its name) */
+.mxdr.nol .opts>.opt2:nth-last-child(2):first-child .ol { display: inline; }
+/* a phone: the choices beside each other, the timer under them with its word (or the minutes) before it. One choice alone keeps its name too */
+.mxdr.cmp .opts { justify-content: stretch; gap: .4rem .35rem; }
+.mxdr.nar .opts { column-gap: .25rem; }
+.mxdr.cmp .opt2 { flex: 1 1 auto; flex-wrap: nowrap; gap: .5rem; }
+.mxdr.cmp .lg, .mxdr.cmp .chip .ol, .mxdr.cmp .opt2:not(:nth-last-child(2):first-child) .ol { display: none; }
 .mxdr.cmp .sm { display: block; }
-.mxdr.cmp .s5 .opts .mxp { height: 1.65rem; }
-.mxdr.nar .opts .mxp { font-size: .78rem; }
-/* no room even for that: two signs side by side, the chosen one's word under them */
-.mxdr.sg .opt2 { display: flex; flex-flow: column nowrap; align-items: stretch; gap: .1rem; flex: 1 1 0; min-width: 0; }
-.mxdr.sg .mxp-tray { flex: none; flex-direction: row; gap: 3px; }
-.mxdr.sg .opts .mxp { flex: 1 1 0; min-width: 0; height: 1.75rem; }
-.mxdr.sg .sm { display: none; }
-.mxdr.sg .si { display: inline-flex; align-items: center; font-size: .82rem; }
+.mxdr.cmp .sw { flex: 1 1 auto; }
+.mxdr.cmp .sw button { height: 1.75rem; padding: 0 .3rem; font-size: .78rem; }
+.mxdr.cmp .chip { flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.mxdr.cmp .chip .opt2 { flex: 0 1 9.6rem; }
+.mxdr.ph .opts .ol { font-size: .95rem; }
+.mxdr.ph .opts .opt2:nth-last-child(2):first-child { justify-content: space-between; }
+.mxdr.ph .opts .opt2:nth-last-child(2):first-child .sw { flex: 0 1 11.5rem; }
+.mxdr.ph.elem.more .qs { display: none; }
+.mxdr.cmp .s5 .sw button { height: 1.6rem; }
+.mxdr.nar .sw button { font-size: .69rem; padding: 0 .05rem; }
+/* no room even for that: two signs, the chosen one's word under them */
+.mxdr.sg .opt2:not(.chip .opt2) { flex: 1 1 0; flex-direction: column; align-items: stretch; gap: .1rem; min-width: 0; }
+.mxdr.sg .opt2:not(.chip .opt2) .sm { display: none; }
+.mxdr.sg .opt2:not(.chip .opt2) .si { display: inline-flex; align-items: center; font-size: .82rem; }
 .mxdr.sg .si svg { width: 1.2rem; height: 1.2rem; }
-.mxdr.sg .wd { display: grid; justify-items: center; font-size: .78rem; font-weight: 700; line-height: 1.1; color: #e4e4e7; }
+.mxdr.sg .opt2:not(.chip .opt2) .wd { display: grid; justify-items: center; font-size: .78rem; font-weight: 700; line-height: 1.1; color: #e4e4e7; }
 .mxdr.sg .wd span { grid-area: 1/1; opacity: 0; transition: opacity .25s; white-space: nowrap; }
 .mxdr.sg .wd .on { opacity: 1; }
 /* (no room for all of it on one row: the two keys under the numbers, as wide as the card) */
@@ -261,9 +275,6 @@
 .mxdr.ph .qs { flex: 1 0 100%; justify-content: space-between; }
 .mxdr.ph .ql { font-size: .95rem; }
 .mxdr.ph .ql svg, .mxdr.ph .tag .opt { display: none; }
-.mxdr.ph .opts { gap: .4rem .35rem; }
-.mxdr.ph .opts .mxp-tray { flex: 1 1 auto; }
-.mxdr.ph .opts .mxp { padding: 0 .2rem; }
 .mxdr.ph .seg { grid-template-columns: repeat(3,3.1rem); }
 .mxdr.ph .seg .th { width: 3.1rem; }
 .mxdr.ph .keys { flex: 1 0 100%; gap: .5rem; }
@@ -273,10 +284,14 @@
 .mxdr.fl .opt { display: none; }
 .mxdr.fl .ql { font-size: .95rem; }
 .mxdr.fl .dk { flex-wrap: nowrap; gap: .5rem; padding-top: .45rem; }
-.mxdr.fl .opts { position: absolute; right: 0; top: calc(-1 * var(--up, 0px)); flex-wrap: nowrap; }
+.mxdr.fl .opts { position: absolute; right: 0; top: calc(-1 * var(--up, 0px)); justify-content: flex-end; gap: .25rem .4rem; width: max-content; max-width: 25rem; }
 .mxdr.fl .card>.dk { position: relative; overflow: visible; }
-.mxdr.fl .opts .mxp-tray { flex: none; }
-.mxdr.fl .opts .mxp { padding: 0 .6rem; height: 1.6rem; }
+.mxdr.fl .opt2, .mxdr.fl .sw { flex: none; }
+.mxdr.fl .sw button { padding: 0 .5rem; height: 1.5rem; }
+.mxdr.fl .chip { justify-content: flex-end; }
+.mxdr.fl .chip .lab > * { justify-self: end; }
+.mxdr.fl .chip .opt2 { flex: none; }
+.mxdr.fl .ol { font-size: .9rem; }
 .mxdr.fl.more .hd { min-height: 3.75rem; }
 .mxdr.fl .s5 .sk { flex-direction: row; align-items: center; gap: .4rem; padding: .3rem .5rem; }
 .mxdr.fl .s5 .sk svg { width: 1.4rem; height: 1.4rem; }
@@ -309,15 +324,68 @@
 .mxdr.more.xs .mins button { width: 1.6rem; }
 .mxdr.more.xs .mins > div { zoom: .56; }
 .mxdr.fl.xs .ttl { font-size: 1.2rem; }
-.mxdr.fl.xs .opts .mxp { font-size: .76rem; }
-/* (signs, and still little height: the rows closer) */
-.mxdr.ph.sg .s7 .dk { gap: .35rem .5rem; padding-top: .4rem; }
-.mxdr.ph.sg .s7 .dk .mxk { --kh: 2.5rem; }
-.mxdr.ph.sg .s7 .sk { padding-block: .16rem; }
-.mxdr.ph.sg .s7 .seg button { height: 2rem; }
+.mxdr.ph.xs .opts .ol, .mxdr.ph.xs .ql { font-size: .82rem; }
+.mxdr.ph.xs .sw button { font-size: .7rem; padding: 0 .1rem; }
+.mxdr.ph.xs .chip .sw button { font-size: .68rem; padding: 0 .05rem; }
+.mxdr.ph.xs .chip { gap: .25rem; }
+.mxdr.ph.xs .back .ttl { font-size: .84rem; letter-spacing: .01em; }
+.mxdr.fl.xs .opt2 .ol { display: none !important; }
+.mxdr.fl.slim .sw button { font-size: .7rem; padding: 0 .25rem; }
+/* (still little height: the rows closer) */
+.mxdr.ph.more .s7 .dk { gap: .3rem .5rem; padding-top: .35rem; }
+.mxdr.ph.more .s7 .opts { gap: .3rem .35rem; }
+.mxdr.ph.more .s7 .dk .mxk { --kh: 2.4rem; }
+.mxdr.ph.more .s7 .sk { padding-block: .08rem; }
+.mxdr.ph.more .s7 .card { gap: .28rem; }
+.mxdr.ph.more .s7 .seg button { height: 1.85rem; }
+.mxdr.ph.more .s7 .sw button { height: 1.5rem; }
+/* ——— (it. 1161) the card turned over: « More » and « Back », the back with what is good to know, the thick edge while it turns (turnCard.ts) ——— */
+.mxdr .mxf { flex: none; align-self: flex-start; margin-left: auto; display: inline-flex; align-items: center; gap: .45em; height: 2rem; padding: 0 .85em; border-radius: 99px; font-size: .92rem; font-weight: 800; white-space: nowrap; color: color-mix(in srgb,var(--c) 45%,white); background: linear-gradient(180deg,color-mix(in srgb,var(--c) 26%,#1b2029),color-mix(in srgb,var(--c) 12%,#0f1218)); box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.25),0 2px 4px rgba(0,0,0,.55); transition: filter .15s; }
+.mxdr .mxf svg { width: 1.35em; height: 1.1em; flex: none; }
+@media (hover: hover) { .mxdr .mxf:hover { filter: brightness(1.25); } }
+.mxdr .mxf:active { translate: 0 1px; }
+.mxdr .mxf:focus-visible { outline: 2px solid #dbe6f0; outline-offset: 2px; }
+.mxdr .back { position: absolute; left: 0; right: 0; z-index: 3; --bf: 1; }
+.mxdr .back .ttl { white-space: nowrap; }
+.mxdr .facts { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: calc(.8rem*var(--bf)); overflow: hidden; }
+.mxdr .fa { min-width: 0; display: flex; align-items: flex-start; gap: .8em; padding: calc(.9rem*var(--bf)) 1rem; border-radius: .75rem; background: rgba(6,8,12,.42); box-shadow: inset 0 1px 0 rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.05); font-size: calc(1rem*var(--bf)); }
+.mxdr .fa>svg { flex: none; width: 1.9em; height: 1.9em; color: var(--c); }
+.mxdr .fa>div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .2em; }
+.mxdr .fa>div>b { font-size: 1.08em; line-height: 1.2; color: #f4f4f5; }
+.mxdr .fa span { line-height: 1.38; color: #b6bcc8; text-wrap: pretty; }
+.mxdr .fa .ro { display: flex; justify-content: space-between; gap: 1em; font-variant-numeric: tabular-nums; }
+.mxdr .fa .ro b { color: #fff; }
+.mxdr .fa .ro i { font-style: normal; }
+.mxdr .facts.long { overflow-y: auto; touch-action: pan-y; scrollbar-width: none; mask-image: linear-gradient(180deg,#000 calc(100% - 1.6rem),transparent); padding-bottom: 1.2rem; }
+.mxdr .spin { backface-visibility: hidden; -webkit-backface-visibility: hidden; will-change: transform; }
+.mxdr .dim { position: absolute; inset: -2px; border-radius: inherit; background: #000; opacity: 0; pointer-events: none; z-index: 9; }
+.mxdr .rim { position: absolute; left: 0; transform-style: preserve-3d; pointer-events: none; }
+.mxdr .rim i { position: absolute; left: 0; top: 0; display: block; filter: brightness(var(--lit,1)); background: linear-gradient(180deg,color-mix(in srgb,var(--c) 35%,#06080b),color-mix(in srgb,var(--c) 70%,#2a3440) 30%,color-mix(in srgb,var(--c) 55%,#141a22) 55%,color-mix(in srgb,var(--c) 70%,#2a3440) 75%,color-mix(in srgb,var(--c) 30%,#05070a)); }
+.mxdr.ph .facts { grid-template-columns: 1fr; gap: calc(.45rem*var(--bf)); }
+.mxdr.ph .fa { padding: calc(.5rem*var(--bf)) .7rem; gap: .6em; }
+.mxdr.ph .mxf { height: 1.6rem; font-size: .8rem; padding: 0 .7em; }
+.mxdr:is(.ph, .fl) .mxf { position: relative; }
+.mxdr:is(.ph, .fl) .mxf::after { content: ''; position: absolute; inset: -.5rem; }
+.mxdr.ph .hd { position: relative; }
+.mxdr.ph .card:not(.back) .mxf { position: absolute; right: -.1rem; top: -.15rem; height: 1.5rem; }
+.mxdr.nob .bars { display: none; }
+.mxdr .back .hd>div { flex: 1; min-width: 0; }
+.mxdr:is(.ph, .fl) .back .ttl { font-size: 1.1rem; }
+.mxdr.fl .facts { gap: calc(.35rem*var(--bf)) .5rem; }
+.mxdr.fl .fa { padding: calc(.3rem*var(--bf)) .6rem; gap: .5em; }
+.mxdr.fl .fa>svg { width: 1.4em; height: 1.4em; }
+.mxdr.fl .back .hd { min-height: 0; } .mxdr.fl .back .tag { display: none; }
+.mxdr.fl .fa>div { display: block; line-height: 1.32; }
+.mxdr.fl .fa>div>b { margin-right: .5em; }
+.mxdr.fl .fa .ro { display: inline-flex; gap: .4em; margin-right: .9em; }
+.mxdr.fl .mxf { height: 1.6rem; font-size: .8rem; }
+/* (a phone sideways has the choices in that corner: the key beside the name) */
+.mxdr.fl .card:not(.back) .mxf { margin-left: .2rem; }
+.mxdr.short .card:not(.back) .mxf { padding: 0 .5em; }
+.mxdr.short .card:not(.back) .mxf span { display: none; }
 /* the last results, small, under the drum; none on a phone held sideways, where there is no room */
 .mxdr .hist { width: var(--W); max-width: 100%; font-size: .8rem; line-height: 1.55; color: #a1a1aa; display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: baseline; }
 .mxdr.ph .hist > div:nth-of-type(n + 2) { display: none; }
 /* on a phone the subject's name stands just above, on the page: not twice */
 @media (max-width: 39.9rem), (max-height: 30rem) { [data-test-frame] .steps-scroll:has(.mxdr) [data-frame-name] { display: none; } }
-@media (prefers-reduced-motion: reduce) { .mxdr .seg .th { transition: none; } .mxdr .qn.roll, .mxdr .lead .says { animation: none; } .mxdr .room, .mxdr .lab > * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .mxdr .seg .th { transition: none; } .mxdr .qn.roll, .mxdr .lead .says { animation: none; } .mxdr .room, .mxdr .lab > *, .mxdr .kn { transition: none !important; } }

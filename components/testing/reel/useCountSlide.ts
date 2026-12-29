@@ -16,7 +16,7 @@ export function useCountSlide(seg: RefObject<HTMLDivElement | null>, on: boolean
     type Hand = { x: number; y: number; id: number; from: number; near: boolean; way: '' | 'x' | 'y'; p: number; t: number; v: number };
     let h = null as Hand | null;
     const to = (k: number) => { const n = Math.max(0, Math.min(last, k)); if (n !== now.current.at) { now.current.at = n; now.current.pick(n); } return n; };
-    const down = (e: PointerEvent) => { if (e.button || !e.isPrimary) return; const k = now.current.at; h = { x: e.clientX, y: e.clientY, id: e.pointerId, from: k, near: near(e), way: '', p: k, t: performance.now(), v: 0 }; };
+    const down = (e: PointerEvent) => { if (e.button || !e.isPrimary || root?.classList.contains('turned') || (e.target as HTMLElement).closest('.sw')) return; const k = now.current.at; h = { x: e.clientX, y: e.clientY, id: e.pointerId, from: k, near: near(e), way: '', p: k, t: performance.now(), v: 0 }; };
     const move = (e: PointerEvent) => {
       if (!h || e.pointerId !== h.id) return;
       const dx = e.clientX - h.x, dy = e.clientY - h.y;
@@ -41,7 +41,7 @@ export function useCountSlide(seg: RefObject<HTMLDivElement | null>, on: boolean
       put(to(e.type === 'pointercancel' ? d.from : Math.round(d.p) !== d.from ? Math.round(d.p) : quick || far ? d.from + Math.sign(off) : d.from));
       noClick();
     };
-    const push = onePush(d => { to(now.current.at + d); }, true), wheel = (e: WheelEvent) => { if (near(e) || Math.abs(e.deltaX) > Math.abs(e.deltaY)) push(e); };
+    const push = onePush(d => { to(now.current.at + d); }, true), wheel = (e: WheelEvent) => { if (!root?.classList.contains('turned') && (near(e) || Math.abs(e.deltaX) > Math.abs(e.deltaY))) push(e); };
     box.addEventListener('pointerdown', down); window.addEventListener('pointermove', move); window.addEventListener('pointerup', lift); window.addEventListener('pointercancel', lift); box.addEventListener('wheel', wheel, { passive: false });
     return () => { box.removeEventListener('pointerdown', down); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', lift); window.removeEventListener('pointercancel', lift); box.removeEventListener('wheel', wheel); };
   }, [last, on]); // eslint-disable-line react-hooks/exhaustive-deps

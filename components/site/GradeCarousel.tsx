@@ -6,6 +6,7 @@
 // too. A tap on the card in front turns it over: what each topic teaches and how many lessons it has.
 // The lesson counts are the app's (components/testing/lessons*.tsx); 0: the topic uses the operations' own lessons
 import { KeyIcon } from '../ui/KeyIcon';
+import { slabsOf } from '../ui/rim';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import { CardScroll } from './CardScroll';
 import { easeCubic as ease } from '../math/num';
@@ -79,30 +80,7 @@ const SCHOOLS: School[] = [
 // rounded rectangle's outline cut into short slabs (each side whole, each corner K pieces), every slab square to the
 // faces and lit by where it faces (top bright, bottom dark) — so the rim follows the corners as a card turns
 const RIM_T = 26, RIM_R = 18, RIM_K = 8;
-type Slab = { x: number; y: number; l: number; th: number; lit: number; xc: number };
-function rimSlabs(W: number, H: number): Slab[] {
-  const R = RIM_R, K = RIM_K, segs: [number, number, number, number][] = [];
-  const arc = (cx: number, cy: number, a0: number) => {
-    for (let k = 0; k < K; k++) {
-      const a = a0 + (k * Math.PI) / 2 / K, b = a + Math.PI / 2 / K;
-      segs.push([cx + R * Math.cos(a), cy + R * Math.sin(a), cx + R * Math.cos(b), cy + R * Math.sin(b)]);
-    }
-  };
-  // (it. 921) the top and bottom in 10 pieces each, so they can bend with the card
-  const side = (x1: number, y1: number, x2: number, y2: number, n = 1) => {
-    for (let k = 0; k < n; k++) segs.push([x1 + ((x2 - x1) * k) / n, y1 + ((y2 - y1) * k) / n, x1 + ((x2 - x1) * (k + 1)) / n, y1 + ((y2 - y1) * (k + 1)) / n]);
-  };
-  side(R, 0, W - R, 0, 10); arc(W - R, R, -Math.PI / 2);
-  side(W, R, W, H - R); arc(W - R, H - R, 0);
-  side(W - R, H, R, H, 10); arc(R, H - R, Math.PI / 2);
-  side(0, H - R, 0, R); arc(R, R, Math.PI);
-  return segs.map(([x1, y1, x2, y2]) => {
-    const l = Math.hypot(x2 - x1, y2 - y1) + 1.2, th = Math.atan2(y2 - y1, x2 - x1);
-    // (it. 921, Julian: the left card's edge was brighter than the right one's) lit from above only: top bright, bottom dark,
-    // both sides alike
-    return { x: (x1 + x2) / 2 - l / 2, y: (y1 + y2) / 2 - RIM_T / 2, l, th, lit: 0.72 + 0.34 * Math.cos(th), xc: (x1 + x2) / 2 };
-  });
-}
+const rimSlabs = (W: number, H: number) => slabsOf(W, H, RIM_T, RIM_R, RIM_K);
 
 // (it. 921, Julian — mock-up f8ed0a5a) the cards ride a drum, like horses on a carousel: card i stands at angle (i − pos)·D
 // round a vertical axis Rr behind the front (a gap between cards: Rr is 14% more than they need to touch). Off the front

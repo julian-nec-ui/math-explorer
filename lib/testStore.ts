@@ -54,8 +54,9 @@ export function discardUnfinished(): void {
 // the other operations' (its questions are pictures: what is kept is the seed they are made from again)
 const PROB_HISTORY_KEY = 'math-explorer-prob-history';
 const PROB_UNFINISHED_KEY = 'math-explorer-prob-unfinished';
-export type ProbResult = { at: number; level: string; score: number; total: number; ms: number };
-export type ProbUnfinished = { v: 1; savedAt: number; level: string; label: string; color: string; seed: number; index: number; marks: boolean[]; givens?: string[]; total: number; elapsedMs: number };
+// (it. 1161) `timed`: the test had a timer, `timeUp`: it ran out; `limitMs`, `late` (the answers told at the end): the test under way goes on as it was
+export type ProbResult = { at: number; level: string; score: number; total: number; ms: number; timed?: boolean; timeUp?: boolean };
+export type ProbUnfinished = { v: 1; savedAt: number; level: string; label: string; color: string; seed: number; index: number; marks: boolean[]; givens?: string[]; total: number; elapsedMs: number; limitMs?: number | null; late?: boolean };
 export function loadProbHistory(): ProbResult[] {
   try {
     const v = JSON.parse(localStorage.getItem(PROB_HISTORY_KEY) ?? '[]');

@@ -19,12 +19,16 @@ import { endingOf } from './testEnding';
 import { discardProbUnfinished, loadProbHistory, loadProbUnfinished, probResume, saveProbProgress, saveProbResult, type ProbResult, type ProbUnfinished } from '../../lib/testStore';
 import type { Rng } from './model/probModel';
 import { GOLD } from './pics/probPics';
-import { onHold } from '../explorer/logoutGuard';
 import { swapToTest, swapWindow } from '../explorer/windowSwap';
 import { fracNodes } from '../math/inlineFrac';
 import { usePicFit, useRoom } from './picFit';
 import { StopTest } from './StopTest';
-import { COUNTS, LevelReel, shieldsOf } from './reel/LevelReel';
+import { TimerBubble } from './TimerBubble';
+import { useProbClock } from './useProbClock';
+import { timerColor } from '../math/SevenSeg';
+import { ReelOption, SIGN } from './reel/ReelOption';
+import { Minutes, TimerSwitch, timeNote, timeWords } from './reel/timeBits';
+import { COUNTS, LevelReel, factsOf, shieldsOf } from './reel/LevelReel';
 import { manyQuestions, useGrade } from '../roadmap/grades';
 import { WorkLine, isWork } from './lessons/work';
 import { type Page } from './lessons/lessonExamples';
@@ -97,7 +101,8 @@ function NumBox({ v, on, mark, onPick, label }: { v: string; on: boolean; mark?:
     </button>
   );
 }
-function Answer({ ans, done, mark, onCheck, next }: { ans: Ans; done: boolean; mark?: 'ok' | 'bad'; onCheck: (ok: boolean, given: string) => void; next?: ReactNode }): ReactElement {
+// `late` (it. 1161): the test tells the answers only at the end — the key's words; what is picked can be changed until it is pressed
+function Answer({ ans, done, mark, onCheck, next, late }: { ans: Ans; done: boolean; mark?: 'ok' | 'bad'; onCheck: (ok: boolean, given: string) => void; next?: ReactNode; late?: string }): ReactElement {
   const [n, setN] = useState('');
   const [d, setD] = useState('');
   const [box, setBox] = useState<'n' | 'd'>('n');
@@ -136,13 +141,13 @@ function Answer({ ans, done, mark, onCheck, next }: { ans: Ans; done: boolean; m
       {ans.opts.map(o => {
         const picked = chosen === o, right = done && o === ans.v;
         return (
-          <button key={o} type="button" disabled={done} onClick={() => { setChosen(o); onCheck(o === ans.v, o); }}
+          <button key={o} type="button" disabled={done} aria-pressed={late ? picked : undefined} onClick={() => { setChosen(o); if (!late) onCheck(o === ans.v, o); }}
             // (it. 1065, Julian: "the keys that answer a question bevelled on their edges, with that shadow") the answers are push keys, as
             // Show me / Yes / No: blue; once checked the right one green, a wrong pick red
-            className={`${right ? START_TEST : picked && done ? CANCEL : SHOW_ME} ${/[≤≥<>∞[\]{∩∪∅ℝ²√/x]|^\(/.test(o) ? 'text-[1.05rem]!' : 'text-[1rem]!'} disabled:pointer-events-none ${right || (picked && done) ? 'disabled:opacity-100!' : ''}`}><span>{drawn(o)}</span></button>
+            className={`${right ? START_TEST : picked && done ? CANCEL : SHOW_ME} ${/[≤≥<>∞[\]{∩∪∅ℝ²√/x]|^\(/.test(o) ? 'text-[1.05rem]!' : 'text-[1rem]!'} disabled:pointer-events-none ${right || (picked && done) ? 'disabled:opacity-100!' : ''} ${late && picked ? 'mxk-picked' : ''}`}><span>{drawn(o)}</span></button>
         );
       })}
-      {next && <div className="basis-full flex justify-center"><div className="grid grid-cols-4 w-[13.5rem] side:w-[11.5rem]">{next}</div></div>}
+      {(next || late) && <div className="basis-full flex justify-center"><div className="grid grid-cols-4 w-[13.5rem] side:w-[11.5rem]">{next ?? <button type="button" disabled={chosen === null} className={`${NEXT} ${WIDE} mt-1`} onClick={() => { if (chosen !== null) onCheck(chosen === ans.v, chosen); }}><KeyWords n="list" t={late ?? ''} /></button>}</div></div>}
     </div>
   );
   return (
@@ -156,7 +161,7 @@ function Answer({ ans, done, mark, onCheck, next }: { ans: Ans; done: boolean; m
       ) : <span className="flex items-center gap-2 text-[1.1rem] font-black text-zinc-300">{ans.t === 'num' && ans.about ? 'about ' : ''}<NumBox v={n} on={!done} mark={mark} label="Your answer" /></span>}
       <div data-try-keypad data-expect={String(ans.t === 'frac' ? ans.n : ans.v)} className="grid grid-cols-4 gap-1.5 side:gap-1 w-[13.5rem] side:w-[10.5rem]">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '⌫'].map(c => <button key={c} type="button" disabled={done} className={`${KEY} ${c === '⌫' ? 'col-span-2' : ''}`} onClick={() => type(c)}>{c}</button>)}
-        <button type="button" disabled={done || !ready} onClick={check} className={`${CHECK} ${WIDE}`}><KeyWords n="check" t="Check" /></button>
+        <button type="button" disabled={done || !ready} onClick={check} className={`${late ? NEXT : CHECK} ${WIDE}`}>{late ? <KeyWords n="list" t={late} /> : <KeyWords n="check" t="Check" />}</button>
         {next}
       </div>
     </div>
@@ -164,7 +169,7 @@ function Answer({ ans, done, mark, onCheck, next }: { ans: Ans; done: boolean; m
 }
 
 // ——— one question: picture, words, answer; then right / not quite, with the reason ———
-export function ProbAsk({ q, k, head, onNext, nextLabel, onAnswer }: { q: ProbQ; k: number; head: ReactNode; onNext: (ok: boolean, given: string) => void; nextLabel: string; onAnswer?: (ok: boolean, given: string) => void }): ReactElement {
+export function ProbAsk({ q, k, head, onNext, nextLabel, onAnswer, late = false }: { late?: boolean; q: ProbQ; k: number; head: ReactNode; onNext: (ok: boolean, given: string) => void; nextLabel: string; onAnswer?: (ok: boolean, given: string) => void }): ReactElement {
   const [res, setRes] = useState<{ ok: boolean; given: string } | null>(null);
   const at = q.answerStep ?? q.steps.length - 1;
   const why = q.steps[at].text;
@@ -194,7 +199,7 @@ export function ProbAsk({ q, k, head, onNext, nextLabel, onAnswer }: { q: ProbQ;
         {work && <div className="flex flex-col items-center gap-2 side:gap-1">{work.map((w, i) => <WorkLine key={i} w={w} />)}</div>}
         <Balloon text={text} k={k + (res ? 1 : 0)} />
         <div ref={ansRef} className="flex flex-col items-center gap-3 side:gap-2 pb-1">
-          <Answer ans={q.ans} done={!!res} mark={res ? (res.ok ? 'ok' : 'bad') : undefined} onCheck={(ok, given) => { setRes({ ok, given }); onAnswer?.(ok, given); }}
+          <Answer ans={q.ans} done={!!res} mark={res ? (res.ok ? 'ok' : 'bad') : undefined} late={late ? nextLabel : undefined} onCheck={(ok, given) => { if (late) { voiceHush(); onNext(ok, given); return; } setRes({ ok, given }); onAnswer?.(ok, given); }}
             next={res ? <button type="button" className={`${NEXT} ${WIDE} mt-1 animate-pop-in`} onClick={() => { voiceHush(); onNext(res.ok, res.given); }}><KeyWords n="list" t={nextLabel} /></button> : undefined} />
         </div>
       </div>
@@ -234,6 +239,8 @@ export const PROB_LEVELS: Level[] = [
   { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['not', 'or', 'and', 'tree'], lv: 2, what: 'or, and, trees' },
   { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['or', 'and', 'tree', 'exp', 'predict', 'not'], lv: 3, what: 'everything, experiments and predictions' },
 ];
+// (it. 1161) the least seconds for a question, by the level (our estimate: a figure to look at, words to read)
+const LEAST = [20, 25, 30, 40];
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 export function ProbTest({ op = '', showMe, onRun, make = makeProb, levels = PROB_LEVELS, store = PROB_STORE, opLabel = 'Probabilities', hint = 'Type each answer as a fraction: the numerator on top, the denominator under it.' }: { op?: string; hint?: string; showMe: (kinds: readonly string[], lv: number, back: () => void) => ReactNode; onRun?: (r: { on: boolean; answered: number; show?: boolean }) => void; make?: Maker; levels?: Level[]; store?: TestStore; opLabel?: string }): ReactElement {
   const [lvl, setLvl] = useState(0);
@@ -254,20 +261,17 @@ export function ProbTest({ op = '', showMe, onRun, make = makeProb, levels = PRO
   const [givens, setGivens] = useState<string[]>([]);
   // (it. 1116) the question on the screen, answered but « Next » not pressed yet: Stop test counts it too
   const pending = useRef<{ ok: boolean; given: string } | null>(null);
-  const [endAt, setEndAt] = useState(0);
-  const [t0, setT0] = useState(0);
-  const [now, setNow] = useState(0);
+  const [end, setEnd] = useState({ at: 0, ms: 0, up: false });
+  // (it. 1161, Julian) from middle school up: a timer (a minute a question to begin with, until the child sets it), and the answers told after each
+  // question or only at the end
+  const [timerOn, setTimerOn] = useState(false), [mins, setMins] = useState<number | null>(null), [late, setLate] = useState(false);
+  const minutes = mins ?? total;
+  const [ran, setRan] = useState({ late: false });
+  const timeUp = useRef<() => void>(() => {});
+  const clock = useProbClock(phase === 'run', () => timeUp.current());
   // (it. 492) the last results, as the other tests show them
   const [hist, setHist] = useState<ProbResult[]>([]);
   useEffect(() => { if (phase !== 'setup') return; const id = window.setTimeout(() => setHist(store.loadHistory()), 0); return () => window.clearTimeout(id); }, [phase]);
-  useEffect(() => {
-    if (phase !== 'run') return;
-    // (it. 593) Log out asking: the clock stands still; the time asked doesn't count
-    let heldAt = 0;
-    const off = onHold(on => { if (on) heldAt = Date.now(); else if (heldAt) { const d = Date.now() - heldAt; heldAt = 0; setT0(t => t + d); } });
-    const id = window.setInterval(() => { if (!heldAt) setNow(Date.now()); }, 500);
-    return () => { window.clearInterval(id); off(); };
-  }, [phase]);
   useEffect(() => () => voiceHush(), []);
   // (it. 493, Julian) the page asks before leaving a test under way (another tab, Learning, Back): it is told here
   const onRunRef = useRef(onRun);
@@ -277,7 +281,7 @@ export function ProbTest({ op = '', showMe, onRun, make = makeProb, levels = PRO
   useEffect(() => () => onRunRef.current?.({ on: false, answered: 0 }), []);
   // (it. 492) the test under way is saved as it goes: each answer, the clock every 3 s, and when the page is left
   const snap = useRef<() => void>(() => {});
-  snap.current = () => store.saveProgress({ level: L.id, label: L.label, color: L.color, seed, index: i, marks, givens, total, elapsedMs: Date.now() - t0 });
+  snap.current = () => store.saveProgress({ level: L.id, label: L.label, color: L.color, seed, index: i, marks, givens, total, elapsedMs: clock.read(), limitMs: clock.limit, late: ran.late });
   useEffect(() => {
     if (phase !== 'run') return;
     snap.current();
@@ -294,26 +298,36 @@ export function ProbTest({ op = '', showMe, onRun, make = makeProb, levels = PRO
     const k = u ? levels.findIndex(x => x.id === u.level) : -1;
     if (!u || k < 0 || u.index >= u.total) { store.resume.want = false; return; }
     // (the flag is taken in the timer: React's strict mode mounts twice in development, the first one is cancelled)
-    const id = window.setTimeout(() => { store.resume.want = false; setLvl(k); setTotal(u.total); setSeed(u.seed); setI(u.index); setMarks(u.marks.slice(0, u.index)); setGivens((u.givens ?? []).slice(0, u.index)); pending.current = null; setT0(Date.now() - u.elapsedMs); setNow(Date.now()); setRun(x => x + 1); setPhase('run'); }, 0);
+    const id = window.setTimeout(() => { store.resume.want = false; setLvl(k); setTotal(u.total); setSeed(u.seed); setI(u.index); setMarks(u.marks.slice(0, u.index)); setGivens((u.givens ?? []).slice(0, u.index)); pending.current = null; clock.begin(u.limitMs ?? null, u.elapsedMs); setRan({ late: !!u.late }); setRun(x => x + 1); setPhase('run'); }, 0);
     return () => window.clearTimeout(id);
   }, []);
   // (it. 1154, Julian) from one window to the other: the old one goes, then the new one comes in (windowSwap.ts)
-  const start = () => { voiceHush(); swapToTest(() => { setFirst(false); setSeed(Math.floor(Math.random() * 2 ** 30) + 1); setRun(x => x + 1); setI(0); setMarks([]); setGivens([]); pending.current = null; setT0(Date.now()); setNow(Date.now()); setPhase('run'); }); };
+  const start = () => { voiceHush(); swapToTest(() => { setFirst(false); setSeed(Math.floor(Math.random() * 2 ** 30) + 1); setRun(x => x + 1); setI(0); setMarks([]); setGivens([]); pending.current = null; clock.begin(more && timerOn ? minutes * 60_000 : null); setRan({ late: more && late }); setPhase('run'); }); };
   const toSetup = () => { voiceHush(); swapWindow(() => { store.discard(); setPhase('setup'); }); };
-  const secs = Math.max(0, Math.round((now - t0) / 1000));
   if (phase === 'show') return <>{showMe(L.kinds, L.lv, () => { voiceHush(); swapWindow(() => setPhase('setup')); })}</>;
-  if (phase === 'setup') return (
-    <LevelReel shields={shields} level={lvl} onLevel={k => { setLvl(k); setTotal(COUNTS[0]); }} count={total} onCount={setTotal} more={more} hint={hint} spin={first} onStart={start} onShow={() => { voiceHush(); swapWindow(() => { setFirst(false); setPhase('show'); }, 0); }}
-      last={hist.map(h => { const lv = levels.find(x => x.id === h.level); return { at: h.at, body: <>{new Date(h.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · <span style={{ color: lv?.color }}>{lv?.label ?? h.level}</span> · <b>{h.score} / {h.total}</b> · {mmss(Math.round(h.ms / 1000))}</> }; })} />
-  );
+  if (phase === 'setup') {
+    // (it. 895's rule: a note when the time is too little — our estimate —, else the child's own pace, from the last tests of the level without a timer)
+    const perQ = LEAST[lvl] ?? 40, short = timerOn && minutes * 60 < total * perQ;
+    const mine = hist.filter(h => h.level === L.id), own = mine.filter(h => !h.timed && h.total > 0).slice(0, 3);
+    const avg = own.length ? own.reduce((n, h) => n + h.ms / h.total, 0) / own.length / 1000 * total : null;
+    return (
+    <LevelReel shields={shields} level={lvl} onLevel={k => { setLvl(k); setTotal(COUNTS[0]); }} count={total} onCount={setTotal} more={more} hint={hint} spin={first}
+      time={timeWords(more && timerOn, minutes)} note={more ? timeNote({ on: timerOn, short, perQ, count: total, grade: null, avg }) : undefined}
+      about={more ? n => factsOf(hint, hist.filter(h => h.level === levels[n].id).map(h => ({ ...h, time: mmss(Math.round(h.ms / 1000)) }))) : undefined}
+      options={more ? <ReelOption name="Answers" value={late} set={setLate} of={[{ v: false, label: 'After each', sign: SIGN.pick, title: 'Right or not, and why, after each question' }, { v: true, label: 'At the end', sign: SIGN.write, title: 'As in an exam: right or not only when the test is over' }]} /> : undefined}
+      timer={more ? { on: timerOn, tray: <TimerSwitch on={timerOn} set={setTimerOn} />, control: <Minutes on={timerOn} n={minutes} set={setMins} short={short} /> } : undefined}
+      onStart={start} onShow={() => { voiceHush(); swapWindow(() => { setFirst(false); setPhase('show'); }, 0); }}
+      last={hist.map(h => { const lv = levels.find(x => x.id === h.level); return { at: h.at, body: <>{new Date(h.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · <span style={{ color: lv?.color }}>{lv?.label ?? h.level}</span> · <b>{h.score} / {h.total}</b> · {mmss(Math.round(h.ms / 1000))}{h.timeUp ? " · time's up" : ''}</> }; })} />
+    );
+  }
   // (it. 948, Julian) Stop test: the test ends here with what was answered (none answered: back to the set-up, nothing kept)
-  const finish = (m: boolean[], g: string[]) => {
-    const at = Date.now();
+  const finish = (m: boolean[], g: string[], up = false) => {
+    const at = Date.now(), ms = clock.read();
     swapWindow(() => {
       pending.current = null;
       store.discard();
-      store.saveResult({ at, level: L.id, score: m.filter(Boolean).length, total, ms: at - t0 });
-      setMarks(m); setGivens(g); setEndAt(at); setNow(at); setPhase('done');
+      store.saveResult({ at, level: L.id, score: m.filter(Boolean).length, total, ms, ...(clock.limit !== null ? { timed: true } : {}), ...(up ? { timeUp: true } : {}) });
+      setMarks(m); setGivens(g); setEnd({ at, ms, up }); setPhase('done');
     });
   };
   const withOne = (p: { ok: boolean; given: string }): [boolean[], string[]] => [[...marks.slice(0, i), p.ok], [...Array.from({ length: i }, (_, k) => givens[k] ?? ''), p.given]];
@@ -323,13 +337,14 @@ export function ProbTest({ op = '', showMe, onRun, make = makeProb, levels = PRO
     if (!marks.length && !p) { toSetup(); return; }
     if (p) finish(...withOne(p)); else finish(marks, givens);
   };
+  // (the time is up: the test ends by itself, with what was answered)
+  timeUp.current = () => { voiceHush(); const p = pending.current; if (p) finish(...withOne(p), true); else finish(marks, givens, true); };
   if (phase === 'done') {
-    // (these tests have no timer: finished, or stopped before the end)
-    const ending = endingOf({ answered: marks.length, total: total });
+    const ending = endingOf({ answered: marks.length, total, timeUp: end.up, limitMs: clock.limit });
     // (it. 948) the results for the PDF: every question, the answered ones with the answer given
-    const results = (): TestRun => ({ op: opLabel, level: { label: L.label, color: L.color, what: L.what }, total, ms: endAt - t0, at: endAt, ending, hist: store.loadHistory().filter(h => h.level === L.id),
+    const results = (): TestRun => ({ op: opLabel, level: { label: L.label, color: L.color, what: L.what }, total, ms: end.ms, at: end.at, ending, hist: store.loadHistory().filter(h => h.level === L.id),
       rows: qs.map((q, k) => { const how = solved(q); return { ask: q.ask, pic: q.pic, given: k < marks.length ? givenText(q, givens[k] ?? '') : null, right: rightText(q), ok: !!marks[k], why: how.text, whyPic: how.pic, work: how.work }; }) });
-    return <ProbDone qs={qs} marks={marks} givens={givens} level={L} ms={endAt - t0} ending={ending} onNew={toSetup} onAgain={start} pdf={<TestPdfButton run={results} opLabel={opLabel} />} />;
+    return <ProbDone qs={qs} marks={marks} givens={givens} level={L} ms={end.ms} ending={ending} onNew={toSetup} onAgain={start} pdf={<TestPdfButton run={results} opLabel={opLabel} />} />;
   }
   return (
     <div className="flex flex-col gap-3 land:gap-2">
@@ -338,10 +353,11 @@ export function ProbTest({ op = '', showMe, onRun, make = makeProb, levels = PRO
       <div className="flex items-center gap-3 land:-mt-[2.5rem] land:ml-[12.75rem] land:h-8">
         <span className="text-[0.95rem] sm:text-[1.05rem] land:text-[0.85rem] font-black uppercase tracking-[0.1em] whitespace-nowrap" style={{ color: L.color }}>{L.label} test</span>
         <div className="hidden land:block flex-1 h-1.5 rounded-full bg-zinc-800 overflow-hidden" aria-hidden="true"><div className="h-full transition-[width] duration-300" style={{ width: `${(i / total) * 100}%`, background: L.color }} /></div>
-        <span className="ml-auto land:ml-0 text-sm font-bold tabular-nums text-zinc-400">{mmss(secs)}</span><span data-stop-here className="contents" />
+        <span className="relative ml-auto land:ml-0"><span role="timer" aria-label={clock.limit === null ? 'Time' : 'Time left'} className={`${clock.limit === null ? 'text-sm font-bold text-zinc-400' : 'text-[1.15rem] land:text-[0.95rem] font-black'} tabular-nums`} style={clock.limit === null ? undefined : { color: timerColor(clock.limit - clock.ms, clock.limit) }}>{mmss(clock.limit === null ? Math.round(clock.ms / 1000) : Math.ceil((clock.limit - clock.ms) / 1000))}</span><TimerBubble sec={clock.bubble} onClose={clock.close} align="end" below /></span><span data-stop-here className="contents" />
       </div>
       <div className="land:hidden h-1.5 rounded-full bg-zinc-800 overflow-hidden" aria-hidden="true"><div className="h-full transition-[width] duration-300" style={{ width: `${(i / total) * 100}%`, background: L.color }} /></div>
-      <ProbAsk key={`${run}-${i}`} q={qs[i]} k={820_000 + (run % 50) * 100 + i * 2} head={<>Question {i + 1} of {total}</>} nextLabel={i + 1 < total ? 'Next »' : 'See results'}
+      {/* (the time ran out: nothing more to press) */}
+      <div inert={clock.bubble === 0} className="contents"><ProbAsk late={ran.late} key={`${run}-${i}`} q={qs[i]} k={820_000 + (run % 50) * 100 + i * 2} head={<>Question {i + 1} of {total}</>} nextLabel={i + 1 < total ? 'Next »' : 'See results'}
         onAnswer={(ok, given) => { pending.current = { ok, given }; }}
         onNext={(ok, given) => {
           const [m, g] = withOne({ ok, given });
@@ -349,7 +365,7 @@ export function ProbTest({ op = '', showMe, onRun, make = makeProb, levels = PRO
           if (i + 1 >= total) { finish(m, g); return; }
           pending.current = null;
           setMarks(m); setGivens(g); setI(x => x + 1);
-        }} />
+        }} /></div>
       {/* (it. 948, Julian) Stop test: ends it here, with the answers so far (their results can be exported) */}
       <StopTest onStop={stopNow} />
     </div>

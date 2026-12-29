@@ -113,3 +113,5 @@
   .mx-seg:not(:disabled) .mx-seg-part:not([data-on]):hover::before { opacity: 1; }
   .mx-seg:not(:disabled) .mx-seg-part:not([data-on]):hover { color: #b4b4bd; } /* (its grey word, still easy to read on that box) */
 }
+/* (it. 1161) an answer picked in a test that tells the answers at the end: it can still be changed */
+.mxk.mxk-picked { outline: 3px solid #fff; outline-offset: 2px; filter: brightness(1.18); }
