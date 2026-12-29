@@ -8,6 +8,7 @@
 import { REEL_ICONS } from './reelIcons';
 import type { ReelThing } from './reelWords';
 import type { Fact } from './aboutTest';
+import { clockOf } from './clockOf';
 import { edgeBar } from './edgeBar';
 import { noClick, onePush } from './onePush';
 import { turnCard } from './turnCard';
@@ -29,8 +30,6 @@ const icon = (n: string, w = 2, cls = '') => `<svg${cls ? ` class="${cls}"` : ''
 const SHIELD = '<svg viewBox="0 0 54 60" aria-hidden="true"><path d="M27 2 50 9v21c0 15-11 24-23 28C15 54 4 45 4 30V9z" fill="color-mix(in srgb,var(--c) 17%,#11151c)" stroke="var(--c)" stroke-width="2.600" stroke-linejoin="round"/><path d="M27 7 45.500 12.600V30" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.400" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // (Explore's sign: a card's one face, the other, an arrow going round)
 const flipKey = (word: string) => `<button type="button" class="mxf" aria-label="${word === 'More' ? 'More about this test: turn the card over' : 'Turn the card back'}"><svg viewBox="0 0 20 16" aria-hidden="true"><rect x="1.500" y="3" width="7" height="10" rx="1.500" fill="none" stroke="currentColor" stroke-width="1.600"/><rect x="11.500" y="3" width="7" height="10" rx="1.500" fill="currentColor" opacity=".55"/><path d="M5 1.600C8 0 12 0 15 1.600M13.400.400 15.300 1.700 13.600 3.200" fill="none" stroke="currentColor" stroke-width="1.400" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${word}</span></button>`;
-// (it. 1166, Julian) the timer's digits: the level's colour; Advanced's and Pro's a little stronger, on thin bars they looked washed out
-const clockOf = (c: string) => ({ '#a78bfa': '#a274ff', '#fbbf24': '#ffc21a' })[c] ?? c;
 const div = (cls: string, html = '') => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; return e; };
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const soft = (x: number) => x * x * (3 - 2 * x);

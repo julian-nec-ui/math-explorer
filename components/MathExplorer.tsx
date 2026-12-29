@@ -124,7 +124,7 @@ export default function MathExplorer(): ReactElement {
   // Learning (the test itself: in useAdditionTest). Its words are the browser's; Chrome shows it only after a real
   // click or key in the page
   // (it. 493, Julian) Probabilities' own test under way: asked before leaving it too (ProbTest tells it)
-  const [probRun, setProbRun] = useState<{ on: boolean; answered: number; total?: number; show?: boolean }>({ on: false, answered: 0 });
+  const [probRun, setProbRun] = useState<{ on: boolean; answered: number; total?: number; show?: boolean; done?: boolean; setup?: () => void }>({ on: false, answered: 0 });
   const probLive = testing && !testOp && probRun.on;
   // (it. 706) Probability's / Slope & Lines' Show me how playing: asked first, like the other tests' Show me how
   const probShow = testing && !testOp && !!probRun.show;
@@ -179,14 +179,15 @@ export default function MathExplorer(): ReactElement {
   // (Julian, it. 314) in a test, its result or Show me how the frame's way back is ← Back to Testing: to the set-up
   // (asked first while a test or Show me how is under way); from the set-up it is ← Back to Learning, as before
   const [leaveToTesting, setLeaveToTesting] = useState(false);
-  const inTest = testOp && (test.phase !== 'setup' || !!test.demo);
+  // (it. 1168, Julian) on every subject, not only the five operations
+  const inTest = testOp ? test.phase !== 'setup' || !!test.demo : probRun.on || !!probRun.show || !!probRun.done;
   const backFromFrame = () => {
     // (Lessons: from a lesson back to the list — asked first while its examples play; from the list back to Learning)
     if (lessonsOn) { if (ls.open === null) changeMode('learning'); else if (ls.part !== 'learn') setLessonAsk(true); else ls.close(); return; }
-    if (probLive || probShow) { setLeaveAsk(true); return; }
+    if (probLive || probShow) { setLeaveToTesting(true); setLeaveAsk(true); return; }
     if (!inTest) { changeMode('learning'); return; }
     if (test.phase === 'running' || test.demo) { setLeaveToTesting(true); setLeaveAsk(true); return; }
-    swapWindow(test.newTest);
+    swapWindow(testOp ? test.newTest : () => probRun.setup?.());
   };
   const { tour, tourPlayer, general, setTour, takeTour, problemRef, endTour } = usePageTour({ ls, activeOp, problem });
   const { changeMode, setLessonAsk, goMode, shown, way, learnLeaveTo, setLearnLeaveTo, setGoAfterStop, setLeaveMode, leaveMode, lessonAsk, fromLessons, fromTest, fromLearning, frameEnter } = useModeChange({ mode, testOp, test, probLive, probShow, setLeaveAsk, activeOp, isAnimating, problem, tour, lessonsOn, framed, setLeaveTo, guardLeave, x, ls, setEntering, setMode });
@@ -268,7 +269,7 @@ export default function MathExplorer(): ReactElement {
               onLeave={() => {
                 const to = leaveTo, back = leaveToTesting, where = leaveMode;
                 setLeaveAsk(false); setLeaveTo(null); setLeaveToTesting(false); setLeaveMode('learning');
-                const stop = () => { if (probLive) STORES[activeOp]?.discard(); else if (probShow) { /* Show me how goes with the frame */ } else if (test.demo) test.endDemo(); else test.cancel(); };
+                const stop = () => { if (back && (probLive || probShow)) probRun.setup?.(); else if (probLive) STORES[activeOp]?.discard(); else if (probShow) { /* Show me how goes with the frame */ } else if (test.demo) test.endDemo(); else test.cancel(); };
                 if (!back && !to) { goMode(where, stop); return; }
                 if (back) { swapWindow(stop); return; }
                 stop();

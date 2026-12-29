@@ -52,7 +52,8 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
   // Show me how (Julian): the demo's two additions while it plays (from the setup, for the level picked)
   const [demo, setDemo] = useState<Question[] | null>(null);
   const showMe = () => setDemo(makeDemo(level, op, op === 'div' && divResult === 'decimals', op === 'frac' && fracSigns));
-  const endDemo = () => setDemo(null);
+  // (it. 1168, Julian) back in the set-up, from Show me how, a test or its results: the same level, every choice as at first
+  const endDemo = () => { setDemo(null); freshPicks(); };
   const [minutes, setMinutesRaw] = useState(FIRST_MINUTES);
   const setMinutes = (m: number) => setMinutesRaw(Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, Math.round(m))));
   const freshPicks = () => { const p = FIRST_PICKS; setCount(10); setMode(p.mode); setDivResult(p.divResult); setFracSigns(p.fracSigns); setTimerOn(p.timerOn); setMinutesRaw(p.minutes); if (float !== p.float) setFloat?.(p.float); };
@@ -185,11 +186,12 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
   // Retake (Julian): the same test again at once — the same additions, answers (written / multiple choice, the same
   // four to pick from) and timer; no setup in between
   const retake = () => { setRetakeOf(null); begin(questions); };
-  // New test (Julian): the setup again, everything free to change; new numbers at Start
-  const newTest = () => { setRetakeOf(null); toSetup(); };
+  // New test (Julian): the setup again, on the same level; new numbers at Start
+  const newTest = () => { setRetakeOf(null); freshPicks(); toSetup(); };
   // Stop test with nothing answered: stops the test under way, back to the setup; nothing is scored or kept
-  const cancel = () => { discardUnfinished(); setRetakeOf(null); setPhase('setup'); setElapsed(0); setLog(['Test cancelled.']); };
-  const reset = useCallback(() => { setDemo(null); setPhase('setup'); setElapsed(0); setLog([]); setQuestions([]); setAnswers([]); setCarries([]); }, []);
+  const cancel = () => { discardUnfinished(); freshPicks(); setRetakeOf(null); setPhase('setup'); setElapsed(0); setLog(['Test cancelled.']); };
+  // (coming into Testing; Whole / Decimal stays as Learning has it)
+  const reset = useCallback(() => { const p = FIRST_PICKS; setCount(10); setMode(p.mode); setDivResult(p.divResult); setFracSigns(p.fracSigns); setTimerOn(p.timerOn); setMinutesRaw(p.minutes); setDemo(null); setPhase('setup'); setElapsed(0); setLog([]); setQuestions([]); setAnswers([]); setCarries([]); }, []);
 
   // The answer to the current question (Julian: a history to go back to — any question can be opened again and its
   // answer changed until Finish). It is kept, then the next question without an answer comes (after this one, else from

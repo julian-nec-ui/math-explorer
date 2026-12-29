@@ -23,7 +23,8 @@ const WIDE = 12; // its width once it is used ((it. 1018, Julian) 15 before)
 const INSET = 6; // the bar's distance from the screen's edge
 // (it. 1019, Julian) one height on every page, however long the page is: what it was on the roadmap's 8th Grade on a phone
 // (231 px), 10% shorter; on a low screen (a phone held sideways) the same share of it
-const TALL = 208, TALL_SHARE = 0.256;
+// (it. 1168, Julian: "too big; 40% shorter, everything else as it is") 208 and 0.256 before
+const TALL = 125, TALL_SHARE = 0.154;
 
 // what scrolls: the board's window if it has something to scroll, else the page
 function scroller(): { el: Element; own: boolean; top: number; right: number; H: number } {
@@ -58,7 +59,7 @@ export function PageScrollHint(): ReactElement | null {
     const measure = () => {
       const { el, own, top, right, H } = scroller(), S = el.scrollHeight;
       // (a page held still — the How it works window over it — has no bar)
-      const can = S > H + 4 && (own || getComputedStyle(document.documentElement).overflowY !== 'hidden'), track = H - 16, h = Math.round(Math.min(TALL, TALL_SHARE * window.innerHeight, track * 0.6));
+      const can = S > H + 4 && (own || getComputedStyle(document.documentElement).overflowY !== 'hidden'), track = H - 16, h = Math.round(Math.min(TALL, TALL_SHARE * window.innerHeight, track * 0.36));
       setGeo({ can, h, right, top: top + 8 + ((track - h) * el.scrollTop) / Math.max(1, S - H) });
     };
     const show = () => { measure(); setLand(false); setWide(true); setOn(true); window.clearTimeout(hide.current); hide.current = window.setTimeout(() => { if (!drag.current) setOn(false); }, 1300); };

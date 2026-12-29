@@ -1,5 +1,11 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1153 — Testing: the questions, Start test and Show me how on the level's own card; Stop test balanced in its corner (28 Dec)
+Julian: put "Find your way, 10 questions", the numbers and the two keys on the carousel's card, the cards 20% bigger on a desktop, a laptop and a tablet held sideways, the four levels still at the right; the finger over the cards, the closed hand only while pressed; the card that leaves doesn't run back to 10; Stop test was too low.
+- `LevelReel.tsx`, `drum.ts`, `reel.css` (R30): one real set of keys over the card in front, a picture of it on the ones that turn. The test's own choices went on the card too. `useCountSlide.ts`: only the numbers follow the finger now (the level's name beside them is gone); `noClick` in `onePush.ts`.
+- `picFit.ts`: the room kept under a test's picture was 58 px, whatever the size of the letters: on his screen (22 px) Stop test stood 4 px from the bottom and 29 from the right. Now 3.75 rem: 29 and 29; 21 and 21 at 16 px. Lesson: **a room kept for keys is in rem, never in px.**
+- Looked at: 17 sizes, with and without the timer; swipes, the ladder, up and down on 5 sizes; whole tests on Division and Fractions, the last results under the drum; Stop test on 7 sizes. On the smallest phone held sideways the page still moves a few pixels. To try by Julian: a real phone.
+
 ### 1152 — Testing: 10, 15 or 20 by a swipe anywhere in the window; the drum comes in and stops together with the window (28 Dec)
 Julian: from middle school up the number of questions goes by a swipe left and right, one finger on a phone or a tablet, two on a trackpad, without having to take the numbers; to the right goes right. And the shields came in like a slot machine, too fast to read; then: the turning ends when the window's animation ends.
 - `reel/useCountSlide.ts`, `reel/onePush.ts` (moved out of drum.ts); the numbers stand twice, grey and dark, the dark ones seen only through the light, so they are clear while it slides. The drum leaves a sideways hand alone.

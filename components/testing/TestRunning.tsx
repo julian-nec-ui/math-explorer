@@ -2,9 +2,9 @@
 
 import { KeyWords } from '../ui/KeyIcon';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
-import SevenSeg, { formatElapsed, timerColor } from '../math/SevenSeg';
+import { RunClock } from './reel/timeBits';
 import { TimerBubble } from './TimerBubble';
-import { carryBoxes, carryText, decOf, dropsCarry, answerText, exprText, fracOf, groupLabel, isMul2, markBoxes, mul2Widths, showOperand, type Question } from './model/additionModel';
+import { carryBoxes, carryText, decOf, dropsCarry, answerText, exprText, fracOf, groupLabel, isMul2, LEVELS, markBoxes, mul2Widths, showOperand, type Question } from './model/additionModel';
 import { type AdditionTest } from './useAdditionTest';
 import { AnswerRow, CHECK, CarryRow, ChoicePill, Column, DivLine, Fit, Frac, FracLine, LABEL, Mul2Column, NEXT, NavButton, Num, SFrac, Steady, colsFor, gapsOf, numFont, opWord, signOf, widestOperand, zeroShown } from './testUi';
 // (it. 494, refactor) UnansweredDialog: ./ui/dialogs.tsx
@@ -16,7 +16,6 @@ export { UnansweredDialog };
 export function Running({ t }: { t: AdditionTest }): ReactElement {
   const q = t.questions[t.index];
   // (it. 895) the time shown: the time left counted in whole seconds up, or the time since the start
-  const shownMs = t.remaining !== null ? Math.ceil(t.remaining / 1000) * 1000 : t.elapsed;
   const dense = widestOperand(t.questions) >= 4;
   const [value, setValue] = useState('');
   const [last, setLast] = useState<{ n: number; q: Question; value: number; carry: string[] } | null>(null);
@@ -259,7 +258,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
       <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between md:justify-start gap-(--k-label)">
           <span className={`${LABEL} whitespace-nowrap`}>{t.remaining !== null ? 'Time left' : 'Time elapsed'}</span>
-          <div className="relative"><div className="[zoom:0.7] desk:[zoom:0.9]"><SevenSeg text={formatElapsed(shownMs)} label={`${t.remaining !== null ? 'Time left' : 'Elapsed time'} ${formatElapsed(shownMs)}`} color={t.remaining !== null && t.limit ? timerColor(t.remaining, t.limit) : undefined} /></div><TimerBubble sec={t.bubble} onClose={t.closeBubble} small align="end" /></div>
+          <div className="relative"><RunClock ms={t.remaining ?? t.elapsed} limit={t.remaining !== null ? t.limit : null} color={LEVELS.find(l => l.id === t.level)?.color ?? '#4ade80'} /><TimerBubble sec={t.bubble} onClose={t.closeBubble} small align="end" /></div>
         </div>
       </div>
       <div className="h-1.5 rounded-full bg-zinc-800 overflow-hidden" aria-hidden="true">

@@ -91,12 +91,12 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
   );
 }
 
-// the button on a test's results: only with at least one answer (an empty stopped test has nothing to export)
-export function TestPdfButton({ run, opLabel }: { run: () => TestRun; opLabel: string }): ReactElement | null {
+// the button on a test's results. (it. 1168, Julian) `empty`: not one question answered, there is nothing to export: it is off
+export function TestPdfButton({ run, opLabel, empty }: { run: () => TestRun; opLabel: string; empty: boolean }): ReactElement | null {
   const [open, setOpen] = useState<TestRun | null>(null);
   return (
     <>
-      <button type="button" data-test-pdf-button onClick={() => setOpen(run())} title="Export PDF · Results" aria-label="Export PDF: the results"
+      <button type="button" data-test-pdf-button disabled={empty} onClick={() => setOpen(run())} title={empty ? 'Nothing to export: no question was answered' : 'Export PDF · Results'} aria-label="Export PDF: the results"
         className="mxk mxk-push mxk-lp shrink-0">
         <PdfIcon /><span><span className="max-sm:hidden">Export </span>PDF<span className="max-sm:hidden"> · Results</span></span>
       </button>

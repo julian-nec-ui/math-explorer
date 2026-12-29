@@ -25,10 +25,9 @@ import { usePicFit, useRoom } from './picFit';
 import { StopTest } from './StopTest';
 import { TimerBubble } from './TimerBubble';
 import { useProbClock } from './useProbClock';
-import { timerColor } from '../math/SevenSeg';
 import { ReelOption, SIGN } from './reel/ReelOption';
 import { aboutTest, answerBy } from './reel/aboutTest';
-import { Minutes, TimerSwitch, timeNote, timeWords } from './reel/timeBits';
+import { RunClock, Minutes, TimerSwitch, timeNote, timeWords } from './reel/timeBits';
 import { COUNTS, LevelReel, shieldsOf } from './reel/LevelReel';
 import { manyQuestions, useGrade } from '../roadmap/grades';
 import { WorkLine, isWork } from './lessons/work';
@@ -242,7 +241,7 @@ export const PROB_LEVELS: Level[] = [
 // (it. 1161) the least seconds for a question, by the level (our estimate: a figure to look at, words to read)
 const LEAST = [20, 25, 30, 40];
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-export function ProbTest({ op = '', showMe, onRun, make = makeProb, levels = PROB_LEVELS, store = PROB_STORE, opLabel = 'Probabilities', hint = 'Type each answer as a fraction: the numerator on top, the denominator under it.' }: { op?: string; hint?: string; showMe: (kinds: readonly string[], lv: number, back: () => void) => ReactNode; onRun?: (r: { on: boolean; answered: number; total?: number; show?: boolean }) => void; make?: Maker; levels?: Level[]; store?: TestStore; opLabel?: string }): ReactElement {
+export function ProbTest({ op = '', showMe, onRun, make = makeProb, levels = PROB_LEVELS, store = PROB_STORE, opLabel = 'Probabilities', hint = 'Type each answer as a fraction: the numerator on top, the denominator under it.' }: { op?: string; hint?: string; showMe: (kinds: readonly string[], lv: number, back: () => void) => ReactNode; onRun?: (r: { on: boolean; answered: number; total?: number; show?: boolean; done?: boolean; setup?: () => void }) => void; make?: Maker; levels?: Level[]; store?: TestStore; opLabel?: string }): ReactElement {
   const [lvl, setLvl] = useState(0);
   const [phase, setPhase] = useState<'setup' | 'run' | 'done' | 'show'>('setup');
   // (it. 1151, Julian) 10 questions; from middle school up 15 or 20 too — another level: 10 again. `first`: the drum turns only on coming in
@@ -267,7 +266,7 @@ export function ProbTest({ op = '', showMe, onRun, make = makeProb, levels = PRO
   const [timerOn, setTimerOn] = useState(false), [mins, setMins] = useState<number | null>(null), [late, setLate] = useState(false);
   const minutes = mins ?? total;
   const [ran, setRan] = useState({ late: false });
-  const timeUp = useRef<() => void>(() => {});
+  const timeUp = useRef<() => void>(() => {}), home = useRef<() => void>(() => {});
   const clock = useProbClock(phase === 'run', () => timeUp.current());
   // (it. 492) the last results, as the other tests show them
   const [hist, setHist] = useState<ProbResult[]>([]);
@@ -277,7 +276,7 @@ export function ProbTest({ op = '', showMe, onRun, make = makeProb, levels = PRO
   const onRunRef = useRef(onRun);
   onRunRef.current = onRun;
   // (it. 706) Show me how too: Log out, another mode or operation ask first while it plays
-  useEffect(() => { onRunRef.current?.({ on: phase === 'run', answered: i, total, show: phase === 'show' }); }, [phase, i, total]);
+  useEffect(() => { onRunRef.current?.({ on: phase === 'run', answered: i, total, show: phase === 'show', done: phase === 'done', setup: () => home.current() }); }, [phase, i, total]);
   useEffect(() => () => onRunRef.current?.({ on: false, answered: 0 }), []);
   // (it. 492) the test under way is saved as it goes: each answer, the clock every 3 s, and when the page is left
   const snap = useRef<() => void>(() => {});
@@ -303,8 +302,11 @@ export function ProbTest({ op = '', showMe, onRun, make = makeProb, levels = PRO
   }, []);
   // (it. 1154, Julian) from one window to the other: the old one goes, then the new one comes in (windowSwap.ts)
   const start = () => { voiceHush(); swapToTest(() => { setFirst(false); setSeed(Math.floor(Math.random() * 2 ** 30) + 1); setRun(x => x + 1); setI(0); setMarks([]); setGivens([]); pending.current = null; clock.begin(more && timerOn ? minutes * 60_000 : null); setRan({ late: more && late }); setPhase('run'); }); };
-  const toSetup = () => { voiceHush(); swapWindow(() => { store.discard(); setPhase('setup'); }); };
-  if (phase === 'show') return <>{showMe(L.kinds, L.lv, () => { voiceHush(); swapWindow(() => setPhase('setup')); })}</>;
+  // (it. 1168, Julian: "Back to Testing: on the level there was before, with every value as at first") `home`: the page's « Back to Testing » comes here too
+  const fresh = () => { setTotal(COUNTS[0]); setLate(false); setTimerOn(false); setMins(null); };
+  home.current = () => { voiceHush(); store.discard(); fresh(); setPhase('setup'); };
+  const toSetup = () => { voiceHush(); swapWindow(() => home.current()); };
+  if (phase === 'show') return <>{showMe(L.kinds, L.lv, toSetup)}</>;
   if (phase === 'setup') {
     // (it. 895's rule: a note when the time is too little — our estimate —, else the child's own pace, from the last tests of the level without a timer)
     const perQ = LEAST[lvl] ?? 40, short = timerOn && minutes * 60 < total * perQ;
@@ -314,7 +316,7 @@ export function ProbTest({ op = '', showMe, onRun, make = makeProb, levels = PRO
     const picks = (v: boolean) => (more ? <ReelOption name="Answers" value={v} set={setLate} of={[{ v: false, label: 'After each', sign: SIGN.pick, title: 'Right or not, and why, after each question' }, { v: true, label: 'At the end', sign: SIGN.write, title: 'As in an exam: right or not only when the test is over' }]} /> : undefined);
     const timer = (on: boolean, n: number) => (more ? { on, tray: <TimerSwitch on={on} set={x => { setTimerOn(x); if (!x) setMins(null); }} />, control: <Minutes on={on} n={n} set={setMins} /> } : undefined);
     return (
-    <LevelReel shields={shields} level={lvl} onLevel={k => { setLvl(k); setTotal(COUNTS[0]); setLate(false); setTimerOn(false); setMins(null); }} count={total} onCount={setTotal} more={more} hint={hint} spin={first}
+    <LevelReel shields={shields} level={lvl} onLevel={k => { setLvl(k); fresh(); }} count={total} onCount={setTotal} more={more} hint={hint} spin={first}
       time={timeWords(more && timerOn, minutes)} note={more ? timeNote({ on: timerOn, short, perQ, count: total, grade: null, avg }) : undefined}
       about={n => aboutTest({ shields, level: n, answer: answerBy(hint, more), timer: more ? 'one minute for each question' : undefined, same: false, past: hist.filter(h => h.level === levels[n].id).map(h => ({ ...h, time: mmss(Math.round(h.ms / 1000)) })) })}
       options={picks(late)} timer={timer(timerOn, minutes)} plain={{ options: picks(false), timer: timer(false, COUNTS[0]) }}
@@ -346,7 +348,7 @@ export function ProbTest({ op = '', showMe, onRun, make = makeProb, levels = PRO
     // (it. 948) the results for the PDF: every question, the answered ones with the answer given
     const results = (): TestRun => ({ op: opLabel, level: { label: L.label, color: L.color, what: L.what }, total, ms: end.ms, at: end.at, ending, hist: store.loadHistory().filter(h => h.level === L.id),
       rows: qs.map((q, k) => { const how = solved(q); return { ask: q.ask, pic: q.pic, given: k < marks.length ? givenText(q, givens[k] ?? '') : null, right: rightText(q), ok: !!marks[k], why: how.text, whyPic: how.pic, work: how.work }; }) });
-    return <ProbDone qs={qs} marks={marks} givens={givens} level={L} ms={end.ms} ending={ending} onNew={toSetup} onAgain={start} pdf={<TestPdfButton run={results} opLabel={opLabel} />} />;
+    return <ProbDone qs={qs} marks={marks} givens={givens} level={L} ms={end.ms} ending={ending} onNew={toSetup} onAgain={start} pdf={<TestPdfButton run={results} opLabel={opLabel} empty={marks.length === 0} />} />;
   }
   return (
     <div className="flex flex-col gap-3 land:gap-2">
@@ -355,7 +357,7 @@ export function ProbTest({ op = '', showMe, onRun, make = makeProb, levels = PRO
       <div className="flex items-center gap-3 land:-mt-[2.5rem] land:ml-[12.75rem] land:h-8">
         <span className="text-[0.95rem] sm:text-[1.05rem] land:text-[0.85rem] font-black uppercase tracking-[0.1em] whitespace-nowrap" style={{ color: L.color }}>{L.label} test</span>
         <div className="hidden land:block flex-1 h-1.5 rounded-full bg-zinc-800 overflow-hidden" aria-hidden="true"><div className="h-full transition-[width] duration-300" style={{ width: `${(i / total) * 100}%`, background: L.color }} /></div>
-        <span className="relative ml-auto land:ml-0"><span role="timer" aria-label={clock.limit === null ? 'Time' : 'Time left'} className={`${clock.limit === null ? 'text-sm font-bold text-zinc-400' : 'text-[1.15rem] land:text-[0.95rem] font-black'} tabular-nums`} style={clock.limit === null ? undefined : { color: timerColor(clock.limit - clock.ms, clock.limit) }}>{mmss(clock.limit === null ? Math.round(clock.ms / 1000) : Math.ceil((clock.limit - clock.ms) / 1000))}</span><TimerBubble sec={clock.bubble} onClose={clock.close} align="end" below /></span><span data-stop-here className="contents" />
+        <span className="relative ml-auto land:ml-0"><RunClock ms={clock.limit === null ? clock.ms : clock.limit - clock.ms} limit={clock.limit} color={L.color} /><TimerBubble sec={clock.bubble} onClose={clock.close} align="end" below /></span><span data-stop-here className="contents" />
       </div>
       <div className="land:hidden h-1.5 rounded-full bg-zinc-800 overflow-hidden" aria-hidden="true"><div className="h-full transition-[width] duration-300" style={{ width: `${(i / total) * 100}%`, background: L.color }} /></div>
       {/* (the time ran out: nothing more to press) */}

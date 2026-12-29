@@ -5,10 +5,14 @@
 //   room kept for them when Explain to Me's band shares the row; their words fold away (Log out's, the name, Take a
 //   Tour's) rather than run into a long title; even spacing between them (evenSpacing)
 // - the tabs on a row of their own (phone, tablet, held sideways): the same at the top right (the "key"), its middle
-//   level with the title's letters; Take a Tour's compass ending where How to use ends
+//   level with the title's letters; (it. 1168) all of it, and How to use on a phone held upright, ending on one line: the edge of the
+//   Explain to Me box and of Back under it
 // - on a desktop, Explain to Me / New Numbers / Stop level with the Learning · Lessons · Testing row
 import { useLayoutEffect, type RefObject } from 'react';
 import { evenSpacing } from './evenSpacing';
+
+// (the phone's sizes, held either way: `phone` in globals.css)
+const LOW = 'not ((min-width: 48rem) and (min-height: 37.5rem))';
 
 export type HeaderRefs = {
   tourKey: RefObject<HTMLElement | null>;
@@ -18,6 +22,9 @@ export type HeaderRefs = {
   tabs: RefObject<HTMLElement | null>;
   panel: RefObject<HTMLElement | null>;
 };
+
+// (a place in the header's layout, whatever slides in meanwhile)
+const endOf = (el: HTMLElement, hd: HTMLElement): number => { let x = el.offsetWidth; for (let e: HTMLElement | null = el; e && e !== hd; e = e.offsetParent as HTMLElement | null) x += e.offsetLeft; const now = el.getBoundingClientRect().right - hd.getBoundingClientRect().left; return Math.abs(now - x) < 2.5 ? now : x; };
 
 export function useHeaderLayout(r: HeaderRefs, bandInline: boolean): void {
   // (it. 413, Julian: "la același nivel ca scrisul") Take a Tour at the top right (phone, tablet, held sideways): level
@@ -43,6 +50,9 @@ export function useHeaderLayout(r: HeaderRefs, bandInline: boolean): void {
         if (lead && lead.offsetWidth) lead.dataset.w = String(Math.max(Number(lead.dataset.w ?? 0), lead.offsetWidth));
         nv.style.marginLeft = bandInline && lead?.dataset.w ? `${Number(lead.dataset.w) + 12}px` : '';
         k.style.display = same ? 'none' : 'flex';
+        // (it. 1168, Julian: "check the tablets too") with no tabs after them, they end at the header's own edge, where Back does under them: the empty row of
+        // tabs and its gap kept them 16px from it
+        if (lead) lead.style.marginRight = same && !nv.querySelector('button[data-op]') && window.matchMedia('(pointer: coarse)').matches ? `${Math.round((nr.left - dr.right) * 10) / 10}px` : '';
         // (it. 536) a long title (MULTIPLICATION, PROBABILITIES) and Log out + Take a Tour before the tabs: Log out's word
         // goes first, then Take a Tour's, so they never run into the title
         if (lead && same) {
@@ -68,18 +78,25 @@ export function useHeaderLayout(r: HeaderRefs, bandInline: boolean): void {
         const more = below ? 0 : beside, end = () => hr.right + more + 18;
         delete k.dataset.tight;
         k.querySelectorAll<HTMLElement>('[data-roadmap-label], [data-logout-label], [data-user-name], [data-user]').forEach(el => { el.style.display = ''; });
-        evenSpacing(k);
+        // (it. 1168, Julian: "the four at the top and How to use, in line at the right with the box of the three keys and with Back") the box is 0.125rem
+        // wider than the header on a phone held upright (ControlsRows), as wide as it elsewhere. The compass's ring is drawn 1px outside it
+        const upright = window.matchMedia('(max-width: 47.99rem) and (orientation: portrait)').matches, rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+        const edge = hd.getBoundingClientRect().width + (upright ? 0.125 * rem : 0), disc = k.querySelector<HTMLElement>('[data-take-tour] span[aria-hidden="true"]'), compact = window.matchMedia(LOW).matches;
+        const align = () => { k.style.right = ''; const e = compact && disc?.offsetParent ? endOf(disc, hd) + 1 : endOf(k, hd), d = edge - e; if (Math.abs(d) >= 0.5) k.style.right = `${-d}px`; };
+        const how = hd.querySelector<HTMLElement>('[data-howto]')?.parentElement;
+        if (how) { how.style.left = ''; how.style.position = 'relative'; for (let i = 0; upright && i < 2; i++) how.style.left = `${Math.max(0, (parseFloat(how.style.left) || 0) + edge - endOf(how, hd))}px`; }
+        evenSpacing(k); align();
         // (it. 663) the Roadmap button's word first, before Take a Tour's
         const rl = k.querySelector<HTMLElement>('[data-roadmap-label]');
-        if (rl && k.getBoundingClientRect().left < end()) { rl.style.display = 'none'; evenSpacing(k); }
-        if (lb && k.getBoundingClientRect().left < end()) { lb.style.display = 'none'; evenSpacing(k); }
+        if (rl && k.getBoundingClientRect().left < end()) { rl.style.display = 'none'; evenSpacing(k); align(); }
+        if (lb && k.getBoundingClientRect().left < end()) { lb.style.display = 'none'; evenSpacing(k); align(); }
         // (it. 536) then Log out's word too, if still short of room
         // (it. 663) and, a long title on a phone (MULTIPLICATION), the avatar's disc last of all — Roadmap and Log out stay
         // (sideways: first the road and its arrow — only the grade stays —, then the title a little smaller, below)
-        if (under && k.getBoundingClientRect().left < end()) { k.dataset.tight = ''; evenSpacing(k); }
+        if (under && k.getBoundingClientRect().left < end()) { k.dataset.tight = ''; evenSpacing(k); align(); }
         if (!under || k.getBoundingClientRect().left < end() - hr.width * 0.25) for (const sel of ['[data-logout-label]', '[data-user-name]', '[data-user]']) {
           const ll = k.querySelector<HTMLElement>(sel);
-          if (ll && k.getBoundingClientRect().left < end()) { ll.style.display = 'none'; evenSpacing(k); }
+          if (ll && k.getBoundingClientRect().left < end()) { ll.style.display = 'none'; evenSpacing(k); align(); }
         }
         // (it. 721, Julian) still into the title (SLOPE & LINES on a phone, under ‹ 7th): the title just small enough to
         // end 10px before the buttons
@@ -93,18 +110,7 @@ export function useHeaderLayout(r: HeaderRefs, bandInline: boolean): void {
         // (it. 1077) the row's place read again with it: a smaller name moves a page scrolled down, and the icons came 4px too high
         const hr2 = h.getBoundingClientRect(), top2 = hd.getBoundingClientRect().top; // (its size may have just changed)
         k.style.top = `${Math.round(hr2.top + hr2.height / 2 - top2 - k.offsetHeight / 2)}px`;
-        // (it. 553, Julian) Take a Tour's compass ends where How to use ends, on the right: one edge for both
-        k.style.right = '';
-        const how = [...document.querySelectorAll<HTMLElement>('[data-howto]')].find(e => e.offsetParent && e.getBoundingClientRect().width > 0);
-        const disc = k.querySelector<HTMLElement>('[data-take-tour] span[aria-hidden="true"]');
-        if (how && disc && disc.offsetParent) {
-          // (only when How to use sits under it, near the right — held sideways it is on the left; and never closer than
-          // 4px to the panel's edge). (it. 554) a very narrow phone (320px): How to use goes to the next line (flex-wrap)
-          const dr2 = disc.getBoundingClientRect();
-          const pr = r.panel.current?.getBoundingClientRect();
-          const d = Math.min(how.getBoundingClientRect().right, pr ? pr.right - 4 : dr.right) - dr2.right;
-          if (Math.abs(d) > 0.5 && Math.abs(d) <= 32) k.style.right = `${-d}px`;
-        }
+        align();
       }
       // (it. 415, Julian: "parte din operațiunea în sine") on a desktop, Explain to Me / New Numbers / Stop go down to the
       // row of Learning · Lessons · Testing and How to use, their middle on its middle; the top row keeps the app's own

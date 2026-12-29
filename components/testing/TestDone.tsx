@@ -162,8 +162,8 @@ export function Done({ t }: { t: AdditionTest }): ReactElement {
       )}
       {/* (Julian) New test: everything free (the level too); Again: the same additions at once (it. 1116: the same keys at every test) */}
       <DoneKeys onNew={t.newTest} onAgain={t.retake}>
-        {/* (it. 948, Julian) the results as a PDF — a finished test, or one ended early with Finish test; not an empty one */}
-        {t.answered > 0 && <TestPdfButton run={() => columnRun(t)} opLabel={OP_LABEL[t.op] ?? 'Test'} />}
+        {/* (it. 948, Julian) the results as a PDF — a finished test, or one ended early with Finish test; off for an empty one */}
+        <TestPdfButton run={() => columnRun(t)} opLabel={OP_LABEL[t.op] ?? 'Test'} empty={t.answered === 0} />
       </DoneKeys>
       {/* (Julian) the result as a 3D ring: correct and wrong answers, the score in the middle */}
       <ResultChart score={t.score} total={t.questions.length} blank={t.questions.length - t.answered} />
