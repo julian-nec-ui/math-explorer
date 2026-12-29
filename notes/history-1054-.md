@@ -1,5 +1,10 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1141 — X, Y, Z sliders (Volume, Areas): at 180° the knob stays at the right end (27 Dec)
+An old fault, on every screen (Julian had seen it too, thought it a glitch): dragged to the right end, 180° was written -180° and the knob jumped to the left end; the shape did not move (the same place).
+- `wrapDeg` in VolSpinControls: from -180 to 180 the number is kept as it is; only past an end (spinning) it goes over to the other.
+- Checked: a drag to each end, past it and back, on 1440×900 and 820×1180 (Areas on 1440×900), taps at the ends on 412×860 and 844×390, spinning on from 180°.
+
 ### 1140 — Volume and Areas on a phone: the degrees over the X, Y, Z sliders, the sliders longer (27 Dec)
 Julian: on the phone the sliders were too small to work with; the degrees over the middle of each, the sliders 1.5 px lower upright, 2.5 held sideways, and longer; sideways the first one in line with Back to the start.
 - VolSpinControls `over` (touch and small: a phone only), `low` (held sideways, from VolumeBoard): the degrees' columns are gone, their number stands over the slider (absolute, slate-300). Upright 69 → 98 px, sideways 102 → 118 (the last one reaches the window's edge, past the keys, or there was nothing to gain). First column sideways: `max(0.5rem, calc(50% - 11.25rem))` = where the 22 rem of keys start.

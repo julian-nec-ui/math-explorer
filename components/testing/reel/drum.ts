@@ -1,7 +1,7 @@
 // (it. 1151, Julian) The levels' drum (Testing): the page's own small engine, without React. It draws the shields on a drum behind a window
 // (each one in 24 strips, bent over an upper and a lower roll), measures the room and chooses the layout, and moves: a hand, two
 // fingers on a trackpad, the wheel, the arrows, the ladder of icons. LevelReel.tsx puts it on the page; the looks: reel.css.
-// (it. 1153) `dock`: the real numbers and keys, laid over the foot of the card in front while the drum stands; while it turns every card
+// (it. 1153) `dock`: the real numbers and keys, in the foot of the card in front while the drum stands; while it turns every card
 // shows a picture of them (`.dk` in the strips), its own colour, 10 questions
 import { REEL_ICONS } from './reelIcons';
 import type { ReelThing } from './reelWords';
@@ -40,9 +40,9 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
   rail.innerHTML = levels.map((l, i) => `<button type="button" class="stop" data-i="${i}" aria-label="${l.label}" title="${l.label}">${icon(l.icon, 2.4)}${icon(l.icon, 2.4, 'ink')}</button>`).join('') + '<i class="disc"></i>';
   const stops = [...rail.querySelectorAll<HTMLElement>('.stop')], disc = rail.querySelector('.disc') as HTMLElement;
   type Card = { strips: HTMLElement[]; solid: HTMLElement; docks: HTMLElement[] };
-  type Geo = { H: number; S: number; flat: number; up: number; dn: number; h: number; top: number; HH: number };
+  type Geo = { H: number; S: number; flat: number; up: number; dn: number; b: number[]; top: number; HH: number };
   type Hand = { x: number; y: number; p: number; id: number; moved: boolean; t: number; ly: number; v: number };
-  let G: Geo = { H: 1, S: 1, flat: 1, up: 1, dn: 1, h: 1, top: 0, HH: 1 }, cards: Card[] = [];
+  let G: Geo = { H: 1, S: 1, flat: 1, up: 1, dn: 1, b: [], top: 0, HH: 1 }, cards: Card[] = [];
   let to = at, pos = at, vel = 0, lag = at, lagV = 0, intro: number | null = null, raf = 0, then = 0, drag = null as Hand | null, pic = '', late = false;
 
   // ——— the room there is, and the layout for it ———
@@ -63,7 +63,7 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
     // the height: down to the bottom of the frame that scrolls (the last results stand under it)
     const box = root.closest<HTMLElement>('.steps-scroll') ?? document.documentElement, small = phone || flat, g = rem * 0.7;
     const room = Math.min(flat ? window.innerHeight - topOf(stage) - rem * 0.8 : Infinity, topOf(box) + box.clientHeight - parseFloat(getComputedStyle(box).paddingBottom) - topOf(stage) - 2 - (hist && hist.offsetHeight ? hist.offsetHeight + rem * 0.8 : 0));
-    reel.innerHTML = '';
+    house($('.well')); reel.innerHTML = '';
     const w = reel.clientWidth, k = (n: number) => (n < 5 ? 0.54 : n < 6 ? 0.34 : 0.25) * thin;
     let thin = 1, H = 0, up = 0, dn = 0, D = 0, slot = { x: 0, b: 0, w: 0, h: 0 }; pic = picture();
     const whole = () => H + up * 0.93 + dn * 0.95 + g * 1.1 + rem * 0.6, rolls = (n: number) => { up = (H - D) * k(n) * 2 / Math.PI; dn = Math.min(up * 0.5, rem * (n < 4 ? 3 : 1.6)); };
@@ -125,8 +125,11 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
       break;
     }
     lab.remove();
+    // (it. 1156) in whole pixels, the card and every strip of it: so the card that turned and the one that stands stand in the same
+    // place, and nothing jumps as the drum stops. `b`: where each strip begins
+    H = Math.round(H);
     const mid = H / 2 + g * 0.55;
-    G = { H, S: H + g, flat: mid, up, dn, h: H / N, top: up * 0.93 + rem * 0.3 + mid - H / 2, HH: whole() };
+    G = { H, S: H + g, flat: mid, up, dn, b: Array.from({ length: N + 1 }, (_, j) => Math.round(j * H / N)), top: Math.round(up * 0.93 + rem * 0.3 + mid - H / 2), HH: whole() };
     // (a phone sideways: the test's own choices stand up in the card's free corner)
     machine.style.setProperty('--up', `${H - 2 * slot.b - slot.h}px`);
     machine.style.setProperty('--HH', `${G.HH}px`);
@@ -134,12 +137,12 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
       const strips: Card['strips'] = [], docks: HTMLElement[] = [], html = face(l, i, ''), foot = H - slot.b - slot.h;
       for (let j = 0; j < N; j++) {
         const e = div('strip'), c = div('card', html);
-        e.style.height = `${G.h + 0.7}px`; e.style.display = 'none'; e.inert = true;
-        c.style.cssText = `--c:${l.color};height:${H}px;top:${-j * G.h}px`;
-        const d = c.querySelector<HTMLElement>('.dk')!; d.style.height = `${slot.h}px`; if (flat || (j + 1) * G.h + 1 > foot - 6) docks.push(d);
+        e.style.height = `${G.b[j + 1] - G.b[j] + 0.7}px`; e.style.display = 'none'; e.inert = true;
+        c.style.cssText = `--c:${l.color};height:${H}px;top:${-G.b[j]}px`;
+        const d = c.querySelector<HTMLElement>('.dk')!; d.style.height = `${slot.h}px`; if (flat || G.b[j + 1] + 1 > foot - 6) docks.push(d);
         e.append(c); reel.append(e); strips.push(e);
       }
-      const solid = div('card solid lit', html); solid.style.cssText = `--c:${l.color};height:${H}px;top:${G.top}px`; reel.append(solid); solid.querySelector<HTMLElement>('.dk')!.style.height = `${slot.h}px`;
+      const solid = div('card solid', html); solid.style.cssText = `display:none;--c:${l.color};height:${H}px;top:${G.top}px`; reel.append(solid); solid.querySelector('.dk')!.remove();
       return { strips, solid, docks };
     });
     dock.style.left = `${reel.offsetLeft + slot.x}px`; dock.style.top = `${G.top + H - slot.b - slot.h}px`; dock.style.width = `${slot.w}px`; dock.style.height = `${slot.h}px`;
@@ -153,7 +156,9 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
   // a card's number of questions (`run`: its light slides there)
   const tell = (i: number, n: number, run = false) => {
     if (shown[i] === n) return; shown[i] = n; const c = cards[i]; if (!c) return;
-    [c.solid, ...c.strips].forEach(e => { const q = e.querySelector<HTMLElement>('.qn'); if (!q) return; q.textContent = String(n); if (e === c.solid) { q.classList.remove('roll'); void q.offsetWidth; q.classList.add('roll'); } });
+    [c.solid, ...c.strips].forEach(e => { const q = e.querySelector<HTMLElement>('.qn'); if (!q) return; q.textContent = String(n); });
+    // (the number rolls in once, as it is picked on the card in front. It was a class left on the card: it played again each time the card came back)
+    if (i === to && !run) c.solid.querySelector('.qn')?.animate([{ transform: 'translateY(-.75em)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: is('(prefers-reduced-motion: reduce)') ? 0 : 500, easing: 'cubic-bezier(.3,.7,.3,1)' });
     c.docks.forEach(d => { d.classList.toggle('run', run); d.querySelector<HTMLElement>('.seg')?.style.setProperty('--at', put(n)); });
   };
 
@@ -176,17 +181,28 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
     const ts = Array.from({ length: 13 }, (_, i) => 1.5 - i * 0.125), stop = (t: number) => `${light(t)} ${at(t).toFixed(1)}px`;
     $('.shade').style.background = `linear-gradient(${[...ts.slice(0, 12).map(stop), `transparent ${(mid - G.flat).toFixed(1)}px`, `transparent ${(mid + G.flat).toFixed(1)}px`, ...ts.slice(0, 12).reverse().map(t => stop(-t))].join(',')})`;
   };
+  // (it. 1156, Julian: "the numbers, the keys and the line above them blink as it arrives") the real numbers and keys are put INTO the card that
+  // stands, one piece with it, and wait over the drum, unseen, while it turns. Laid over the card they were a layer of their own: faded in
+  // apart from it, and a part of a pixel away. (React made them and goes on writing in them; it doesn't mind where in the drum they stand)
+  const house = (into: HTMLElement) => {
+    if (dock.parentElement === into) return;
+    const f = dock.contains(document.activeElement) ? document.activeElement as HTMLElement : null;
+    into.append(dock); f?.focus({ preventScroll: true });
+  };
   function draw() {
-    const mid = G.top + G.H / 2, still = intro === null && !drag && Math.abs(pos - to) < 0.002 && Math.abs(vel) < 0.01, all = levels.length;
+    const mid = G.top + G.H / 2, still = intro === null && !drag && Math.abs(pos - to) * G.S < 0.2 && Math.abs(vel) < 0.01, all = levels.length;
+    if (!still) house($('.well'));
     cards.forEach((c, i) => {
       // (coming in, the drum goes round and round: each shield stands at the turn nearest to the window)
       const slot = intro !== null ? i + all * Math.round((pos - i) / all) : i, off = (slot - pos) * G.S, front = still && i === to;
-      c.solid.style.display = front ? '' : 'none';
+      // (it. 1156, Julian: "the edges glint as the drum arrives") the card that stands comes in softly over the one that turned, which stays under
+      // it: the two are drawn a part of a pixel apart, and changed at once every edge and letter gave a start
+      if (front !== (c.solid.style.display !== 'none')) { c.solid.style.display = front ? '' : 'none'; if (front) { house(c.solid); c.solid.animate([{ opacity: 0 }, { opacity: 1 }], 200); } }
       c.strips.forEach((e, j) => {
-        if (front || Math.abs(off) > G.H * 1.6) { e.style.display = 'none'; return; }
-        const [y, z, t] = place(off + G.H / 2 - (j + 0.5) * G.h);
+        if (Math.abs(off) > G.H * 1.6) { e.style.display = 'none'; return; }
+        const [y, z, t] = place(off + G.H / 2 - (G.b[j] + G.b[j + 1]) / 2);
         if (Math.abs(t) > 1.5) { e.style.display = 'none'; return; }
-        e.style.display = ''; e.style.transform = `translate3d(0,${mid - y - G.h / 2}px,${z}px) rotateX(${t * 180 / Math.PI}deg)`;
+        e.style.display = ''; e.style.transform = `translate3d(0,${mid - y - (G.b[j + 1] - G.b[j]) / 2}px,${z}px) rotateX(${t * 180 / Math.PI}deg)`;
       });
     });
     // (the real keys: over the card in front, there only while it stands; they can be pressed a moment before)
@@ -217,7 +233,7 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
     if (intro === null && !drag) { // a heavy drum that falls into its notch: it goes a hair past it and comes back
       for (let i = 0; i < 4; i++) { vel += (-120 * (pos - to) - 15 * vel) * dt / 4; pos += vel * dt / 4; }
       if (Math.abs(pos - to) < 0.06) forget();
-      if (Math.abs(pos - to) < 0.0012 && Math.abs(vel) < 0.01) { pos = to; vel = 0; if (calm) { lag = pos; rest(); return; } }
+      if (Math.abs(pos - to) * G.S < 0.03 && Math.abs(vel) < 0.002) { pos = to; vel = 0; if (calm) { lag = pos; rest(); return; } }
     }
     draw(); if (!drag || intro !== null || !calm) go();
   }
@@ -274,7 +290,7 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
     stop() {
       if (raf) cancelAnimationFrame(raf); window.clearTimeout(timer); ro.disconnect(); window.removeEventListener('resize', again);
       machine.removeEventListener('pointerdown', down); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', lift); window.removeEventListener('pointercancel', lift);
-      machine.removeEventListener('wheel', wheel); machine.removeEventListener('keydown', key); rail.removeEventListener('click', pick); reel.innerHTML = rail.innerHTML = '';
+      machine.removeEventListener('wheel', wheel); machine.removeEventListener('keydown', key); rail.removeEventListener('click', pick); house($('.well')); reel.innerHTML = rail.innerHTML = '';
     },
   };
 }

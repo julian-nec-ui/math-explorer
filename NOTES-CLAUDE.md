@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 28 Dec 2026, after iteration 1155) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 28 Dec 2026, after iteration 1156) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -301,7 +301,8 @@ mai facem, unde e în cod. Cele mai noi sus.
 ### R30 — ⚠ TESTING: cele patru niveluri pe un TAMBUR ca la păcănele, la toate materiile; 10 / 15 / 20 de întrebări; culorile ca la jocuri; totul pe cardul nivelului (it. 1151–1153, 28 Dec 2026)
 Cerut de Julian, ales pe mostre. Unde: `components/testing/reel/` (harta, §2). Un singur tambur pentru toate: `probTry.tsx` (materiile) și `TestSetup.tsx` (cele cinci operații).
 - **Tamburul** (`drum.ts`, fără React): se rotește de sus în jos; **la intrare vine rotindu-se ODATĂ CU FEREASTRA** (it. 1152: aceleași 1,5 s și aceeași curbă ca `animate-test-from-…` din css/lessons.css, `WINDOW`, `easeIn`; stau amândouă în aceeași clipă, fără legănat la sfârșit) și se oprește pe Beginner; trec două scuturi (`TURN`), destul de încet ca să se citească: mai multe = iar „viteză de păcănele”. Se schimbă durata ferestrei → se schimbă și `WINDOW`. Atins cât se rotește, se așază imediat (`settle`); se vede mereu că mai e unul deasupra. Un gest = un nivel (deget, mouse, trackpad, săgeți, scara cu iconițe). La întoarcerea din test sau din Show me how nu se mai rotește, rămâne nivelul.
-- **Totul e pe card** (it. 1153): numele, „Find your way · 10 questions”, 10 · 15 · 20, alegerile testului, Start test, Show me how. Cele adevărate sunt UNA singură, din React: `.well > .dk`, așezate peste piciorul cardului din față cât stă; cardurile care se rotesc poartă o poză a lor (`picture`, `paint`; fâșiile sunt `inert`), refăcută la fiecare schimbare (`sync`). Deci în teste și în cod butoanele se caută cu `.well > .dk`, nu primul din pagină. În dreapta rămâne scara cu cele 4 niveluri.
+- **Totul e pe card** (it. 1153): numele, „Find your way · 10 questions”, 10 · 15 · 20, alegerile testului, Start test, Show me how. Cele adevărate sunt UNA singură, din React: `.dk.live`. Cât se rotește tamburul stau nevăzute peste el (se pot apăsa cu o clipă înainte); când se oprește, `house` le mută CHIAR ÎN cardul oprit, o singură piesă cu el (it. 1156). Cardurile care se rotesc poartă o poză a lor (`picture`, `paint`; fâșiile sunt `inert`), refăcută la fiecare schimbare (`sync`). Deci în teste și în cod butoanele se caută cu `.dk.live`, nu primul din pagină.
+- **Oprirea fără clipit** (it. 1156): cardul oprit (`.solid`) vine lin, 0,2 s, peste cel din fâșii, care rămâne dedesubt; amândouă pe pixeli întregi (`G.b`, `G.top`), cu aceeași margine, fără halou. Nimic de pe card nu are animație CSS care pornește la apariție: `.solid` trece prin `display: none`, iar o clasă cu animație rămasă pe el ar porni iar la fiecare întoarcere (așa se „rescria” 10); numărul se animă o dată, din cod (`tell`). Nimic nu se stinge separat de card. În dreapta rămâne scara cu cele 4 niveluri.
 - **Lumina** (`link`, roata `lag`): alunecă pe scară și își schimbă culoarea, ~0,7 s, la fel pentru toate patru. Fără salturi, fără alte direcții.
 - **Culorile nivelurilor**, aceleași peste tot (scut, test, rezultate, PDF): verde #4ade80, albastru #38bdf8, violet #a78bfa, auriu #fbbf24. Roșul rămâne pentru greșit.
 - **Întrebările**: până la clasa a 5-a mereu 10; de la clasa a 6-a 10, 15 sau 20 (`manyQuestions`: clasa aleasă, altfel prima clasă a materiei). Alt nivel = iar 10, oricum ajungi la el. **Cardul care pleacă își păstrează numărul** (it. 1153, `tell`, `forget`): în sus iese așa cum e și se întoarce pe 10; în jos piciorul lui rămâne la vedere deasupra, acolo lumina alunecă la 10 când tamburul se așază. **Swipe stânga-dreapta ORIUNDE în fereastră** (it. 1152): un deget sau două pe trackpad, un swipe = un număr, spre dreapta cel mai mare; pe numere lumina stă sub deget. Sus-jos pe tambur = nivelul; axa se alege la primii 5 px. Un swipe început pe un buton nu-l apasă. Pe trackpad se merge după sensul derulării (deltaX), pentru că Chrome nu spune dacă pe Mac e „Natural scrolling”; Safari spune. Cele cinci operații aveau 18: acum aceeași regulă, `sharesOf` împarte grupele, fiecare tip apare. `makeRound` nu mai repetă aceeași întrebare cât timp nivelul mai are altele (Formulas, Proportions, Waves la Beginner nu au 20).
@@ -773,6 +774,13 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1156 — Testing's drum stops without a blink: the number, the edges, the keys (28 Dec)
+Julian saw three: "10" beside First steps written again each time a card came back, once 15 or 20 had been picked on it; the edges glinting as the drum arrived; then (made by the repair of the second) the numbers, the keys and the line above them going dim and bright.
+- "10": the class with the number's animation stayed on the card, and a card goes through `display: none` as it turns, so the browser played it again each time. Played once now, from code.
+- The edges: the card in strips was changed at once for the real one, 1–2 px lower, whose border lit up in 0.35 s with a glow. The same place and border now, one comes softly over the other; the glow is gone.
+- The keys: they lay over the card as a layer of their own and faded in by themselves over an empty foot. They are put into the card that stands now (`house`).
+- Measured frame by frame at the stop, not looked at: on his screen 14,861 points changed at once before, 1 now (the card's upper left part); the foot's light fell by 10% and came back, 1–2% now. The whole card at 8 sizes on Systems, some also on Division and Addition; swipes, the ladder, back to 10, Start test as before. Lesson: **after a repair measure the whole thing that moves, not only the part that was wrong.**
+
 ### 1155 — Every window's ✕ in the window's own corner; Draw it has a frame (28 Dec)
 Julian: on Draw it the ✕ stood inside the window, not in its corner, as at the others; look at all of them.
 - Draw it had no frame at all, so its ✕ had no corner to go into: `DrawBoard.tsx`, `draw.css` (R28). The place it chooses (beside / under) is the same as before on every size (a tablet upright had changed: the limits are measured with the frame now).
@@ -864,8 +872,3 @@ Julian: at Explain to Me the window with the cylinder jumped to the right; he wa
 - ResumeHold, a finger only (phone, tablet; Learning and Lessons): `SOON` 2.5 s between two slides, whatever length and way; `LONG` 40% of the screen, the finger's way or the page's after a flick. The wheel, the keys and our own bar hold at once, as before. A slide that starts on the voice's box does not count.
 - The key's place: the middle (was 58% down); beside the voice's box if it would cover it (sideways 31 px left). New storage key `math-explorer-resume-at`: places dragged before are forgotten.
 - Checked: Volume, Areas, Pythagoras, Functions, Intervals on 844×390, Volume on 740×360, 1180×820; the gestures on 412×860, 844×390, 820×1180, 1180×820 (Volume). Lessons' gestures not tried apart. TO CONFIRM by Julian: his phone, the 2.5 s.
-
-### 1141 — X, Y, Z sliders (Volume, Areas): at 180° the knob stays at the right end (27 Dec)
-An old fault, on every screen (Julian had seen it too, thought it a glitch): dragged to the right end, 180° was written -180° and the knob jumped to the left end; the shape did not move (the same place).
-- `wrapDeg` in VolSpinControls: from -180 to 180 the number is kept as it is; only past an end (spinning) it goes over to the other.
-- Checked: a drag to each end, past it and back, on 1440×900 and 820×1180 (Areas on 1440×900), taps at the ends on 412×860 and 844×390, spinning on from 180°.

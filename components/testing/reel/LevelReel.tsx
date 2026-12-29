@@ -1,7 +1,7 @@
 'use client';
 // (it. 1151, Julian) Testing, before the test: the four levels on a drum that turns like a slot machine, from above (drum.ts). (it. 1153,
 // Julian) everything on the level's own card: how many questions (10, 15, 20, from middle school up), the test's choices and the two keys
-// (`.dk`: these are the real ones, over the card that stands in front; the cards that turn carry a picture of them, drawn by drum.ts)
+// (`.dk.live`: these are the real ones, in the card that stands in front; the cards that turn carry a picture of them, drawn by drum.ts)
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { KeyIcon, KeyWords } from '../../ui/KeyIcon';
 import { SHOW_ME, START_TEST } from '../testUi';
@@ -56,7 +56,7 @@ export function LevelReel({ shields, level, onLevel, count, onCount, more, time 
         <div className="machine" tabIndex={0} role="group" aria-label="Level: the arrows up and down turn it">
           <div className="well">
             <div className="reel" /><div className="shade" />
-            <div ref={dock} className="dk">
+            <div ref={dock} className="dk live">
               {options && <div className="opts">{options}</div>}
               {more && <div className="qs">
                 <span className="ql"><KeyIcon n="list" />Questions</span>
