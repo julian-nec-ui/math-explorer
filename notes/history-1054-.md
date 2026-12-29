@@ -1,5 +1,11 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1154 — Testing: the window that is there goes first, then the next one comes in (28 Dec)
+Julian: on Stop test the test goes away beautifully, and only then the levels come in (nothing answered), or the results with Export (something answered).
+- New `explorer/windowSwap.ts` (R30), the way of 1139 inside Testing. Used by `AdditionTest.tsx` (the five operations: the view's own `t`, the hook stays as it was), `useAdditionTest.ts` (time's up), `probTry.tsx` (the other subjects), `MathExplorer.tsx` (Back to Testing). Before, the page changed in one frame.
+- The old window is `inert` while it goes and a second press doesn't count; the fade is taken off just before the new one is made, so that it measures itself at its real size.
+- Checked: Systems and Division on phones, tablets, his desktop: start, stop with and without an answer, Finish, Again, New test, Back to Testing, Show me how and back, Cancel pressed twice; nothing left scrolled, moved or unfinished in storage. To try by Julian: the keyboard on a real phone at Start test.
+
 ### 1153 — Testing: the questions, Start test and Show me how on the level's own card; Stop test balanced in its corner (28 Dec)
 Julian: put "Find your way, 10 questions", the numbers and the two keys on the carousel's card, the cards 20% bigger on a desktop, a laptop and a tablet held sideways, the four levels still at the right; the finger over the cards, the closed hand only while pressed; the card that leaves doesn't run back to 10; Stop test was too low.
 - `LevelReel.tsx`, `drum.ts`, `reel.css` (R30): one real set of keys over the card in front, a picture of it on the ones that turn. The test's own choices went on the card too. `useCountSlide.ts`: only the numbers follow the finger now (the level's name beside them is gone); `noClick` in `onePush.ts`.

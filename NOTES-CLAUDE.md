@@ -2,18 +2,21 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 29 Dec 2026, after iteration 1168) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 29 Dec 2026, after iteration 1169) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
 ### 0. Resuming after an interruption — do this first
-1. Read START HERE (§0–§8), then the section of what is under way: **nothing is — the REFACTOR PLAN below is finished (27 Dec 2026, A–G, last commit 37a3fb5)**; its rules, its map (§2) and its tools stay in use. What may come next: Open items (first of all the data on a server, his to decide). The rest is looked up when needed: Repere (big changes, hard bugs), the Journal (last 15 iterations), notes/index.md (one line per older iteration).
+1. Read START HERE (§0–§8) and **`notes/layout-standards.md`** (the room on every screen, the keys, the distances, the motions, in numbers), then the section of what is under way: **nothing is — the REFACTOR PLAN below is finished (27 Dec 2026, A–G, last commit 37a3fb5)**; its rules, its map (§2) and its tools stay in use. What may come next: Open items (first of all the data on a server, his to decide). The rest is looked up when needed: Repere (big changes, hard bugs), the Journal (last 15 iterations), notes/index.md (one line per older iteration).
 2. The project is on Julian's Mac: device_bash, `$HOME/mnt/math-explorer`. His dev server runs already (`pnpm dev`, port 3000): never stop it. `git status`, `git log -5`, then `timeout 150 node_modules/.bin/tsc --noEmit -p .` once.
 3. To see the app: the BUILT-IN browser pane (mcp__remote-devices__Claude_Browser__*), http://localhost:3000, one tab, closed when done. /explorer and /roadmap need someone signed in: a made-up account in that browser's localStorage (see claude-tools/refactor/run.cjs), never a real password; afterwards localStorage `math-explorer*`, `mx-*` and sessionStorage are cleaned. In Julian's own Chrome he signs in himself; nothing of his is touched.
 4. To know that nothing changed: `claude-tools/refactor/README.md` (made again in a new session: the cloud workspace is LOST between sessions, the project's folder is not).
 5. Git: `-c user.name=julian-nec-ui -c user.email=julian.neacsu@gmail.com`; Julian pushes. Deleting is blocked in the folder: a lock left by git (.git/*.lock) is moved aside (`mv`), a file is deleted only after device_request_delete_permission. Never committed: `public/mock-*.html`, `package.json` (his).
 6. The next request = the last iteration + 1 (line 5).
 7. Subjects all built, up to Square Roots (R26), Flat Shapes (grade 6) and Sine & Cosine (grade 11, R28); Volume and Areas = R27; Draw it on nine subjects = R28; the window and the proportions of the boards = R29; Testing's levels on a drum = R30. To try on a real phone / tablet: Draw it with a finger and with the real voice (it. 1144–1149), the strip beside the figure (it. 1114), Testing's drum and the swipe for the questions under a finger and the keys on its card (it. 1151–1153), the voice on "r′", "B′".
+
+### 0a. ⚠ STANDARDELE AȘEZĂRII (Julian, 29 Dec 2026) — permanente
+**`notes/layout-standards.md`**: ce loc rămâne pe fiecare ecran, unde stau straturile de butoane, marginile, distanțele, mărimile, formele, mișcările, gesturile, pașii pentru o pagină nouă. Nucleul aplicației: NU se șterge, NU se mută în history. Orice pagină, fereastră sau buton nou PORNEȘTE de acolo, nu de la calcule noi; apoi se verifică doar ce e nou. O regulă de așezare nouă sau o cifră schimbată în cod se scrie acolo în același commit. Se măsoară din nou cu `claude-tools/measure-layout.js`.
 
 ### 0b. Repere (Julian, 17 Dec 2026)
 Secțiunea „Repere” (înainte de Decisions) e permanentă: nu se șterge și nu se mută în history. După orice schimbare
@@ -175,6 +178,7 @@ Its number: the START HERE header (line 5). The report of an iteration = the cha
 
 ### 8. Where the rest of the notes are
 - **This file**: rules, map, what is under way, Repere, decisions, open items, the last 15 iterations. Aim: START HERE on two or three screens; what is no longer needed every day goes to reference.md, word for word.
+- `notes/layout-standards.md` — **permanent**: the room, the keys, the distances and the motions on every screen, in numbers (§0a).
 - `notes/reference.md` — how things work, by topic (Testing, Show me how, saving tests, boards, drums, Prev / Next, phone layouts, the older parts of this file). Grep it.
 - `notes/index.md` — one line per iteration, newest first; the full text in `notes/history-*.md`. To debug: Repere first, then grep the index, then the iteration.
 - `notes/inventory-plan.md` — the inventory and harmonisation of the explanation windows: read it when Julian says "continue the inventory / the optimisation".
@@ -242,7 +246,7 @@ Good places to stop: after any letter. B, C and D are the low risk part; E gives
 - **Time (Julian, 27 Dec, 04:20: "ai zis că durează 30 de minute, ești la 90"):** both versions new, everything = ~95 minutes (site ×3 12, lessons ×5 10, testing ×5 5, play ×28 40, phone 6, pdf 2, tour 3; what differs is played again).
   Say that number, or offer the short one (~25 minutes: the subjects touched + one of each kind); late = tell him at once.
 
-## >>> CENTRAL RULE — HOW THE KEYS ARE LAID OUT (Julian, 24 Dec 2026, 04:57–05:27) <<<
+## >>> CENTRAL RULE (its numbers, screen by screen: notes/layout-standards.md) — HOW THE KEYS ARE LAID OUT (Julian, 24 Dec 2026, 04:57–05:27) <<<
 The keys drive the app: they are its input. Their place on the page is a central piece, not a detail. Colours and shapes stay as agreed (it. 1070–1072).
 1. LAYERS, always in this order, on every subject and every screen: (a) where we are — Learning · Lessons · Testing + How to use, one row, always there; (b) what runs the explanation — Explain to Me, New Numbers, Stop, Step delay, Back; (c) the subject's own choices — Whole | Decimal, Natural | + / −, Classic | Equal decimals, Money | Time, the kinds of Probability …; (d) the exercise — the numbers, coins, question, board. What starts, stops or paces the app stands on ONE row, in line, told apart from the rest.
 2. DISTANCES — variables in ONE place (app/globals.css, `--k-…`; since 27 Dec app/css/keys-rows.css), never by hand on a row. Between keys of a layer, across and down, the same: 12px on a tablet / desktop, 8px on a phone. Between two layers 4px more: 16 / 12. Before the exercise: 24 / 20. Inside a group (keys of one family in one frame): 3px, close but never touching.
@@ -521,7 +525,7 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 - UNDE: `components/explorer/PageScrollHint.tsx`, pusă O SINGURĂ DATĂ în `app/layout.tsx` (nu o mai pune în table: ar fi două);
   `<html data-ownscroll>` tot acolo; regulile care ascund bara browserului sunt în `app/globals.css`.
 - CE DERULEAZĂ: fereastra tablei dacă are ce derula, altfel pagina (`scroller()`). Nu presupune că e mereu `window`.
-- NU da înapoi: lățimea 12 px (`WIDE`; 6 px în repaus); înălțimea FIXĂ, aceeași pe toate paginile (it. 1019): 208 px (`TALL`), cel mult 25,6% din ecran (`TALL_SHARE`). `HINT_STRIP` (20 px) e
+- NU da înapoi: lățimea 12 px (`WIDE`; 6 px în repaus); înălțimea FIXĂ, aceeași pe toate paginile (it. 1019): 125 px (`TALL`), cel mult 15,4% din ecran (`TALL_SHARE`; 208 și 25,6% până la it. 1168, scurtată de Julian). `HINT_STRIP` (20 px) e
   altceva: locul liber din dreapta tablei Volume, pentru deget.
 - RĂMÂN cu bara lor subțire: ferestrele mici (lista de pași); o tablă lată își păstrează bara de jos (orizontală).
 - Pagini cu `overflow: hidden` pe html (How it works): fără bară cât sunt ținute pe loc.
@@ -720,9 +724,7 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   minus); at the end the board goes back to the problem as entered.
 - Timing: the rewrite steps at the start are 30% shorter than they used to be; a start without a rewrite is 30%
   longer (add/sub 780 ms + first column 1300 ms; multiplication 2080 + 1300; division 2080 + 2080).
-- Layout: on wide desktops (≈1280px+) title, control band (Explain to Me, New Numbers, Stop) and tabs share one
-  row; otherwise the band moves into the controls column under the sliders and INTEGER / FLOAT / Redo. The N1/N2
-  digit sliders sit in their own box centred on the first operand's digits.
+- Layout: the keys stand in layers over the exercise, on every screen (it. 1073): the CENTRAL RULE above and notes/layout-standards.md. (The controls column at the left, of the first weeks, is gone from Learning.)
 
 
 ## Lessons learned (don't repeat)
@@ -787,6 +789,12 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
+
+### 1169 — The standards of the layout, in numbers, in one permanent place: notes/layout-standards.md (29 Dec)
+Julian: how the keys are laid out, at what distances, how they slide, on a phone, a tablet and a laptop: written down as guidance, never deleted, so that a new page starts from what is known and not from new calculations; for better work, not only quicker.
+- The rules were there (the CENTRAL RULE, R2, R3, R21, R23, R29, R30), in some 15 places and without numbers. Now one sheet: the five kinds of screens, the room, the layers, the edges, the distances, the keys, the motions, the gestures, the steps for a new page (§0a). Measured on 17 sizes with Systems and Ratios: `claude-tools/measure-layout.js`.
+- Two old lines put right: the page's scroll bar (208 px until 1168), the controls column that Learning no longer has.
+- Nothing in the app was changed.
 
 ### 1168 — The test's clock in digits; « Back to Testing » on every subject; a shorter page bar; Export PDF off on an empty test; one line at the right on phones (29 Dec)
 Julian, five things in one go.
@@ -884,9 +892,3 @@ Julian: on Draw it the ✕ stood inside the window, not in its corner, as at the
 - `close-x.css`: the ✕ without `corner` (the warning of Fractions, the « Press Play » balloon) stood 7 px in on a computer; it is in the corner on every screen now. The others already were: dialogs, PDF, Upload, Log out, Grade, How it works, the site's cards.
 - The sentence at Draw it's foot was cut on a small phone (Areas, held sideways): on two lines there now.
 - Looked at: Draw it on 9 subjects on the two smallest phones, 4 of them on 10 sizes; a line drawn by mouse and by finger is still read right, the ✕ closes.
-
-### 1154 — Testing: the window that is there goes first, then the next one comes in (28 Dec)
-Julian: on Stop test the test goes away beautifully, and only then the levels come in (nothing answered), or the results with Export (something answered).
-- New `explorer/windowSwap.ts` (R30), the way of 1139 inside Testing. Used by `AdditionTest.tsx` (the five operations: the view's own `t`, the hook stays as it was), `useAdditionTest.ts` (time's up), `probTry.tsx` (the other subjects), `MathExplorer.tsx` (Back to Testing). Before, the page changed in one frame.
-- The old window is `inert` while it goes and a second press doesn't count; the fade is taken off just before the new one is made, so that it measures itself at its real size.
-- Checked: Systems and Division on phones, tablets, his desktop: start, stop with and without an answer, Finish, Again, New test, Back to Testing, Show me how and back, Cancel pressed twice; nothing left scrolled, moved or unfinished in storage. To try by Julian: the keyboard on a real phone at Start test.
