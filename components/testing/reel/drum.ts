@@ -48,13 +48,13 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
   type Geo = { H: number; S: number; flat: number; up: number; dn: number; b: number[]; top: number; HH: number };
   type Hand = { x: number; y: number; p: number; id: number; moved: boolean; t: number; ly: number; v: number; rail: number };
   let G: Geo = { H: 1, S: 1, flat: 1, up: 1, dn: 1, b: [], top: 0, HH: 1 }, cards: Card[] = [];
-  let to = at, pos = at, vel = 0, lag = at, lagV = 0, intro: number | null = null, raf = 0, then = 0, drag = null as Hand | null, pic = '', late = false;
+  let to = at, pos = at, vel = 0, lag = at, from = at, apart = false, intro: number | null = null, raf = 0, then = 0, drag = null as Hand | null, pic = '', late = false;
 
   // ——— the room there is, and the layout for it ———
   const build = () => {
     const phone = is(PHONE), flat = !phone && is(FLAT), wideRoom = is(ROOMY), tall = window.innerHeight > window.innerWidth, rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const on = (c: string, v: boolean) => root.classList.toggle(c, v), hist = root.querySelector<HTMLElement>('.hist');
-    on('elem', elem); on('cmp', phone || flat); on('nol', false); on('noq', false); on('nar', false); on('sg', false); on('xs', false); on('short', false); on('nob', false); on('fold', false); on('more', !!dock.querySelector('.opts')); on('ph', phone); on('fl', flat); on('big', is(BIG)); on('w64', is(WIDE)); on('low', phone && window.innerHeight < 576); on('terse', !phone && !tall && window.innerHeight < 48 * 16);
+    on('elem', elem); on('nar', false); on('sg', false); on('xs', false); on('short', false); on('nob', false); on('brief', false); on('one', dock.querySelectorAll('.opts>.opt2').length === 1); on('fold', false); on('more', !!dock.querySelector('.opts')); on('ph', phone); on('fl', flat); on('big', is(BIG)); on('w64', is(WIDE)); on('low', phone && window.innerHeight < 576); on('terse', !phone && !tall && window.innerHeight < 48 * 16);
     const st = stage.clientWidth;
     if (!st) return;
     // as wide as the frame lets it, beside the ladder of icons; three things side by side where each has the room for its example
@@ -80,20 +80,15 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
     // (the test's own choices on one row: without their names, then each one as a single key)
     bench.className = machine.className; m.innerHTML = `<div class="card">${face(levels[0], 0, pic)}</div>`;
     const top = (q: string) => [...m.querySelectorAll<HTMLElement>(q)].map(e => e.offsetTop), split = (q: string) => new Set(top(q)).size > 1, put1 = (c: string) => { on(c, true); lab.className = root.className; };
-    // (measured with the minutes in their place, whether the timer is on or not: `.measure .room`. First beside the two keys, then above them)
-    // (by their middles: they are not equally high)
-    const rows1 = (q: string) => { const a = [...m.querySelectorAll<HTMLElement>(q)].filter(e => e.offsetHeight).map(e => e.offsetTop + e.offsetHeight / 2); return !a.length || Math.max(...a) - Math.min(...a) < rem * 0.8; };
-    const tight = () => !rows1('.opts>.opt2') || !rows1('.qs>.lab, .qs>.seg, .qs>.tmr');
-    if (!small && root.classList.contains('more') && tight()) { put1('nol'); if (elem && tight()) put1('noq'); if (tight()) { on('nol', false); on('noq', false); put1('fold'); if (tight()) put1('nol'); if (tight()) put1('noq'); } }
-    // (a phone: smaller words, then signs with the chosen one's word under them)
-    if (small && !rows1('.opts>.opt2')) { put1('nar'); if (!rows1('.opts>.opt2')) put1('sg'); }
-    // (« More »: its sign alone where the word would push the level's name)
+    // (a wide screen: beside the two keys, with short words, then above the keys. A phone: smaller words, then signs with the chosen one's word under them)
+    const out = () => { const d = m.querySelector('.dk')!.getBoundingClientRect().right + 1; return [...m.querySelectorAll('.seg, .keys .mxk, .sw')].some(e => e.getBoundingClientRect().right > d); };
+    if (!small && root.classList.contains('more') && out()) { put1('brief'); if (out()) { on('brief', false); put1('fold'); if (out()) put1('brief'); } }
+    if (phone && split('.opts>.opt2')) { put1('nar'); if (split('.opts>.opt2')) put1('sg'); }
     if (small && about) {
       // (by the widest name of the four)
       const tt = m.querySelector<HTMLElement>('.ttl')!, k = m.querySelector('.mxf')!, was = tt.firstChild!.textContent, rg = document.createRange(), near = () => { rg.selectNodeContents(tt); return rg.getBoundingClientRect().right > k.getBoundingClientRect().left - rem * 0.3; };
       tt.firstChild!.textContent = 'Advanced'; if (phone && near()) put1('nob'); if (flat || near()) put1('short'); tt.firstChild!.textContent = was;
     }
-    const out = () => { const d = m.querySelector('.dk')!.getBoundingClientRect().right + 1; return [...m.querySelectorAll('.seg, .keys .mxk, .opts .sw')].some(e => e.getBoundingClientRect().right > d); };
     if (small && root.classList.contains('more')) { if (phone && out()) put1('slim'); if (out() || (flat && W < rem * 30)) put1('xs'); }
     if (!phone && !elem && !root.classList.contains('more') && split('.dk>.qs, .dk>.keys') && top('.dk>.keys')[0] > top('.dk>.qs')[0] + rem * 1.5) put1('fold');
     // (only on the smallest phones: s7, the rows of the foot closer; s8, the names of the things go too, so that the keys stay on the screen)
@@ -262,15 +257,16 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
     if (still) { dock.style.setProperty('--c', levels[to].color); dock.style.setProperty('--lc', levels[to].color); }
     link();
   }
-  // what goes with the drum, as if by the same wheel: the light slides on the ladder, its colour turning into the next one's. Always
-  // the same way, for all four
+  // what goes with the drum, by the same wheel: the light on the ladder, its colour turning into the next one's.
+  // (it. 1163, Julian) more than one level away: it dims as it leaves, passes the ones between like a shadow, and lights up again on its way to the last
   function link() {
-    const q = Math.max(-1, Math.min(last, lag)), lo = Math.floor(q), f = q - lo, e = soft(f), mid = lo + e, a = Math.max(0, lo), b = Math.min(last, lo + 1), inn = clamp(1 + q);
-    const top = stops[a].offsetTop + (stops[b].offsetTop - stops[a].offsetTop) * e, c = `color-mix(in srgb,${levels[b].color} ${Math.round(e * 100)}%,${levels[a].color})`;
+    const q = Math.max(intro !== null || apart ? -1 : 0, Math.min(last, lag)), lo = Math.floor(q), f = q - lo, e = soft(f), a = Math.max(0, lo), b = Math.min(last, lo + 1), inn = clamp(1 + q);
+    const top = stops[a].offsetTop + (stops[b].offsetTop - stops[a].offsetTop) * f, c = `color-mix(in srgb,${levels[b].color} ${Math.round(e * 100)}%,${levels[a].color})`;
+    const far = !drag && intro === null && Math.abs(to - from) > 1, lit = far ? Math.max(0.16, soft(clamp(1 - Math.abs(q - from) / 0.7)), soft(clamp(1 - Math.abs(to - q) / 0.9))) : 1;
     root.style.setProperty('--lc', c);
-    disc.style.opacity = String(inn); disc.style.background = c; disc.style.boxShadow = `0 0 12px color-mix(in srgb,${c} 55%,transparent)`;
+    disc.style.opacity = String(inn * lit); disc.style.background = c; disc.style.boxShadow = `0 0 12px color-mix(in srgb,${c} 55%,transparent)`;
     disc.style.transform = `translateY(${top}px) scale(${1 - 0.1 * Math.sin(Math.PI * f)},${1 + 0.28 * Math.sin(Math.PI * f)})`;
-    stops.forEach((s, i) => { const n = clamp(Math.abs(mid - i) * 1.7); (s.lastElementChild as HTMLElement).style.opacity = String((1 - n) * inn); (s.firstElementChild as HTMLElement).style.opacity = String(Math.max(n, 1 - inn)); });
+    stops.forEach((s, i) => { const n = 1 - (1 - clamp(Math.abs(lo + e - i) * 1.7)) * lit; (s.lastElementChild as HTMLElement).style.opacity = String((1 - n) * inn); (s.firstElementChild as HTMLElement).style.opacity = String(Math.max(n, 1 - inn)); });
   }
 
   // ——— the moving ———
@@ -278,24 +274,24 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
   const rest = () => { forget(); if (late && !turning) { late = false; build(); } else draw(); };
   function tick(t: number) {
     raf = 0; const dt = Math.min(0.032, Math.max(0, (t - then) / 1000)); then = t;
-    if (intro !== null) { const u = Math.max(0, Math.min(1, (t - intro) / WINDOW)); pos = to - TURN * (1 - easeIn(u)); if (u >= 1) { intro = null; pos = lag = to; vel = lagV = 0; rest(); return; } }
-    // (the light and the words: a slower wheel behind the drum, calm, never past its place)
-    if (intro !== null) { lag = to === 0 ? Math.min(0, pos) : -1 + clamp(pos - to + 1) * (to + 1); lagV = 0; } else for (let i = 0; i < 4; i++) { lagV += (-62 * (lag - pos) - 15.75 * lagV) * dt / 4; lag += lagV * dt / 4; }
-    if (drag?.rail) { lag = pos; lagV = 0; }
-    const calm = Math.abs(lag - pos) < 0.002 && Math.abs(lagV) < 0.01; if (calm && intro === null) lag = pos;
+    if (intro !== null) { const u = Math.max(0, Math.min(1, (t - intro) / WINDOW)); pos = to - TURN * (1 - easeIn(u)); if (u >= 1) { intro = null; pos = lag = to; vel = 0; rest(); return; } }
+    // (it. 1163, Julian: "they must arrive at the same time") the light goes with the card, by the same wheel. Only when the coming in was cut short it
+    // has some way to catch up
+    if (intro !== null) lag = to === 0 ? Math.min(0, pos) : -1 + clamp(pos - to + 1) * (to + 1); else if (apart) { lag += (pos - lag) * Math.min(1, dt * 12); if (Math.abs(lag - pos) < 0.01) apart = false; }
+    if (!apart && intro === null) lag = pos;
     if (intro === null && !drag) { // a heavy drum that falls into its notch: it goes a hair past it and comes back
       for (let i = 0; i < 4; i++) { vel += (-120 * (pos - to) - 15 * vel) * dt / 4; pos += vel * dt / 4; }
       if (Math.abs(pos - to) < 0.06) forget();
-      if (Math.abs(pos - to) * G.S < 0.03 && Math.abs(vel) < 0.002) { pos = to; vel = 0; if (calm) { lag = pos; rest(); return; } }
+      if (Math.abs(pos - to) * G.S < 0.03 && Math.abs(vel) < 0.002) { pos = to; vel = 0; if (!apart) { lag = pos; from = to; rest(); return; } }
     }
-    draw(); if (!drag || intro !== null || !calm) go();
+    draw(); if (!drag || intro !== null || apart) go();
   }
   function go() { if (!raf) { then = performance.now(); raf = requestAnimationFrame(tick); } }
   // (Julian) another level, whichever way: it comes in with 10 questions. The one that goes out keeps its number while it is seen leaving:
   // `forget` puts it back
-  const level = (n: number) => { if (n === to) return; to = n; tell(n, 10); onLevel(n); };
+  const level = (n: number) => { if (n === to) return; from = Math.round(pos); to = n; tell(n, 10); onLevel(n); };
   // (touched while it still comes in: it no longer waits, it falls into place)
-  const settle = () => { if (intro === null) return; intro = null; pos -= levels.length * Math.round((pos - to) / levels.length); vel = 0; lag = Math.max(-1, Math.min(last, lag)); go(); };
+  const settle = () => { if (intro === null) return; intro = null; pos -= levels.length * Math.round((pos - to) / levels.length); vel = 0; lag = Math.max(-1, Math.min(last, lag)); apart = true; go(); };
   const step = (d: number) => { if (turned || turning) { turn(false, () => step(d)); return; } settle(); const n = to + d; if (n < 0 || n > last) { vel += d * 1.5; go(); return; } level(n); go(); };
 
   let flat = null as { x: number; y: number; id: number; key: boolean; long: boolean } | null;
@@ -313,7 +309,7 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
     const n = performance.now(); drag.v = (e.clientY - drag.ly) / Math.max(1, n - drag.t); drag.t = n; drag.ly = e.clientY;
     const far = drag.rail ? last : 1, lo = Math.max(0, to - far), hi = Math.min(last, to + far), give = (x: number) => 0.16 * (1 - Math.exp(-x / 0.35)); let p = drag.p + (drag.rail ? -d / drag.rail : d / G.S);
     if (p < lo) p = lo - give(lo - p); if (p > hi) p = hi + give(p - hi);
-    pos = p; if (drag.rail) { lag = p; lagV = 0; } draw(); go();
+    pos = p; if (!apart) lag = p; draw(); go();
   };
   const lift = (e: PointerEvent) => {
     if (flat && e.pointerId === flat.id) {
@@ -340,7 +336,7 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
   let seen = '', timer = 0;
   const frame = root.closest<HTMLElement>('.steps-scroll') ?? document.body, size = () => `${frame.clientWidth} ${frame.clientHeight} ${window.innerWidth} ${window.innerHeight}`;
   const again = () => { if (size() === seen) return; window.clearTimeout(timer); timer = window.setTimeout(fit, 120); };
-  function fit() { seen = size(); if (raf || drag || turning) { late = true; return; } pos = lag = to; vel = lagV = 0; build(); }
+  function fit() { seen = size(); if (raf || drag || turning) { late = true; return; } pos = lag = from = to; vel = 0; build(); }
   const ro = new ResizeObserver(again); ro.observe(frame); window.addEventListener('resize', again);
 
   const calm = is('(prefers-reduced-motion: reduce)');
@@ -352,7 +348,7 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
   seen = size(); build(); if (intro !== null) go();
   return {
     count: n => tell(to, n),
-    to(n) { if (n === to) return; to = n; go(); },
+    to(n) { if (n === to) return; from = to; to = n; go(); },
     time(t) { if (t === limit) return; limit = t; root.querySelectorAll<HTMLElement>('.machine .tm').forEach(e => { e.textContent = t; }); },
     sync,
     fit,

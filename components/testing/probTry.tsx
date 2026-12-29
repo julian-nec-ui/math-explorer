@@ -314,7 +314,7 @@ export function ProbTest({ op = '', showMe, onRun, make = makeProb, levels = PRO
       time={timeWords(more && timerOn, minutes)} note={more ? timeNote({ on: timerOn, short, perQ, count: total, grade: null, avg }) : undefined}
       about={more ? n => factsOf(hint, hist.filter(h => h.level === levels[n].id).map(h => ({ ...h, time: mmss(Math.round(h.ms / 1000)) }))) : undefined}
       options={more ? <ReelOption name="Answers" value={late} set={setLate} of={[{ v: false, label: 'After each', sign: SIGN.pick, title: 'Right or not, and why, after each question' }, { v: true, label: 'At the end', sign: SIGN.write, title: 'As in an exam: right or not only when the test is over' }]} /> : undefined}
-      timer={more ? { on: timerOn, tray: <TimerSwitch on={timerOn} set={setTimerOn} />, control: <Minutes on={timerOn} n={minutes} set={setMins} short={short} /> } : undefined}
+      timer={more ? { on: timerOn, tray: <TimerSwitch on={timerOn} set={on => { setTimerOn(on); if (!on) setMins(null); }} />, control: <Minutes on={timerOn} n={minutes} set={setMins} short={short} /> } : undefined}
       onStart={start} onShow={() => { voiceHush(); swapWindow(() => { setFirst(false); setPhase('show'); }, 0); }}
       last={hist.map(h => { const lv = levels.find(x => x.id === h.level); return { at: h.at, body: <>{new Date(h.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · <span style={{ color: lv?.color }}>{lv?.label ?? h.level}</span> · <b>{h.score} / {h.total}</b> · {mmss(Math.round(h.ms / 1000))}{h.timeUp ? " · time's up" : ''}</> }; })} />
     );

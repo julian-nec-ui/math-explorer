@@ -3,12 +3,13 @@
 // Julian) everything on the level's own card: how many questions (10, 15, 20, from middle school up), the test's choices and the two keys
 // (`.dk.live`: these are the real ones, in the card that stands in front; the cards that turn carry a picture of them, drawn by drum.ts)
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
-import { KeyIcon, KeyWords } from '../../ui/KeyIcon';
+import { KeyWords } from '../../ui/KeyIcon';
 import { SHOW_ME, START_TEST } from '../testUi';
 import { makeDrum, type Drum, type DrumLevel, type Fact } from './drum';
 import { useCountSlide } from './useCountSlide';
 import { REEL_WORDS, type ReelShield } from './reelWords';
 import './reel.css';
+import './dock.css';
 
 // (it. 1161, Julian) the back of a card, from middle school up: how to answer, how it counts, the time and stopping, the last tests of that level
 export const factsOf = (answer: string, mine: readonly { at: number; score: number; total: number; time: string }[]): Fact[] => [
@@ -68,18 +69,17 @@ export function LevelReel({ shields, level, onLevel, count, onCount, more, time 
           <div className="well">
             <div className="reel" /><div className="shade" />
             <div ref={dock} className="dk live">
-              {/* (a phone: the timer has its row here, the minutes come in the place of its word) */}
-              {options && <div className="opts">{options}{timer && <div className={`chip ${timer.on ? 'timed' : ''}`}><span className="lab"><span className="ql">Timer</span>{timer.control}</span>{timer.tray}</div>}</div>}
-              {(more || timer) && <div className={`qs ${timer?.on ? 'timed' : ''}`}>
-                <span className="lab"><span className="ql"><KeyIcon n="list" />{more ? 'Questions' : `${count} questions`}</span></span>
+              {options && <div className="opts">{options}</div>}
+              {options && <div className="qs">
+                <span className="ql">{more ? 'Questions' : `${count} questions`}</span>
                 {more && <div ref={seg} className="seg" role="radiogroup" aria-label="How many questions"
                   onKeyDown={e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); const k = Math.max(0, Math.min(2, at + d)); pick(COUNTS[k]); (e.currentTarget.querySelectorAll('button')[k] as HTMLElement).focus(); }}>
                   <i className="th" aria-hidden="true"><span className="on">{COUNTS.map(n => <span key={n}>{n}</span>)}</span></i>
                   {COUNTS.map(n => <button key={n} type="button" role="radio" aria-checked={n === count} tabIndex={n === count ? 0 : -1} onClick={() => pick(n)}>{n}</button>)}
                 </div>}
-                {/* (elsewhere: the timer's switch goes to the left, and the minutes come in at its right) */}
-                {timer && <div className="tmr">{timer.tray}<span className="room">{timer.control}</span></div>}
               </div>}
+              {/* (it. 1163, Julian) the minutes stand over the switch all the time, dim until the timer is on */}
+              {timer && <div className={`tmr ${timer.on ? 'timed' : ''}`}>{timer.control}{timer.tray}</div>}
               <div className="keys">
                 <button type="button" className={START_TEST} onClick={onStart}><KeyWords n="play" t="Start test" /></button>
                 <button type="button" className={SHOW_ME} onClick={onShow}><KeyWords n="eye" t="Show me how" /></button>

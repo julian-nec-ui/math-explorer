@@ -23,6 +23,8 @@ export type AnswerMode = 'write' | 'choice';
 const readHistory = (op: Op): TestResult[] => loadHistory().filter(h => (h.op ?? 'add') === op).slice(0, 10);
 
 export const MIN_MINUTES = 1;
+/** the timer's minutes before anybody sets them */
+export const FIRST_MINUTES = 5;
 export const MAX_MINUTES = 60;
 
 // float (Julian): INTEGER / FLOAT of the controls — a new test is made with decimal numbers when FLOAT is on
@@ -48,7 +50,7 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
   const [demo, setDemo] = useState<Question[] | null>(null);
   const showMe = () => setDemo(makeDemo(level, op, op === 'div' && divResult === 'decimals', op === 'frac' && fracSigns));
   const endDemo = () => setDemo(null);
-  const [minutes, setMinutesRaw] = useState(5);
+  const [minutes, setMinutesRaw] = useState(FIRST_MINUTES);
   const setMinutes = (m: number) => setMinutesRaw(Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, Math.round(m))));
   const [phase, setPhase] = useState<Phase>('setup');
   const [questions, setQuestions] = useState<Question[]>([]);

@@ -1,5 +1,11 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1148 — Systems, the same line twice: line 1 orange with dots, line 2 blue, a legend on the graph (28 Dec)
+Julian: with infinitely many solutions the two lines (gold under teal) could not be told apart; then: which is line 1, which is line 2, clearly.
+- `BOTH` in `twice.tsx`: line 2 metal blue on both sides, line 1 metal orange inside with small black dots (the colours go ACROSS the line: a turned bar with a gradient). Julian then had the blue made twice as wide and the orange 50% wider, centred (`w` 28.1, `in` 8.85, beside 4 of a line). Tried and refused: red with white, red with black, slanted stripes.
+- Which is which: a legend in the graph's free corner (`legend`, `corner`: out of the line's way and off the axes), a bit of each line and its name. The cards, the words at the right and the plates stay gold and teal: Julian saw them orange and blue and wanted them back as they were.
+- Explain to Me: line 1 comes orange with its dots, line 2 blue along both its sides; the sentence there says which is which. The same on the drawing board. In a test's question the graph has no legend.
+
 ### 1147 — Graphs: the points brighter, the one where lines meet beats, lime (28 Dec)
 Julian: the meeting point does not stand out; not red, more evident when it pulses, on every graph.
 - `graphPoint.tsx`: a white heart in a coloured ring, brighter than any line. Systems: lime `MEET`, it beats: the white heart never changes (Julian), only the ring swells, with a small soft light around it. Quadratic: the two answers on the x axis, yellow, the same beat. Functions: its points, violet, without a beat (four at once would be too much). The drawing board: all its points; where two lines meet, three beats, then still.

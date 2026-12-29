@@ -1,6 +1,6 @@
 /* (it. 1151, Julian: "the four levels turn like a slot machine, from above") The Testing tab's levels on a drum: LevelReel.tsx, drum.ts.
-   The drum sets on `.mxdr`: ph (a phone upright), fl (a phone sideways), big / w64 (wide screens), low, slim (the smallest phones), fold (the two keys under the numbers), elem (always 10 questions), more (the
-   test has its own choices), nol (they stand without their names), noq (the questions too, only their sign), cmp (a phone), nar (smaller words), sg (signs), xs (320 px); and on `.machine`: wide, rows, s1 … s8
+   The drum sets on `.mxdr`: ph (a phone upright), fl (a phone sideways), big / w64 (wide screens), low, slim (the smallest phones), fold (the two keys under all), elem (always 10 questions), more (the
+   test has its own choices), nar (smaller words), sg (signs), xs (320 px); and on `.machine`: wide, rows, s1 … s8
    (less room in height: first the examples go, then the sentence, the small lines). `.dk` = the foot of a card, with the numbers and the keys:
    the real ones in `.well`, their picture in the cards that turn */
 .mxdr { flex: 1 0 auto; display: flex; flex-direction: column; gap: 0.7rem; min-width: 0; width: 100%; }
@@ -50,13 +50,6 @@
 .mxdr .qn { display: inline-block; font-variant-numeric: tabular-nums; }
 .mxdr .qn.roll { animation: mxdr-roll .5s cubic-bezier(.3,.7,.3,1); }
 @keyframes mxdr-roll { from{transform:translateY(-.75em);opacity:0} }
-.mxdr .ql { display: inline-flex; align-items: center; gap: .5rem; font-weight: 800; font-size: 1.05rem; color: #d4d4d8; }
-.mxdr .ql svg { width: 1.3rem; height: 1.3rem; color: #8b93a1; flex: none; }
-.mxdr .seg { position: relative; display: grid; grid-template-columns: repeat(3,3.5rem); padding: .25rem; border-radius: 99px; background: #0d0f14; box-shadow: inset 0 2px 5px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.06); }
-.mxdr .seg button { position: relative; height: 2.4rem; font-weight: 900; font-size: 1.15rem; font-variant-numeric: tabular-nums; color: #9aa1ad; transition: color .3s; }
-.mxdr .seg .on { font-size: 1.15rem; }
-@media (hover: hover) { .mxdr .seg button:not([aria-checked=true]):hover { color:#e4e4e7 } }
-.mxdr .seg .th { position: absolute; left: .25rem; top: .25rem; bottom: .25rem; width: 3.5rem; border-radius: 99px; background: var(--lc,#4ade80); box-shadow: 0 0 12px color-mix(in srgb,var(--lc,#4ade80) 45%,transparent); transform: translateX(calc(var(--at,0)*100%)); transition: transform .55s cubic-bezier(.35,.9,.3,1); }
 .mxdr .eg { display: none; }
 .mxdr .wide .card { padding: 1.25rem 1.5rem 1.05rem; gap: .95rem; }
 .mxdr .wide .skills { gap: .9rem; }
@@ -145,200 +138,29 @@
 /* a low screen: the sentence above goes, or its second half */
 .mxdr.ph.low .lead, .mxdr.terse .more { display: none; }
 .mxdr.ph .lead { padding-inline: 0.55rem; }
-/* (it. 1152) the numbers' light can be taken and slid: useCountSlide.ts */
-.mxdr .seg { touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
-/* (left and right belongs to the numbers, all over the window; up and down still scrolls it) */
-.steps-scroll:has(.mxdr:not(.elem)) { touch-action: pan-y; }
-.mxdr .seg.held, .mxdr .seg.held button { cursor: grabbing; }
-.mxdr .seg.held .th, .mxdr .seg.held .on { transition: none; }
-/* (on the cards that turn nothing slides, but the light of the one still in sight above: drum.ts `forget`) */
-.mxdr .strip .dk:not(.run) .seg :is(.th, .on) { transition: none; }
-/* the numbers a second time, dark, seen only through the light: clear wherever it is while it slides */
-.mxdr .seg .th { overflow: hidden; pointer-events: none; z-index: 1; }
-.mxdr .seg .on { position: absolute; inset: 0 auto 0 0; width: 300%; display: grid; grid-template-columns: repeat(3, 1fr); place-items: center; font-weight: 900; font-style: normal; line-height: 1; font-variant-numeric: tabular-nums; color: #0a0d12; transform: translateX(calc(var(--at, 0) * -100% / 3)); transition: transform .55s cubic-bezier(.35,.9,.3,1); }
 .mxdr .hist > span { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .mxdr .hist b { color: #e4e4e7; }
 .mxdr.fl .hist { display: none; }
 .mxdr button { cursor: pointer; }
 .mxdr .stop:focus-visible, .mxdr .seg button:focus-visible, .mxdr .machine:focus-visible { outline: 2px solid #dbe6f0; outline-offset: 2px; border-radius: 99px; }
 .mxdr .machine:focus-visible { border-radius: 1.25rem; }
-/* ——— the foot of the card: the numbers and the two keys on one row, the test's own choices above them ——— */
-.mxdr .dk { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem 1rem; padding-top: .8rem; border-top: 1px solid color-mix(in srgb,var(--c) 22%,transparent); }
-.mxdr .card>.dk { flex: none; margin-top: auto; margin-bottom: -6px; padding-bottom: 6px; }
-.mxdr .well>.dk { position: absolute; z-index: 3; padding-bottom: 6px; }
-.mxdr .solid { will-change: opacity; }
-.mxdr .solid>.dk { width: auto !important; height: auto !important; left: auto !important; top: auto !important; }
-/* (while the cards turn, their pictures are seen; the real ones wait unseen, then stand in the card itself: drum.ts `house`) */
-.mxdr .well>.dk.off { opacity: 0; }
-.mxdr .dk.off *, .mxdr .strip .dk:not(.run) * { transition: none !important; }
-.mxdr .well>.dk.far { pointer-events: none; }
-.mxdr .qs { display: flex; align-items: center; gap: .9rem; white-space: nowrap; }
-.mxdr .keys { display: flex; gap: .8rem; flex: 0 1 auto; }
-.mxdr .dk .mxk { --kh: 2.9rem; padding: 0 1.1em; }
-.mxdr.elem .keys { flex: 1 1 100%; }
-.mxdr.elem .keys .mxk { flex: 1; }
-.mxdr .opts { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1.2rem; min-width: 0; }
-.mxdr .opt2 { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem; }
-.mxdr .ol { font-weight: 800; font-size: .95rem; color: #d4d4d8; }
-.mxdr .sm, .mxdr.nol .ol, .mxdr .si, .mxdr .wd { display: none; }
-/* (it. 1161, Julian: "as Learning · Lessons · Testing") a choice of two: one track, a knob that slides from one word to the other; `--v`: where it is
-   (useSwitch.ts: a press, the mouse, a finger, two fingers on a trackpad) */
-.mxdr .sw { --in: 3px; position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: var(--in); border-radius: .7rem; background: #0c0d10; box-shadow: inset 0 2px 5px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.06); touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
-.mxdr .sw .kn { position: absolute; left: var(--in); top: var(--in); bottom: var(--in); width: calc(50% - var(--in)); border-radius: .5rem; transform: translateX(calc(var(--v,0)*100%)); transition: transform .5s cubic-bezier(.35,.9,.3,1); background: linear-gradient(180deg,color-mix(in srgb,var(--p,#7d2247) 82%,white),var(--p,#7d2247) 45%,color-mix(in srgb,var(--p,#7d2247) 78%,black)); box-shadow: inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(0,0,0,.45),0 1px 4px rgba(0,0,0,.7),0 0 10px color-mix(in srgb,var(--p,#7d2247) 50%,transparent); }
-.mxdr .sw button { position: relative; display: flex; align-items: center; justify-content: center; height: calc(var(--k-pick) - 6px); padding: 0 .8rem; font-size: .84rem; font-weight: 800; white-space: nowrap; color: #9aa1ad; transition: color .35s; }
-.mxdr .sw button[aria-checked=true] { color: #fff; }
-@media (hover: hover) { .mxdr .sw button:not([aria-checked=true]):hover { color: #e4e4e7; } }
-.mxdr .sw button:focus-visible { outline: 2px solid #dbe6f0; outline-offset: -2px; border-radius: .5rem; }
-.mxdr .sw.held, .mxdr .sw.held button { cursor: grabbing; }
-.mxdr .sw.held .kn { transition: none; }
-.mxdr .mins { display: flex; align-items: center; justify-content: center; gap: .5rem; white-space: nowrap; }
-/* (it. 1159, Julian) the test's own choices: two rows at the left, the two keys at the right of them, one over the other. With the timer or
-   without, everything has its place: nothing grows, nothing goes under anything else, the card is the same */
-.mxdr.more:not(.ph, .fl) .dk { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: .7rem 1.8rem; }
-.mxdr.more:not(.ph, .fl) .qs { justify-content: space-between; flex-wrap: wrap; }
-.mxdr.more:not(.ph, .fl) .keys { grid-area: 1/2/3/3; flex-direction: column; gap: .7rem; }
-.mxdr.more:not(.ph, .fl) .keys .mxk { --kh: 2.6rem; flex: none; }
-.mxdr.more.fold:not(.ph, .fl) .dk { grid-template-columns: minmax(0,1fr); }
-.mxdr.more.fold:not(.ph, .fl) .keys { grid-area: auto; flex-direction: row; }
-.mxdr.more.fold:not(.ph, .fl) .keys .mxk { flex: 1; --kh: 2.9rem; }
-.mxdr:not(.ph, .fl) .chip, .mxdr.elem.noq .lab { display: none; }
-/* the timer: its switch slides to the left, the minutes come in softly in the place kept for them */
-.mxdr .tmr { display: flex; align-items: center; margin-left: auto; }
-.mxdr .tmr .opt2 { flex-wrap: nowrap; }
-.mxdr .room { display: grid; grid-template-columns: 0fr; opacity: 0; visibility: hidden; transition: grid-template-columns .5s cubic-bezier(.35,.9,.3,1), opacity .3s, visibility 0s .3s; }
-.mxdr .room .mins { min-width: 0; overflow: hidden; justify-content: flex-end; padding: .2rem 0 .3rem; }
-.mxdr .timed .room, .mxdr .measure .room { grid-template-columns: 1fr; opacity: 1; visibility: visible; transition: grid-template-columns .5s cubic-bezier(.35,.9,.3,1), opacity .4s .18s, visibility 0s; }
-.mxdr .timed .room .mins, .mxdr .measure .room .mins { padding-left: .7rem; }
-.mxdr .room .mins { gap: .4rem; }
-.mxdr.more:not(.ph, .fl) .seg { grid-template-columns: repeat(3,3.2rem); }
-.mxdr.more:not(.ph, .fl) .seg .th { width: 3.2rem; }
-.mxdr.more:not(.ph, .fl) .qs { gap: .5rem .9rem; }
-/* no room beside the minutes: the sign alone, its word is in the title above */
-.mxdr.noq .ql { font-size: 0; gap: 0; }
-.mxdr .lab { display: grid; align-items: center; }
-.mxdr .lab > * { grid-area: 1/1; justify-self: start; transition: opacity .35s, translate .45s cubic-bezier(.35,.9,.3,1), visibility 0s; }
-.mxdr .lab .mins { opacity: 0; visibility: hidden; translate: .6rem 0; transition: opacity .25s, translate .45s, visibility 0s .25s; }
-/* a phone: the word « Timer » goes, the minutes come, one in the place of the other */
-.mxdr:is(.ph, .fl) .chip.timed .lab .ql { opacity: 0; visibility: hidden; translate: -.6rem 0; transition: opacity .25s, translate .45s, visibility 0s .25s; }
-.mxdr:is(.ph, .fl) .chip.timed .lab .mins { opacity: 1; visibility: visible; translate: none; transition: opacity .4s .15s, translate .45s .1s cubic-bezier(.35,.9,.3,1), visibility 0s; }
-.mxdr:is(.ph, .fl) .tmr { display: none; }
-.mxdr:is(.ph, .fl) .mins { gap: .35rem; }
-.mxdr:is(.ph, .fl) .mins > div { zoom: .8; }
-.mxdr.more.ph .qs, .mxdr.more.fl .qs { gap: .5rem; }
-.mxdr.more.ph .seg { grid-template-columns: repeat(3,2.7rem); padding: .2rem; }
-.mxdr.more.ph .seg .th { left: .2rem; top: .2rem; bottom: .2rem; width: 2.7rem; }
-.mxdr.ph.slim .chip .sw button { font-size: .74rem; }
-.mxdr.fl.slim .ol { font-size: .8rem; }
-.mxdr.more.slim .mins { gap: .25rem; }
-.mxdr.more.slim .mins button { width: 1.75rem; }
-.mxdr.more.slim .mins > div { zoom: .64; }
-.mxdr.more.slim:is(.ph, .fl) .seg { grid-template-columns: repeat(3,2.2rem); padding-inline: .2rem; }
-.mxdr.more.slim:is(.ph, .fl) .seg .th { left: .2rem; width: 2.2rem; }
-.mxdr.more.fl.slim .bars { display: none; }
+/* (the foot of the card, `.dk`: dock.css) */
 /* the sentence above: another one, in the same place */
 .mxdr .lead .says { display: inline-block; animation: mxdr-says .4s ease-out; }
 @keyframes mxdr-says { from { opacity: 0; } }
-/* (one choice alone always has room for its name) */
-.mxdr.nol .opts>.opt2:nth-last-child(2):first-child .ol { display: inline; }
-/* a phone: the choices beside each other, the timer under them with its word (or the minutes) before it. One choice alone keeps its name too */
-.mxdr.cmp .opts { justify-content: stretch; gap: .4rem .35rem; }
-.mxdr.nar .opts { column-gap: .25rem; }
-.mxdr.cmp .opt2 { flex: 1 1 auto; flex-wrap: nowrap; gap: .5rem; }
-.mxdr.cmp .lg, .mxdr.cmp .chip .ol, .mxdr.cmp .opt2:not(:nth-last-child(2):first-child) .ol { display: none; }
-.mxdr.cmp .sm { display: block; }
-.mxdr.cmp .sw { flex: 1 1 auto; }
-.mxdr.cmp .sw button { height: 1.75rem; padding: 0 .3rem; font-size: .78rem; }
-.mxdr.cmp .chip { flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
-.mxdr.cmp .chip .opt2 { flex: 0 1 9.6rem; }
-.mxdr.ph .opts .ol { font-size: .95rem; }
-.mxdr.ph .opts .opt2:nth-last-child(2):first-child { justify-content: space-between; }
-.mxdr.ph .opts .opt2:nth-last-child(2):first-child .sw { flex: 0 1 11.5rem; }
-.mxdr.ph.elem.more .qs { display: none; }
-.mxdr.cmp .s5 .sw button { height: 1.6rem; }
-.mxdr.nar .sw button { font-size: .69rem; padding: 0 .05rem; }
-/* no room even for that: two signs, the chosen one's word under them */
-.mxdr.sg .opt2:not(.chip .opt2) { flex: 1 1 0; flex-direction: column; align-items: stretch; gap: .1rem; min-width: 0; }
-.mxdr.sg .opt2:not(.chip .opt2) .sm { display: none; }
-.mxdr.sg .opt2:not(.chip .opt2) .si { display: inline-flex; align-items: center; font-size: .82rem; }
-.mxdr.sg .si svg { width: 1.2rem; height: 1.2rem; }
-.mxdr.sg .opt2:not(.chip .opt2) .wd { display: grid; justify-items: center; font-size: .78rem; font-weight: 700; line-height: 1.1; color: #e4e4e7; }
-.mxdr.sg .wd span { grid-area: 1/1; opacity: 0; transition: opacity .25s; white-space: nowrap; }
-.mxdr.sg .wd .on { opacity: 1; }
-/* (no room for all of it on one row: the two keys under the numbers, as wide as the card) */
-.mxdr.fold .keys { flex: 1 0 100%; }
-.mxdr.fold .keys .mxk { flex: 1; }
-/* a phone upright: the numbers across the card, the two keys under them, each half of it */
-.mxdr.big .stage { padding-right: 3.7rem; }
-.mxdr.ph .stage, .mxdr.fl .stage { padding-right: 0; }
-.mxdr.ph .stage { justify-content: flex-start; align-items: stretch; }
-.mxdr.ph .dk { gap: .55rem .5rem; padding-top: .6rem; }
-.mxdr.ph .qs { flex: 1 0 100%; justify-content: space-between; }
-.mxdr.ph .ql { font-size: .95rem; }
-.mxdr.ph .ql svg, .mxdr.ph .tag .opt { display: none; }
-.mxdr.ph .seg { grid-template-columns: repeat(3,3.1rem); }
-.mxdr.ph .seg .th { width: 3.1rem; }
-.mxdr.ph .keys { flex: 1 0 100%; gap: .5rem; }
-.mxdr.ph .dk .mxk { flex: 1 1 auto; --kh: 2.75rem; padding: 0 .3em; font-size: 1rem; gap: .35em; }
-/* a phone sideways: all of it on one row */
-.mxdr.fl .stage { justify-content: flex-start; align-items: flex-start; }
-.mxdr.fl .opt { display: none; }
-.mxdr.fl .ql { font-size: .95rem; }
-.mxdr.fl .dk { flex-wrap: nowrap; gap: .5rem; padding-top: .45rem; }
-.mxdr.fl .opts { position: absolute; right: 0; top: calc(-1 * var(--up, 0px)); justify-content: flex-end; gap: .25rem .4rem; width: max-content; max-width: 25rem; }
-.mxdr.fl .card>.dk { position: relative; overflow: visible; }
-.mxdr.fl .opt2, .mxdr.fl .sw { flex: none; }
-.mxdr.fl .sw button { padding: 0 .5rem; height: 1.5rem; }
-.mxdr.fl .chip { justify-content: flex-end; }
-.mxdr.fl .chip .lab > * { justify-self: end; }
-.mxdr.fl .chip .opt2 { flex: none; }
-.mxdr.fl .ol { font-size: .9rem; }
-.mxdr.fl.more .hd { min-height: 3.75rem; }
+/* ——— the head and the things on the smallest screens ——— */
 .mxdr.fl .s5 .sk { flex-direction: row; align-items: center; gap: .4rem; padding: .3rem .5rem; }
 .mxdr.fl .s5 .sk svg { width: 1.4rem; height: 1.4rem; }
-.mxdr.fl .keys { gap: .5rem; flex: 0 1 auto; }
-.mxdr.fl .dk .mxk { flex: 1 1 auto; --kh: 2.5rem; font-size: .98rem; padding: 0 .6em; }
-.mxdr.fl .seg { grid-template-columns: repeat(3,2.7rem); padding: .2rem; }
-.mxdr.fl .seg .th { left: .2rem; top: .2rem; bottom: .2rem; width: 2.7rem; }
-.mxdr.fl .seg button { height: 2.2rem; font-size: 1.05rem; }
-.mxdr.fl .seg .on { font-size: 1.05rem; }
-/* the smallest phones, upright and sideways */
-.mxdr.fl.slim .keys svg, .mxdr.fl.slim .ql svg { display: none; }
+.mxdr.more.fl.slim .bars { display: none; }
 .mxdr.ph.slim .tag { font-size: .84rem; white-space: nowrap; }
-.mxdr.ph.slim .seg { grid-template-columns: repeat(3,2.8rem); }
-.mxdr.ph.slim .seg .th { width: 2.8rem; }
-.mxdr.ph.slim .dk .mxk { font-size: .92rem; padding: 0 .2em; }
 .mxdr.fl.slim .sk b { font-size: .84rem; white-space: nowrap; }
-.mxdr.fl.slim .s6 .dk .mxk { --kh: 2.25rem; }
-.mxdr.fl.slim .s6 .seg button { height: 2rem; }
-.mxdr.fl.slim.more .s6:not(.s8) .tag { display: none; }
-/* narrower still (320–344 px, or the oldest phones sideways) */
-.mxdr.xs .dk .mxk svg, .mxdr.fl.xs .tag { display: none; }
-.mxdr.xs .dk .mxk { font-size: .86rem; }
+.mxdr.fl.slim.more .s6:not(.s8) .tag, .mxdr.fl.xs .tag { display: none; }
 .mxdr.ph.xs .tag { font-size: .76rem; }
 .mxdr.ph.xs.nar .ttl { font-size: 1.1rem; letter-spacing: .02em; white-space: nowrap; }
-.mxdr.more.xs:is(.ph, .fl) .qs { gap: .35rem; }
-.mxdr.more.xs:is(.ph, .fl) .seg { grid-template-columns: repeat(3,1.8rem); }
-.mxdr.more.xs:is(.ph, .fl) .seg .th { width: 1.8rem; }
-.mxdr.xs .seg button, .mxdr.xs .seg .on { font-size: .92rem; }
-.mxdr.more.xs .mins { gap: .15rem; }
-.mxdr.more.xs .mins button { width: 1.6rem; }
-.mxdr.more.xs .mins > div { zoom: .56; }
-.mxdr.fl.xs .ttl { font-size: 1.2rem; }
-.mxdr.ph.xs .opts .ol, .mxdr.ph.xs .ql { font-size: .82rem; }
-.mxdr.ph.xs .sw button { font-size: .7rem; padding: 0 .1rem; }
-.mxdr.ph.xs .chip .sw button { font-size: .68rem; padding: 0 .05rem; }
-.mxdr.ph.xs .chip { gap: .25rem; }
 .mxdr.ph.xs .back .ttl { font-size: .84rem; letter-spacing: .01em; }
-.mxdr.fl.xs .opt2 .ol { display: none !important; }
-.mxdr.fl.slim .sw button { font-size: .7rem; padding: 0 .25rem; }
-/* (still little height: the rows closer) */
-.mxdr.ph.more .s7 .dk { gap: .3rem .5rem; padding-top: .35rem; }
-.mxdr.ph.more .s7 .opts { gap: .3rem .35rem; }
-.mxdr.ph.more .s7 .dk .mxk { --kh: 2.4rem; }
+.mxdr.fl.xs .ttl { font-size: 1.2rem; }
 .mxdr.ph.more .s7 .sk { padding-block: .08rem; }
 .mxdr.ph.more .s7 .card { gap: .28rem; }
-.mxdr.ph.more .s7 .seg button { height: 1.85rem; }
-.mxdr.ph.more .s7 .sw button { height: 1.5rem; }
 /* ——— (it. 1161) the card turned over: « More » and « Back », the back with what is good to know, the thick edge while it turns (turnCard.ts) ——— */
 .mxdr .mxf { flex: none; align-self: flex-start; margin-left: auto; display: inline-flex; align-items: center; gap: .45em; height: 2rem; padding: 0 .85em; border-radius: 99px; font-size: .92rem; font-weight: 800; white-space: nowrap; color: color-mix(in srgb,var(--c) 45%,white); background: linear-gradient(180deg,color-mix(in srgb,var(--c) 26%,#1b2029),color-mix(in srgb,var(--c) 12%,#0f1218)); box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.25),0 2px 4px rgba(0,0,0,.55); transition: filter .15s; }
 .mxdr .mxf svg { width: 1.35em; height: 1.1em; flex: none; }
@@ -388,4 +210,4 @@
 .mxdr.ph .hist > div:nth-of-type(n + 2) { display: none; }
 /* on a phone the subject's name stands just above, on the page: not twice */
 @media (max-width: 39.9rem), (max-height: 30rem) { [data-test-frame] .steps-scroll:has(.mxdr) [data-frame-name] { display: none; } }
-@media (prefers-reduced-motion: reduce) { .mxdr .seg .th { transition: none; } .mxdr .qn.roll, .mxdr .lead .says { animation: none; } .mxdr .room, .mxdr .lab > *, .mxdr .kn { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .mxdr .qn.roll, .mxdr .lead .says { animation: none; } }
