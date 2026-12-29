@@ -3,7 +3,7 @@
 // listens to the hold (onHold): true = pause where it is, false = go on (only if it was the hold that paused it)
 export type LogoutCtx =
   | { kind: 'explain'; label: string }
-  | { kind: 'test'; answered: number; total: number }
+  | { kind: 'test'; op: string; answered: number; total: number }
   | { kind: 'demo' }
   | { kind: 'lesson'; n: number; label: string }
   | { kind: 'tour' };

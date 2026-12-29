@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactElement, type ReactNode } from '
 import { createPortal } from 'react-dom';
 import { LEVELS } from '../model/additionModel';
 import { type AdditionTest } from '../useAdditionTest';
-import { discardProbUnfinished, loadProbUnfinished, type ProbUnfinished } from '../../../lib/testStore';
+import { STORES, lastUnfinished } from '../../../lib/testStore';
 import { DIALOG_YES, DIALOG_CANCEL, Fit } from '../testUi';
 import { CloseX } from '@/components/ui/CloseX';
 
@@ -106,16 +106,17 @@ export function ResumeTestDialog({ t, onContinue }: { t: AdditionTest; onContinu
   );
 }
 
-// (it. 492, Julian) Probabilities' test left unfinished: offered back on opening, as the others' (ResumeTestDialog)
-export function ProbResumeDialog({ onContinue }: { onContinue: () => void }): ReactElement | null {
-  const [u, setU] = useState<ProbUnfinished | null>(null);
-  useEffect(() => { const id = window.setTimeout(() => setU(loadProbUnfinished()), 0); return () => window.clearTimeout(id); }, []);
-  if (!u) return null;
+// (it. 492, Julian) Probabilities' test left unfinished: offered back on opening, as the others' (ResumeTestDialog). (it. 1162) every other subject's too:
+// the last one left; `labelOf`: the subject's name
+export function ProbResumeDialog({ onContinue, labelOf }: { onContinue: (op: string, grade: number | null) => void; labelOf: (op: string) => string }): ReactElement | null {
+  const [last, setLast] = useState<ReturnType<typeof lastUnfinished>>(null), u = last?.t;
+  useEffect(() => { const id = window.setTimeout(() => setLast(lastUnfinished()), 0); return () => window.clearTimeout(id); }, []);
+  if (!last || !u) return null;
   const sec = Math.round(u.elapsedMs / 1000), m = Math.floor(sec / 60);
   return (
-    <TestDialog id="resume-prob-test" title="Continue your unfinished test?" oneLine onClose={() => setU(null)} ok={() => { setU(null); onContinue(); }} okLabel="Continue" closeLabel="Discard" close={() => { discardProbUnfinished(); setU(null); }} focusOk>
+    <TestDialog id="resume-prob-test" title="Continue your unfinished test?" oneLine onClose={() => setLast(null)} ok={() => { setLast(null); onContinue(last.op, u.grade ?? null); }} okLabel="Continue" closeLabel="Discard" close={() => { STORES[last.op].discard(); setLast(null); }} focusOk>
       <div className="mt-3 flex flex-col items-center gap-2 text-center text-[0.95rem] leading-relaxed text-zinc-300 [text-wrap:balance]">
-        <p>You left a <b style={{ color: u.color }}>{u.label}</b> Probabilities test before finishing it.</p>
+        <p>You left a <b style={{ color: u.color }}>{u.label}</b> <b className="text-white whitespace-nowrap">{labelOf(last.op)}</b> test before finishing it.</p>
         <p className="flex flex-wrap justify-center gap-x-3 gap-y-1">
           <span className="whitespace-nowrap rounded-full border border-zinc-600/70 bg-black/25 px-2.5 py-0.5"><b className="text-white">{u.index}</b> of <b className="text-white">{u.total}</b> answered</span>
           <span className="whitespace-nowrap rounded-full border border-zinc-600/70 bg-black/25 px-2.5 py-0.5">time <b className="text-white">{m ? `${m} min ${sec % 60} s` : `${sec} s`}</b></span>

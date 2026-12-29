@@ -23,7 +23,7 @@ export type UsePagePlacesIn = {
   activeOp: MathOp;
   tour: boolean;
   probLive: boolean;
-  probRun: { on: boolean; answered: number; show?: boolean | undefined; };
+  probRun: { on: boolean; answered: number; total?: number; show?: boolean | undefined; };
   testOp: boolean;
   test: AdditionTest;
   probShow: boolean;

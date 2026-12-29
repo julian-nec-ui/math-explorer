@@ -39,7 +39,8 @@ import { WelcomeGlide } from './explorer/WelcomeGlide';
 import { TestWindow } from './explorer/TestWindow';
 import { TimesTable } from './explorer/TimesTable';
 import { LeaveLessonDialog, LeaveTestDialog, ProbResumeDialog, ResumeTestDialog, TestDialog } from './testing/testUi';
-import { discardProbUnfinished, probResume } from '../lib/testStore';
+import { STORES, keepTests } from '../lib/testStore';
+import { GRADE_OPS, firstGrade, savedChoice, setGrade, setTopic } from './roadmap/grades';
 import { LessonsResetButton } from './testing/LessonsReset';
 import { useEnterAnimations, useTests } from './explorer/usePageModes';
 import { useLessons } from './testing/useLessons';
@@ -123,13 +124,14 @@ export default function MathExplorer(): ReactElement {
   // Learning (the test itself: in useAdditionTest). Its words are the browser's; Chrome shows it only after a real
   // click or key in the page
   // (it. 493, Julian) Probabilities' own test under way: asked before leaving it too (ProbTest tells it)
-  const [probRun, setProbRun] = useState<{ on: boolean; answered: number; show?: boolean }>({ on: false, answered: 0 });
+  const [probRun, setProbRun] = useState<{ on: boolean; answered: number; total?: number; show?: boolean }>({ on: false, answered: 0 });
   const probLive = testing && !testOp && probRun.on;
   // (it. 706) Probability's / Slope & Lines' Show me how playing: asked first, like the other tests' Show me how
   const probShow = testing && !testOp && !!probRun.show;
   const guardLeave = !!test.demo || isAnimating || probLive || probShow;
   // (Julian, it. 226) an unfinished test offered back on opening: Continue goes to Addition / Testing, then (after the
   // reset just above has run) picks the test up again
+  useEffect(() => keepTests(), []);
   const [resumeNow, setResumeNow] = useState(false);
   // (it. 492) Probabilities' test picked up again: made anew, so it reads what was kept
   const [probKey, setProbKey] = useState(0);
@@ -248,21 +250,25 @@ export default function MathExplorer(): ReactElement {
               const [pt, pop] = tests.find(([h]) => h.pending)!;
               return <ResumeTestDialog key={pop} t={pt} onContinue={() => { if (activeOp !== pop) problem.selectOp(pop); if (mode !== 'testing') goMode('testing'); setResumeNow(true); }} />;
             })()}
-            {/* (it. 492) Probabilities' own test, when no other one is offered */}
-            {!tests.some(([h]) => h.pending) && <ProbResumeDialog onContinue={() => { probResume.want = true; setProbKey(k => k + 1); if (activeOp !== 'probability') problem.selectOp('probability'); if (mode !== 'testing') goMode('testing'); }} />}
+            {/* (it. 492) Probabilities' own test, when no other one is offered; (it. 1162) every other subject's too, in the grade it was left in */}
+            {!tests.some(([h]) => h.pending) && <ProbResumeDialog labelOf={op => OPERATIONS.find(o => o.id === op)?.label ?? ''} onContinue={(op, g) => {
+              const id = op as MathOp, now = savedChoice().grade;
+              if (now === null ? g !== null : !GRADE_OPS[now].includes(id)) { setGrade(g ?? firstGrade(id), id); setTopic(null); }
+              STORES[op].resume.want = true; setProbKey(k => k + 1); if (activeOp !== id) problem.selectOp(id); if (mode !== 'testing') goMode('testing');
+            }} />}
             {learnLeaveTo && isAnimating && (
               <TestDialog id="leave-learning" title={`Leave the ${activeConfig.label} learning session?`} oneLine onClose={() => setLearnLeaveTo(null)}
                 ok={() => { const to = learnLeaveTo; setLearnLeaveTo(null); setGoAfterStop(to); x.stopComputation(); }} okLabel="Yes" closeLabel="No">
                 <p className="mt-3 text-center text-[0.95rem] leading-relaxed text-zinc-300">The <b className="text-[#66ffff]">{activeConfig.label}</b> explanation will stop and you go to <b className="text-white">{OPERATIONS.find(o => o.id === learnLeaveTo)?.label}</b>. You can explain it again anytime.</p>
               </TestDialog>
             )}
-            {leaveAsk && <LeaveTestDialog t={test} demo={probShow} count={probLive ? { answered: probRun.answered, total: 10 } : undefined} toLabel={leaveTo ? OPERATIONS.find(o => o.id === leaveTo)?.label : undefined} fromLabel={activeConfig.label}
+            {leaveAsk && <LeaveTestDialog t={test} demo={probShow} count={probLive ? { answered: probRun.answered, total: probRun.total ?? 10 } : undefined} toLabel={leaveTo ? OPERATIONS.find(o => o.id === leaveTo)?.label : undefined} fromLabel={activeConfig.label}
               onStay={() => { setLeaveAsk(false); setLeaveTo(null); setLeaveToTesting(false); setLeaveMode('learning'); }}
               toTesting={leaveToTesting}
               onLeave={() => {
                 const to = leaveTo, back = leaveToTesting, where = leaveMode;
                 setLeaveAsk(false); setLeaveTo(null); setLeaveToTesting(false); setLeaveMode('learning');
-                const stop = () => { if (probLive) discardProbUnfinished(); else if (probShow) { /* Show me how goes with the frame */ } else if (test.demo) test.endDemo(); else test.cancel(); };
+                const stop = () => { if (probLive) STORES[activeOp]?.discard(); else if (probShow) { /* Show me how goes with the frame */ } else if (test.demo) test.endDemo(); else test.cancel(); };
                 if (!back && !to) { goMode(where, stop); return; }
                 if (back) { swapWindow(stop); return; }
                 stop();

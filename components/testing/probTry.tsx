@@ -16,7 +16,7 @@ import { TestPdfButton } from './pdf/TestPdf';
 import { type TestRun } from './pdf/TestPages';
 import { ProbDone, givenText, rightText, solved } from './ProbDone';
 import { endingOf } from './testEnding';
-import { discardProbUnfinished, loadProbHistory, loadProbUnfinished, probResume, saveProbProgress, saveProbResult, type ProbResult, type ProbUnfinished } from '../../lib/testStore';
+import { PROB_STORE, testLeft, type ProbResult, type ProbUnfinished } from '../../lib/testStore';
 import type { Rng } from './model/probModel';
 import { GOLD } from './pics/probPics';
 import { swapToTest, swapWindow } from '../explorer/windowSwap';
@@ -232,7 +232,6 @@ export function ProbTry({ kinds, lv, onFinish, next, make = makeProb }: { kinds:
 export type Level = { id: string; label: string; color: string; kinds: readonly string[]; lv: number; what: string };
 // (it. 704) a test's own storage (Probabilities' or Slope & Lines')
 export type TestStore = { loadHistory: () => ProbResult[]; saveResult: (r: ProbResult) => void; saveProgress: (t: Omit<ProbUnfinished, 'v' | 'savedAt'>) => void; loadUnfinished: () => ProbUnfinished | null; discard: () => void; resume: { want: boolean } };
-export const PROB_STORE: TestStore = { loadHistory: loadProbHistory, saveResult: saveProbResult, saveProgress: saveProbProgress, loadUnfinished: loadProbUnfinished, discard: discardProbUnfinished, resume: probResume };
 export const PROB_LEVELS: Level[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['one', 'scale', 'die'], lv: 0, what: 'one colour, how likely, a die' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['one', 'not', 'die', 'or'], lv: 1, what: 'not, or, a die' },
@@ -242,7 +241,7 @@ export const PROB_LEVELS: Level[] = [
 // (it. 1161) the least seconds for a question, by the level (our estimate: a figure to look at, words to read)
 const LEAST = [20, 25, 30, 40];
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-export function ProbTest({ op = '', showMe, onRun, make = makeProb, levels = PROB_LEVELS, store = PROB_STORE, opLabel = 'Probabilities', hint = 'Type each answer as a fraction: the numerator on top, the denominator under it.' }: { op?: string; hint?: string; showMe: (kinds: readonly string[], lv: number, back: () => void) => ReactNode; onRun?: (r: { on: boolean; answered: number; show?: boolean }) => void; make?: Maker; levels?: Level[]; store?: TestStore; opLabel?: string }): ReactElement {
+export function ProbTest({ op = '', showMe, onRun, make = makeProb, levels = PROB_LEVELS, store = PROB_STORE, opLabel = 'Probabilities', hint = 'Type each answer as a fraction: the numerator on top, the denominator under it.' }: { op?: string; hint?: string; showMe: (kinds: readonly string[], lv: number, back: () => void) => ReactNode; onRun?: (r: { on: boolean; answered: number; total?: number; show?: boolean }) => void; make?: Maker; levels?: Level[]; store?: TestStore; opLabel?: string }): ReactElement {
   const [lvl, setLvl] = useState(0);
   const [phase, setPhase] = useState<'setup' | 'run' | 'done' | 'show'>('setup');
   // (it. 1151, Julian) 10 questions; from middle school up 15 or 20 too — another level: 10 again. `first`: the drum turns only on coming in
@@ -277,11 +276,11 @@ export function ProbTest({ op = '', showMe, onRun, make = makeProb, levels = PRO
   const onRunRef = useRef(onRun);
   onRunRef.current = onRun;
   // (it. 706) Show me how too: Log out, another mode or operation ask first while it plays
-  useEffect(() => { onRunRef.current?.({ on: phase === 'run', answered: i, show: phase === 'show' }); }, [phase, i]);
+  useEffect(() => { onRunRef.current?.({ on: phase === 'run', answered: i, total, show: phase === 'show' }); }, [phase, i, total]);
   useEffect(() => () => onRunRef.current?.({ on: false, answered: 0 }), []);
   // (it. 492) the test under way is saved as it goes: each answer, the clock every 3 s, and when the page is left
   const snap = useRef<() => void>(() => {});
-  snap.current = () => store.saveProgress({ level: L.id, label: L.label, color: L.color, seed, index: i, marks, givens, total, elapsedMs: clock.read(), limitMs: clock.limit, late: ran.late });
+  snap.current = () => { if (!testLeft()) store.saveProgress({ level: L.id, label: L.label, color: L.color, seed, index: i, marks, givens, total, elapsedMs: clock.read(), limitMs: clock.limit, late: ran.late, grade }); };
   useEffect(() => {
     if (phase !== 'run') return;
     snap.current();

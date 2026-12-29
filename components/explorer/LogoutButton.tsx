@@ -11,6 +11,7 @@ import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { isBuiltIn, signedIn, signOut } from '@/lib/accounts';
 import { TestDialog } from '@/components/testing/ui/dialogs';
 import { hold, logoutCtx, type LogoutCtx } from './logoutGuard';
+import { dropTest } from '../../lib/testStore';
 import { voiceHush, voicePause, voiceResume } from './voice';
 
 const wait = (ms: number) => new Promise<void>(r => window.setTimeout(r, ms));
@@ -164,7 +165,7 @@ export function LogoutButton(): ReactElement {
     hold(true); voicePause(); setAsk(c);
   };
   const stay = () => { setAsk(null); voiceResume(); hold(false); };
-  const leave = () => { setAsk(null); voiceHush(); void out(); };
+  const leave = () => { if (ask?.kind === 'test') dropTest(ask.op); setAsk(null); voiceHush(); void out(); };
   const label = user ? `Log out (signed in as ${user})` : 'Log out';
   return (
     <>

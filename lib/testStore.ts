@@ -37,6 +37,7 @@ export function saveHistory(h: TestResult[]): void {
 }
 
 export function saveProgress(t: Omit<UnfinishedTest, 'v' | 'savedAt'>): void {
+  if (left) return;
   try { localStorage.setItem(UNFINISHED_KEY, JSON.stringify({ v: 1, savedAt: Date.now(), ...t })); } catch { /* storage off */ }
 }
 export function loadUnfinished(): UnfinishedTest | null {
@@ -56,7 +57,7 @@ const PROB_HISTORY_KEY = 'math-explorer-prob-history';
 const PROB_UNFINISHED_KEY = 'math-explorer-prob-unfinished';
 // (it. 1161) `timed`: the test had a timer, `timeUp`: it ran out; `limitMs`, `late` (the answers told at the end): the test under way goes on as it was
 export type ProbResult = { at: number; level: string; score: number; total: number; ms: number; timed?: boolean; timeUp?: boolean };
-export type ProbUnfinished = { v: 1; savedAt: number; level: string; label: string; color: string; seed: number; index: number; marks: boolean[]; givens?: string[]; total: number; elapsedMs: number; limitMs?: number | null; late?: boolean };
+export type ProbUnfinished = { v: 1; savedAt: number; level: string; label: string; color: string; seed: number; index: number; marks: boolean[]; givens?: string[]; total: number; elapsedMs: number; limitMs?: number | null; late?: boolean; grade?: number | null };
 export function loadProbHistory(): ProbResult[] {
   try {
     const v = JSON.parse(localStorage.getItem(PROB_HISTORY_KEY) ?? '[]');
@@ -283,3 +284,18 @@ function probStore(op: string) {
   return st;
 }
 export const G8_STORES: Record<string, ReturnType<typeof probStore>> = { liketerms: probStore('liketerms'), formulas: probStore('formulas'), factoring: probStore('factoring'), algfrac: probStore('algfrac'), quadratic: probStore('quadratic'), radicals: probStore('radicals'), shapes: probStore('shapes'), waves: probStore('waves') };
+export const PROB_STORE: ReturnType<typeof probStore> = { loadHistory: loadProbHistory, saveResult: saveProbResult, saveProgress: saveProbProgress, loadUnfinished: loadProbUnfinished, discard: discardProbUnfinished, resume: probResume };
+/** (it. 1162) every subject's store, by its operation (the five operations have the shared one, above) */
+export const STORES: Record<string, ReturnType<typeof probStore>> = { probability: PROB_STORE, lines: LINE_STORE, placevalue: PV_STORE, moneytime: MT_STORE, equalfrac: EF_STORE, tenths: TH_STORE, ratios: RA_STORE, proportions: PP_STORE, pythagoras: PY_STORE, functions: FN_STORE, equations: EQ_STORE, systems: SY_STORE, volume: VO_STORE, areas: AR_STORE, intervals: IV_STORE, unions: UN_STORE, inequal: IQ_STORE, ...G8_STORES };
+// (it. 1162, Julian) the test left in the middle, of whichever subject: the last one. Until now only Probabilities' was offered back, and a test the
+// child chose to leave stayed kept in the others: those old ones (no `limitMs`) are not offered
+export function lastUnfinished(): { op: string; t: ProbUnfinished } | null {
+  const all = Object.entries(STORES).flatMap(([op, st]) => { const t = st.loadUnfinished(); return t && t.index < t.total && (op === 'probability' || t.limitMs !== undefined) ? [{ op, t }] : []; });
+  return all.sort((a, b) => b.t.savedAt - a.t.savedAt)[0] ?? null;
+}
+// (it. 1162) a test left by choice (Log out, back to the Roadmap: "your answers won't be saved"): dropped, and what it still writes on its way out
+// isn't kept either, until the explorer opens again
+let left = false;
+export const dropTest = (op: string): void => { left = true; if (STORES[op]) STORES[op].discard(); else discardUnfinished(); };
+export const testLeft = (): boolean => left;
+export const keepTests = (): void => { left = false; };

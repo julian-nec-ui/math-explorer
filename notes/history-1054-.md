@@ -1,5 +1,10 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1147 — Graphs: the points brighter, the one where lines meet beats, lime (28 Dec)
+Julian: the meeting point does not stand out; not red, more evident when it pulses, on every graph.
+- `graphPoint.tsx`: a white heart in a coloured ring, brighter than any line. Systems: lime `MEET`, it beats: the white heart never changes (Julian), only the ring swells, with a small soft light around it. Quadratic: the two answers on the x axis, yellow, the same beat. Functions: its points, violet, without a beat (four at once would be too much). The drawing board: all its points; where two lines meet, three beats, then still.
+- He was shown four colours (violet, lime, blue, orange) and chose white with lime, without the big ring that opened from it.
+
 ### 1146 — The explanation's window fills the page; cards, lines, dots and keys in proportion (28 Dec)
 Julian: the cards too big, above all too wide; the graphs' lines 30% thinner; the red point half as big and calmer; the window 5 px from the left, the right and the foot; the keys a little smaller; Learning · Lessons · Testing and How to Use a little higher. And the general rule, now in section 4. How it is made: R29.
 - Explain to Me / New Numbers / Stop: 5% less high, 1.5% narrower; Back smaller, its circle too, a new arrow, a little bigger. The mode's window and How to Use: 2.1rem high.

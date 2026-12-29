@@ -10,7 +10,7 @@ import type { OperationConfig } from '../operations/registry';
 export type UseLogoutCtxIn = {
   tour: boolean;
   probLive: boolean;
-  probRun: { on: boolean; answered: number; show?: boolean | undefined; };
+  probRun: { on: boolean; answered: number; total?: number; show?: boolean | undefined; };
   testOp: boolean;
   test: AdditionTest;
   probShow: boolean;
@@ -24,8 +24,8 @@ export function useLogoutCtx({ tour, probLive, probRun, testOp, test, probShow, 
   // (it. 593, Julian) what runs, for Log out's question (explorer/logoutGuard.ts) — read when Log out is pressed
   const runRef = useRef<LogoutCtx | null>(null);
   runRef.current = tour ? { kind: 'tour' }
-    : probLive ? { kind: 'test', answered: probRun.answered, total: 10 }
-    : testOp && test.phase === 'running' ? { kind: 'test', answered: test.answered, total: test.questions.length }
+    : probLive ? { kind: 'test', op: activeConfig.id, answered: probRun.answered, total: probRun.total ?? 10 }
+    : testOp && test.phase === 'running' ? { kind: 'test', op: activeConfig.id, answered: test.answered, total: test.questions.length }
     : test.demo || probShow ? { kind: 'demo' }
     : lessonsOn && ls.open !== null ? { kind: 'lesson', n: ls.open + 1, label: activeConfig.label }
     : isAnimating ? { kind: 'explain', label: activeConfig.label }

@@ -20,7 +20,8 @@ export const GRADE_OPS: Record<number, MathOp[]> = {
 
 // (it. 1151, Julian) from middle school up a test can have 15 or 20 questions; before it always 10. No grade chosen: by the first grade
 // that has the subject
-export const manyQuestions = (op: string, grade: number | null): boolean => (grade ?? Math.min(...Object.keys(GRADE_OPS).map(Number).filter(g => (GRADE_OPS[g] as string[]).includes(op)))) >= 6;
+export const firstGrade = (op: string): number => Math.min(...Object.keys(GRADE_OPS).map(Number).filter(g => (GRADE_OPS[g] as string[]).includes(op)));
+export const manyQuestions = (op: string, grade: number | null): boolean => (grade ?? firstGrade(op)) >= 6;
 
 // (it. 673) 1st, 2nd, 3rd, 4th … 11th, 12th
 export const gradeSuffix = (g: number): string => { const t = g % 100; return t >= 11 && t <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[g % 10] ?? 'th'; };

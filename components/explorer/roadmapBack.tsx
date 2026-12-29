@@ -11,6 +11,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { TestDialog } from '@/components/testing/ui/dialogs';
 import { hold, logoutCtx, type LogoutCtx } from './logoutGuard';
+import { dropTest } from '../../lib/testStore';
 import { logoutText } from './LogoutButton';
 import { voiceHush, voicePause, voiceResume } from './voice';
 
@@ -80,7 +81,7 @@ export function RoadmapBack(): ReactElement | null {
     return () => { window.removeEventListener('popstate', onPop); window.removeEventListener(EVT, onAsk); };
   }, []);
   const stay = () => { setAsk(null); voiceResume(); hold(false); };
-  const leave = () => { setAsk(null); voiceHush(); hold(false); go(); };
+  const leave = () => { if (ask?.kind === 'test') dropTest(ask.op); setAsk(null); voiceHush(); hold(false); go(); };
   if (!ask) return null;
   return (
     <TestDialog id="roadmap-ask" title="Back to the Roadmap?" onClose={stay} ok={leave} okLabel="Yes" closeLabel="No">
