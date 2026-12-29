@@ -1,5 +1,12 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1158 — Stop test up on the line of Learning · Lessons · Testing, on every subject; a test is no longer lost when the screen turns (28 Dec)
+Julian: Stop test, down in the right corner, is very awkward; put it up, on the line of the three, a little to the right, only while a test is under way, on every device. Then: "on the phone I don't see it".
+- New `testing/StopTest.tsx` (R30). On small phones the old one was under the screen's edge. The five operations had no Stop test, but Cancel test and Finish test: Stop test took the place of Cancel test (with its dialog, gone), by his word.
+- What he saw on the phone: turning it during a test took the test away, Stop test with it. It was so before this too; I had opened every size by itself and never turned one. `TestWindow.tsx` repaired (R30).
+- On a narrow phone held sideways the question was twice as high as the screen, and its picture grew with it: beside the keys now. The room kept under the picture for Stop test is given back to the picture.
+- Checked: 9 to 11 sizes on Systems and Division, some of them on Volume, Tenths, Quadratic Equations, Addition, Multiplication, Fractions; turned three times during a test on 4 devices; stopped with and without answers; also on his own localhost:3000. To try by Julian: a real phone.
+
 ### 1157 — Testing: the ladder of the four levels goes by a finger too (28 Dec)
 Julian: on a phone a slide on the four icons at the right did nothing (on a desktop two fingers on the trackpad did).
 - `drum.ts`: a hand that came down on an icon was left out (only a press and the wheel were heard there), on every touch screen. Now the light stays under it (R30). The numbers' own slide (10, 15, 20) is as it was.

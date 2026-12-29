@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 29 Dec 2026, after iteration 1172) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 29 Dec 2026, after iteration 1173) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -303,15 +303,15 @@ nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu 
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
 
-### R31 — ⚠ „Write it”: ADUNAREA ȘI SCĂDEREA SCRISE DE MÂNĂ, clasa 1 (`components/write/`; it. 1172, 29 Dec 2026)
+### R31 — ⚠ „Write it”: ADUNAREA ȘI SCĂDEREA SCRISE DE MÂNĂ, clasa 1 (`components/write/`; it. 1172–1173, 29 Dec 2026)
 Copilul scrie cu degetul, pe un rând sau în coloană, câți digiți încap; tabla citește, spune și corectează. **Fără AI**: geometrie. Doar la clasa 1, Addition și Subtraction (`writes` în `MathExplorer.tsx`); cheia stă exact unde e „Draw it” la celelalte.
 - **Citirea**, `reader.ts`: fiecare semn e o listă de modele (drumuri SVG); `apart` = cât de departe e forma, `walk` = cum merge mâna pe linie (de unde pleacă, unde se întoarce): asta deosebește un 8 subțire de 1, un 2 colțuros de 4. `HAND` = cele 59 de cifre desenate de Julian (toate sunt și în pagina lui „Catalog de semne”). `edge`: 1 sau 7 = cât de lungă și cât de urcată e liniuța de sus; 0, 6 sau 9 = cât din semn e cercul.
 - **Foaia**, `sums.ts`: două linii care se taie = +; două linii una sub alta care NU se taie = `=`, la orice unghi, drepte sau curbate, niciodată cifre (Julian); două cercuri unul pe altul = 8. Rândurile, linia coloanei, apoi cea mai bună tăiere în semne (număr, semn, număr). Ce e după = sau sub linie e răspunsul copilului (`given`).
 - **Sub 95 % sigur, ÎNTREABĂ** (`SURE`): semnul e încercuit pe foaie, vocea spune „Did you mean 7, or 1?”, 2–3 cartonașe mari, fiecare cu culoarea lui, se aprind când sunt numite, apoi creionul (niciunul: îl scrie din nou pe o foaie curată, `AgainSheet.tsx`). Ce răspunde se ține minte pe dispozitiv (`math-explorer-write-signs`). Semnele prea strâmbe se îndreaptă puțin (`neat.ts`), cel întrebat se scrie din nou.
 - **Steaua are trei înțelesuri** (`Star` în `pad.ts`): lipsește ceva (fără = nu dă răspunsul: „Now write equals”, un = punctat pe foaie); `= ?` spune cât face; ✓ verifică răspunsul copilului. Corect, greșit sau spus de tablă: până la 10 + 10 se numără cu bile, cu voce; la numere mai mari un răspuns greșit trimite la cheia albastră (Explain it: `setExample`, apoi Explain to Me pornește cu numerele copilului).
 - **FĂRĂ TEXT în fereastră (Julian: „e clasă prea mică, nu o să citească”)**: cifre, semne, iconițe și vocea; toate cuvintele sunt în `say.ts`. Vorbește mereu, și cu 🔊 oprit în rest; lângă difuzor se alege doar vocea (`VoiceControls` `menuOnly`), fără Aa. `story` = ce se spune și ce se întâmplă la fiecare cuvânt (`Cue`); o voce care nu vine niciodată nu blochează nimic (limita din `tell`).
-- **Explicația ei**: o singură demonstrație, `demo.ts`, jucată și de „?” din fereastră, și de How to use (`writeStop.ts`, prin `ctl.ts`). Foaia copilului se pune deoparte și revine. În How to use fereastra tace, iar bara turului urcă deasupra cheilor (`mx-tour-lift`).
-- **Fereastra**: telefon și tabletă (deget) = tot ecranul; calculator = locul exercițiului, ca R28. ✕ în colțul de sus, steaua (la rescris, OK) în colțul de jos de sub el; metal periat: tungsten, cobalt, verde închis; steaua albă, metalică. Rândul bilelor își ține mereu locul: foaia nu se mișcă sub mână.
+- **Explicația ei, buton cu buton** (it. 1173): `demo.ts`, o singură dată, în PATRU părți: o adunare și răspunsul ei; răspunsul copilului, bun și greșit; semnul neclar (cartonașele, creionul, foaia curată, guma ei, OK); toate cheile (înapoi, guma, semnele citite sus și corectarea lor, cheia albastră, săgețile verzi, difuzorul, alegerea vocii, „?”, ✕). La Subtraction se arată cu 3 − 1. Orice cheie NOUĂ în fereastră intră și aici. O joacă „?” din fereastră (numerele 1–4 de sus duc la o parte, orice altă atingere oprește; prima dată vocea spune de „?”) și How to use (`writeStop.ts`, câte o oprire de parte: 12 la clasa 1), prin `ctl.ts`. Totul se face cu adevărat; foaia copilului se pune deoparte și revine. În How to use fereastra tace, iar bara turului urcă deasupra cheilor (`mx-tour-lift`).
+- **Fereastra**: telefon și tabletă (deget) = tot ecranul; calculator = locul exercițiului, ca R28. ✕ în colțul de sus, steaua (la rescris, OK) în colțul de jos de sub el; metal periat: tungsten, cobalt, verde închis; steaua albă, metalică, cu marginea puțin gălbuie (Julian). Rândul bilelor își ține mereu locul: foaia nu se mișcă sub mână.
 - **Măsurat**: pe scris foarte strâmb făcut de calculator, 96–100 % din adunări; pe semnele lui Julian, fiecare citit fără să fie printre modele, 76 din 78. Cu degetul unui copil NU s-a măsurat încă.
 
 ### R30 — ⚠ TESTING: cele patru niveluri pe un TAMBUR ca la păcănele, la toate materiile; 10 / 15 / 20 de întrebări; culorile ca la jocuri; totul pe cardul nivelului (it. 1151–1171, 28–29 Dec 2026)
@@ -767,6 +767,7 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 - The same "blocked" rule for division (divisor 0) as for fractions.
 
 ## Open items
+- **(Julian, 29 Dec 2026, "maybe, in the future")** no texts to read in grades 1 and 2 anywhere, only the voice; reading from grade 3 on. Not decided; only Write it is so today.
 - **Write it, the next steps (Julian, 29 Dec 2026), only when he asks:** more grades; ×, ÷; then equations (degree 1 and 2, systems with 2 or 3 unknowns, functions), letters in print and cursive. The reader takes a new sign as a few models (`reader.ts` `M`).
 - **The data on a server, with a database (Julian, 27 Dec 2026): planned, not begun; SQL or not is NOT decided.** Kept for it: lib/api.ts, axios, server/index.ts (port 4000). Only lib/testStore.ts would change (notes/reference.md, 6c: the
   browser's copy stays as the offline buffer). To decide with him first: SQL or not, whose results (accounts are only in the browser today: lib/accounts.ts), where the server runs (GitHub Pages can't).
@@ -801,6 +802,13 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
+
+### 1173 — Write it explains every key, step by step; the voices' list whole on the screen; the star whiter (29 Dec)
+Julian: is the whole use of it told, button by button, in the question mark and in How to use? It was not: the wrong answer, the writing again, undo, the rubber, the blue key, the new page, a sign put right, the speaker and the voices were missing.
+- The four parts of `demo.ts` (R31), about a minute and a half in all; any of them can be started by its number. How to use: a stop for each.
+- Found on the way: two parts started quickly one after the other wrote on the same paper, and it stayed there (`writing` in `pad.ts`: an older hand stops). The voices' menu opened half outside the screen when its key stands at the left (`VoiceControls`: its own width is counted, not the drawn one, which grows as it opens).
+- The star: white, its edge a little yellow.
+- Checked with a made-up voice: « ? » on two phones upright and one on its side, all the four parts, Addition and Subtraction; How to use, its last two stops for Write it, on a phone upright and on its side.
 
 ### 1172 — Write it: a sum written by hand in grade 1, read, said, checked and corrected; no words, only the voice (29 Dec)
 Julian: a child of grade 1 writes 1 + 1 = with a finger, presses something cheerful and gets the answer, without any AI; what is not clear is asked; the crooked sign is corrected; it speaks and shows no writing; the child may write the answer too, and hears if it is right, and why.
@@ -897,10 +905,3 @@ Julian: choosing Timer or No time changes the whole picture, the examples come a
 - The choices of the five operations in two rows, Start test over Show me how at the right (`LevelReel.tsx`, `TestSetup.tsx`, `drum.ts`, `reel.css`). "Too little time" went up into the sentence over the drum. The small classes read "10 questions" where the bigger ones pick them.
 - `drum.ts`, `rows1`: whether things stand on one row was judged by their tops; they are not equally high, so it always said no, and the desktop got the narrow layout.
 - Checked: the card, the window, the things on it and the keys measured before, with the timer and after it, on Division (12 sizes), Addition, Multiplication, Fractions: the same; only the words "No time limit" become "5 minutes". Swipes, the landing with the timer on, the screen turned during a test, a test started with the timer. Shown to him as a sample first.
-
-### 1158 — Stop test up on the line of Learning · Lessons · Testing, on every subject; a test is no longer lost when the screen turns (28 Dec)
-Julian: Stop test, down in the right corner, is very awkward; put it up, on the line of the three, a little to the right, only while a test is under way, on every device. Then: "on the phone I don't see it".
-- New `testing/StopTest.tsx` (R30). On small phones the old one was under the screen's edge. The five operations had no Stop test, but Cancel test and Finish test: Stop test took the place of Cancel test (with its dialog, gone), by his word.
-- What he saw on the phone: turning it during a test took the test away, Stop test with it. It was so before this too; I had opened every size by itself and never turned one. `TestWindow.tsx` repaired (R30).
-- On a narrow phone held sideways the question was twice as high as the screen, and its picture grew with it: beside the keys now. The room kept under the picture for Stop test is given back to the picture.
-- Checked: 9 to 11 sizes on Systems and Division, some of them on Volume, Tenths, Quadratic Equations, Addition, Multiplication, Fractions; turned three times during a test on 4 devices; stopped with and without answers; also on his own localhost:3000. To try by Julian: a real phone.

@@ -11,11 +11,11 @@ export const Horn = ({ talking, big = false, onClick }: { talking: boolean; big?
 export const Star = (): ReactElement => (
   <svg viewBox="0 0 48 48" className="wr-smile" aria-hidden="true">
     <defs>
-      <linearGradient id="wr-star-m" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="0.42" stopColor="#eef4fb" /><stop offset="0.6" stopColor="#c3d0e0" /><stop offset="0.76" stopColor="#f4f8fd" /><stop offset="1" stopColor="#a9b9cd" /></linearGradient>
-      <radialGradient id="wr-star-g"><stop offset="0.35" stopColor="#dcebff" stopOpacity="0.55" /><stop offset="1" stopColor="#dcebff" stopOpacity="0" /></radialGradient>
+      <linearGradient id="wr-star-m" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="0.45" stopColor="#fdfdfb" /><stop offset="0.62" stopColor="#e6e8ea" /><stop offset="0.78" stopColor="#ffffff" /><stop offset="1" stopColor="#efe3bf" /></linearGradient>
+      <radialGradient id="wr-star-g"><stop offset="0.35" stopColor="#fff6d8" stopOpacity="0.5" /><stop offset="1" stopColor="#fff6d8" stopOpacity="0" /></radialGradient>
     </defs>
     <circle cx="24" cy="24" r="24" fill="url(#wr-star-g)" />
-    <path d="M24 4.6l5.7 12 13.1 1.700-9.600 9.100 2.400 13L24 34.100l-11.600 6.300 2.400-13-9.600-9.100 13.100-1.700z" fill="url(#wr-star-m)" stroke="#8fa5c1" strokeWidth="1.300" strokeLinejoin="round" />
+    <path d="M24 4.6l5.7 12 13.1 1.700-9.600 9.100 2.400 13L24 34.100l-11.600 6.300 2.400-13-9.600-9.100 13.100-1.700z" fill="url(#wr-star-m)" stroke="#e6c66e" strokeWidth="1.500" strokeLinejoin="round" />
     <path d="M24 7.400l4.600 9.700" fill="none" stroke="#fff" strokeWidth="1.500" strokeLinecap="round" opacity="0.9" />
     <circle cx="19.300" cy="22.600" r="1.900" fill="#1b3f73" /><circle cx="28.700" cy="22.600" r="1.900" fill="#1b3f73" /><path d="M18.700 27.300q5.300 5 10.600 0" fill="none" stroke="#1b3f73" strokeWidth="2.200" strokeLinecap="round" />
   </svg>

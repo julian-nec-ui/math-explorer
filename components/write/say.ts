@@ -6,7 +6,7 @@ import type { Told, Ui } from './pad';
 
 const WORDS: Record<string, string> = { '+': 'plus', '−': 'minus', '=': 'equals' };
 export const spoken = (s: string): string => WORDS[s] ?? s;
-export const HELLO = 'Write a sum with your finger, and then equals.', AGAIN = 'Write it again, nice and big. Then press OK.', WHICH = 'Which one is it?', PRESS = 'Press the one that you meant.', OTHER = 'Or take the pencil, and write it again.';
+export const HELLO = 'Write a sum with your finger, and then equals.', SHOWS = 'Press the question mark, and I show you how.', AGAIN = 'Write it again, nice and big. Then press OK.', WHICH = 'Which one is it?', PRESS = 'Press the one that you meant.', OTHER = 'Or take the pencil, and write it again.';
 /** what is missing, said when the child waits, or presses the star too early */
 export const missing = (u: Ui, minus: boolean): string => {
   const sign = minus ? 'minus' : 'plus';

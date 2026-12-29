@@ -78,6 +78,9 @@ export function VoiceControls({ on, onPicked, up = false, className = '', words 
     setFlip(upNow);
     setAt({ r: Math.max(8, window.innerWidth - r.right), ...(upNow ? { b: window.innerHeight - r.top + 6 } : { t: r.bottom + 6 }), maxH: Math.min(256, upNow ? roomUp : roomDown) });
   }, [menu, up]);
+  // (it. 1173: Write it has it at the left of its window) never past the screen's left edge either
+  // (its own width, not the drawn one: it grows as it opens)
+  useLayoutEffect(() => { const w = menuRef.current?.offsetWidth ?? 0, r = window.innerWidth - w - 8; if (at && w && at.r > r) setAt({ ...at, r: Math.max(8, r) }); }, [at]);
   useEffect(() => {
     if (!menu) return;
     // (it. 345, Julian: the list closed as soon as he scrolled it) a scroll inside the menu itself doesn't close it

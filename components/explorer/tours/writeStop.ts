@@ -1,45 +1,48 @@
-// (it. 1172, Julian) How to use's stop for Write it (grade 1's Addition and Subtraction): what the key is for, then the window's own demonstration
-// (write/demo.ts), told by the tour: the window itself is quiet
+// (it. 1172, Julian) How to use's stops for Write it (grade 1's Addition and Subtraction): the window's own demonstration (write/demo.ts), a stop for each
+// of its parts, told by the tour: the window itself is quiet
 import { one, els, type Stop } from '../tourHelpers';
 import { savedChoice } from '../../roadmap/grades';
 import { writeCtl } from '../../write/ctl';
-import { DEMO, WR } from '../../write/demo';
+import { demo, WR } from '../../write/demo';
 import { press } from './voStops';
 
 const key = () => one('[data-write-key]');
 // (the n-th word of a stop's words)
 const nth = (n: number): RegExp => new RegExp(`(?<=^(?:\\S+\\s+){${n}})\\S+`);
 // (the tour's bar stands over the window's keys: it goes up, above them. Sideways, and a computer's star in its corner, are clear of it)
+let up = 0;
+const liftTo = (px: number): void => { if (Math.abs(px - up) > 1) { up = px; window.dispatchEvent(new CustomEvent('mx-tour-lift', { detail: { px } })); } };
 const lift = (): void => {
-  const w = one('[data-write-board]'), way = w?.dataset.way, keys = one('.wr-cards') ?? (way === 'up' ? one('.wr-foot') : null);
-  window.dispatchEvent(new CustomEvent('mx-tour-lift', { detail: { px: keys && way !== 'side' ? window.innerHeight - keys.getBoundingClientRect().top - 6 : 0 } }));
+  const way = one('[data-write-board]')?.dataset.way, keys = way === 'side' ? null : (way === 'desk' ? null : one(WR.ok)) ?? one('.wr-cards') ?? (way === 'up' ? one('.wr-foot') : null);
+  liftTo(keys ? window.innerHeight - keys.getBoundingClientRect().top - 6 : 0);
 };
-const down = (): void => { window.dispatchEvent(new CustomEvent('mx-tour-lift', { detail: { px: 0 } })); };
-export const writeStop = (): Stop => ({
+export const writeStops = (minus: boolean): Stop[] => demo(minus).map(part => ({
   find: () => els(key()),
   skip: () => savedChoice().grade !== 1,
-  kid: 'Write it: here you write a sum with your finger, as on paper, and the board reads it. Let us open it.',
+  kid: part.intro,
   act: async a => {
-    a.onLeave(() => { down(); writeCtl.now?.end(); writeCtl.now?.close(); });
+    let follow = 0; const over = () => { window.clearInterval(follow); liftTo(0); writeCtl.now?.end(); writeCtl.now?.close(); };
+    a.onLeave(over);
     if (!(await a.at(/open/))) return false;
     if (!(await press(a, key()))) return false;
     if (!(await a.until(() => !!writeCtl.now && !!one(WR.paper), 6000)) || !(await a.heard())) return false;
     const c = writeCtl.now; if (!c) return false;
-    c.begin(); lift();
+    c.begin(); follow = window.setInterval(lift, 200);
     a.light(els(one('.wr-win')), one('[data-wr-mid]'));
-    for (const s of DEMO) {
+    await part.first?.(c);
+    for (const s of part.steps) {
       if (!(await a.say(s.say, one('[data-wr-mid]')))) return false;
       for (const p of s.at) {
         if (!(await a.at(nth(p.word))) || !(await a.point(one(p.el), p.fx, p.fy))) return false;
         if (p.light !== undefined) c.light(p.light);
         if (p.tap && !(await a.tap())) return false;
+        if (p.does) { p.does(c); if (!(await a.wait(350))) return false; }
       }
-      let done = false; window.setTimeout(lift, 120); void Promise.resolve(s.act?.(c)).then(() => { done = true; });
-      if (!(await a.heard()) || !(await a.until(() => done && (s.until?.(c) ?? true), 14000)) || !(await a.wait(500))) return false;
+      let did = false; void (async () => { if (s.act === undefined) return; if (s.at.length) await a.heard(); await s.act(c); })().then(() => { did = true; });
+      if (!(await a.heard()) || !(await a.until(() => did && (s.until?.(c) ?? true), 14000)) || !(await a.wait(450))) return false;
     }
-    if (!(await a.say('The speaker says it again, the question mark shows you all this again, and the red key closes the window.'))) return false;
-    if (!(await a.at(/speaker/)) || !(await a.point(one(WR.horn))) || !(await a.at(/question/)) || !(await a.point(one('[data-wr-help]'))) || !(await a.at(/red/)) || !(await a.point(one(WR.close))) || !(await a.tap())) return false;
-    down(); c.end(); c.close();
-    return a.wait(900);
+    if (!(await a.point(one(WR.close))) || !(await a.tap())) return false;
+    over();
+    return a.wait(700);
   },
-});
+}));

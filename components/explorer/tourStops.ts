@@ -33,7 +33,7 @@ import { qdStops } from './tours/qdStops';
 import { shStops } from './tours/shStops';
 import { wvStops } from './tours/wvStops';
 import { drawStop } from './tours/drawStop';
-import { writeStop } from './tours/writeStop';
+import { writeStops } from './tours/writeStop';
 
 // (it. 1144) Volume's Draw it, before its step delay (its stops are taken by number elsewhere: they stay as they are)
 const withDraw = (vo: Stop[]): Stop[] => [...vo.slice(0, 8), drawStop('volume'), ...vo.slice(8)];
@@ -87,7 +87,7 @@ export const TOURS: Partial<Record<MathOp, Stop[]>> = {
     tabsStop('addition', 'First, the tabs on top. Now we are in Addition: putting numbers together.'),
     short(STOPS[1], WHEELS), short(STOPS[2], DIGITS), short(STOPS[3], DECIMAL),
     short(STOPS[4], "Let's switch to numbers with a minus, and give the first number a minus."),
-    writeStop(),
+    ...writeStops(false),
     short(STOPS[5], DELAY),
     fullExplainStop('Now the big button. Let us try 23 + 14. Press Explain to Me, and I show you every step, to the end!', p => p.setExample('addition', [2, 3], [1, 4])),
     newNumbersStop,
@@ -96,7 +96,7 @@ export const TOURS: Partial<Record<MathOp, Stop[]>> = {
     tabsStop('subtraction', 'First, the tabs on top. Now we are in Subtraction: taking one number away from another.'),
     short(STOPS[1], WHEELS), short(STOPS[2], DIGITS), short(STOPS[3], DECIMAL),
     short(STOPS[4], 'And this switch: plain numbers, where the top number is always the bigger one, or numbers with a minus. Then the answer can be below zero.'),
-    writeStop(),
+    ...writeStops(true),
     short(STOPS[5], DELAY),
     fullExplainStop('Now the big button. Let us try 48 − 23. Press Explain to Me, and I show you every step, to the end!', p => p.setExample('subtraction', [4, 8], [2, 3])),
     newNumbersStop,

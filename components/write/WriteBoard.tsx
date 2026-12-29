@@ -11,16 +11,18 @@ import { remK } from '../math/remK';
 import { VoiceControls } from '../explorer/VoiceControls';
 import { CloseX } from '../ui/CloseX';
 import { KeyIcon } from '../ui/KeyIcon';
-import { AgainSheet } from './AgainSheet';
+import { AgainSheet, type SheetCtl } from './AgainSheet';
 import { Balls, type Count } from './Balls';
 import { writeCtl } from './ctl';
-import { DEMO } from './demo';
+import { demo } from './demo';
 import { Horn, Rubber, Star, Undo } from './icons';
 import { glyph } from './neat';
 import { createWritePad, type Chip, type Pad, type Told, type Ui } from './pad';
-import { AGAIN, HELLO, missing, OTHER, PRESS, question, READY, spoken, story, useTeller, WHICH, type Cue } from './say';
+import { AGAIN, HELLO, missing, OTHER, PRESS, SHOWS, question, READY, spoken, story, useTeller, WHICH, type Cue } from './say';
 import type { Line } from './reader';
 
+// (« ? » is spoken of once, the first time the window opens)
+let greeted = false;
 type Place = { l: number; t: number; w: number; h: number; way: 'up' | 'side' | 'tab' | 'desk' };
 const NONE: Ui = { chips: [], state: 'empty', eq: false, column: false, any: false, star: 'wait', ans: null, quiz: null };
 const TONES = [['#5b95e6', '#2a63b8', '#183f7d'], ['#f2ab45', '#d57f18', '#9c540b'], ['#df6a9f', '#b43a74', '#7a214e']];
@@ -31,7 +33,7 @@ export function WriteBoard({ panelRef, viewRef, color, minus, silent, onExplain,
   const desk = useSyncExternalStore(onDesk, () => window.matchMedia(DESK_QUERY).matches, () => true), finger = useSyncExternalStore(onFinger, () => window.matchMedia(FINGER).matches, () => false);
   const cv = useRef<HTMLCanvasElement>(null), pad = useRef<Pad | null>(null), root = useRef<HTMLElement>(null);
   const [at, setAt] = useState<Place | null>(null), [ui, setUi] = useState<Ui>(NONE), [lit, setLit] = useState<number | null>(null), [sheet, setSheet] = useState(false), [pick, setPick] = useState<Chip | null>(null), [out, setOut] = useState(false);
-  const [show, setShow] = useState<{ hand: [number, number] | null; down: boolean } | null>(null), [balls, setBalls] = useState<Count | null>(null), playing = useRef(0), swallow = useRef(false);
+  const [show, setShow] = useState<{ part: number; hand: [number, number] | null; down: boolean } | null>(null), [balls, setBalls] = useState<Count | null>(null), playing = useRef(0), swallow = useRef(false), sheetCtl = useRef<SheetCtl | null>(null);
   const teller = useTeller(silent), { talking, tell, stop } = teller, live = useRef({ silent, teller, ui, minus });
   live.current = { silent, teller, ui, minus };
   const close = useCallback(() => { setOut(true); stop(); window.setTimeout(onClose, 200); }, [onClose, stop]);
@@ -84,12 +86,18 @@ export function WriteBoard({ panelRef, viewRef, color, minus, silent, onExplain,
   useEffect(() => {
     if (!ready || !cv.current) return;
     const quiet = () => { turn.current++; setLit(null); setBalls(null); if (!playing.current) live.current.teller.stop(); };
-    const p = createWritePad(cv.current, { k: remK(), ui: setUi, ask: near => { if (!playing.current && !live.current.silent) ask(near); }, told: o => void say(o), quiet, missing: () => { p.hint(); void live.current.teller.tell(missing(live.current.ui, live.current.minus)); }, redo: () => setSheet(true) });
+    const p = createWritePad(cv.current, { k: remK(), minus: () => live.current.minus, ui: setUi, ask: near => { if (!playing.current && !live.current.silent) ask(near); }, told: o => void say(o), quiet, missing: () => { p.hint(); void live.current.teller.tell(missing(live.current.ui, live.current.minus)); }, redo: () => setSheet(true) });
     pad.current = p;
-    writeCtl.now = { begin: p.begin, write: p.write, star: p.star, light: setLit, pick: p.pick, done: p.ended, end: p.back, close };
+    const voices = (open: boolean) => { const b = root.current?.querySelector<HTMLButtonElement>('.wr-voice button'); if (b && (b.getAttribute('aria-expanded') === 'true') !== open) b.click(); };
+    writeCtl.now = {
+      begin: p.begin, end: () => { setSheet(false); setPick(null); voices(false); p.back(); }, write: p.write, star: p.star, undo: p.undo, clear: p.clear, light: setLit, done: p.ended,
+      sheet: setSheet, ink: async () => { await sheetCtl.current?.write(); }, ok: () => sheetCtl.current?.ok(), signs: open => setPick(open ? live.current.ui.chips[0] ?? null : null), voices, close,
+    };
     return () => { writeCtl.now = null; p.end(); pad.current = null; };
   }, [ready, ask, say, close]);
-  useEffect(() => { if (!live.current.silent) void live.current.teller.tell(HELLO); }, []);
+  // (the first time: that « ? » shows it all)
+  const [asks, setAsks] = useState(false);
+  useEffect(() => { if (live.current.silent) return; const n = HELLO.split(' ').length; void live.current.teller.tell(greeted ? HELLO : `${HELLO} ${SHOWS}`, greeted ? [] : [[n + 2, () => setAsks(true)]]).then(() => setAsks(false)); greeted = true; }, []);
   // ——— the child waits: what comes next is said, the missing = dotted on the paper ———
   const heard = useRef<Record<string, number>>({}), wrote = ui.chips.map(c => c.s).join(''), idle = !show && !silent && !sheet && !pick && !ui.quiz && ui.star !== 'next' && ui.state !== 'empty';
   useEffect(() => {
@@ -102,32 +110,38 @@ export function WriteBoard({ panelRef, viewRef, color, minus, silent, onExplain,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- what was written decides
   }, [idle, wrote, ui.star, ui.eq, ui.state, minus]);
   const leaveSheet = (ink?: Line[]) => { setSheet(false); if (ink) pad.current?.again(ink); else if (ui.quiz) ask(ui.quiz); };
-  useEffect(() => { if (sheet) void live.current.teller.tell(AGAIN); }, [sheet]);
-  useEffect(() => { if (pick) void live.current.teller.tell(WHICH); }, [pick]);
+  useEffect(() => { if (sheet && !playing.current) void live.current.teller.tell(AGAIN); }, [sheet]);
+  useEffect(() => { if (pick && !playing.current) void live.current.teller.tell(WHICH); }, [pick]);
 
   // ——— « ? »: the demonstration, the child's page put aside ———
-  const endShow = useCallback(() => { if (!playing.current) return; playing.current = 0; setShow(null); setLit(null); stop(); pad.current?.back(); }, [stop]);
-  const play = async () => {
-    const c = writeCtl.now, el = root.current; if (!c || !el || playing.current) return;
+  const endShow = useCallback(() => { if (!playing.current) return; playing.current = 0; setShow(null); setLit(null); stop(); writeCtl.now?.end(); }, [stop]);
+  const play = async (part = 0) => {
+    endShow(); const c = writeCtl.now, el = root.current, all = demo(minus); if (!c || !el || !all[part]) return;
     const me = Date.now(), on = () => playing.current === me; playing.current = me; stop(); setLit(null); c.begin();
     const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
-    setShow({ hand: null, down: false });
-    for (const s of DEMO) {
+    for (let n = part; n < all.length; n++) {
+    setShow({ part: n, hand: null, down: false }); if (n > part) { c.end(); c.begin(); setLit(null); }
+    await all[n].first?.(c);
+    for (const s of all[n].steps) {
       if (!on()) return;
       const here = new Map(s.at.map(a => { let go = () => {}; const at = new Promise<void>(r => { go = r; }); return [a, { at, go }] as const; }));
       const said = tell(s.say, s.at.map(a => [a.word, () => here.get(a)!.go()]));
       for (const a of s.at) {
         await here.get(a)!.at; if (!on()) return;
         const box = el.getBoundingClientRect(), r = el.querySelector(a.el)?.getBoundingClientRect(); if (!r) continue;
-        setShow({ hand: [r.left - box.left + r.width * (a.fx ?? 0.5), r.top - box.top + r.height * (a.fy ?? 0.55)], down: false });
+        setShow({ part: n, hand: [r.left - box.left + r.width * (a.fx ?? 0.5), r.top - box.top + r.height * (a.fy ?? 0.55)], down: false });
         await wait(620); if (!on()) return;
         if (a.light !== undefined) setLit(a.light);
         if (a.tap) { setShow(o => o && { ...o, down: true }); await wait(230); if (!on()) return; setShow(o => o && { ...o, down: false }); }
+        a.does?.(c);
       }
-      const done = Promise.resolve(s.act?.(c));
+      // (with nothing to point at, it is done while it is said)
+      if (s.at.length) await said; if (!on()) return; const done = Promise.resolve(s.act?.(c));
       await said; await done; if (!on()) return; setShow(o => o && { ...o, hand: null });
       for (let i = 0; s.until && !s.until(c) && i < 60; i++) { await wait(150); if (!on()) return; }
       await wait(350);
+    }
+    await wait(500); if (!on()) return;
     }
     endShow();
   };
@@ -151,10 +165,10 @@ export function WriteBoard({ panelRef, viewRef, color, minus, silent, onExplain,
   // (the speaker: what was said last, once more)
   const horn = () => { if (busy) return; if (quiz) ask(quiz); else if (star === 'next') { const o = told.current; if (o) void say(o); } else void tell(star === 'tell' ? READY.tell : star === 'check' ? READY.check : missing(ui, minus)); };
   return createPortal(
-    <section ref={root} data-write-board data-way={at.way} aria-label="Write it" className={`wr ${out ? 'is-out' : ''} ${quiz ? 'asks' : ''}`} style={{ left: at.l, top: at.t, width: at.w, height: at.h, '--sc': color } as CSSProperties} onPointerDownCapture={e => { swallow.current = false; if (busy && !(e.target as Element).closest('[data-wr-help]')) { swallow.current = true; e.preventDefault(); e.stopPropagation(); endShow(); } }} onClickCapture={e => { if (swallow.current) { swallow.current = false; e.preventDefault(); e.stopPropagation(); } }}>
+    <section ref={root} data-write-board data-way={at.way} aria-label="Write it" className={`wr ${out ? 'is-out' : ''} ${quiz ? 'asks' : ''} ${show ? 'shows' : ''}`} style={{ left: at.l, top: at.t, width: at.w, height: at.h, '--sc': color } as CSSProperties} onPointerDownCapture={e => { swallow.current = false; if (busy && !(e.target as Element).closest('[data-wr-help], [data-wr-nav]')) { swallow.current = true; e.preventDefault(); e.stopPropagation(); endShow(); } }} onClickCapture={e => { if (swallow.current) { swallow.current = false; e.preventDefault(); e.stopPropagation(); } }}>
       <div className="wr-win">
-        <div className="wr-head">{!quiz && <Horn talking={talking} onClick={horn} />}<VoiceControls on menuOnly onPicked={horn} className="wr-voice" /><h2>Write it</h2>
-          <button type="button" data-wr-help className={`wr-help ${busy ? 'is-on' : ''}`} aria-label={busy ? 'Stop showing' : 'Show me how to use it'} title={busy ? 'Stop' : 'How to use it'} onClick={() => (busy ? endShow() : void play())}>{busy ? <KeyIcon n="stop" /> : '?'}</button></div>
+        <div className="wr-head">{!quiz && <Horn talking={talking} onClick={horn} />}<VoiceControls on menuOnly onPicked={horn} className="wr-voice" />{!show && <h2>Write it</h2>}
+          <button type="button" data-wr-help className={`wr-help ${busy ? 'is-on' : ''} ${asks ? 'is-asked' : ''}`} aria-label={busy ? 'Stop showing' : 'Show me how to use it'} title={busy ? 'Stop' : 'How to use it'} onClick={() => (busy ? endShow() : void play())}>{busy ? <KeyIcon n="stop" /> : '?'}</button>{show && <span className="wr-nav" data-wr-nav role="group" aria-label="The parts of the explanation">{demo(minus).map((_, i) => <button key={i} type="button" aria-label={`Part ${i + 1}`} aria-current={i === show.part} onClick={() => void play(i)}>{i + 1}</button>)}</span>}</div>
         <div className="wr-top">{quiz ? <Horn big talking={talking || busy} onClick={horn} /> : <>
           {/* (nothing written yet: the places of a sum, empty) */}
           <div className="wr-read" aria-label="What I read">{chips.length ? chips.map(c => <button key={c.key} type="button" className={`wr-chip ${/\d/.test(c.s) ? '' : 'is-op'} ${c.sure ? '' : 'is-unsure'} ${c.under ? 'is-under' : ''} ${c.verdict ? `is-${c.verdict}` : ''}`} aria-label={`I read ${spoken(c.s)}. Change it`} disabled={star === 'next'} onClick={() => setPick(c)}>{c.s}</button>) : ['', minus ? '−' : '+', '', '='].map((s, i) => <span key={i} className={`wr-chip is-empty ${s ? 'is-op' : ''}`} aria-hidden="true">{s}</span>)}{wants && !ui.column && <span className="wr-chip is-empty is-op is-wanted" aria-hidden="true">=</span>}{ans && <span className="wr-chip is-ans">{ans}</span>}</div>
@@ -173,7 +187,7 @@ export function WriteBoard({ panelRef, viewRef, color, minus, silent, onExplain,
       </div>
       {/* (How to use's words stand under this) */}
       <i data-wr-mid className="wr-mid" />
-      {sheet && <AgainSheet talking={talking} onSay={() => void tell(AGAIN)} onOk={leaveSheet} onClose={() => leaveSheet()} />}
+      {sheet && <AgainSheet ctl={sheetCtl} talking={talking} onSay={() => void tell(AGAIN)} onOk={leaveSheet} onClose={() => leaveSheet()} />}
       {show?.hand && <span className={`wr-hand ${show.down ? 'is-down' : ''}`} aria-hidden="true" style={{ left: show.hand[0], top: show.hand[1] }}>👆</span>}
       {pick && <div className="wr-pick" role="dialog" aria-label="Which one is it?" onClick={e => { if (e.target === e.currentTarget) setPick(null); }}><div><div>{[...'0123456789+−='].map(s => <button key={s} type="button" className={pick.like.includes(s) ? 'is-like' : ''} aria-label={spoken(s)} onClick={() => { pad.current?.name(pick.key, s); setPick(null); }}>{s}</button>)}</div><CloseX corner radius="0.8125rem" onClick={() => setPick(null)} /></div></div>}
     </section>, host);

@@ -1,12 +1,13 @@
 "use client";
 
 // (it. 1172) Write it, another sign: a clean page as big as the window, the child writes the sign once more, big, then OK
-import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { CloseX } from '../ui/CloseX';
-import type { Line } from './reader';
+import { cloud, line, type Line } from './reader';
 import { Horn, Rubber } from './icons';
 
-export function AgainSheet({ talking, onSay, onOk, onClose }: { talking: boolean; onSay: () => void; onOk: (ink: Line[]) => void; onClose: () => void }): ReactElement {
+export type SheetCtl = { write: () => Promise<void>; ok: () => void };
+export function AgainSheet({ ctl, talking, onSay, onOk, onClose }: { ctl: RefObject<SheetCtl | null>; talking: boolean; onSay: () => void; onOk: (ink: Line[]) => void; onClose: () => void }): ReactElement {
   const cv = useRef<HTMLCanvasElement>(null), ink = useRef<Line[]>([]), pen = useRef<{ by: number; p: Line } | null>(null), [any, setAny] = useState(false);
   // (kept from the page's middle, in parts of its shorter side: turned, the sign stays whole)
   const draw = useCallback(() => {
@@ -28,13 +29,23 @@ export function AgainSheet({ talking, onSay, onOk, onClose }: { talking: boolean
     const ro = new ResizeObserver(draw); ro.observe(c);
     return () => { ro.disconnect(); c.removeEventListener('pointerdown', down); c.removeEventListener('pointermove', move); c.removeEventListener('pointerup', up); c.removeEventListener('pointercancel', up); c.removeEventListener('touchstart', still); c.removeEventListener('touchmove', still); };
   }, [draw]);
+  const give = () => onOk(ink.current.map(p => p.map(q => [q[0] * 300, q[1] * 300]))), okRef = useRef(give);
+  okRef.current = give;
+  useEffect(() => {
+    let here = true;
+    ctl.current = {
+      ok: () => okRef.current(),
+      write: async () => { const p = cloud([line('M0 28 L27 0 L25 102')], 34).map(q => [(q[0] - 14) / 190, (q[1] - 72) / 190]); ink.current = []; const n = { by: -1, p: [p[0]] }; pen.current = n; for (const q of p.slice(1)) { if (!here) return; n.p.push(q); draw(); await new Promise(r => setTimeout(r, 22)); } ink.current.push(n.p); pen.current = null; setAny(true); draw(); },
+    };
+    return () => { here = false; ctl.current = null; };
+  }, [ctl, draw]);
   return (
     <div className="wr-again" role="dialog" aria-label="Write the sign again">
       <canvas ref={cv} className="wr-sheet" role="img" aria-label="A clean page: write the sign here, big" />
       <Horn talking={talking} onClick={onSay} />
       <CloseX corner radius="0.8125rem" onClick={onClose} label="Close the page" />
       <button type="button" className="wr-metal wr-wipe" aria-label="Clear" disabled={!any} onClick={() => { ink.current = []; setAny(false); draw(); }}><Rubber /></button>
-      <button type="button" className="wr-metal wr-ok" disabled={!any} onClick={() => onOk(ink.current.map(p => p.map(q => [q[0] * 300, q[1] * 300])))}><b>OK</b></button>
+      <button type="button" className="wr-metal wr-ok" disabled={!any} onClick={give}><b>OK</b></button>
     </div>
   );
 }

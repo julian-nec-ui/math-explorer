@@ -11,6 +11,9 @@
 .wr-head h2 { margin: 0; font-size: 1.3rem; font-weight: 900; line-height: 1.1; white-space: nowrap; color: var(--sc); }
 .wr-help { flex: none; display: grid; place-items: center; width: 2.125rem; height: 2.125rem; border-radius: 50%; border: 1px solid #3a4656; font-size: 1.2rem; font-weight: 900; line-height: 1; color: #dfe6ee; cursor: pointer; background: linear-gradient(180deg, #2f3a49, #1a222d); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 2px 0 #0a0e13; transition: filter 0.15s; }
 .wr-help svg { width: 0.95rem; height: 0.95rem; } .wr-help.is-on { color: #fff; background: linear-gradient(180deg, #a82a2a, #7c1a1a); }
+.wr-help.is-asked { animation: wr-asked 0.7s ease-in-out infinite alternate; } @keyframes wr-asked { to { scale: 1.18; border-color: #ffd45e; box-shadow: 0 0 0 4px rgba(255, 212, 94, 0.35); } }
+/* (while it is shown: its four parts) */
+.wr-nav { display: flex; gap: 0.3rem; margin-left: -0.45rem; } .wr-nav button { width: 1.9rem; height: 1.9rem; border-radius: 50%; border: 1px solid #3a4656; font-size: 1rem; font-weight: 800; line-height: 1; color: #a9b8c9; background: #18212c; cursor: pointer; } .wr-nav [aria-current='true'] { color: #0c1219; border-color: #ffd45e; background: #ffd45e; }
 @media (hover: hover) { .wr-help:hover, .wr-metal:hover:not(:disabled), .wr-horn:hover { filter: brightness(0.87); } }
 .wr button:focus-visible { outline: 2px solid #dbe6f0; outline-offset: 2px; }
 .wr-top { grid-area: top; display: grid; gap: 0.25rem; padding: 0 0.75rem; }
@@ -45,7 +48,7 @@
 .wr-horn.is-on .w { animation: wr-out 1.05s ease-out infinite; } .wr-horn.is-on .w:nth-of-type(3) { animation-delay: 0.2s; } .wr-horn.is-on .w:nth-of-type(4) { animation-delay: 0.4s; } @keyframes wr-out { 0% { opacity: 0.15; transform: translateX(-6px) scale(0.78); } 40% { opacity: 1; } 100% { opacity: 0.1; transform: translateX(5px) scale(1.14); } }
 .wr-horn.is-on .b { animation: wr-beat 0.42s ease-in-out infinite alternate; } @keyframes wr-beat { to { transform: scale(1.07); } }
 /* which voice: the menu alone, by the speaker */
-.wr-voice { margin-left: -0.9rem; } .wr-voice button { width: 2rem; height: 2.4rem; } .wr-voice button svg { width: 1.15rem; height: 1.15rem; }
+.wr-voice { margin-left: -0.9rem; } .asks .wr-voice { margin-left: 0; } .wr-voice button { width: 2rem; height: 2.4rem; } .wr-voice button svg { width: 1.15rem; height: 1.15rem; }
 /* the cards: one colour each, matt; the one being said lights up */
 .wr-cards { grid-area: foot; display: flex; justify-content: center; gap: 0.75rem; width: 100%; max-width: 41rem; margin: 0 auto; padding: 0.25rem 0.75rem 0.75rem; }
 .wr-card { position: relative; flex: 1 1 0; min-width: 0; max-width: 12.5rem; height: min(9.75rem, 23dvh); border: 0; border-radius: 1.6rem; cursor: pointer; background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, 0.12)), radial-gradient(120% 95% at 28% 10%, var(--c1), var(--c2) 52%, var(--c3)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -3px 0 rgba(0, 0, 0, 0.2), 0 8px 18px rgba(0, 0, 0, 0.42); transition: scale 0.28s cubic-bezier(0.3, 1.5, 0.5, 1), filter 0.28s, box-shadow 0.28s; }
@@ -66,6 +69,7 @@
 .wr[data-way='side'] { --col: 9.4rem;
   .wr-win { grid-template: 'head col' 2.875rem 'paper col' minmax(0, 1fr) / minmax(0, 1fr) var(--col); gap: 0.375rem 0.625rem; } .wr-head { padding: 0.25rem 0 0 0.56rem; gap: 0.8rem; } .wr-head h2 { font-size: 1.1875rem; } .wr-help { width: 1.9rem; height: 1.9rem; }
   .wr-top { grid-area: head; margin-left: 13.4rem; padding: 0.25rem 0 0; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; gap: 0.5rem; } .wr-read { min-height: 2.5rem; } .wr-chip { height: 2.375rem; font-size: 1.375rem; } .wr-say { height: 2.5rem; }
+  &.shows .wr-top { margin-left: 16.6rem; grid-template-columns: minmax(0, 1fr); } &.shows .wr-say { display: none; }
   .wr-cv { width: calc(100% - 0.5rem); justify-self: end; height: calc(100% - 0.5rem); }
   .wr-foot { grid-area: col; height: auto; margin: 2.875rem -1.5px -1.5px 0; flex-direction: column; justify-content: flex-end; gap: 0.56rem; } .wr-left { gap: 0.5rem; padding-right: 0.56rem; } .wr-left .wr-metal, .wr-left .wr-metal:first-child, .wr-left .wr-metal:last-child { flex: 1; width: auto; height: 3rem; border-radius: 0.8rem; border-left: 1px solid #0c0f13; } .wr-why { order: -1; align-self: stretch; margin-right: 0.56rem; } .wr-star { height: 5.75rem; min-width: 0; flex-direction: column; gap: 0.2rem; padding: 0 0.375rem; } .wr-star svg { width: 2.75rem; height: 2.75rem; }
   &.asks { --col: 10.5rem; } &.asks .wr-top { display: flex; justify-content: flex-end; align-items: center; padding-right: 0.375rem; gap: 0.75rem; } .wr-horn.is-big { --s: 2.4rem; --far: 1.5; margin: 0; }
@@ -77,5 +81,6 @@
 .wr[data-way='tab'], .wr[data-way='desk'] { --foot: 4.75rem;
   .wr-win { gap: 0.625rem; grid-template-rows: 3.375rem auto minmax(0, 1fr) auto; } .wr-head { padding: 0.75rem 3.5rem 0 1rem; } .wr-head h2 { font-size: 1.7rem; } .wr-horn:not(.is-big) { --s: 3.125rem; } .wr-help { width: 2.4rem; height: 2.4rem; } .wr-top { margin-top: -3rem; padding: 0 15rem; justify-items: stretch; pointer-events: none; } .wr-top > * { pointer-events: auto; } .wr-read { min-height: 3.125rem; } .wr-chip { flex-basis: 3.25rem; height: 3rem; font-size: 1.8rem; } .wr-say { height: 3.25rem; } .wr-star > b { font-size: 2rem; } .wr-star > svg[stroke] { width: 2.6rem; height: 2.6rem; }
   .wr-cv { width: calc(100% - 1.75rem); } .wr-left .wr-metal { width: 5.25rem; } .wr-star { min-width: 15rem; font-size: 1.56rem; gap: 0.7rem; } .wr-star svg { width: 3rem; height: 3rem; } .wr-star .wr-smile { width: 3.4rem; height: 3.4rem; } .wr-why.mxk { --kh: 3.25rem; padding: 0 1.5rem; } .wr-why svg { width: 2rem; height: 2rem; } .wr-horn.is-big { --s: 4.875rem; margin: 0.7rem 0; } .wr-card.is-new { flex-basis: 6.9rem; } .wr-wipe { width: 6.9rem; } .wr-ok { width: 11.9rem; font-size: 2rem; } .wr-again .wr-horn { --s: 3.5rem; left: 1rem; top: 0.875rem; } .wr-again::before { inset: 5.25rem 1.5rem calc(var(--foot) + 1.375rem); } }
+@media (width >= 48rem) { .wr:is([data-way='tab'], [data-way='desk']).shows:not(.asks) .wr-top { padding-left: 20.5rem; } }
 @media (width < 60rem) { .wr[data-way='tab'] .wr-top { padding: 0 4rem 0 14.5rem; } .wr[data-way='tab'].asks .wr-top { padding: 0 11rem; } }
 @media (prefers-reduced-motion: reduce) { .wr, .wr * { animation: none !important; transition: none !important; } }

@@ -1,3 +1,11 @@
 // (it. 1172) How to use, and the board's own « ? », work the writing board through this: one demonstration, told in one place (demo.ts)
-export type WriteCtl = { /** the demonstration's own page, the child's put aside */ begin: () => void; write: (what: 'sum' | 'answer') => Promise<void>; star: () => void; light: (i: number | null) => void; pick: (s: string) => void; done: () => boolean; /** the child's page again */ end: () => void; close: () => void };
+/** `sum`: a sum, clearly written; `ready`: the same, at once; `odd`: its last number could be a 7; `answer`: the answer after it; `wrong`: a sum with a wrong answer */
+export type Shown = 'sum' | 'ready' | 'odd' | 'answer' | 'wrong';
+export type WriteCtl = {
+  /** the demonstration's own page, the child's put aside; `end`: the child's again */ begin: () => void; end: () => void;
+  write: (what: Shown) => Promise<void>; star: () => void; undo: () => void; clear: () => void; light: (i: number | null) => void; done: () => boolean;
+  /** the clean page for one sign: opened or closed, written on, its OK */ sheet: (open: boolean) => void; ink: () => Promise<void>; ok: () => void;
+  /** the signs to choose from; the voices */ signs: (open: boolean) => void; voices: (open: boolean) => void;
+  close: () => void;
+};
 export const writeCtl: { now: WriteCtl | null } = { now: null };
