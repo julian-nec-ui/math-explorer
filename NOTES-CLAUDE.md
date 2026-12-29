@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 29 Dec 2026, after iteration 1173) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 29 Dec 2026, after iteration 1174) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -303,7 +303,7 @@ nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu 
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
 
-### R31 — ⚠ „Write it”: ADUNAREA ȘI SCĂDEREA SCRISE DE MÂNĂ, clasa 1 (`components/write/`; it. 1172–1173, 29 Dec 2026)
+### R31 — ⚠ „Write it”: ADUNAREA ȘI SCĂDEREA SCRISE DE MÂNĂ, clasa 1 (`components/write/`; it. 1172–1174, 29 Dec 2026)
 Copilul scrie cu degetul, pe un rând sau în coloană, câți digiți încap; tabla citește, spune și corectează. **Fără AI**: geometrie. Doar la clasa 1, Addition și Subtraction (`writes` în `MathExplorer.tsx`); cheia stă exact unde e „Draw it” la celelalte.
 - **Citirea**, `reader.ts`: fiecare semn e o listă de modele (drumuri SVG); `apart` = cât de departe e forma, `walk` = cum merge mâna pe linie (de unde pleacă, unde se întoarce): asta deosebește un 8 subțire de 1, un 2 colțuros de 4. `HAND` = cele 59 de cifre desenate de Julian (toate sunt și în pagina lui „Catalog de semne”). `edge`: 1 sau 7 = cât de lungă și cât de urcată e liniuța de sus; 0, 6 sau 9 = cât din semn e cercul.
 - **Foaia**, `sums.ts`: două linii care se taie = +; două linii una sub alta care NU se taie = `=`, la orice unghi, drepte sau curbate, niciodată cifre (Julian); două cercuri unul pe altul = 8. Rândurile, linia coloanei, apoi cea mai bună tăiere în semne (număr, semn, număr). Ce e după = sau sub linie e răspunsul copilului (`given`).
@@ -311,7 +311,7 @@ Copilul scrie cu degetul, pe un rând sau în coloană, câți digiți încap; t
 - **Steaua are trei înțelesuri** (`Star` în `pad.ts`): lipsește ceva (fără = nu dă răspunsul: „Now write equals”, un = punctat pe foaie); `= ?` spune cât face; ✓ verifică răspunsul copilului. Corect, greșit sau spus de tablă: până la 10 + 10 se numără cu bile, cu voce; la numere mai mari un răspuns greșit trimite la cheia albastră (Explain it: `setExample`, apoi Explain to Me pornește cu numerele copilului).
 - **FĂRĂ TEXT în fereastră (Julian: „e clasă prea mică, nu o să citească”)**: cifre, semne, iconițe și vocea; toate cuvintele sunt în `say.ts`. Vorbește mereu, și cu 🔊 oprit în rest; lângă difuzor se alege doar vocea (`VoiceControls` `menuOnly`), fără Aa. `story` = ce se spune și ce se întâmplă la fiecare cuvânt (`Cue`); o voce care nu vine niciodată nu blochează nimic (limita din `tell`).
 - **Explicația ei, buton cu buton** (it. 1173): `demo.ts`, o singură dată, în PATRU părți: o adunare și răspunsul ei; răspunsul copilului, bun și greșit; semnul neclar (cartonașele, creionul, foaia curată, guma ei, OK); toate cheile (înapoi, guma, semnele citite sus și corectarea lor, cheia albastră, săgețile verzi, difuzorul, alegerea vocii, „?”, ✕). La Subtraction se arată cu 3 − 1. Orice cheie NOUĂ în fereastră intră și aici. O joacă „?” din fereastră (numerele 1–4 de sus duc la o parte, orice altă atingere oprește; prima dată vocea spune de „?”) și How to use (`writeStop.ts`, câte o oprire de parte: 12 la clasa 1), prin `ctl.ts`. Totul se face cu adevărat; foaia copilului se pune deoparte și revine. În How to use fereastra tace, iar bara turului urcă deasupra cheilor (`mx-tour-lift`).
-- **Fereastra**: telefon și tabletă (deget) = tot ecranul; calculator = locul exercițiului, ca R28. ✕ în colțul de sus, steaua (la rescris, OK) în colțul de jos de sub el; metal periat: tungsten, cobalt, verde închis; steaua albă, metalică, cu marginea puțin gălbuie (Julian). Rândul bilelor își ține mereu locul: foaia nu se mișcă sub mână.
+- **Fereastra**: telefon și tabletă (deget) = tot ecranul; calculator = locul exercițiului, ca R28. ✕ în colțul de sus, steaua (la rescris, OK) în colțul de jos de sub el; metal periat: tungsten, cobalt, verde închis; steaua (`icons.tsx` `Star`): albă, mată, brațele în două fețe, umbră dedesubt, marginea subțire puțin gălbuie, FĂRĂ lumină în jur (Julian: în jurul ei se vede doar metalul cheii). Rândul bilelor își ține mereu locul: foaia nu se mișcă sub mână.
 - **Măsurat**: pe scris foarte strâmb făcut de calculator, 96–100 % din adunări; pe semnele lui Julian, fiecare citit fără să fie printre modele, 76 din 78. Cu degetul unui copil NU s-a măsurat încă.
 
 ### R30 — ⚠ TESTING: cele patru niveluri pe un TAMBUR ca la păcănele, la toate materiile; 10 / 15 / 20 de întrebări; culorile ca la jocuri; totul pe cardul nivelului (it. 1151–1171, 28–29 Dec 2026)
@@ -803,6 +803,10 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1174 — Write it: the star matt, a little metallic, with its shadow; no light round it (29 Dec)
+Julian: the round light behind the star, cut into quarters at the edges, is to go; the key's own brushed metal behind it; matt, a fine shadow, more metallic than it was.
+- `Star` in `write/icons.tsx`: each arm a lit face and one in the shade, the middle smooth under the smile, a thin edge. A sample first, large and at its real size (a phone upright and on its side), awake and asleep.
+
 ### 1173 — Write it explains every key, step by step; the voices' list whole on the screen; the star whiter (29 Dec)
 Julian: is the whole use of it told, button by button, in the question mark and in How to use? It was not: the wrong answer, the writing again, undo, the rubber, the blue key, the new page, a sign put right, the speaker and the voices were missing.
 - The four parts of `demo.ts` (R31), about a minute and a half in all; any of them can be started by its number. How to use: a stop for each.
@@ -898,10 +902,3 @@ Julian: on a phone "Write it", "Remainder", "No time" stood alone; "the child do
 - `ReelOption.tsx`, `TestSetup.tsx` (the signs), `drum.ts` (steps `sg`, `xs`, `s8`), `reel.css` (R30). A press on the lit one no longer changes it for the other.
 - Repaired on the way: at 320–344 px "20" and "Show me how" came out of the card (since 1159); a phone of 320 × 460 held upright was taken for one held sideways.
 - Checked on made-up screens, 12 sizes from 412 × 780 to 320 × 460 and sideways down to 568 × 280, on Division, some of them on Addition, Fractions, Multiplication: nothing over anything else, nothing moves at a press; swipes, turning during a test, the start. Division on desktop and tablet: the same to the pixel. TO CONFIRM by Julian: sideways the keys are 26 px high, under a real finger.
-
-### 1159 — Testing: Timer and No time leave the card as it is; the minutes come in softly in a place kept for them (28 Dec)
-Julian: choosing Timer or No time changes the whole picture, the examples come and go; the card must keep its size and not tremble, the two keys slide a little to the left, the minutes come in beside them. "Not consistent, disturbing, a little complicated."
-- Why: the timer was one of the things the drum measured itself by (`fitKey`), so each press laid the card out again, with less room. Now the place of the minutes is always counted (R30), and the drum isn't built again.
-- The choices of the five operations in two rows, Start test over Show me how at the right (`LevelReel.tsx`, `TestSetup.tsx`, `drum.ts`, `reel.css`). "Too little time" went up into the sentence over the drum. The small classes read "10 questions" where the bigger ones pick them.
-- `drum.ts`, `rows1`: whether things stand on one row was judged by their tops; they are not equally high, so it always said no, and the desktop got the narrow layout.
-- Checked: the card, the window, the things on it and the keys measured before, with the timer and after it, on Division (12 sizes), Addition, Multiplication, Fractions: the same; only the words "No time limit" become "5 minutes". Swipes, the landing with the timer on, the screen turned during a test, a test started with the timer. Shown to him as a sample first.

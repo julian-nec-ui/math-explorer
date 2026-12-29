@@ -1,5 +1,12 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1159 — Testing: Timer and No time leave the card as it is; the minutes come in softly in a place kept for them (28 Dec)
+Julian: choosing Timer or No time changes the whole picture, the examples come and go; the card must keep its size and not tremble, the two keys slide a little to the left, the minutes come in beside them. "Not consistent, disturbing, a little complicated."
+- Why: the timer was one of the things the drum measured itself by (`fitKey`), so each press laid the card out again, with less room. Now the place of the minutes is always counted (R30), and the drum isn't built again.
+- The choices of the five operations in two rows, Start test over Show me how at the right (`LevelReel.tsx`, `TestSetup.tsx`, `drum.ts`, `reel.css`). "Too little time" went up into the sentence over the drum. The small classes read "10 questions" where the bigger ones pick them.
+- `drum.ts`, `rows1`: whether things stand on one row was judged by their tops; they are not equally high, so it always said no, and the desktop got the narrow layout.
+- Checked: the card, the window, the things on it and the keys measured before, with the timer and after it, on Division (12 sizes), Addition, Multiplication, Fractions: the same; only the words "No time limit" become "5 minutes". Swipes, the landing with the timer on, the screen turned during a test, a test started with the timer. Shown to him as a sample first.
+
 ### 1158 — Stop test up on the line of Learning · Lessons · Testing, on every subject; a test is no longer lost when the screen turns (28 Dec)
 Julian: Stop test, down in the right corner, is very awkward; put it up, on the line of the three, a little to the right, only while a test is under way, on every device. Then: "on the phone I don't see it".
 - New `testing/StopTest.tsx` (R30). On small phones the old one was under the screen's edge. The five operations had no Stop test, but Cancel test and Finish test: Stop test took the place of Cancel test (with its dialog, gone), by his word.

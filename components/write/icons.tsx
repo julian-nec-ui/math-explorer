@@ -7,17 +7,20 @@ export const Horn = ({ talking, big = false, onClick }: { talking: boolean; big?
     <svg viewBox="0 0 48 48" aria-hidden="true"><path className="b" d="M7 19v10h7l10 8V11l-10 8z" /><path className="w" d="M30 19q4 5 0 10" /><path className="w" d="M34.5 14q8 10 0 20" /><path className="w" d="M39 9q12 15 0 30" /></svg>
   </button>
 );
-// (Julian: "a white star, metallic, soft, with its nice smile", on the cobalt key) its light around it, its face in the key's blue
+// (Julian: "a white star, metallic, with its nice smile"; no light round it: it stands on the key's own metal, matt, with its shadow) its arms in two
+// faces each, one lit and one in the shade; the middle smooth, under the face
+const TIPS = [[24, 4.6], [29.7, 16.6], [42.8, 18.3], [33.2, 27.4], [35.6, 40.4], [24, 34.1], [12.4, 40.4], [14.8, 27.4], [5.2, 18.3], [18.3, 16.6]], OUTLINE = `M${TIPS.join('L')}z`;
 export const Star = (): ReactElement => (
   <svg viewBox="0 0 48 48" className="wr-smile" aria-hidden="true">
     <defs>
-      <linearGradient id="wr-star-m" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="0.45" stopColor="#fdfdfb" /><stop offset="0.62" stopColor="#e6e8ea" /><stop offset="0.78" stopColor="#ffffff" /><stop offset="1" stopColor="#efe3bf" /></linearGradient>
-      <radialGradient id="wr-star-g"><stop offset="0.35" stopColor="#fff6d8" stopOpacity="0.5" /><stop offset="1" stopColor="#fff6d8" stopOpacity="0" /></radialGradient>
+      <linearGradient id="wr-star-m" x1="0.2" y1="0" x2="0.75" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="0.5" stopColor="#eff0f1" /><stop offset="1" stopColor="#d3d7dc" /></linearGradient>
+      <radialGradient id="wr-star-v" gradientUnits="userSpaceOnUse" cx="24" cy="25" r="13.5"><stop offset="0.55" stopColor="#f3f4f4" /><stop offset="1" stopColor="#f3f4f4" stopOpacity="0" /></radialGradient>
     </defs>
-    <circle cx="24" cy="24" r="24" fill="url(#wr-star-g)" />
-    <path d="M24 4.6l5.7 12 13.1 1.700-9.600 9.100 2.400 13L24 34.100l-11.600 6.300 2.400-13-9.600-9.100 13.100-1.700z" fill="url(#wr-star-m)" stroke="#e6c66e" strokeWidth="1.500" strokeLinejoin="round" />
-    <path d="M24 7.400l4.600 9.700" fill="none" stroke="#fff" strokeWidth="1.500" strokeLinecap="round" opacity="0.9" />
-    <circle cx="19.300" cy="22.600" r="1.900" fill="#1b3f73" /><circle cx="28.700" cy="22.600" r="1.900" fill="#1b3f73" /><path d="M18.700 27.300q5.300 5 10.600 0" fill="none" stroke="#1b3f73" strokeWidth="2.200" strokeLinecap="round" />
+    <path d={OUTLINE} fill="#d2bf8a" stroke="#d2bf8a" strokeWidth="2.2" strokeLinejoin="round" />
+    <path d={OUTLINE} fill="url(#wr-star-m)" stroke="url(#wr-star-m)" strokeWidth="0.8" strokeLinejoin="round" />
+    {TIPS.map((p, k) => <path key={k} d={`M24 24.6L${p}L${TIPS[(k + 1) % 10]}z`} fill={k % 2 ? '#fff' : '#5b6b80'} opacity={k % 2 ? 0.15 : 0.17} />)}
+    <path d={OUTLINE} fill="url(#wr-star-v)" />
+    <circle cx="19.3" cy="22.8" r="1.9" fill="#1b3f73" /><circle cx="28.7" cy="22.8" r="1.9" fill="#1b3f73" /><path d="M18.7 27.3q5.3 5 10.6 0" fill="none" stroke="#1b3f73" strokeWidth="2.2" strokeLinecap="round" />
   </svg>
 );
 export const Rubber = (): ReactElement => <svg viewBox="0 0 48 48" className="ln" aria-hidden="true"><path d="M27 8l13 13-19 19h-8l-7-7a3 3 0 0 1 0-4zM17 18l13 13M14 40h27" /></svg>;
