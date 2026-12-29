@@ -26,6 +26,9 @@ export const MIN_MINUTES = 1;
 /** the timer's minutes before anybody sets them */
 export const FIRST_MINUTES = 5;
 export const MAX_MINUTES = 60;
+/** (it. 1166, Julian) the test's own choices, and what they are before the child touches them: another level starts from these */
+export type Picks = { mode: AnswerMode; float: boolean; divResult: 'remainder' | 'decimals'; fracSigns: boolean; timerOn: boolean; minutes: number };
+export const FIRST_PICKS: Picks = { mode: 'write', float: false, divResult: 'remainder', fracSigns: false, timerOn: false, minutes: FIRST_MINUTES };
 
 // float (Julian): INTEGER / FLOAT of the controls — a new test is made with decimal numbers when FLOAT is on
 // op (it. 303, Julian): 'sub' — the same test for subtraction (borrows instead of carries)
@@ -52,6 +55,7 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
   const endDemo = () => setDemo(null);
   const [minutes, setMinutesRaw] = useState(FIRST_MINUTES);
   const setMinutes = (m: number) => setMinutesRaw(Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, Math.round(m))));
+  const freshPicks = () => { const p = FIRST_PICKS; setCount(10); setMode(p.mode); setDivResult(p.divResult); setFracSigns(p.fracSigns); setTimerOn(p.timerOn); setMinutesRaw(p.minutes); if (float !== p.float) setFloat?.(p.float); };
   const [phase, setPhase] = useState<Phase>('setup');
   const [questions, setQuestions] = useState<Question[]>([]);
   const [answers, setAnswers] = useState<(number | null)[]>([]);
@@ -260,7 +264,7 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
 
   return {
     pending, resume, discardPending,
-    setFloat, op, divResult, setDivResult, fracSigns, setFracSigns, float, demo, showMe, endDemo, level, setLevel, count, setCount, mode, setMode, retakeOf, timerOn, setTimerOn, minutes, setMinutes, phase, questions, answers, carries, index, elapsed, remaining, timeUp, limit, bubble, closeBubble,
+    freshPicks, setFloat, op, divResult, setDivResult, fracSigns, setFracSigns, float, demo, showMe, endDemo, level, setLevel, count, setCount, mode, setMode, retakeOf, timerOn, setTimerOn, minutes, setMinutes, phase, questions, answers, carries, index, elapsed, remaining, timeUp, limit, bubble, closeBubble,
     review, setReview, log, history, score, start, retake, newTest, toSetup, cancel, reset, submit, goTo, finishNow, answered, canPrev, canNext, prev, next,
   };
 }

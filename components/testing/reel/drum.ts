@@ -2,7 +2,9 @@
 // (each one in 24 strips, bent over an upper and a lower roll), measures the room and chooses the layout, and moves: a hand, two
 // fingers on a trackpad, the wheel, the arrows, the ladder of icons. LevelReel.tsx puts it on the page; the looks: reel.css.
 // (it. 1153) `dock`: the real numbers and keys, in the foot of the card in front while the drum stands; while it turns every card
-// shows a picture of them (`.dk` in the strips), its own colour, 10 questions
+// shows a picture of them (`.dk` in the strips), its own colour, 10 questions.
+// (it. 1166, Julian: "the settings of a level go back to the first ones when the child goes to another; it is confusing") what is picked belongs to the card
+// in front alone. `plain`: the same choices as they are at first, shown by every other card; the one that goes out keeps its own until it is out of sight
 import { REEL_ICONS } from './reelIcons';
 import type { ReelThing } from './reelWords';
 import type { Fact } from './aboutTest';
@@ -11,8 +13,8 @@ import { noClick, onePush } from './onePush';
 import { turnCard } from './turnCard';
 
 export type DrumLevel = { label: string; color: string; icon: string; tag: string; say: string; k: readonly ReelThing[] };
-export type DrumOptions = { /** the back of each card */ about: (level: number) => readonly Fact[]; root: HTMLElement; dock: HTMLElement; levels: readonly DrumLevel[]; at: number; count: number; elem: boolean; time: string; intro: boolean; onLevel: (n: number) => void };
-export type Drum = { count: (n: number) => void; to: (n: number) => void; time: (t: string) => void; fit: () => void; sync: () => void; stop: () => void };
+export type DrumOptions = { /** the back of each card */ about: (level: number) => readonly Fact[]; root: HTMLElement; dock: HTMLElement; levels: readonly DrumLevel[]; /** the choices untouched */ plain: HTMLElement; /** other words the shields may have (decimals…): there is room for them from the start */ also: readonly DrumLevel[]; at: number; count: number; elem: boolean; time: string; intro: boolean; onLevel: (n: number) => void };
+export type Drum = { count: (n: number) => void; to: (n: number) => void; time: (t: string) => void; words: (l: readonly DrumLevel[]) => void; fit: () => void; sync: () => void; stop: () => void };
 
 const N = 24; // strips in a shield
 // (Julian: "slot machine speed" was too fast; "it ends when the whole window's animation has ended") coming in, the drum turns with the window: the
@@ -27,28 +29,34 @@ const icon = (n: string, w = 2, cls = '') => `<svg${cls ? ` class="${cls}"` : ''
 const SHIELD = '<svg viewBox="0 0 54 60" aria-hidden="true"><path d="M27 2 50 9v21c0 15-11 24-23 28C15 54 4 45 4 30V9z" fill="color-mix(in srgb,var(--c) 17%,#11151c)" stroke="var(--c)" stroke-width="2.600" stroke-linejoin="round"/><path d="M27 7 45.500 12.600V30" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.400" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // (Explore's sign: a card's one face, the other, an arrow going round)
 const flipKey = (word: string) => `<button type="button" class="mxf" aria-label="${word === 'More' ? 'More about this test: turn the card over' : 'Turn the card back'}"><svg viewBox="0 0 20 16" aria-hidden="true"><rect x="1.500" y="3" width="7" height="10" rx="1.500" fill="none" stroke="currentColor" stroke-width="1.600"/><rect x="11.500" y="3" width="7" height="10" rx="1.500" fill="currentColor" opacity=".55"/><path d="M5 1.600C8 0 12 0 15 1.600M13.400.400 15.300 1.700 13.600 3.200" fill="none" stroke="currentColor" stroke-width="1.400" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${word}</span></button>`;
+// (it. 1166, Julian) the timer's digits: the level's colour; Advanced's and Pro's a little stronger, on thin bars they looked washed out
+const clockOf = (c: string) => ({ '#a78bfa': '#a274ff', '#fbbf24': '#ffc21a' })[c] ?? c;
 const div = (cls: string, html = '') => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; return e; };
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const soft = (x: number) => x * x * (3 - 2 * x);
 // a place in the layout, not where a coming-in frame draws it
 const topOf = (e: HTMLElement | null) => { let y = 0; for (let x = e; x; x = x.offsetParent as HTMLElement | null) y += x.offsetTop; return y; };
 
-export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spin, onLevel, about }: DrumOptions): Drum {
+export function makeDrum({ root, dock, plain, also, levels, at, count, elem, time, intro: spin, onLevel, about }: DrumOptions): Drum {
   const $ = <T extends HTMLElement>(q: string) => root.querySelector<T>(q) as T;
   const stage = $('.stage'), machine = $('.machine'), reel = $('.reel'), rail = $('.rail'), last = levels.length - 1;
-  let limit = time;
+  // what the time is, on each card: none, but on the one in front
+  const FREE = 'No time limit', limits = levels.map((_, i) => (i === at ? time : FREE));
   // how many questions each card shows: 10, but the one in front, where they are picked
   const shown = levels.map((_, i) => (i === at ? count : 10)), put = (n: number) => String((n - 10) / 5);
   // the numbers and the keys as a picture, for the cards that turn
-  const picture = () => dock.innerHTML.replace(/--at:\s*[-\d.]+/, '--at: 0').replace(/--v:\s*([-\d.]+)/g, (_, v) => `--v: ${Math.round(Number(v))}`).replaceAll('sw held', 'sw');
-  const face = (l: DrumLevel, i: number, dk: string) => `<div class="hd"><div class="badge">${SHIELD}${icon(l.icon, 2.1, 'ic')}</div><div><div class="ttl">${l.label}<span class="bars">${levels.map((_, b) => `<i class="${b <= i ? 'y' : ''}" style="height:${40 + b * 20}%"></i>`).join('')}</span></div><div class="tag">${esc(l.tag)} · <span class="qn">${shown[i]}</span> questions<span class="opt"> · <span class="tm">${esc(limit)}</span></span></div></div>${flipKey('More')}</div><p class="say">${esc(l.say)}</p><div class="skills">${l.k.map(k => `<div class="sk">${icon(k[0], 1.9)}<div><b>${esc(k[1])}</b><span>${esc(k[2])}</span><em class="eg">${esc(k[3])}</em></div></div>`).join('')}</div><div class="dk">${dk}</div>`;
+  const still0 = (html: string) => html.replace(/--at:\s*[-\d.]+/, '--at: 0').replace(/--v:\s*([-\d.]+)/g, (_, v) => `--v: ${Math.round(Number(v))}`).replaceAll('sw held', 'sw');
+  const picture = () => still0(dock.innerHTML), first = () => still0(plain.innerHTML + (dock.querySelector('.keys')?.outerHTML ?? ''));
+  const face = (l: DrumLevel, i: number, dk: string) => `<div class="hd"><div class="badge">${SHIELD}${icon(l.icon, 2.1, 'ic')}</div><div><div class="ttl">${l.label}<span class="bars">${levels.map((_, b) => `<i class="${b <= i ? 'y' : ''}" style="height:${40 + b * 20}%"></i>`).join('')}</span></div><div class="tag">${esc(l.tag)} · <span class="qn">${shown[i]}</span> questions<span class="opt"> · <span class="tm">${esc(limits[i])}</span></span></div></div>${flipKey('More')}</div><p class="say">${esc(l.say)}</p><div class="skills">${l.k.map(k => `<div class="sk">${icon(k[0], 1.9)}<div><b>${esc(k[1])}</b><span>${esc(k[2])}</span><em class="eg">${esc(k[3])}</em></div></div>`).join('')}</div><div class="dk">${dk}</div>`;
   rail.innerHTML = levels.map((l, i) => `<button type="button" class="stop" data-i="${i}" aria-label="${l.label}" title="${l.label}">${icon(l.icon, 2.4)}${icon(l.icon, 2.4, 'ink')}</button>`).join('') + '<i class="disc"></i>';
   const stops = [...rail.querySelectorAll<HTMLElement>('.stop')], disc = rail.querySelector('.disc') as HTMLElement;
   type Card = { strips: HTMLElement[]; solid: HTMLElement; docks: HTMLElement[] };
   type Geo = { H: number; S: number; flat: number; up: number; dn: number; b: number[]; top: number; HH: number };
   type Hand = { x: number; y: number; p: number; id: number; moved: boolean; t: number; ly: number; v: number; rail: number };
   let G: Geo = { H: 1, S: 1, flat: 1, up: 1, dn: 1, b: [], top: 0, HH: 1 }, cards: Card[] = [];
-  let to = at, pos = at, vel = 0, lag = at, from = at, apart = false, intro: number | null = null, raf = 0, then = 0, drag = null as Hand | null, pic = '', late = false;
+  let to = at, pos = at, vel = 0, lag = at, from = at, apart = false, intro: number | null = null, raf = 0, then = 0, drag = null as Hand | null, pic = '', base = '', late = false;
+  // the cards on their way out, with what was picked on them
+  const gone = new Map<number, string>();
 
   // ——— the room there is, and the layout for it ———
   const build = () => {
@@ -70,7 +78,7 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
     const room = Math.min(flat ? window.innerHeight - topOf(stage) - rem * 0.8 : Infinity, topOf(box) + box.clientHeight - parseFloat(getComputedStyle(box).paddingBottom) - topOf(stage) - 2 - (hist && hist.offsetHeight ? hist.offsetHeight + rem * 0.8 : 0));
     house($('.well')); reel.innerHTML = '';
     const w = reel.clientWidth, k = (n: number) => (n < 5 ? 0.54 : n < 6 ? 0.34 : 0.25) * thin;
-    let thin = 1, H = 0, up = 0, dn = 0, D = 0, slot = { x: 0, b: 0, w: 0, h: 0 }; pic = picture();
+    let thin = 1, H = 0, up = 0, dn = 0, D = 0, slot = { x: 0, b: 0, w: 0, h: 0 }; pic = picture(); base = first();
     const whole = () => H + up * 0.93 + dn * 0.95 + g * 1.1 + rem * 0.6, rolls = (n: number) => { up = (H - D) * k(n) * 2 / Math.PI; dn = Math.min(up * 0.5, rem * (n < 4 ? 3 : 1.6)); };
     machine.classList.remove('s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8');
     // (measured apart, on the page itself: the frame may still be coming in, turned or small)
@@ -97,7 +105,7 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
       if (n) machine.classList.add(`s${n}`);
       bench.className = machine.className; m.innerHTML = '';
       // every shield as high as the highest
-      const all = levels.map((l, i) => { const c = div('card', face(l, i, pic)); m.append(c); return c; });
+      const all = [...levels, ...also].map((l, i) => { const c = div('card', face(l, i % levels.length, pic)); m.append(c); return c; });
       const dk = all[0].querySelector('.dk')!.getBoundingClientRect(), cb = all[0].getBoundingClientRect(); D = dk.height; slot = { x: dk.left - cb.left, b: cb.bottom - dk.bottom, w: dk.width, h: dk.height };
       // (one size of letters for the four shields, so that every line stays whole)
       let least = 1;
@@ -151,11 +159,11 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
       for (let j = 0; j < N; j++) {
         const e = div('strip'), c = div('card', html);
         e.style.height = `${G.b[j + 1] - G.b[j] + 0.7}px`; e.style.display = 'none'; e.inert = true;
-        c.style.cssText = `--c:${l.color};height:${H}px;top:${-G.b[j]}px`;
+        c.style.cssText = `--c:${l.color};--tc:${clockOf(l.color)};height:${H}px;top:${-G.b[j]}px`;
         const d = c.querySelector<HTMLElement>('.dk')!; d.style.height = `${slot.h}px`; if (flat || G.b[j + 1] + 1 > foot - 6) docks.push(d);
         e.append(c); reel.append(e); strips.push(e);
       }
-      const solid = div('card solid', html); solid.style.cssText = `display:none;--c:${l.color};height:${H}px;top:${G.top}px`; reel.append(solid); solid.querySelector('.dk')!.remove();
+      const solid = div('card solid', html); solid.style.cssText = `display:none;--c:${l.color};--tc:${clockOf(l.color)};height:${H}px;top:${G.top}px`; reel.append(solid); solid.querySelector('.dk')!.remove();
       return { strips, solid, docks };
     });
     dock.style.left = `${reel.offsetLeft + slot.x}px`; dock.style.top = `${G.top + H - slot.b - slot.h}px`; dock.style.width = `${slot.w}px`; dock.style.height = `${slot.h}px`;
@@ -166,8 +174,22 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
   };
 
   // ——— the numbers and the keys on the cards that turn ———
-  const paint = () => cards.forEach((c, i) => c.docks.forEach(d => { d.innerHTML = pic.replace('--at: 0', `--at: ${put(shown[i])}`); }));
-  const sync = () => { const p = picture(); if (p !== pic) { pic = p; paint(); } };
+  const paint = (only?: (i: number) => boolean) => cards.forEach((c, i) => { if (!only || only(i)) c.docks.forEach(d => { d.innerHTML = (gone.get(i) ?? (i === to ? pic : base)).replace('--at: 0', `--at: ${put(shown[i])}`); }); });
+  const sync = () => {
+    const p = picture(), b = first(), was = b !== base; if (p === pic && !was) return;
+    pic = p; base = b; paint(i => was || i === to);
+  };
+  // the same elements, new values: so the knobs and the light slide, where the picture is redrawn they jump
+  const dress = (d: HTMLElement, html: string) => {
+    const n = div('', html), a = [...d.querySelectorAll('*')], b = [...n.querySelectorAll('*')];
+    if (a.length !== b.length || a.some((e, k) => e.tagName !== b[k].tagName)) { d.innerHTML = html; return; }
+    a.forEach((e, k) => {
+      const x = b[k]; for (const t of [...e.attributes]) if (!x.hasAttribute(t.name)) e.removeAttribute(t.name);
+      for (const t of [...x.attributes]) if (e.getAttribute(t.name) !== t.value) e.setAttribute(t.name, t.value);
+      if (!x.childElementCount && e.textContent !== x.textContent) e.textContent = x.textContent;
+    });
+  };
+  const timed = (i: number, t: string) => { if (limits[i] === t) return; limits[i] = t; const c = cards[i]; if (c) [c.solid, ...c.strips].forEach(e => { const q = e.querySelector('.tm'); if (q) q.textContent = t; }); };
   // a card's number of questions (`run`: its light slides there)
   const tell = (i: number, n: number, run = false) => {
     if (shown[i] === n) return; shown[i] = n; const c = cards[i]; if (!c) return;
@@ -179,14 +201,18 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
 
   // (Julian) the cards that went out: 10 again, for when they come back. Going up, the old card is gone and nobody sees it; going down, its foot
   // stays in sight above: there the light slides back to 10, as the drum falls into its place
-  const forget = () => shown.forEach((n, i) => { if (i !== to && n !== 10) tell(i, 10, true); });
+  const forget = () => {
+    shown.forEach((n, i) => { if (i !== to && n !== 10) tell(i, 10, true); if (i !== to) timed(i, FREE); });
+    // (all that was picked on them, the same way)
+    gone.forEach((_, i) => { if (i === to) return; gone.delete(i); cards[i]?.docks.forEach(d => { d.classList.add('run'); dress(d, base.replace('--at: 0', `--at: ${put(shown[i])}`)); }); });
+  };
 
   // ——— the card turned over ———
   // `turned`: its back is in front; `turning`: ends the turn at once; `next`: what waits for it to lie down
   let turned = false, turning = null as null | (() => void), next = null as null | (() => void), over = null as HTMLElement | null;
   const backOf = (i: number) => {
     const l = levels[i], b = div('card back', `<div class="hd"><div><div class="ttl">About this test</div><div class="tag">For parents and tutors too</div></div>${flipKey('Back')}</div><div class="facts" tabindex="0" role="group" aria-label="About this test">${about(i).map(a => `<div class="fa${a.wide ? ' wide1' : ''}">${icon(a.icon, 1.9)}<div><b>${esc(a.name)}</b><dl>${a.lines.map(n => `<div${n.on ? ' class="on"' : ''}><dt${n.tint ? ` style="color:${n.tint}"` : ''}>${esc(n.t)}</dt><dd>${esc(n.d)}</dd></div>`).join('')}</dl></div></div>`).join('')}</div>`);
-    b.style.cssText = `--c:${l.color};height:${G.H}px;top:${G.top}px`; reel.append(b);
+    b.style.cssText = `--c:${l.color};--tc:${clockOf(l.color)};height:${G.H}px;top:${G.top}px`; reel.append(b);
     // (it is read, not only looked at: letters of one size, and the words go up under the finger, the wheel, the bar on the edge)
     edgeBar(b, b.querySelector<HTMLElement>('.facts')!);
     return b;
@@ -250,7 +276,7 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
     });
     // (the real keys: over the card in front, there only while it stands; they can be pressed a moment before)
     dock.classList.toggle('off', !still); dock.classList.toggle('far', intro !== null || !!drag?.moved || Math.abs(pos - to) > 0.1);
-    if (still) { dock.style.setProperty('--c', levels[to].color); dock.style.setProperty('--lc', levels[to].color); }
+    if (still) { dock.style.setProperty('--c', levels[to].color); dock.style.setProperty('--tc', clockOf(levels[to].color)); dock.style.setProperty('--lc', levels[to].color); }
     link();
   }
   // what goes with the drum, by the same wheel: the light on the ladder, its colour turning into the next one's.
@@ -285,7 +311,8 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
   function go() { if (!raf) { then = performance.now(); raf = requestAnimationFrame(tick); } }
   // (Julian) another level, whichever way: it comes in with 10 questions. The one that goes out keeps its number while it is seen leaving:
   // `forget` puts it back
-  const level = (n: number) => { if (n === to) return; from = Math.round(pos); to = n; tell(n, 10); onLevel(n); };
+  const leave = (n: number) => { if (pic !== base) gone.set(to, pic); gone.delete(n); from = Math.round(pos); to = n; tell(n, 10); timed(n, FREE); };
+  const level = (n: number) => { if (n === to) return; leave(n); onLevel(n); };
   // (touched while it still comes in: it no longer waits, it falls into place)
   const settle = () => { if (intro === null) return; intro = null; pos -= levels.length * Math.round((pos - to) / levels.length); vel = 0; lag = Math.max(-1, Math.min(last, lag)); apart = true; go(); };
   const step = (d: number) => { if (turned || turning) { turn(false, () => step(d)); return; } settle(); const n = to + d; if (n < 0 || n > last) { vel += d * 1.5; go(); return; } level(n); go(); };
@@ -352,8 +379,10 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
   seen = size(); build(); if (intro !== null) go();
   return {
     count: n => tell(to, n),
-    to(n) { if (n === to) return; from = to; to = n; go(); },
-    time(t) { if (t === limit) return; limit = t; root.querySelectorAll<HTMLElement>('.machine .tm').forEach(e => { e.textContent = t; }); },
+    to(n) { if (n === to) return; leave(n); go(); },
+    time: t => timed(to, t),
+    // (a choice that changes what the level asks: while the drum turns it waits, the card going out keeps its words)
+    words(l) { if (l === levels) return; levels = l; if (raf || drag || turning || turned) late = true; else build(); },
     sync,
     fit,
     stop() {

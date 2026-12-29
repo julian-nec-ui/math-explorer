@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1166 — Testing: the timer in the level's colour; what is picked on a level goes back to the first values on another (29 Dec) — drum.ts — NOTES-CLAUDE.md
 - 1165 — Testing: the level's card turns over in eight ways, at random; the scroll bar on its back has a clean outline (29 Dec) — turnCard.ts, reel.css, edgeBar.ts — NOTES-CLAUDE.md
 - 1164 — Testing: « More » on every grade, a back worth reading for a parent or a tutor; every scroll there is for its words; its bar a lit rod (29 Dec) — aboutTest.ts, edgeBar.ts, drum.ts, probTry.tsx, TestSetup.tsx — NOTES-CLAUDE.md
 - 1163 — Testing: the minutes stand over their switch, off until Timer; the light on the ladder arrives with the card (28 Dec) — dock.css, drum.ts — NOTES-CLAUDE.md
@@ -14,7 +15,7 @@
 - 1154 — Testing: the window that is there goes first, then the next one comes in (28 Dec) — windowSwap.ts, AdditionTest.tsx, useAdditionTest.ts, probTry.tsx, MathExplorer.tsx — NOTES-CLAUDE.md
 - 1153 — Testing: the questions, Start test and Show me how on the level's own card; Stop test balanced in its corner (28 Dec) — LevelReel.tsx, drum.ts, reel.css, useCountSlide.ts, onePush.ts, picFit.ts — NOTES-CLAUDE.md
 - 1152 — Testing: 10, 15 or 20 by a swipe anywhere in the window; the drum comes in and stops together with the window (28 Dec) — useCountSlide.ts, onePush.ts, drum.ts — NOTES-CLAUDE.md
-- 1151 — Testing: the four levels on a drum that turns from above, on every subject; 10, 15 or 20 questions; the levels' colours as in games (28 Dec) — probTry.tsx, TestSetup.tsx, grades.ts, additionModel.ts — NOTES-CLAUDE.md
+- 1151 — Testing: the four levels on a drum that turns from above, on every subject; 10, 15 or 20 questions; the levels' colours as in games (28 Dec) — probTry.tsx, TestSetup.tsx, grades.ts, additionModel.ts — notes/history-1054-.md
 - 1150 — Where lines meet: still everywhere, on Systems a beat much smaller and slower, with a black wave (28 Dec) — – — notes/history-1054-.md
 - 1149 — Slope & Lines, Upload m and b: the same line twice in a file is drawn as two, three times stops (28 Dec) — twice.tsx, sysGeo.tsx — notes/history-1054-.md
 - 1148 — Systems, the same line twice: line 1 orange with dots, line 2 blue, a legend on the graph (28 Dec) — twice.tsx — notes/history-1054-.md

@@ -310,12 +310,14 @@ export function ProbTest({ op = '', showMe, onRun, make = makeProb, levels = PRO
     const perQ = LEAST[lvl] ?? 40, short = timerOn && minutes * 60 < total * perQ;
     const mine = hist.filter(h => h.level === L.id), own = mine.filter(h => !h.timed && h.total > 0).slice(0, 3);
     const avg = own.length ? own.reduce((n, h) => n + h.ms / h.total, 0) / own.length / 1000 * total : null;
+    // (it. 1166, Julian) what is picked belongs to the level in front; another level starts again from the first values
+    const picks = (v: boolean) => (more ? <ReelOption name="Answers" value={v} set={setLate} of={[{ v: false, label: 'After each', sign: SIGN.pick, title: 'Right or not, and why, after each question' }, { v: true, label: 'At the end', sign: SIGN.write, title: 'As in an exam: right or not only when the test is over' }]} /> : undefined);
+    const timer = (on: boolean, n: number) => (more ? { on, tray: <TimerSwitch on={on} set={x => { setTimerOn(x); if (!x) setMins(null); }} />, control: <Minutes on={on} n={n} set={setMins} /> } : undefined);
     return (
-    <LevelReel shields={shields} level={lvl} onLevel={k => { setLvl(k); setTotal(COUNTS[0]); }} count={total} onCount={setTotal} more={more} hint={hint} spin={first}
+    <LevelReel shields={shields} level={lvl} onLevel={k => { setLvl(k); setTotal(COUNTS[0]); setLate(false); setTimerOn(false); setMins(null); }} count={total} onCount={setTotal} more={more} hint={hint} spin={first}
       time={timeWords(more && timerOn, minutes)} note={more ? timeNote({ on: timerOn, short, perQ, count: total, grade: null, avg }) : undefined}
       about={n => aboutTest({ shields, level: n, answer: answerBy(hint, more), timer: more ? 'one minute for each question' : undefined, same: false, past: hist.filter(h => h.level === levels[n].id).map(h => ({ ...h, time: mmss(Math.round(h.ms / 1000)) })) })}
-      options={more ? <ReelOption name="Answers" value={late} set={setLate} of={[{ v: false, label: 'After each', sign: SIGN.pick, title: 'Right or not, and why, after each question' }, { v: true, label: 'At the end', sign: SIGN.write, title: 'As in an exam: right or not only when the test is over' }]} /> : undefined}
-      timer={more ? { on: timerOn, tray: <TimerSwitch on={timerOn} set={on => { setTimerOn(on); if (!on) setMins(null); }} />, control: <Minutes on={timerOn} n={minutes} set={setMins} short={short} /> } : undefined}
+      options={picks(late)} timer={timer(timerOn, minutes)} plain={{ options: picks(false), timer: timer(false, COUNTS[0]) }}
       onStart={start} onShow={() => { voiceHush(); swapWindow(() => { setFirst(false); setPhase('show'); }, 0); }}
       last={hist.map(h => { const lv = levels.find(x => x.id === h.level); return { at: h.at, body: <>{new Date(h.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · <span style={{ color: lv?.color }}>{lv?.label ?? h.level}</span> · <b>{h.score} / {h.total}</b> · {mmss(Math.round(h.ms / 1000))}{h.timeUp ? " · time's up" : ''}</> }; })} />
     );

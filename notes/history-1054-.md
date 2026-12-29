@@ -1,5 +1,12 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1151 — Testing: the four levels on a drum that turns from above, on every subject; 10, 15 or 20 questions; the levels' colours as in games (28 Dec)
+Julian: like a slot machine, shields full of explanations and icons, a finger, the trackpad or the mouse turn it; tuned with him on a sample first (width, the keys' place, the animation of the light and the words, the colours).
+- New: `testing/reel/` (R30). `probTry.tsx` and `TestSetup.tsx` show it in place of the four keys; `TestSetup.tsx` keeps the test's own choices beside the keys (Answers, Numbers, Result, Timer); its list of exercises is now what the shields say.
+- Questions: `manyQuestions` (grades.ts), `sharesOf` (additionModel.ts), `makeTest(…, count)`, `count` in useAdditionTest; `makeRound`: no question twice while the level has others. A test kept under way comes back with its own number of questions. The hint of the child's own pace goes by the time of one question, since tests have different lengths.
+- Gone: the rest of the old set-up of a retake (Again starts the same questions at once). Last results: three, none on a phone held sideways.
+- Looked at: all 30 subjects at 3 to 17 sizes, nothing cut; whole paths on Systems, Volume, Subtraction, Division; on localhost Systems, Fractions, Division, Factoring. To try by Julian: a real phone. Phones under 768 px wide held sideways (iPhone SE) scroll a little to the keys: the page's name and switch take two rows there.
+
 ### 1150 — Where lines meet: still everywhere, on Systems a beat much smaller and slower, with a black wave (28 Dec)
 Julian: only the point, without its beat; on Systems of Equations the beat much smaller and slower. `GraphPoint` (`beat`): 4.8 s (was 2.4), the ring +9% (was +32%), the light half as strong. Quadratic's two answers no longer beat.
 Then: with each beat a black, metallic wave (`WAVE`): a dot in the centre, a ring that opens to the point's edge and is gone there, the centre white again behind it. The drawing board of Systems: three beats of the same size, then still.
