@@ -47,7 +47,9 @@ export function WriteBoard({ panelRef, viewRef, color, minus, silent, onExplain,
       if (whole) to = { l: -x0, t: -y0, w: W, h: H, way: desk ? 'tab' : W > H ? 'side' : 'up' };
       else {
         const k = remK() * 16, a = viewRef.current?.getBoundingClientRect(); if (!a) return;
-        const gap = 0.1875 * k, left = Math.max(pr.left + gap, a.left - k), top = a.top - 0.5 * k;
+        // (it. 1176, Julian: "it covers the keys above: unacceptable") always under the page's rows of keys, whole
+        const rows = p.querySelector('[data-rows]')?.getBoundingClientRect().bottom ?? 0;
+        const gap = 0.1875 * k, left = Math.max(pr.left + gap, a.left - k), top = Math.max(a.top - 0.5 * k, rows + 0.625 * k);
         to = { l: left - x0, t: top - y0, w: Math.min(pr.right, W) - gap - left, h: Math.max(22 * k, Math.min(pr.bottom, H) - gap - top), way: 'desk' };
       }
       setAt(o => (o && o.way === to.way && Math.abs(o.l - to.l) + Math.abs(o.t - to.t) + Math.abs(o.w - to.w) + Math.abs(o.h - to.h) < 2 ? o : to));
@@ -180,16 +182,16 @@ export function WriteBoard({ panelRef, viewRef, color, minus, silent, onExplain,
           {quiz.map((s, i) => <button key={s} type="button" data-wr-card={s} aria-label={spoken(s)} className={`wr-card ${lit === i ? 'is-said' : ''}`} style={{ '--c1': TONES[i % 3][0], '--c2': TONES[i % 3][1], '--c3': TONES[i % 3][2] } as CSSProperties} onClick={() => pad.current?.pick(s)}><svg viewBox="-8 -8 116 116" aria-hidden="true"><path d={glyph(s)} /></svg></button>)}
           <button type="button" data-wr-pencil className={`wr-card is-new ${lit === quiz.length ? 'is-said' : ''}`} aria-label="Another sign: write it again" onClick={() => setSheet(true)}><KeyIcon n="write" /></button>
         </div> : <div className="wr-foot">
-          <div className="wr-left"><button type="button" className="wr-metal" aria-label="Undo" title="Undo" disabled={!ui.any} onClick={() => pad.current?.undo()}><Undo /></button><button type="button" className="wr-metal" aria-label="Clear" title="Clear" disabled={!ui.any} onClick={() => pad.current?.clear()}><Rubber /></button></div>
+          <div className="wr-left"><button type="button" className="wr-metal" aria-label="Undo: take away the last thing written" title="Take away the last thing written" disabled={!ui.any} onClick={() => pad.current?.undo()}><Undo /><b className="wr-w">Undo</b></button><button type="button" className="wr-metal" aria-label="Clear" title="Clear" disabled={!ui.any} onClick={() => pad.current?.clear()}><Rubber /></button></div>
           {sum && <button type="button" className="mxk mxk-ex wr-why" onClick={() => onExplain(sum.op, sum.a, sum.b)} aria-label="Explain it" title="Explain it"><KeyIcon n="explain" /></button>}
           <button type="button" data-wr-star className={`wr-metal wr-star ${star === 'next' ? 'is-moss' : 'is-cobalt'} ${star === 'tell' || star === 'check' ? 'is-ready' : star === 'wait' ? 'is-asleep' : ''}`} aria-label={star === 'next' ? 'A new sum' : star === 'check' ? 'Is it right?' : 'How much is it?'} disabled={!ui.any} onClick={() => pad.current?.star()}>{star === 'next' ? <KeyIcon n="next" /> : <><Star />{star === 'check' ? <KeyIcon n="check" /> : <b>= ?</b>}</>}</button>
         </div>}
-        <CloseX corner radius="0.8125rem" onClick={close} label="Close" className="wr-x" />
+        <CloseX corner radius="var(--r)" onClick={close} label="Close" className="wr-x" />
       </div>
       {/* (How to use's words stand under this) */}
       <i data-wr-mid className="wr-mid" />
       {sheet && <AgainSheet ctl={sheetCtl} talking={talking} onSay={() => void tell(AGAIN)} onOk={leaveSheet} onClose={() => leaveSheet()} />}
       {show?.hand && <span className={`wr-hand ${show.down ? 'is-down' : ''}`} aria-hidden="true" style={{ left: show.hand[0], top: show.hand[1] }}>👆</span>}
-      {pick && <div className="wr-pick" role="dialog" aria-label="Which one is it?" onClick={e => { if (e.target === e.currentTarget) setPick(null); }}><div><div>{[...'0123456789+−='].map(s => <button key={s} type="button" className={pick.like.includes(s) ? 'is-like' : ''} aria-label={spoken(s)} onClick={() => { pad.current?.name(pick.key, s); setPick(null); }}>{s}</button>)}</div><CloseX corner radius="0.8125rem" onClick={() => setPick(null)} /></div></div>}
+      {pick && <div className="wr-pick" role="dialog" aria-label="Which one is it?" onClick={e => { if (e.target === e.currentTarget) setPick(null); }}><div><div>{[...'0123456789+−='].map(s => <button key={s} type="button" className={pick.like.includes(s) ? 'is-like' : ''} aria-label={spoken(s)} onClick={() => { pad.current?.name(pick.key, s); setPick(null); }}>{s}</button>)}</div><CloseX corner radius="var(--r)" onClick={() => setPick(null)} /></div></div>}
     </section>, host);
 }

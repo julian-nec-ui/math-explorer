@@ -43,7 +43,7 @@ export function AgainSheet({ ctl, talking, onSay, onOk, onClose }: { ctl: RefObj
     <div className="wr-again" role="dialog" aria-label="Write the sign again">
       <canvas ref={cv} className="wr-sheet" role="img" aria-label="A clean page: write the sign here, big" />
       <Horn talking={talking} onClick={onSay} />
-      <CloseX corner radius="0.8125rem" onClick={onClose} label="Close the page" />
+      <CloseX corner radius="var(--r)" onClick={onClose} label="Close the page" />
       <button type="button" className="wr-metal wr-wipe" aria-label="Clear" disabled={!any} onClick={() => { ink.current = []; setAny(false); draw(); }}><Rubber /></button>
       <button type="button" className="wr-metal wr-ok" disabled={!any} onClick={give}><b>OK</b></button>
     </div>

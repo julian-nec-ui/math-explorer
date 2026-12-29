@@ -1,5 +1,10 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1180 — Write it: the « ? » answers everywhere on it — write.css — NOTES-CLAUDE.md
+- 1179 — Write it: a taller paper — write.css — NOTES-CLAUDE.md
+- 1178 — Write it: its metal keys in relief, a hover one can see, « Undo » instead of « Back » — write.css, WriteBoard.tsx — NOTES-CLAUDE.md
+- 1177 — The ✕ carved into the corner on every device: the whole-screen windows go to the screen's edge — write.css, draw.css, tour.css — NOTES-CLAUDE.md
+- 1176 — Write it: its keys as big as the app's, the window under the page's keys, « Back » — write.css, WriteBoard.tsx — NOTES-CLAUDE.md
 - 1175 — Grade 1: Explain to Me only heard; Write it puts every sign right; a wrong answer slides away and the right one takes its place (29 Dec) — neat.ts, pad.ts, say.ts, demo.ts — NOTES-CLAUDE.md
 - 1174 — Write it: the star matt, a little metallic, with its shadow; no light round it (29 Dec) — icons.tsx — NOTES-CLAUDE.md
 - 1173 — Write it explains every key, step by step; the voices' list whole on the screen; the star whiter (29 Dec) — demo.ts, pad.ts — NOTES-CLAUDE.md
@@ -10,11 +15,11 @@
 - 1168 — The test's clock in digits; « Back to Testing » on every subject; a shorter page bar; Export PDF off on an empty test; one line at the right on phones (29 Dec) — PageScrollHint.tsx, useHeaderLayout.ts — NOTES-CLAUDE.md
 - 1167 — Testing: the timer's digits go from grey straight to the level's colour (29 Dec) — dock.css — NOTES-CLAUDE.md
 - 1166 — Testing: the timer in the level's colour; what is picked on a level goes back to the first values on another (29 Dec) — drum.ts — NOTES-CLAUDE.md
-- 1165 — Testing: the level's card turns over in eight ways, at random; the scroll bar on its back has a clean outline (29 Dec) — turnCard.ts, reel.css, edgeBar.ts — NOTES-CLAUDE.md
-- 1164 — Testing: « More » on every grade, a back worth reading for a parent or a tutor; every scroll there is for its words; its bar a lit rod (29 Dec) — aboutTest.ts, edgeBar.ts, drum.ts, probTry.tsx, TestSetup.tsx — NOTES-CLAUDE.md
-- 1163 — Testing: the minutes stand over their switch, off until Timer; the light on the ladder arrives with the card (28 Dec) — dock.css, drum.ts — NOTES-CLAUDE.md
-- 1162 — A test left in the middle is offered back on every subject; one left by choice is dropped (28 Dec) — testStore.ts — NOTES-CLAUDE.md
-- 1161 — Testing: the choices are sliders; a timer and « answers at the end » from middle school up; the card turns over in 3D (28 Dec) — useSwitch.ts, turnCard.ts, timeBits.tsx, useProbClock.ts, rim.ts, GradeCarousel.tsx — NOTES-CLAUDE.md
+- 1165 — Testing: the level's card turns over in eight ways, at random; the scroll bar on its back has a clean outline (29 Dec) — turnCard.ts, reel.css, edgeBar.ts — notes/history-1054-.md
+- 1164 — Testing: « More » on every grade, a back worth reading for a parent or a tutor; every scroll there is for its words; its bar a lit rod (29 Dec) — aboutTest.ts, edgeBar.ts, drum.ts, probTry.tsx, TestSetup.tsx — notes/history-1054-.md
+- 1163 — Testing: the minutes stand over their switch, off until Timer; the light on the ladder arrives with the card (28 Dec) — dock.css, drum.ts — notes/history-1054-.md
+- 1162 — A test left in the middle is offered back on every subject; one left by choice is dropped (28 Dec) — testStore.ts — notes/history-1054-.md
+- 1161 — Testing: the choices are sliders; a timer and « answers at the end » from middle school up; the card turns over in 3D (28 Dec) — useSwitch.ts, turnCard.ts, timeBits.tsx, useProbClock.ts, rim.ts, GradeCarousel.tsx — notes/history-1054-.md
 - 1160 — Testing on a phone: both words of each choice are seen, the chosen one lit; signs only on the smallest phones (28 Dec) — ReelOption.tsx, TestSetup.tsx, drum.ts, reel.css — notes/history-1054-.md
 - 1159 — Testing: Timer and No time leave the card as it is; the minutes come in softly in a place kept for them (28 Dec) — LevelReel.tsx, TestSetup.tsx, drum.ts, reel.css — notes/history-1054-.md
 - 1158 — Stop test up on the line of Learning · Lessons · Testing, on every subject; a test is no longer lost when the screen turns (28 Dec) — StopTest.tsx, TestWindow.tsx — notes/history-1054-.md

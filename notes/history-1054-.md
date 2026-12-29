@@ -1,5 +1,41 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1165 — Testing: the level's card turns over in eight ways, at random; the scroll bar on its back has a clean outline (29 Dec)
+Julian: the bar's edges outlined, no pixels there, on all devices. And the turn: round the X axis too, then a Z plane, from several sides, 3D but all one piece, at random so that it is not boring; then: keep the one there was, round Y.
+- `turnCard.ts` (R30): `WAYS`, `pick` (never the same twice in a row), `backBy` (how far back, worked out from its corners, so that nothing is cut by the window). A flat card turned round a slanted axis does not come back on itself, so the corner ones are a turn round X with a tilt that rises and falls.
+- Over its top or bottom both edges are lit alike; sideways the light is the old one. The sideways turn was compared with the committed one, frame by frame: no difference. New there: it also goes the other way.
+- `reel.css`, `edgeBar.ts`: the hard black 1px line round the bar and the light on its top alone made the steps; now a whole ring, 10px in all instead of 8.
+- Checked: More and Back 14 times on each of four screens, never the same way twice in a row, flat in its place every time; the bar on eight sizes, never cut, never over the words or the ladder. Shown to him moving, as a GIF.
+
+### 1164 — Testing: « More » on every grade, a back worth reading for a parent or a tutor; every scroll there is for its words; its bar a lit rod (29 Dec)
+Julian: the tabs that turned were gone on some tests (grades 1–5 never had them): there too, with more on them, useful, not said twice, for a parent or a tutor; it scrolls on every device. The scroll bar on that side: lit from its centre, discreet, a little raised; then more white; then a white stripe down it, melting to the sides.
+- `aboutTest.ts` (the words), `edgeBar.ts` (the bar), `drum.ts` (`backOf`; `about` is now required), `probTry.tsx`, `TestSetup.tsx` (R30). `factsOf` and the watermark are gone.
+- Found by Julian: after More the mouse stands on Back, and a scroll there went to another level and turned the card. It had been tried only with the mouse over the words. Now with the back in front the wheel, a finger and the keys all move the words, and stop at their end.
+- The choice switches got the same light by a misunderstanding (he meant the bar); he kept a trace of it.
+- Checked: turning and back on nine sizes with Addition, Systems, Place Value; the scroll with the mouse left still after More, on the title, the ladder, the words, at the end (2056 and 1280), by finger on a phone; tsc and eslint clean.
+
+### 1163 — Testing: the minutes stand over their switch, off until Timer; the light on the ladder arrives with the card (28 Dec)
+Julian: the minutes coming in and the keys sliding away tire the eye, and leave the mouse on the clock; the time above the keys, dim, lit only at Timer, back to its first value at No time. And the light on the four icons came after the card; further than one level it should fade, go fast like a shadow, and light up on its way to the last.
+- The foot of the card laid out anew, in a file of its own: `reel/dock.css` (R30). Answers, Result and Questions one under the other at the left; on a phone the timer and the questions beside each other.
+- `drum.ts`, `link`: the light had a slower wheel of its own; now the card's.
+- Found by measuring frame by frame: landing on Beginner the light went to 0.84 for a moment, because the drum goes a hair past its notch and under the first level the light was made to fade (that is for the coming in).
+- Checked: 17 sizes, some of them on each of Division, Addition, Fractions, Multiplication, Systems: nothing over anything else, nothing moves at a press; swipes, More, turning the screen, a start. Shown to him moving, as a GIF.
+
+### 1162 — A test left in the middle is offered back on every subject; one left by choice is dropped (28 Dec)
+Found while at 1161; Julian: repair it apart. Every subject kept its test as it went, but only Probability (and the five operations) asked "Continue your unfinished test?".
+- `STORES`, `lastUnfinished` in `lib/testStore.ts`; `ProbResumeDialog` says the subject's name; Continue goes to its operation and its grade (R30).
+- Leaving by choice dropped only Probability's test; and Log out and the Roadmap dropped none, the five operations' neither, though they say "your answers won't be saved". Now they do (`dropTest`; what the test still writes on its way out isn't kept: `testLeft`). Tests kept by the old versions are not offered (they have no `limitMs`): nobody can tell which were left by choice.
+- "2 of 10" in the questions at leaving and at Log out was always 10: now 15 or 20 too.
+- Checked: left and gone on with on 8 subjects (Systems, Sine & Cosine, Place Value, Money & Time, Pythagoras, Square Roots …), once from another grade; discarded; left by the switch, by Log out, by the Roadmap, and "No" there; 20 questions.
+
+### 1161 — Testing: the choices are sliders; a timer and « answers at the end » from middle school up; the card turns over in 3D (28 Dec)
+Julian: from middle school up the tests have no timer; what else is their own, and could the card turn over as at Explore, to say more? From the sample: "More" and "Back" are right; the choices like Learning · Lessons · Testing, one slider, by click, by the mouse, the trackpad, the finger.
+- New: `reel/useSwitch.ts`, `reel/turnCard.ts`, `reel/timeBits.tsx`, `useProbClock.ts`, `ui/rim.ts` (the thick edge, taken out of GradeCarousel.tsx: Explore the same to the pixel). R30 has the rules.
+- On the back: how to answer, how it counts, the time and stopping, the last three tests of the level. The five operations have it too, from grade 6.
+- A press right after a touch did nothing: the drum was still counted as moving for one frame. `turn` looks now at where it stands, not at whether a frame waits.
+- Checked on made-up screens, 17 sizes, on Systems, Division, some on Sine & Cosine, Addition, Multiplication: nothing over anything else, nothing moves at a press; the slider by mouse and wheel; turned, pressed fast, dragged, the screen turned meanwhile; a test of 3 minutes to its end; one left and gone on with (Probability). TO CONFIRM by Julian: a real trackpad and a real phone.
+- Found, not touched here: only Probability (and the five operations) offer to go on with a test left in the middle.
+
 ### 1160 — Testing on a phone: both words of each choice are seen, the chosen one lit; signs only on the smallest phones (28 Dec)
 Julian: on a phone "Write it", "Remainder", "No time" stood alone; "the child doesn't know something is there". Of three samples he took A (one under the other), and for even smaller phones C (signs, the chosen one's word under them).
 - `ReelOption.tsx`, `TestSetup.tsx` (the signs), `drum.ts` (steps `sg`, `xs`, `s8`), `reel.css` (R30). A press on the lit one no longer changes it for the other.

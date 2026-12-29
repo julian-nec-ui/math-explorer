@@ -124,7 +124,7 @@ function Board({ panelRef, viewRef, subject, silent, onNew, onExplain, onClose }
         </div>
       </div>
       {/* (it. 1155, Julian) set into the corner of the board's own frame, as in every window */}
-      <CloseX corner radius="0.8125rem" onClick={close} label="Close the drawing board" className="dw-x" />
+      <CloseX corner radius="var(--r)" onClick={close} label="Close the drawing board" className="dw-x" />
       <div className="dw-rest">
         <div className={`dw-say ${say.kind}`} role="status" aria-live="polite" key={say.key}>
           <b>{markSaid(whole(say.b), whole(say.b), mark)}</b>

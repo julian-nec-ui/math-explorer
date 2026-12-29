@@ -4,7 +4,7 @@
 /* (a tablet held upright: the whole row stays one row) */
 @media (48rem <= width < 56rem) and (height >= 37.5rem) { .mxr-row:has(.mxk-dw) { gap: 0.5rem; } .mxk-dw { padding: 0 0.7em; } .mxk-dw svg { display: none; } }
 html[data-drawing] [data-draw-here] { visibility: hidden; }
-.dw { --g: 0.75rem; position: absolute; z-index: 33; display: grid; font-family: Inter, system-ui, sans-serif; color: #eef3f7; animation: dw-in 0.28s ease-out both; }
+.dw { --g: 0.75rem; --r: 0.8125rem; position: absolute; z-index: 33; display: grid; font-family: Inter, system-ui, sans-serif; color: #eef3f7; animation: dw-in 0.28s ease-out both; }
 .dw.is-out { opacity: 0; transition: opacity 0.18s ease-in; }
 @keyframes dw-in { from { opacity: 0; } }
 .dw-cv { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; border: 1px solid #2f6574; border-radius: 0.875rem; background: #0c1219; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
@@ -74,12 +74,12 @@ html[data-drawing] [data-draw-here] { visibility: hidden; }
 @container (width < 24rem) { .dw-keys .mxk svg { display: none; } }
 /* (it. 1155, Julian) the board is a window as the others: its own frame, the ✕ set into the frame's corner */
 .dw[data-way='right'], .dw[data-way='under'] { box-sizing: border-box; padding: 0.875rem; border: 1px solid #3f3f46; border-radius: 0.8125rem; background: #15181f; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04); }
-.dw[data-way='up'], .dw[data-way='side'] { --ft: max(0.1875rem, env(safe-area-inset-top)); --fr: max(0.1875rem, env(safe-area-inset-right)); --fb: max(0.1875rem, env(safe-area-inset-bottom)); --fl: max(0.1875rem, env(safe-area-inset-left)); }
-.dw[data-way='up']::before, .dw[data-way='side']::before { content: ''; position: absolute; inset: var(--ft) var(--fr) var(--fb) var(--fl); border: 1px solid #3f3f46; border-radius: 0.8125rem; pointer-events: none; }
+.dw[data-way='up'], .dw[data-way='side'] { --ft: max(1px, env(safe-area-inset-top)); --fr: max(1px, env(safe-area-inset-right)); --fb: max(1px, env(safe-area-inset-bottom)); --fl: max(1px, env(safe-area-inset-left)); }
+.dw[data-way='up']::before, .dw[data-way='side']::before { content: ''; position: absolute; inset: var(--ft) var(--fr) var(--fb) var(--fl); z-index: -1; border: 1px solid #3f3f46; border-radius: var(--r); background: linear-gradient(170deg, #12242c, #0b1016 45%); pointer-events: none; }
 .dw[data-way='up'] > .dw-x.mx-close, .dw[data-way='side'] > .dw-x.mx-close { top: var(--ft); right: calc(var(--fr) - 0.5px); }
 /* a phone: the whole screen */
 .dw[data-way='up'] .dw-pad, .dw[data-way='side'] .dw-pad { max-width: none; }
-.dw[data-way='up'], .dw[data-way='side'] { --g: 0.625rem; background: linear-gradient(170deg, #12242c, #0b1016 45%); touch-action: none; overscroll-behavior: none; }
+.dw[data-way='up'], .dw[data-way='side'] { --g: 0.625rem; --r: 15px; background: #05070a; touch-action: none; overscroll-behavior: none; }
 .dw[data-way='up'] { grid-template: 'ask' auto 'board' minmax(0, 1fr) 'rest' auto / minmax(0, 1fr); gap: 0.625rem; padding: calc(var(--ft) + 0.625rem) 0.75rem calc(var(--fb) + 0.625rem); }
 .dw[data-way='up'] .dw-keys .mxk { flex: 1 1 auto; font-size: 0.875rem; padding: 0 0.5em; }
 .dw[data-way='up'] .dw-say { height: 4.6rem; }

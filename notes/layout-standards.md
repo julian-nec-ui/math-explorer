@@ -66,6 +66,8 @@ Lățimi care încap la limită: rama cu cei trei cere 298 px doar cu cuvinte ș
 ## 5. Tablele cu figură (materiile noi)
 Se fac pe `boardShell.tsx`, niciodată de la zero (R21, R23). Fereastra pe calculator: 5 px la stânga, la dreapta și jos (`fullWindow.ts` `EDGE`, R29). Figura: telefon în picioare până în marginile cardului, cel mult 46% din ecran; tabletă în picioare cel mult 50% din zonă, 760 px; calculator cel mult 820 px, cu rândurile la dreapta ei. Pe telefon și pe tableta în picioare rândurile stau SUB figură, iar figura rămâne pe ecran când se derulează (R17). O figură care se rotește iese cel mult 12 px din locul ei (R27).
 
+**O fereastră peste exercițiu (Write it, Draw it) nu acoperă niciodată rândul de butoane al paginii pe calculator:** începe la 10–11 px sub `[data-rows]` (it. 1176). Pe telefon, și Write it pe tabletă, ocupă tot ecranul. Atunci merge până la marginea ecranului (1 px sau zona sigură), cu curba paginii (15 px) și fără rama paginii în jur, ca ✕ să stea încastrat în colț (it. 1177).
+
 ## 6. Butoanele: forma spune ce face
 | Fel | Formă | Înălțime | Unde |
 |---|---|---|---|
@@ -73,8 +75,8 @@ Se fac pe `boardShell.tsx`, niciodată de la zero (R21, R23). Fereastra pe calcu
 | ALEGE și rămâne (tab, nivel, caz) | rotunjit, ridicat; cel ales aprins și apăsat | 34 (`.mxq`) | `ui/keys.css` |
 | ALEGERE din două | un comutator pe o șină, butonul alunecă, AMÂNDOUĂ cuvintele se văd | 34–38 | `reel/ReelOption.tsx`, `ModeToggle.tsx` |
 | Închide o fereastră | ✕ în colțul ei, pe curba ei, niciodată înăuntru | colțul | `ui/CloseX.tsx` |
-| Cheia mare a unei ferestre pentru cei mici (steaua, OK din Write it) | placă de metal periat în colțul de jos, pe curba ferestrei, sub ✕ | 66 telefon, 76 rest (22 px: 105); culcat 92, pe coloana din dreapta | `write/write.css` `.wr-metal` |
-| Cartonașe de ales (o cifră) | mari, câte o culoare mată fiecare, se aprind când sunt spuse | cel mult 156 și 23% din ecran | `.wr-card` |
+| Cheia mare a unei ferestre pentru cei mici (steaua, OK din Write it) | placă de metal periat în colțul de jos, pe curba ferestrei, sub ✕; în relief: buza de 4 px înăuntru, apăsată 2 px, sub mouse 0,76 (it. 1178) | 40 calculator (22 px: 55), 44 la deget; culcat 48, pe coloana din dreapta (it. 1176) | `write/write.css` `.wr-metal` |
+| Cartonașe de ales (o cifră) | mari, câte o culoare mată fiecare, se aprind când sunt spuse | cel mult 104 × 92 și 16% din ecran (it. 1176) | `.wr-card` |
 | Back | ca o plăcuță metalică, săgeată + cuvânt | 32 telefon, 36 rest | `BoardBack.tsx` |
 - Start / înainte = verde; Back, Next, Show me how = albastru; Stop = roșu; roșul pentru greșit. Nivelurile: #4ade80, #38bdf8, #a78bfa, #fbbf24.
 - Cuvintele: 40% din înălțimea butonului; iconița 1,18 × cuvintele. Un buton care nu are ce face e STINS (opacitate 0,42), nu ascuns, dacă dispariția lui ar muta vecinii.

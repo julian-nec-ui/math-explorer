@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 29 Dec 2026, after iteration 1175) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 29 Dec 2026, after iteration 1180) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -303,7 +303,7 @@ nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu 
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
 
-### R31 — ⚠ „Write it”: ADUNAREA ȘI SCĂDEREA SCRISE DE MÂNĂ, clasa 1 (`components/write/`; it. 1172–1175, 29 Dec 2026)
+### R31 — ⚠ „Write it”: ADUNAREA ȘI SCĂDEREA SCRISE DE MÂNĂ, clasa 1 (`components/write/`; it. 1172–1180, 29 Dec 2026)
 Copilul scrie cu degetul, pe un rând sau în coloană, câți digiți încap; tabla citește, spune și corectează. **Fără AI**: geometrie. Doar la clasa 1, Addition și Subtraction (`writes` în `MathExplorer.tsx`); cheia stă exact unde e „Draw it” la celelalte.
 - **Citirea**, `reader.ts`: fiecare semn e o listă de modele (drumuri SVG); `apart` = cât de departe e forma, `walk` = cum merge mâna pe linie (de unde pleacă, unde se întoarce): asta deosebește un 8 subțire de 1, un 2 colțuros de 4. `HAND` = cele 59 de cifre desenate de Julian (toate sunt și în pagina lui „Catalog de semne”). `edge`: 1 sau 7 = cât de lungă și cât de urcată e liniuța de sus; 0, 6 sau 9 = cât din semn e cercul.
 - **Foaia**, `sums.ts`: două linii care se taie = +; două linii una sub alta care NU se taie = `=`, la orice unghi, drepte sau curbate, niciodată cifre (Julian); două cercuri unul pe altul = 8. Rândurile, linia coloanei, apoi cea mai bună tăiere în semne (număr, semn, număr). Ce e după = sau sub linie e răspunsul copilului (`given`).
@@ -315,6 +315,10 @@ Copilul scrie cu degetul, pe un rând sau în coloană, câți digiți încap; t
 - **Steaua are trei înțelesuri** (`Star` în `pad.ts`): lipsește ceva (fără = nu dă răspunsul: „Now write equals”, un = punctat pe foaie); `= ?` spune cât face; ✓ verifică răspunsul copilului. Corect, greșit sau spus de tablă: până la 10 + 10 se numără cu bile, cu voce; la numere mai mari un răspuns greșit trimite la cheia albastră (Explain it: `setExample`, apoi Explain to Me pornește cu numerele copilului).
 - **FĂRĂ TEXT în fereastră (Julian: „e clasă prea mică, nu o să citească”)**: cifre, semne, iconițe și vocea; toate cuvintele sunt în `say.ts`. Vorbește mereu, și cu 🔊 oprit în rest; lângă difuzor se alege doar vocea (`VoiceControls` `menuOnly`), fără Aa. `story` = ce se spune și ce se întâmplă la fiecare cuvânt (`Cue`); o voce care nu vine niciodată nu blochează nimic (limita din `tell`).
 - **Explicația ei, buton cu buton** (it. 1173): `demo.ts`, o singură dată, în PATRU părți: o adunare și răspunsul ei; răspunsul copilului, bun și greșit; semnul neclar (cartonașele, creionul, foaia curată, guma ei, OK); toate cheile (înapoi, guma, semnele citite sus și corectarea lor, cheia albastră, săgețile verzi, difuzorul, alegerea vocii, „?”, ✕). La Subtraction se arată cu 3 − 1. Orice cheie NOUĂ în fereastră intră și aici. O joacă „?” din fereastră (numerele 1–4 de sus duc la o parte, orice altă atingere oprește; prima dată vocea spune de „?”) și How to use (`writeStop.ts`, câte o oprire de parte: 12 la clasa 1), prin `ctl.ts`. Totul se face cu adevărat; foaia copilului se pune deoparte și revine. În How to use fereastra tace, iar bara turului urcă deasupra cheilor (`mx-tour-lift`).
+- **Foaia începe la 33 px (28 pe telefon) sub semne** (it. 1179, jumătate din cât era); bulinele numărate umplu locul acela.
+- **Relieful tastelor de metal** (it. 1178): ca `.mxk`, dar buza de 4 px e ÎNĂUNTRU (`--lip`), fiindcă tasta stă pe marginea ferestrei; apăsată, conținutul coboară 2 px; sub mouse 0,76 (0,87 al aplicației nu se vedea pe ele). Până nu e scris ceva sunt stinse, fără hover.
+- **Pe tot ecranul fereastra merge până la marginea lui** (it. 1177; la fel Draw it pe telefon): 1 px (sau zona sigură), curba 15 px = a paginii, linia paginii stinsă, așa că ✕ stă încastrat chiar în colț.
+- **Tastele sunt cât ale aplicației** (it. 1176, Julian: erau „enorme”): `--foot` 2,5rem pe calculator, 2,75rem la deget; forma, locul în colț și hoverul au rămas. Undo are și cuvântul „Undo” (nu „Back”: e deja unul sus, se confundă; it. 1178; sub 23,4rem lățime doar semnul). Cartonașele: 6,5 × 5,75rem. Fereastra de pe calculator începe MEREU sub rândul de butoane al paginii (`[data-rows]`), nu-l acoperă.
 - **Fereastra**: telefon și tabletă (deget) = tot ecranul; calculator = locul exercițiului, ca R28. ✕ în colțul de sus, steaua (la rescris, OK) în colțul de jos de sub el; metal periat: tungsten, cobalt, verde închis; steaua (`icons.tsx` `Star`): albă, mată, brațele în două fețe, umbră dedesubt, marginea subțire puțin gălbuie, FĂRĂ lumină în jur (Julian: în jurul ei se vede doar metalul cheii). Rândul bilelor își ține mereu locul: foaia nu se mișcă sub mână.
 - **Măsurat**: pe scris foarte strâmb făcut de calculator, 96–100 % din adunări; pe semnele lui Julian, fiecare citit fără să fie printre modele, 76 din 78. Cu degetul unui copil NU s-a măsurat încă.
 
@@ -807,6 +811,36 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1180 — Write it: the « ? » answers everywhere on it
+Julian: over the ? the pointer is sometimes a hand, sometimes not; its hover must come at once.
+- Why: the line of the signs (`.wr-read`, pulled up on the title's line on a tablet / a computer since it. 1172, its empty part too) lay over the ?: only 6% of it took the mouse, 0% on a tablet upright (it could not be tapped). `write.css`: the ? stands over that line (`z-index`), the line begins after it (18rem; a tablet upright 17.5).
+- Its hover: 0.76 in 0.06 s, on a lighter disc (0.87 could not be seen).
+- Measured point by point with elementFromPoint on 7 screens: ?, the speaker, ✕, Undo, the star 96–100% (what is left is their round corners).
+- After all of it (1176–1180): the ?'s four parts and How to use's Write it stop run whole at 1440, 820, 390 and 844 on its side. Not tried yet: a real iPhone / iPad (the finger, the real voice, the ✕ in Safari's round corner).
+
+### 1179 — Write it: a taller paper
+Julian: the paper taller, its top at half the way between where it was and the signs with + and =.
+- `write.css` `.wr-say` (the balls' line: 1.25rem, 1.4375 on a tablet / a computer), `.wr-balls`. At 1440 the paper goes from 469 to 502 px, at 390 from 572 to 600; the balls are smaller (37 px → 23). A phone on its side: the balls stand beside the signs, nothing changed. Also nearer to where the paper stands in the question (245 / 251), so it moves less.
+
+### 1178 — Write it: its metal keys in relief, a hover one can see, « Undo » instead of « Back »
+Julian: the star, Back and the rubber have no 3D and no hover: so, or a glitch? And not "Back": there is one above already.
+- So: the relief was a 2 px shadow on a nearly black key, the hover 13% darker on it: neither could be seen. `write.css` `.wr-metal`: lighter metal, a 4 px lip inside, pressed = 2 px down, hover 0.76. The same on OK and the clean page's rubber.
+- The word and the label are "Undo" (`WriteBoard.tsx`).
+- The bench's Chrome has no mouse (`hover: none`): to see a hover, `--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4`.
+
+### 1177 — The ✕ carved into the corner on every device: the whole-screen windows go to the screen's edge
+Julian: on the computer the ✕ is set into the corner; on the phone and the tablet it is not.
+- Why: Write it (phone, tablet) and Draw it (phone) stood 3 px inside the screen, with the page's own frame showing around: two lines, two curves. Now 1 px, the page's curve (`--r` 15px, the ✕ takes it: `radius="var(--r)"`), the page's line dark, near-black outside the curve. `write.css`, `draw.css`.
+- `tour.css`: How it works on a phone has no line of its own, so its ✕ was cut 1–1.5 px by the screen: now 0, 0.
+- Every other window measured at 1440, 390, 844 on its side, 820 (Log out, Upload, Export lessons, How it works, Learn's panel, Sign up, Privacy, Forgot): already flush, the same curve.
+
+### 1176 — Write it: its keys as big as the app's, the window under the page's keys, « Back »
+Julian: on a computer the star, undo, the rubber and the green arrows were enormous, the digits' cards too, and the window covered the keys above: unacceptable. The same shape, the same hover; undo smaller, with "Back".
+- `write.css` (`--foot`, the star, the cards, OK and the rubber of the clean page), `WriteBoard.tsx` `place` (`[data-rows]`). On his screen: 105 px → 55, the cards 275 × 215 → 143 × 127, the window from y 144 to 196 (the keys end at 185). The signs read stand on the line of the window's name.
+- The question's speaker is smaller on a big screen: its waves went over the page's keys.
+- Draw it measured on four subjects: already 11 px under the keys.
+- Checked: 2056 at 22 px, 1440, 820 upright, 390, 320, 844 on its side; the question, the answer, the clean page.
+
 ### 1175 — Grade 1: Explain to Me only heard; Write it puts every sign right; a wrong answer slides away and the right one takes its place (29 Dec)
 Julian: no words over the voice in this chapter (How to use stays); every digit and sign corrected as it should be made, "let's draw this better" / "in a different way"; 3 + 4 = 1: the 1 slides to the left and is gone, the 7 slides into its place.
 - R31 has the rules. `ExplainBalloon` `heard`, `useBalloonVoice` `heard`, `VoiceOnly` `icons`; `neat.ts` `tidy` (ways, turns), `pad.ts` (`neaten`, `settled`, `swap`), `say.ts` (the two sentences).
@@ -872,40 +906,4 @@ Julian: the timer was yellow on Pro and Advanced and blue on the others; rule: t
 - `drum.ts`: every card used to carry a picture of the same choices; now the one in front has the real ones, the others the untouched (`plain`), the one going out its own until it is gone. The words that depend on a choice (`words`) no longer make the drum anew: it was cut short if the level changed meanwhile.
 - To know: Whole / Decimal at addition and subtraction is the same setting as in Learning (`chooseType`): reset here, it is Whole there too.
 - Checked: seven screens with the five operations, three with Systems and Division in detail: values, colours, the card's size the same; drawn by hand and let go, there and back quickly, a test with a timer and back.
-
-### 1165 — Testing: the level's card turns over in eight ways, at random; the scroll bar on its back has a clean outline (29 Dec)
-Julian: the bar's edges outlined, no pixels there, on all devices. And the turn: round the X axis too, then a Z plane, from several sides, 3D but all one piece, at random so that it is not boring; then: keep the one there was, round Y.
-- `turnCard.ts` (R30): `WAYS`, `pick` (never the same twice in a row), `backBy` (how far back, worked out from its corners, so that nothing is cut by the window). A flat card turned round a slanted axis does not come back on itself, so the corner ones are a turn round X with a tilt that rises and falls.
-- Over its top or bottom both edges are lit alike; sideways the light is the old one. The sideways turn was compared with the committed one, frame by frame: no difference. New there: it also goes the other way.
-- `reel.css`, `edgeBar.ts`: the hard black 1px line round the bar and the light on its top alone made the steps; now a whole ring, 10px in all instead of 8.
-- Checked: More and Back 14 times on each of four screens, never the same way twice in a row, flat in its place every time; the bar on eight sizes, never cut, never over the words or the ladder. Shown to him moving, as a GIF.
-
-### 1164 — Testing: « More » on every grade, a back worth reading for a parent or a tutor; every scroll there is for its words; its bar a lit rod (29 Dec)
-Julian: the tabs that turned were gone on some tests (grades 1–5 never had them): there too, with more on them, useful, not said twice, for a parent or a tutor; it scrolls on every device. The scroll bar on that side: lit from its centre, discreet, a little raised; then more white; then a white stripe down it, melting to the sides.
-- `aboutTest.ts` (the words), `edgeBar.ts` (the bar), `drum.ts` (`backOf`; `about` is now required), `probTry.tsx`, `TestSetup.tsx` (R30). `factsOf` and the watermark are gone.
-- Found by Julian: after More the mouse stands on Back, and a scroll there went to another level and turned the card. It had been tried only with the mouse over the words. Now with the back in front the wheel, a finger and the keys all move the words, and stop at their end.
-- The choice switches got the same light by a misunderstanding (he meant the bar); he kept a trace of it.
-- Checked: turning and back on nine sizes with Addition, Systems, Place Value; the scroll with the mouse left still after More, on the title, the ladder, the words, at the end (2056 and 1280), by finger on a phone; tsc and eslint clean.
-
-### 1163 — Testing: the minutes stand over their switch, off until Timer; the light on the ladder arrives with the card (28 Dec)
-Julian: the minutes coming in and the keys sliding away tire the eye, and leave the mouse on the clock; the time above the keys, dim, lit only at Timer, back to its first value at No time. And the light on the four icons came after the card; further than one level it should fade, go fast like a shadow, and light up on its way to the last.
-- The foot of the card laid out anew, in a file of its own: `reel/dock.css` (R30). Answers, Result and Questions one under the other at the left; on a phone the timer and the questions beside each other.
-- `drum.ts`, `link`: the light had a slower wheel of its own; now the card's.
-- Found by measuring frame by frame: landing on Beginner the light went to 0.84 for a moment, because the drum goes a hair past its notch and under the first level the light was made to fade (that is for the coming in).
-- Checked: 17 sizes, some of them on each of Division, Addition, Fractions, Multiplication, Systems: nothing over anything else, nothing moves at a press; swipes, More, turning the screen, a start. Shown to him moving, as a GIF.
-
-### 1162 — A test left in the middle is offered back on every subject; one left by choice is dropped (28 Dec)
-Found while at 1161; Julian: repair it apart. Every subject kept its test as it went, but only Probability (and the five operations) asked "Continue your unfinished test?".
-- `STORES`, `lastUnfinished` in `lib/testStore.ts`; `ProbResumeDialog` says the subject's name; Continue goes to its operation and its grade (R30).
-- Leaving by choice dropped only Probability's test; and Log out and the Roadmap dropped none, the five operations' neither, though they say "your answers won't be saved". Now they do (`dropTest`; what the test still writes on its way out isn't kept: `testLeft`). Tests kept by the old versions are not offered (they have no `limitMs`): nobody can tell which were left by choice.
-- "2 of 10" in the questions at leaving and at Log out was always 10: now 15 or 20 too.
-- Checked: left and gone on with on 8 subjects (Systems, Sine & Cosine, Place Value, Money & Time, Pythagoras, Square Roots …), once from another grade; discarded; left by the switch, by Log out, by the Roadmap, and "No" there; 20 questions.
-
-### 1161 — Testing: the choices are sliders; a timer and « answers at the end » from middle school up; the card turns over in 3D (28 Dec)
-Julian: from middle school up the tests have no timer; what else is their own, and could the card turn over as at Explore, to say more? From the sample: "More" and "Back" are right; the choices like Learning · Lessons · Testing, one slider, by click, by the mouse, the trackpad, the finger.
-- New: `reel/useSwitch.ts`, `reel/turnCard.ts`, `reel/timeBits.tsx`, `useProbClock.ts`, `ui/rim.ts` (the thick edge, taken out of GradeCarousel.tsx: Explore the same to the pixel). R30 has the rules.
-- On the back: how to answer, how it counts, the time and stopping, the last three tests of the level. The five operations have it too, from grade 6.
-- A press right after a touch did nothing: the drum was still counted as moving for one frame. `turn` looks now at where it stands, not at whether a frame waits.
-- Checked on made-up screens, 17 sizes, on Systems, Division, some on Sine & Cosine, Addition, Multiplication: nothing over anything else, nothing moves at a press; the slider by mouse and wheel; turned, pressed fast, dragged, the screen turned meanwhile; a test of 3 minutes to its end; one left and gone on with (Probability). TO CONFIRM by Julian: a real trackpad and a real phone.
-- Found, not touched here: only Probability (and the five operations) offer to go on with a test left in the middle.
 
