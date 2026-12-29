@@ -1,5 +1,12 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1156 — Testing's drum stops without a blink: the number, the edges, the keys (28 Dec)
+Julian saw three: "10" beside First steps written again each time a card came back, once 15 or 20 had been picked on it; the edges glinting as the drum arrived; then (made by the repair of the second) the numbers, the keys and the line above them going dim and bright.
+- "10": the class with the number's animation stayed on the card, and a card goes through `display: none` as it turns, so the browser played it again each time. Played once now, from code.
+- The edges: the card in strips was changed at once for the real one, 1–2 px lower, whose border lit up in 0.35 s with a glow. The same place and border now, one comes softly over the other; the glow is gone.
+- The keys: they lay over the card as a layer of their own and faded in by themselves over an empty foot. They are put into the card that stands now (`house`).
+- Measured frame by frame at the stop, not looked at: on his screen 14,861 points changed at once before, 1 now (the card's upper left part); the foot's light fell by 10% and came back, 1–2% now. The whole card at 8 sizes on Systems, some also on Division and Addition; swipes, the ladder, back to 10, Start test as before. Lesson: **after a repair measure the whole thing that moves, not only the part that was wrong.**
+
 ### 1155 — Every window's ✕ in the window's own corner; Draw it has a frame (28 Dec)
 Julian: on Draw it the ✕ stood inside the window, not in its corner, as at the others; look at all of them.
 - Draw it had no frame at all, so its ✕ had no corner to go into: `DrawBoard.tsx`, `draw.css` (R28). The place it chooses (beside / under) is the same as before on every size (a tablet upright had changed: the limits are measured with the frame now).

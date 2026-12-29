@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1171 — The test's clock in the level's colour, with a timer or without, to the end (29 Dec) — timeBits.tsx — NOTES-CLAUDE.md
 - 1170 — Volume: a turned shape hardly comes under keys and words; the cylinder's letters off the lines; short phones; the home title read right (29 Dec) — boardSize.ts — NOTES-CLAUDE.md
 - 1169 — The standards of the layout, in numbers, in one permanent place: notes/layout-standards.md (29 Dec) — – — NOTES-CLAUDE.md
 - 1168 — The test's clock in digits; « Back to Testing » on every subject; a shorter page bar; Export PDF off on an empty test; one line at the right on phones (29 Dec) — PageScrollHint.tsx, useHeaderLayout.ts — NOTES-CLAUDE.md
@@ -14,7 +15,7 @@
 - 1159 — Testing: Timer and No time leave the card as it is; the minutes come in softly in a place kept for them (28 Dec) — LevelReel.tsx, TestSetup.tsx, drum.ts, reel.css — NOTES-CLAUDE.md
 - 1158 — Stop test up on the line of Learning · Lessons · Testing, on every subject; a test is no longer lost when the screen turns (28 Dec) — StopTest.tsx, TestWindow.tsx — NOTES-CLAUDE.md
 - 1157 — Testing: the ladder of the four levels goes by a finger too (28 Dec) — drum.ts — NOTES-CLAUDE.md
-- 1156 — Testing's drum stops without a blink: the number, the edges, the keys (28 Dec) — – — NOTES-CLAUDE.md
+- 1156 — Testing's drum stops without a blink: the number, the edges, the keys (28 Dec) — – — notes/history-1054-.md
 - 1155 — Every window's ✕ in the window's own corner; Draw it has a frame (28 Dec) — DrawBoard.tsx, draw.css, close-x.css — notes/history-1054-.md
 - 1154 — Testing: the window that is there goes first, then the next one comes in (28 Dec) — windowSwap.ts, AdditionTest.tsx, useAdditionTest.ts, probTry.tsx, MathExplorer.tsx — notes/history-1054-.md
 - 1153 — Testing: the questions, Start test and Show me how on the level's own card; Stop test balanced in its corner (28 Dec) — LevelReel.tsx, drum.ts, reel.css, useCountSlide.ts, onePush.ts, picFit.ts — notes/history-1054-.md

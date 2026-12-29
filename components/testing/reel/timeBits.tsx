@@ -21,11 +21,11 @@ export const Minutes = ({ on, n, set }: { on: boolean; n: number; set: (n: numbe
   </div>
 );
 // (it. 1168, Julian: "in the test, exactly as it is where we set it") the clock of a test under way, on every subject: the same digits, minutes and seconds, in the
-// level's colour; grey when nothing is timed; red in the last minute (a short timer: its last quarter). `ms`: the time left, or gone by when there is no `limit`
+// level's colour — (it. 1171, Julian) the time left and the time gone by alike, from the start to the end; the bubbles say when it is nearly up. `ms`: the time left, or gone by when there is no `limit`
 export const RunClock = ({ ms, limit, color }: { ms: number; limit: number | null; color: string }): ReactElement => {
   const sec = Math.max(0, limit === null ? Math.floor(ms / 1000) : Math.ceil(ms / 1000)), two = (n: number) => String(n).padStart(2, '0');
   const text = sec < 6000 ? `${two(Math.floor(sec / 60))}:${two(sec % 60)}` : formatElapsed(sec * 1000);
-  return <div className="max-md:[zoom:0.8] land:[zoom:0.7]"><SevenSeg text={text} label={`${limit === null ? 'Time elapsed' : 'Time left'} ${text}`} color={limit === null ? '#a1a1aa' : ms <= Math.min(60_000, limit / 4) ? '#f87171' : clockOf(color)} /></div>;
+  return <div className="max-md:[zoom:0.8] land:[zoom:0.7]"><SevenSeg text={text} label={`${limit === null ? 'Time elapsed' : 'Time left'} ${text}`} color={clockOf(color)} /></div>;
 };
 // (it. 895) too little time (it can still be started); or the child's own pace: `avg`, the seconds the last tests of this level without a timer took
 export const timeNote = ({ on, short, perQ, count, grade, avg }: { on: boolean; short: boolean; perQ: number; count: number; grade: number | null; avg: number | null }): ReactNode => (short
