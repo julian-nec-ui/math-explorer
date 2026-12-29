@@ -1,5 +1,11 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1152 — Testing: 10, 15 or 20 by a swipe anywhere in the window; the drum comes in and stops together with the window (28 Dec)
+Julian: from middle school up the number of questions goes by a swipe left and right, one finger on a phone or a tablet, two on a trackpad, without having to take the numbers; to the right goes right. And the shields came in like a slot machine, too fast to read; then: the turning ends when the window's animation ends.
+- `reel/useCountSlide.ts`, `reel/onePush.ts` (moved out of drum.ts); the numbers stand twice, grey and dark, the dark ones seen only through the light, so they are clear while it slides. The drum leaves a sideways hand alone.
+- The coming in: 9 shields in 2.3 s (too fast) → 30%, 18%, 15% slower (still too fast: nearly all of them went by in the first second) → a turn of 3.6 s → with the window, 1.5 s, two shields (his "Bingo"). Lesson: **measure when each card stands in front, not the average speed.**
+- Looked at: the window and the drum stop in the same instant and nothing is cut at 8 sizes of phones and tablets, upright and sideways (only on a small phone held sideways, iPhone SE, the page still scrolls a little to the keys, as in 1151); every gesture at 5 of them. To try by Julian: a real phone.
+
 ### 1151 — Testing: the four levels on a drum that turns from above, on every subject; 10, 15 or 20 questions; the levels' colours as in games (28 Dec)
 Julian: like a slot machine, shields full of explanations and icons, a finger, the trackpad or the mouse turn it; tuned with him on a sample first (width, the keys' place, the animation of the light and the words, the colours).
 - New: `testing/reel/` (R30). `probTry.tsx` and `TestSetup.tsx` show it in place of the four keys; `TestSetup.tsx` keeps the test's own choices beside the keys (Answers, Numbers, Result, Timer); its list of exercises is now what the shields say.

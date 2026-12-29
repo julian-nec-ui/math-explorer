@@ -11,11 +11,11 @@ import { ReelOption, SIGN } from './ReelOption';
 const mmss = (sec: number) => `${Math.floor(sec / 60)} min${sec % 60 ? ` ${Math.round(sec % 60)} s` : ''}`;
 export const timeWords = (on: boolean, minutes: number) => (on ? `${minutes} minute${minutes === 1 ? '' : 's'}` : 'No time limit');
 export const TimerSwitch = ({ on, set }: { on: boolean; set: (on: boolean) => void }): ReactElement => <ReelOption name="Timer" value={on} set={set} of={[{ v: false, label: 'No time', sign: SIGN.free }, { v: true, label: 'Timer', sign: SIGN.clock }]} />;
-// (it. 1166, Julian: "the timer has the level's colour") its card's own, `--tc` (reel.css); too little time is said in the sentence above, not by the colour
+// (it. 1166, Julian: "the timer has the level's colour") its card's own, `--tc`, or grey while the timer is off: `--dig` (dock.css); too little time is said in the sentence above, not by the colour
 export const Minutes = ({ on, n, set }: { on: boolean; n: number; set: (n: number) => void }): ReactElement => (
   <div className="mins" inert={!on}>
     <Stepper label="One minute less" onClick={() => set(n - 1)} disabled={n <= MIN_MINUTES}>−</Stepper>
-    <SevenSeg text={`${String(n).padStart(2, '0')}:00`} color="var(--tc)" label={`Time for the test: ${n} minute${n === 1 ? '' : 's'}`} />
+    <SevenSeg text={`${String(n).padStart(2, '0')}:00`} color="var(--dig)" label={`Time for the test: ${n} minute${n === 1 ? '' : 's'}`} />
     <Stepper label="One minute more" onClick={() => set(n + 1)} disabled={n >= MAX_MINUTES}>+</Stepper>
   </div>
 );

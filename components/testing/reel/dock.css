@@ -48,8 +48,17 @@
 .mxdr .tmr .opt2 { display: contents; }
 .mxdr .tmr .ol { grid-area: 2/1; margin-right: .8rem; }
 .mxdr .tmr .sw { grid-area: 2/2; }
-.mxdr .mins { grid-area: 1/2; display: flex; align-items: center; justify-content: space-between; gap: .3rem; white-space: nowrap; transition: opacity .35s, filter .35s; }
-.mxdr .tmr:not(.timed) .mins { opacity: .34; filter: grayscale(1); }
+.mxdr .mins { grid-area: 1/2; display: flex; align-items: center; justify-content: space-between; gap: .3rem; white-space: nowrap; --dig: #54575e; }
+/* (it. 1167, Julian: "the digits' colour has a glitch: brighter, or blue, then its own") one change only, from grey straight to the level's colour. It was three at
+   once, each at its own pace: the fill (0.6 s, and from the level before: blue on Pro after Medium), a grey filter, a glow. No filter here: a browser may
+   draw an animated one in other colours than the still one */
+.mxdr .timed .mins { --dig: var(--tc); }
+.mxdr .mins path { transition: fill .35s !important; }
+.mxdr .mins button { transition: opacity .35s; }
+.mxdr .tmr:not(.timed) .mins button { opacity: .34; }
+.mxdr .mins>div { position: relative; isolation: isolate; filter: none !important; }
+.mxdr .mins>div::before { content: ''; position: absolute; z-index: -1; inset: -.45rem -.5rem; border-radius: 99px; background: radial-gradient(closest-side,color-mix(in srgb,var(--tc) 22%,transparent),transparent); opacity: 0; transition: opacity .35s; pointer-events: none; }
+.mxdr .timed .mins>div::before { opacity: 1; }
 
 /* ——— a computer, a tablet: the choices and the questions one under the other, the timer beside them, the two keys at the right (or under all: fold) ——— */
 .mxdr.more:not(.ph, .fl) .dk { --row: 2.75rem; display: grid; grid-template: "opts tmr keys" auto "qs tmr keys" auto / auto 1fr auto; align-items: end; justify-content: stretch; gap: .5rem 1.6rem; }
@@ -161,4 +170,4 @@
 .mxdr.ph.more .s7 .seg button { height: 1.8rem; }
 .mxdr.ph.more .s7 :is(.mins, .ql) { height: 1.75rem; }
 .mxdr.ph.more .s7 .sw button { height: 1.5rem; }
-@media (prefers-reduced-motion: reduce) { .mxdr :is(.th, .on, .kn, .mins, .wd span) { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .mxdr :is(.th, .on, .kn, .mins path, .mins button, .mins>div::before, .wd span) { transition: none !important; } }
