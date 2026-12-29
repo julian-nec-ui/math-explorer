@@ -1,6 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
-- 1175 — Grade 1: Explain to Me only heard; Write it puts every sign right; a wrong answer slides away and the right one takes its place (necomis) — neat.ts, pad.ts, say.ts, demo.ts — NOTES-CLAUDE.md
+- 1175 — Grade 1: Explain to Me only heard; Write it puts every sign right; a wrong answer slides away and the right one takes its place (29 Dec) — neat.ts, pad.ts, say.ts, demo.ts — NOTES-CLAUDE.md
 - 1174 — Write it: the star matt, a little metallic, with its shadow; no light round it (29 Dec) — icons.tsx — NOTES-CLAUDE.md
 - 1173 — Write it explains every key, step by step; the voices' list whole on the screen; the star whiter (29 Dec) — demo.ts, pad.ts — NOTES-CLAUDE.md
 - 1172 — Write it: a sum written by hand in grade 1, read, said, checked and corrected; no words, only the voice (29 Dec) — – — NOTES-CLAUDE.md

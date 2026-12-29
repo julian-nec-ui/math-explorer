@@ -13,7 +13,7 @@ where). The newest entries are in the Journal at the very bottom.
 4. To know that nothing changed: `claude-tools/refactor/README.md` (made again in a new session: the cloud workspace is LOST between sessions, the project's folder is not).
 5. Git: `-c user.name=julian-nec-ui -c user.email=julian.neacsu@gmail.com`; Julian pushes. Deleting is blocked in the folder: a lock left by git (.git/*.lock) is moved aside (`mv`), a file is deleted only after device_request_delete_permission. Never committed: `public/mock-*.html`, `package.json` (his).
 6. The next request = the last iteration + 1 (line 5).
-7. Subjects all built, up to Square Roots (R26), Flat Shapes (grade 6) and Sine & Cosine (grade 11, R28); Volume and Areas = R27; Draw it on nine subjects = R28; the window and the proportions of the boards = R29; Testing's levels on a drum = R30; Write it (a sum by hand, grade 1) = R31. To try on a real phone / tablet: Draw it with a finger and with the real voice (it. 1144–1149), the strip beside the figure (it. 1114), Testing's drum and the swipe for the questions under a finger and the keys on its card (it. 1151–1153), Write it with a child's finger and the real voice (it. 1172), the voice on "r′", "B′".
+7. Subjects all built, up to Square Roots (R26), Flat Shapes (grade 6) and Sine & Cosine (grade 11, R28); Volume and Areas = R27; Draw it on nine subjects = R28; the window and the proportions of the boards = R29; Testing's levels on a drum = R30; Write it (a sum by hand, grade 1) = R31. To try on a real phone / tablet: Draw it with a finger and with the real voice (it. 1144–1149), the strip beside the figure (it. 1114), Testing's drum and the swipe for the questions under a finger and the keys on its card (it. 1151–1153), Write it with a child's finger and the real voice (it. 1172, 1175: is "Let's draw this better" said too often? the limit is 0.04 in `tidy`, `neat.ts`), the voice on "r′", "B′".
 
 ### 0a. ⚠ STANDARDELE AȘEZĂRII (Julian, 29 Dec 2026) — permanente
 **`notes/layout-standards.md`**: ce loc rămâne pe fiecare ecran, unde stau straturile de butoane, marginile, distanțele, mărimile, formele, mișcările, gesturile, pașii pentru o pagină nouă. Nucleul aplicației: NU se șterge, NU se mută în history. Orice pagină, fereastră sau buton nou PORNEȘTE de acolo, nu de la calcule noi; apoi se verifică doar ce e nou. O regulă de așezare nouă sau o cifră schimbată în cod se scrie acolo în același commit. Se măsoară din nou cu `claude-tools/measure-layout.js`.
@@ -303,7 +303,7 @@ nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu 
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
 
-### R31 — ⚠ „Write it”: ADUNAREA ȘI SCĂDEREA SCRISE DE MÂNĂ, clasa 1 (`components/write/`; it. 1172–1174, 29 Dec 2026)
+### R31 — ⚠ „Write it”: ADUNAREA ȘI SCĂDEREA SCRISE DE MÂNĂ, clasa 1 (`components/write/`; it. 1172–1175, 29 Dec 2026)
 Copilul scrie cu degetul, pe un rând sau în coloană, câți digiți încap; tabla citește, spune și corectează. **Fără AI**: geometrie. Doar la clasa 1, Addition și Subtraction (`writes` în `MathExplorer.tsx`); cheia stă exact unde e „Draw it” la celelalte.
 - **Citirea**, `reader.ts`: fiecare semn e o listă de modele (drumuri SVG); `apart` = cât de departe e forma, `walk` = cum merge mâna pe linie (de unde pleacă, unde se întoarce): asta deosebește un 8 subțire de 1, un 2 colțuros de 4. `HAND` = cele 59 de cifre desenate de Julian (toate sunt și în pagina lui „Catalog de semne”). `edge`: 1 sau 7 = cât de lungă și cât de urcată e liniuța de sus; 0, 6 sau 9 = cât din semn e cercul.
 - **Foaia**, `sums.ts`: două linii care se taie = +; două linii una sub alta care NU se taie = `=`, la orice unghi, drepte sau curbate, niciodată cifre (Julian); două cercuri unul pe altul = 8. Rândurile, linia coloanei, apoi cea mai bună tăiere în semne (număr, semn, număr). Ce e după = sau sub linie e răspunsul copilului (`given`).
@@ -771,7 +771,7 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 - The same "blocked" rule for division (divisor 0) as for fractions.
 
 ## Open items
-- **(Julian, 29 Dec 2026, "maybe, in the future")** no texts to read in grades 1 and 2 anywhere, only the voice; reading from grade 3 on. Not decided; only Write it is so today.
+- **(Julian, 29 Dec 2026, "maybe, in the future")** no texts to read in grades 1 and 2 anywhere, only the voice; reading from grade 3 on. Not decided for the rest; today: Write it, and Explain to Me in grade 1's Addition and Subtraction (it. 1175, `heard`).
 - **Write it, the next steps (Julian, 29 Dec 2026), only when he asks:** more grades; ×, ÷; then equations (degree 1 and 2, systems with 2 or 3 unknowns, functions), letters in print and cursive. The reader takes a new sign as a few models (`reader.ts` `M`).
 - **The data on a server, with a database (Julian, 27 Dec 2026): planned, not begun; SQL or not is NOT decided.** Kept for it: lib/api.ts, axios, server/index.ts (port 4000). Only lib/testStore.ts would change (notes/reference.md, 6c: the
   browser's copy stays as the offline buffer). To decide with him first: SQL or not, whose results (accounts are only in the browser today: lib/accounts.ts), where the server runs (GitHub Pages can't).
@@ -807,12 +807,13 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
-### 1175 — Grade 1: Explain to Me only heard; Write it puts every sign right; a wrong answer slides away and the right one takes its place (necomis)
+### 1175 — Grade 1: Explain to Me only heard; Write it puts every sign right; a wrong answer slides away and the right one takes its place (29 Dec)
 Julian: no words over the voice in this chapter (How to use stays); every digit and sign corrected as it should be made, "let's draw this better" / "in a different way"; 3 + 4 = 1: the 1 slides to the left and is gone, the 7 slides into its place.
 - R31 has the rules. `ExplainBalloon` `heard`, `useBalloonVoice` `heard`, `VoiceOnly` `icons`; `neat.ts` `tidy` (ways, turns), `pad.ts` (`neaten`, `settled`, `swap`), `say.ts` (the two sentences).
 - On the way: a full page became smaller with a jump when the answer needed room: now softly (`from` in `pad.ts`).
 - « ? » and How to use tell both (`demo.ts`, `bent`): "Is a sign not drawn right? Let's draw it better, together." Julian: never "crooked" to a child, and WE do it together ("let's"), not "I show you".
-- Checked with a made-up voice: a phone upright and on its side, an upright tablet, a computer; a row and a column, right, wrong, asked; « ? » whole; How to use and grade 2 still have their words. NOT yet: a real finger, a real voice.
+- Checked with a made-up voice: a phone upright and on its side, an upright tablet, a computer; a row and a column, right, wrong, asked; « ? » whole; How to use and grade 2 still have their words. NOT yet: a real finger, a real voice; How to use was not played again to its end after the new sentences (the same `demo.ts` was, from « ? »).
+- To know: deleting is blocked in the folder, so `tar x` over old files fails: unpack in a temporary folder and write with `cat new > old`.
 
 ### 1174 — Write it: the star matt, a little metallic, with its shadow; no light round it (29 Dec)
 Julian: the round light behind the star, cut into quarters at the edges, is to go; the key's own brushed metal behind it; matt, a fine shadow, more metallic than it was.
