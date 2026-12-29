@@ -7,7 +7,7 @@ import { MAX_MINUTES, MIN_MINUTES, type AdditionTest } from './useAdditionTest';
 import { Stepper } from './testUi';
 import { useGrade, gradeSuffix, manyQuestions } from '../roadmap/grades';
 import { COUNTS, LevelReel, shieldsFrom } from './reel/LevelReel';
-import { ReelOption } from './reel/ReelOption';
+import { ReelOption, SIGN } from './reel/ReelOption';
 import { basicWords } from './reel/basicWords';
 
 // (it. 895, Julian — macheta de386fd5) the least time a timer should give, from the number of questions: seconds for one
@@ -34,7 +34,7 @@ export function Setup({ t, back = false }: { t: AdditionTest; back?: boolean }):
   // (it. 1159, Julian: "with the timer or without, the card stays as it is; nothing grows, nothing moves out of its place") the timer's two
   // keys, and the minutes beside them, always there and only seen with the timer on (reel.css `.tmr`); what there is to say about the time
   // stands in the sentence above the drum
-  const timer = (className: string) => <ReelOption className={className} name="Timer" value={t.timerOn} set={t.setTimerOn} of={[{ v: false, label: 'No time' }, { v: true, label: 'Timer' }]} />;
+  const timer = (className: string) => <ReelOption className={className} name="Timer" value={t.timerOn} set={t.setTimerOn} of={[{ v: false, label: 'No time', sign: SIGN.free }, { v: true, label: 'Timer', sign: SIGN.clock }]} />;
   const mins = (
     <div className="mins" inert={!t.timerOn}>
       <Stepper label="One minute less" onClick={() => t.setMinutes(t.minutes - 1)} disabled={t.minutes <= MIN_MINUTES}>−</Stepper>
@@ -50,13 +50,13 @@ export function Setup({ t, back = false }: { t: AdditionTest; back?: boolean }):
       time={t.timerOn ? `${t.minutes} minute${t.minutes === 1 ? '' : 's'}` : 'No time limit'} hint="Write the answers or pick them, with a timer or without." spin={!back} onStart={t.start} onShow={t.showMe}
       fitKey={`${plus}${t.op}`} timer={{ on: t.timerOn, tray: c => timer(c), control: mins }} note={note}
       options={<>
-        <ReelOption name="Answers" value={t.mode} set={t.setMode} of={[{ v: 'write', label: 'Write it' }, { v: 'choice', label: 'Multiple choices', short: 'Pick one' }]} />
+        <ReelOption name="Answers" value={t.mode} set={t.setMode} of={[{ v: 'write', label: 'Write it', sign: SIGN.write }, { v: 'choice', label: 'Multiple choices', short: 'Pick one', sign: SIGN.pick }]} />
         {/* (it. 328, Julian) whole numbers or numbers with a decimal point */}
-        {plus && <ReelOption name="Numbers" value={t.float} set={f => t.setFloat?.(f)} of={[{ v: false, label: 'Whole' }, { v: true, label: 'Decimal' }]} />}
+        {plus && <ReelOption name="Numbers" value={t.float} set={f => t.setFloat?.(f)} of={[{ v: false, label: 'Whole', sign: '5' }, { v: true, label: 'Decimal', sign: '0.5' }]} />}
         {/* (it. 309, Julian) division: the result with a remainder, or going on after the point (up to 3 decimals) */}
-        {t.op === 'div' && <ReelOption name="Result" value={t.divResult} set={t.setDivResult} of={[{ v: 'remainder', label: 'Remainder', title: 'The quotient and what is left over (59 : 7 = 8 r 3)' }, { v: 'decimals', label: 'Decimals', title: 'Go on after the point, up to 3 decimals (59 : 7 = 8.428)' }]} />}
+        {t.op === 'div' && <ReelOption name="Result" value={t.divResult} set={t.setDivResult} of={[{ v: 'remainder', label: 'Remainder', sign: 'r 3', title: 'The quotient and what is left over (59 : 7 = 8 r 3)' }, { v: 'decimals', label: 'Decimals', sign: '0.5', title: 'Go on after the point, up to 3 decimals (59 : 7 = 8.428)' }]} />}
         {/* (it. 313, Julian) fractions: positive only, or each with its sign as in Learning */}
-        {t.op === 'frac' && <ReelOption name="Numbers" value={t.fracSigns} set={t.setFracSigns} of={[{ v: false, label: 'Positive', title: 'Positive fractions only' }, { v: true, label: '+ / −', title: 'Each fraction with its sign: (−2/3) + (+1/4)' }]} />}
+        {t.op === 'frac' && <ReelOption name="Numbers" value={t.fracSigns} set={t.setFracSigns} of={[{ v: false, label: 'Positive', sign: '+', title: 'Positive fractions only' }, { v: true, label: '+ / −', sign: '±', title: 'Each fraction with its sign: (−2/3) + (+1/4)' }]} />}
       </>}
       last={t.history.map(h => { const l = LEVELS.find(x => x.id === h.level); return { at: h.at, body: <>{new Date(h.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · <span style={{ color: l?.color }}>{l?.label}</span> · <b>{h.score} / {h.total}</b> · {formatElapsed(h.ms)}{h.float ? ' · float' : ''}{h.dm ? ' · decimals' : ''}{h.sg ? ' · + / −' : ''}{h.choice ? ' · choice' : ''}{h.timeUp ? " · time's up" : ''}</> }; })} />
   );

@@ -1,5 +1,13 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1145 — Draw it, the three things left: lessons and tests of the two new subjects, all of Areas' solids, Explain it on four more (28 Dec)
+Julian: "let's go on with what you had to do". One after the other, each shown to him.
+- **Lessons and tests**: Flat Shapes 6 lessons, Sine & Cosine 5, each Learn / Show me / Try it and its PDF; the test with its four levels. The makers of the six subjects of grade 8 and of these two are one table now (`askMakers.ts`, moved out of g8Model.tsx).
+- `ShapeFig`: a letter stands off its side by half its own box along the side's normal (it touched slanted sides, and crossed the height's line on a right triangle); no words while a twin turns over them. `WaveFig`: the dashed line stops before the axis's numbers. "π/2", "sin", "cos" are said right (`voice.ts`).
+- **Areas**: cone, sphere, cube, pyramid too, with ‹ › (`nets.ts`). **Explain it**: Functions, Quadratic, Systems, Pythagoras, the drawing as the case "Yours" (R28).
+- Repaired on the way: on Quadratic, "Any", a wide parabola with no whole numbers near it was read as Functions reads it ("not linear"), without its answers.
+- Checked with made-up hands and the voice off, mostly 412×860 and 1440×900, some on the other sizes. TO CHECK by Julian: a real finger, the real voice, the words of the lessons.
+
 ### 1144 — Draw it: a line, a curve, a shape or a solid drawn by hand becomes the exact one; two new subjects (27–28 Dec)
 Julian approved the mock-up ("Draw by hand"), then: do them all, excellent on a phone both ways, the voice in step with the drawing, new values, no text over lines.
 - The key Draw it before Back, on nine subjects: Slope & Lines, Functions, Quadratic, Systems, Pythagoras, Volume, Areas, Flat Shapes, Sine & Cosine. How it is made: R28.

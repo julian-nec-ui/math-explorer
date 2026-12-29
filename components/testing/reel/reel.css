@@ -1,6 +1,6 @@
 /* (it. 1151, Julian: "the four levels turn like a slot machine, from above") The Testing tab's levels on a drum: LevelReel.tsx, drum.ts.
    The drum sets on `.mxdr`: ph (a phone upright), fl (a phone sideways), big / w64 (wide screens), low, slim (the smallest phones), fold (the two keys under the numbers), elem (always 10 questions), more (the
-   test has its own choices), nol (they stand without their names), noq (the questions too, only their sign), cmp (each one as a single key); and on `.machine`: wide, rows, s1 … s7
+   test has its own choices), nol (they stand without their names), noq (the questions too, only their sign), cmp (a phone: one key under the other), nar (smaller words), sg (signs), xs (320 px); and on `.machine`: wide, rows, s1 … s8
    (less room in height: first the examples go, then the sentence, the small lines). `.dk` = the foot of a card, with the numbers and the keys:
    the real ones in `.well`, their picture in the cards that turn */
 .mxdr { flex: 1 0 auto; display: flex; flex-direction: column; gap: 0.7rem; min-width: 0; width: 100%; }
@@ -116,7 +116,7 @@
 .mxdr .s2 .say { display: none; }
 .mxdr .s3 .sk span { display: none!important; }
 .mxdr .s3 .sk { padding-block: .5rem; }
-.mxdr .s7 .skills { display: none; }
+.mxdr .s8 .skills { display: none; }
 .mxdr .s4 .badge { width: 2.4rem; height: 2.7rem; }
 .mxdr .s4 .badge .ic { inset: .55rem .55rem .75rem; }
 .mxdr .s4 .card { gap: .35rem; padding-block: .5rem; }
@@ -232,14 +232,24 @@
 @keyframes mxdr-says { from { opacity: 0; } }
 .mxdr.cmp .opts { justify-content: stretch; gap: .5rem; }
 .mxdr.cmp .opt2 { display: contents; }
-.mxdr.cmp .ol, .mxdr.cmp .lg, .mxdr.cmp .mxp:not(.is-on) { display: none; }
-.mxdr.cmp .mxp-tray { flex: 1 1 0; }
-.mxdr.cmp .mxp { flex: 1; height: 2.25rem; padding: 0 .4rem; }
-.mxdr.cmp .sm { display: inline-flex; align-items: center; justify-content: center; gap: .25em; }
-/* (as wide as the longer of its two words: a press doesn't move the keys beside it) */
-.mxdr .sm .w { display: inline-grid; justify-items: center; }
-.mxdr .sm .w::after { content: attr(data-other); height: 0; visibility: hidden; overflow: hidden; }
-.mxdr.cmp .sm svg { width: 1em; height: 1em; opacity: .7; }
+.mxdr.cmp .ol, .mxdr.cmp .lg, .mxdr .si, .mxdr .wd { display: none; }
+/* (it. 1160) the two of them one under the other, both seen */
+.mxdr.cmp .mxp-tray { flex: 1 1 0; flex-direction: column; gap: 4px; }
+.mxdr.cmp .opts .mxp { display: flex; align-items: center; justify-content: center; width: 100%; height: 1.8rem; border-radius: .5rem; }
+.mxdr.cmp .opts .mxp:not(.is-on) { color: #c3c8d2; }
+.mxdr.cmp .sm { display: block; }
+.mxdr.cmp .s5 .opts .mxp { height: 1.65rem; }
+.mxdr.nar .opts .mxp { font-size: .78rem; }
+/* no room even for that: two signs side by side, the chosen one's word under them */
+.mxdr.sg .opt2 { display: flex; flex-flow: column nowrap; align-items: stretch; gap: .1rem; flex: 1 1 0; min-width: 0; }
+.mxdr.sg .mxp-tray { flex: none; flex-direction: row; gap: 3px; }
+.mxdr.sg .opts .mxp { flex: 1 1 0; min-width: 0; height: 1.75rem; }
+.mxdr.sg .sm { display: none; }
+.mxdr.sg .si { display: inline-flex; align-items: center; font-size: .82rem; }
+.mxdr.sg .si svg { width: 1.2rem; height: 1.2rem; }
+.mxdr.sg .wd { display: grid; justify-items: center; font-size: .78rem; font-weight: 700; line-height: 1.1; color: #e4e4e7; }
+.mxdr.sg .wd span { grid-area: 1/1; opacity: 0; transition: opacity .25s; white-space: nowrap; }
+.mxdr.sg .wd .on { opacity: 1; }
 /* (no room for all of it on one row: the two keys under the numbers, as wide as the card) */
 .mxdr.fold .keys { flex: 1 0 100%; }
 .mxdr.fold .keys .mxk { flex: 1; }
@@ -250,7 +260,7 @@
 .mxdr.ph .dk { gap: .55rem .5rem; padding-top: .6rem; }
 .mxdr.ph .qs { flex: 1 0 100%; justify-content: space-between; }
 .mxdr.ph .ql { font-size: .95rem; }
-.mxdr.ph .ql svg, .mxdr.ph .tag .opt, .mxdr.nar .sm svg { display: none; }
+.mxdr.ph .ql svg, .mxdr.ph .tag .opt { display: none; }
 .mxdr.ph .opts { gap: .4rem .35rem; }
 .mxdr.ph .opts .mxp-tray { flex: 1 1 auto; }
 .mxdr.ph .opts .mxp { padding: 0 .2rem; }
@@ -266,7 +276,8 @@
 .mxdr.fl .opts { position: absolute; right: 0; top: calc(-1 * var(--up, 0px)); flex-wrap: nowrap; }
 .mxdr.fl .card>.dk { position: relative; overflow: visible; }
 .mxdr.fl .opts .mxp-tray { flex: none; }
-.mxdr.fl .opts .mxp { padding: 0 .6rem; height: 2.05rem; }
+.mxdr.fl .opts .mxp { padding: 0 .6rem; height: 1.6rem; }
+.mxdr.fl.more .hd { min-height: 3.75rem; }
 .mxdr.fl .s5 .sk { flex-direction: row; align-items: center; gap: .4rem; padding: .3rem .5rem; }
 .mxdr.fl .s5 .sk svg { width: 1.4rem; height: 1.4rem; }
 .mxdr.fl .keys { gap: .5rem; flex: 0 1 auto; }
@@ -276,7 +287,7 @@
 .mxdr.fl .seg button { height: 2.2rem; font-size: 1.05rem; }
 .mxdr.fl .seg .on { font-size: 1.05rem; }
 /* the smallest phones, upright and sideways */
-.mxdr.slim .sm svg, .mxdr.fl.slim .keys svg, .mxdr.fl.slim .ql svg { display: none; }
+.mxdr.fl.slim .keys svg, .mxdr.fl.slim .ql svg { display: none; }
 .mxdr.ph.slim .tag { font-size: .84rem; white-space: nowrap; }
 .mxdr.ph.slim .seg { grid-template-columns: repeat(3,2.8rem); }
 .mxdr.ph.slim .seg .th { width: 2.8rem; }
@@ -284,7 +295,26 @@
 .mxdr.fl.slim .sk b { font-size: .84rem; white-space: nowrap; }
 .mxdr.fl.slim .s6 .dk .mxk { --kh: 2.25rem; }
 .mxdr.fl.slim .s6 .seg button { height: 2rem; }
-.mxdr.fl.slim.more .s6:not(.s7) .tag { display: none; }
+.mxdr.fl.slim.more .s6:not(.s8) .tag { display: none; }
+/* narrower still (320–344 px, or the oldest phones sideways) */
+.mxdr.xs .dk .mxk svg, .mxdr.fl.xs .tag { display: none; }
+.mxdr.xs .dk .mxk { font-size: .86rem; }
+.mxdr.ph.xs .tag { font-size: .76rem; }
+.mxdr.ph.xs.nar .ttl { font-size: 1.1rem; letter-spacing: .02em; white-space: nowrap; }
+.mxdr.more.xs:is(.ph, .fl) .qs { gap: .35rem; }
+.mxdr.more.xs:is(.ph, .fl) .seg { grid-template-columns: repeat(3,1.8rem); }
+.mxdr.more.xs:is(.ph, .fl) .seg .th { width: 1.8rem; }
+.mxdr.xs .seg button, .mxdr.xs .seg .on { font-size: .92rem; }
+.mxdr.more.xs .mins { gap: .15rem; }
+.mxdr.more.xs .mins button { width: 1.6rem; }
+.mxdr.more.xs .mins > div { zoom: .56; }
+.mxdr.fl.xs .ttl { font-size: 1.2rem; }
+.mxdr.fl.xs .opts .mxp { font-size: .76rem; }
+/* (signs, and still little height: the rows closer) */
+.mxdr.ph.sg .s7 .dk { gap: .35rem .5rem; padding-top: .4rem; }
+.mxdr.ph.sg .s7 .dk .mxk { --kh: 2.5rem; }
+.mxdr.ph.sg .s7 .sk { padding-block: .16rem; }
+.mxdr.ph.sg .s7 .seg button { height: 2rem; }
 /* the last results, small, under the drum; none on a phone held sideways, where there is no room */
 .mxdr .hist { width: var(--W); max-width: 100%; font-size: .8rem; line-height: 1.55; color: #a1a1aa; display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: baseline; }
 .mxdr.ph .hist > div:nth-of-type(n + 2) { display: none; }

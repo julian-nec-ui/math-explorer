@@ -17,7 +17,7 @@ const N = 24; // strips in a shield
 // two, so that the names can be read and all four have been seen
 const TURN = 2, WINDOW = 1500;
 const easeIn = (u: number) => { let a = 0, b = 1; for (let i = 0; i < 22; i++) { const m = (a + b) / 2, x = 3 * (1 - m) * (1 - m) * m * 0.45 + 3 * (1 - m) * m * m * 0.25 + m * m * m; if (x < u) a = m; else b = m; } const m = (a + b) / 2; return 3 * (1 - m) * m * m + m * m * m; }; // cubic-bezier(0.45, 0, 0.25, 1)
-const PHONE = '(max-width: 39.9rem) and (min-height: 30.01rem)', FLAT = '(max-height: 30rem)', ROOMY = '(min-width: 60rem) and (min-height: 37.5rem)', BIG = '(min-width: 64rem) and (min-height: 46rem)', WIDE = '(min-width: 64rem)';
+const PHONE = '(max-width: 39.9rem) and (min-height: 30.01rem), (max-width: 39.9rem) and (orientation: portrait)', FLAT = '(max-height: 30rem)', ROOMY = '(min-width: 60rem) and (min-height: 37.5rem)', BIG = '(min-width: 64rem) and (min-height: 46rem)', WIDE = '(min-width: 64rem)';
 const is = (q: string) => window.matchMedia(q).matches;
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const icon = (n: string, w = 2, cls = '') => `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${REEL_ICONS[n] ?? ''}</svg>`;
@@ -49,7 +49,7 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
   const build = () => {
     const phone = is(PHONE), flat = !phone && is(FLAT), wideRoom = is(ROOMY), tall = window.innerHeight > window.innerWidth, rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const on = (c: string, v: boolean) => root.classList.toggle(c, v), hist = root.querySelector<HTMLElement>('.hist');
-    on('elem', elem); on('cmp', phone || flat); on('nol', false); on('noq', false); on('nar', false); on('fold', false); on('more', !!dock.querySelector('.opts')); on('ph', phone); on('fl', flat); on('big', is(BIG)); on('w64', is(WIDE)); on('low', phone && window.innerHeight < 576); on('terse', !phone && !tall && window.innerHeight < 48 * 16);
+    on('elem', elem); on('cmp', phone || flat); on('nol', false); on('noq', false); on('nar', false); on('sg', false); on('xs', false); on('fold', false); on('more', !!dock.querySelector('.opts')); on('ph', phone); on('fl', flat); on('big', is(BIG)); on('w64', is(WIDE)); on('low', phone && window.innerHeight < 576); on('terse', !phone && !tall && window.innerHeight < 48 * 16);
     const st = stage.clientWidth;
     if (!st) return;
     // as wide as the frame lets it, beside the ladder of icons; three things side by side where each has the room for its example
@@ -67,7 +67,7 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
     const w = reel.clientWidth, k = (n: number) => (n < 5 ? 0.54 : n < 6 ? 0.34 : 0.25) * thin;
     let thin = 1, H = 0, up = 0, dn = 0, D = 0, slot = { x: 0, b: 0, w: 0, h: 0 }; pic = picture();
     const whole = () => H + up * 0.93 + dn * 0.95 + g * 1.1 + rem * 0.6, rolls = (n: number) => { up = (H - D) * k(n) * 2 / Math.PI; dn = Math.min(up * 0.5, rem * (n < 4 ? 3 : 1.6)); };
-    machine.classList.remove('s1', 's2', 's3', 's4', 's5', 's6', 's7');
+    machine.classList.remove('s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8');
     // (measured apart, on the page itself: the frame may still be coming in, turned or small)
     const lab = div(root.className), bench = div(''), m = div('measure');
     lab.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none'; m.style.width = `${w}px`; lab.append(bench); bench.append(m); document.body.append(lab);
@@ -80,13 +80,17 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
     const rows1 = (q: string) => { const a = [...m.querySelectorAll<HTMLElement>(q)].filter(e => e.offsetHeight).map(e => e.offsetTop + e.offsetHeight / 2); return Math.max(...a) - Math.min(...a) < rem * 0.8; };
     const tight = () => !rows1('.opts .mxp-tray') || !rows1('.qs>.lab, .qs>.seg, .qs>.tmr');
     if (!small && root.classList.contains('more') && tight()) { put1('nol'); if (elem && tight()) put1('noq'); if (tight()) { on('nol', false); on('noq', false); put1('fold'); if (tight()) put1('nol'); if (tight()) put1('noq'); } }
-    if (small && split('.opts .mxp-tray')) put1('nar');
-    if (phone && root.classList.contains('more')) { const s = m.querySelector('.seg'), q = m.querySelector('.dk'); if (s && q && s.getBoundingClientRect().right > q.getBoundingClientRect().right + 1) put1('slim'); }
+    // (a phone: smaller words, then signs with the chosen one's word under them)
+    if (small && split('.opts .mxp-tray')) { put1('nar'); if (split('.opts .mxp-tray')) put1('sg'); }
+    const narrow = root.classList.contains('sg');
+    const out = () => { const d = m.querySelector('.dk')!.getBoundingClientRect().right + 1; return [...m.querySelectorAll('.seg, .keys .mxk')].some(e => e.getBoundingClientRect().right > d); };
+    if (small && root.classList.contains('more')) { if (phone && out()) put1('slim'); if (out() || (flat && W < rem * 30)) put1('xs'); }
     if (!phone && !elem && !root.classList.contains('more') && split('.dk>.qs, .dk>.keys') && top('.dk>.keys')[0] > top('.dk>.qs')[0] + rem * 1.5) put1('fold');
-    // (s7, only on the smallest phones: the names of the things go too, so that the keys stay on the screen)
-    const most = small ? 7 : 6;
+    // (only on the smallest phones: s7, the choices as signs; s8, the names of the things go too, so that the keys stay on the screen)
+    const most = small ? 8 : 6;
     for (let n = 0; n <= most; n++) {
       if (n) machine.classList.add(`s${n}`);
+      on('sg', narrow || (n === 7 && root.classList.contains('more'))); lab.className = root.className;
       bench.className = machine.className; m.innerHTML = '';
       // every shield as high as the highest
       const all = levels.map((l, i) => { const c = div('card', face(l, i, pic)); m.append(c); return c; });
@@ -117,7 +121,7 @@ export function makeDrum({ root, dock, levels, at, count, elem, time, intro: spi
         });
         zoom(2, f < 1 ? Math.max(0.65, Math.floor(f * 98) / 100) : 1);
       }
-      if (wide && least < 0.86) { wide = false; rows = true; machine.classList.remove('wide'); machine.classList.add('rows'); n = -1; machine.classList.remove('s1', 's2', 's3', 's4', 's5', 's6', 's7'); continue; }
+      if (wide && least < 0.86) { wide = false; rows = true; machine.classList.remove('wide'); machine.classList.add('rows'); n = -1; machine.classList.remove('s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8'); continue; }
       H = Math.max(...all.map(c => c.offsetHeight));
       // (a little less of the next card, before anything goes from this one)
       thin = 1; rolls(n); if (whole() > room) { thin = 0.62; rolls(n); } if (whole() > room && small && n > 5) { thin = 0.2; rolls(n); }
