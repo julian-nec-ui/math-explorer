@@ -23,6 +23,7 @@ import { onHold } from '../explorer/logoutGuard';
 import { swapToTest, swapWindow } from '../explorer/windowSwap';
 import { fracNodes } from '../math/inlineFrac';
 import { usePicFit, useRoom } from './picFit';
+import { StopTest } from './StopTest';
 import { COUNTS, LevelReel, shieldsOf } from './reel/LevelReel';
 import { manyQuestions, useGrade } from '../roadmap/grades';
 import { WorkLine, isWork } from './lessons/work';
@@ -87,11 +88,11 @@ function Balloon({ text, k }: { text: ReactNode; k: number }): ReactElement {
 }
 
 // ——— the answer: a fraction (two boxes and a keypad), a choice, or a number ———
-const KEY = 'flex items-center justify-center h-10 land:h-[1.85rem] rounded-md border border-zinc-600 bg-linear-[180deg,#2a2e38_0%,#1a1c22_100%] text-[1.15rem] font-black text-zinc-100 cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_0_rgba(0,0,0,0.6)] active:translate-y-[2px] hover:brightness-125 disabled:opacity-40 disabled:pointer-events-none';
+const KEY = 'flex items-center justify-center h-10 side:h-[1.85rem] rounded-md border border-zinc-600 bg-linear-[180deg,#2a2e38_0%,#1a1c22_100%] text-[1.15rem] font-black text-zinc-100 cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_0_rgba(0,0,0,0.6)] active:translate-y-[2px] hover:brightness-125 disabled:opacity-40 disabled:pointer-events-none';
 function NumBox({ v, on, mark, onPick, label }: { v: string; on: boolean; mark?: 'ok' | 'bad'; onPick?: () => void; label: string }): ReactElement {
   return (
     <button type="button" aria-label={label} onClick={onPick}
-      className={`flex items-center justify-center min-w-[3.6rem] land:min-w-[2.8rem] h-[2.9rem] land:h-[2.3rem] px-2 rounded-md border-2 text-[1.6rem] land:text-[1.3rem] font-black tabular-nums cursor-pointer transition-colors duration-200 ${mark === 'ok' ? 'border-[#4ade80] text-[#4ade80]' : mark === 'bad' ? 'border-[#ff6b9a] text-[#ff6b9a]' : on ? 'border-amber-400 text-white bg-amber-400/10 shadow-[0_0_10px_rgba(251,191,36,0.4)]' : 'border-zinc-600 text-zinc-100 bg-zinc-950'}`}>
+      className={`flex items-center justify-center min-w-[3.6rem] side:min-w-[2.8rem] h-[2.9rem] side:h-[2.3rem] px-2 rounded-md border-2 text-[1.6rem] side:text-[1.3rem] font-black tabular-nums cursor-pointer transition-colors duration-200 ${mark === 'ok' ? 'border-[#4ade80] text-[#4ade80]' : mark === 'bad' ? 'border-[#ff6b9a] text-[#ff6b9a]' : on ? 'border-amber-400 text-white bg-amber-400/10 shadow-[0_0_10px_rgba(251,191,36,0.4)]' : 'border-zinc-600 text-zinc-100 bg-zinc-950'}`}>
       {v || <span className={on ? 'animate-pulse text-amber-300' : 'text-zinc-600'}>?</span>}
     </button>
   );
@@ -131,7 +132,7 @@ function Answer({ ans, done, mark, onCheck, next }: { ans: Ans; done: boolean; m
   }, [ans.t]);
   // (it. 491) the Lessons tour's Try it stop finds the keys and the right one by these (as in TryIt)
   if (ans.t === 'choice') return (
-    <div data-try-choices data-expect={ans.opts.indexOf(ans.v)} className="flex flex-wrap justify-center gap-(--k-gap) land:max-w-[14rem]">
+    <div data-try-choices data-expect={ans.opts.indexOf(ans.v)} className="flex flex-wrap justify-center gap-(--k-gap) side:max-w-[14rem]">
       {ans.opts.map(o => {
         const picked = chosen === o, right = done && o === ans.v;
         return (
@@ -141,11 +142,11 @@ function Answer({ ans, done, mark, onCheck, next }: { ans: Ans; done: boolean; m
             className={`${right ? START_TEST : picked && done ? CANCEL : SHOW_ME} ${/[≤≥<>∞[\]{∩∪∅ℝ²√/x]|^\(/.test(o) ? 'text-[1.05rem]!' : 'text-[1rem]!'} disabled:pointer-events-none ${right || (picked && done) ? 'disabled:opacity-100!' : ''}`}><span>{drawn(o)}</span></button>
         );
       })}
-      {next && <div className="basis-full flex justify-center"><div className="grid grid-cols-4 w-[13.5rem] land:w-[11.5rem]">{next}</div></div>}
+      {next && <div className="basis-full flex justify-center"><div className="grid grid-cols-4 w-[13.5rem] side:w-[11.5rem]">{next}</div></div>}
     </div>
   );
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 land:gap-x-3 land:flex-nowrap">
+    <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 side:gap-x-3 side:flex-nowrap">
       {frac ? (
         <span className="flex flex-col items-center gap-1">
           <NumBox v={n} on={!done && box === 'n'} mark={mark} onPick={() => setBox('n')} label="Numerator" />
@@ -153,7 +154,7 @@ function Answer({ ans, done, mark, onCheck, next }: { ans: Ans; done: boolean; m
           <NumBox v={d} on={!done && box === 'd'} mark={mark} onPick={() => setBox('d')} label="Denominator" />
         </span>
       ) : <span className="flex items-center gap-2 text-[1.1rem] font-black text-zinc-300">{ans.t === 'num' && ans.about ? 'about ' : ''}<NumBox v={n} on={!done} mark={mark} label="Your answer" /></span>}
-      <div data-try-keypad data-expect={String(ans.t === 'frac' ? ans.n : ans.v)} className="grid grid-cols-4 gap-1.5 land:gap-1 w-[13.5rem] land:w-[10.5rem]">
+      <div data-try-keypad data-expect={String(ans.t === 'frac' ? ans.n : ans.v)} className="grid grid-cols-4 gap-1.5 side:gap-1 w-[13.5rem] side:w-[10.5rem]">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '⌫'].map(c => <button key={c} type="button" disabled={done} className={`${KEY} ${c === '⌫' ? 'col-span-2' : ''}`} onClick={() => type(c)}>{c}</button>)}
         <button type="button" disabled={done || !ready} onClick={check} className={`${CHECK} ${WIDE}`}><KeyWords n="check" t="Check" /></button>
         {next}
@@ -183,16 +184,16 @@ export function ProbAsk({ q, k, head, onNext, nextLabel, onAnswer }: { q: ProbQ;
   const text = !res ? q.ask : res.ok ? <><b style={{ color: RIGHT_C }}>Right!</b> {why}</> : <><b style={{ color: WRONG_C }}>Not quite</b>, you said {drawn(res.given)}. {why}</>;
   const pic = res ? q.steps[at].pic : q.pic, work = !res ? undefined : q.allWork ? q.steps.slice(0, at + 1).flatMap(s => s.work ?? []) : q.steps[at].work;
   return (
-    <div ref={root} className={`animate-demo-in ${room.two ? 'flex items-start gap-4 land:gap-3' : 'flex flex-col gap-3'}`}>
+    <div ref={root} className={`animate-demo-in ${room.two ? 'flex items-start gap-4 side:gap-3' : 'flex flex-col gap-3'}`}>
       <div data-prob-pic data-try-board className="relative shrink-0 flex justify-center items-center rounded-xl border border-zinc-800 bg-zinc-950/40 overflow-hidden" style={{ width: room.two ? room.w : '100%', height: room.h || undefined, '--pic-w': `${room.w - 14}px`, '--pic-h': `${room.h - 26}px` } as CSSProperties}>
-        <span className="absolute top-1.5 left-2.5 z-10 text-[0.8rem] land:text-[0.68rem] text-zinc-400">{head}</span>
+        <span className="absolute top-1.5 left-2.5 z-10 text-[0.8rem] side:text-[0.68rem] text-zinc-400">{head}</span>
         <div className="pt-3 flex justify-center max-w-full"><div ref={picRef} className="flex justify-center">{pic}</div></div>
       </div>
-      <div className={`flex flex-col gap-3 land:gap-2 min-w-0 ${room.two ? 'flex-1' : ''}`}>
+      <div className={`flex flex-col gap-3 side:gap-2 min-w-0 ${room.two ? 'flex-1' : ''}`}>
         {/* (it. 1025) the working, under the figure as in Learning, once it is answered */}
-        {work && <div className="flex flex-col items-center gap-2 land:gap-1">{work.map((w, i) => <WorkLine key={i} w={w} />)}</div>}
+        {work && <div className="flex flex-col items-center gap-2 side:gap-1">{work.map((w, i) => <WorkLine key={i} w={w} />)}</div>}
         <Balloon text={text} k={k + (res ? 1 : 0)} />
-        <div ref={ansRef} className="flex flex-col items-center gap-3 land:gap-2 pb-1">
+        <div ref={ansRef} className="flex flex-col items-center gap-3 side:gap-2 pb-1">
           <Answer ans={q.ans} done={!!res} mark={res ? (res.ok ? 'ok' : 'bad') : undefined} onCheck={(ok, given) => { setRes({ ok, given }); onAnswer?.(ok, given); }}
             next={res ? <button type="button" className={`${NEXT} ${WIDE} mt-1 animate-pop-in`} onClick={() => { voiceHush(); onNext(res.ok, res.given); }}><KeyWords n="list" t={nextLabel} /></button> : undefined} />
         </div>
@@ -337,7 +338,7 @@ export function ProbTest({ op = '', showMe, onRun, make = makeProb, levels = PRO
       <div className="flex items-center gap-3 land:-mt-[2.5rem] land:ml-[12.75rem] land:h-8">
         <span className="text-[0.95rem] sm:text-[1.05rem] land:text-[0.85rem] font-black uppercase tracking-[0.1em] whitespace-nowrap" style={{ color: L.color }}>{L.label} test</span>
         <div className="hidden land:block flex-1 h-1.5 rounded-full bg-zinc-800 overflow-hidden" aria-hidden="true"><div className="h-full transition-[width] duration-300" style={{ width: `${(i / total) * 100}%`, background: L.color }} /></div>
-        <span className="ml-auto land:ml-0 text-sm font-bold tabular-nums text-zinc-400">{mmss(secs)}</span>
+        <span className="ml-auto land:ml-0 text-sm font-bold tabular-nums text-zinc-400">{mmss(secs)}</span><span data-stop-here className="contents" />
       </div>
       <div className="land:hidden h-1.5 rounded-full bg-zinc-800 overflow-hidden" aria-hidden="true"><div className="h-full transition-[width] duration-300" style={{ width: `${(i / total) * 100}%`, background: L.color }} /></div>
       <ProbAsk key={`${run}-${i}`} q={qs[i]} k={820_000 + (run % 50) * 100 + i * 2} head={<>Question {i + 1} of {total}</>} nextLabel={i + 1 < total ? 'Next »' : 'See results'}
@@ -350,9 +351,7 @@ export function ProbTest({ op = '', showMe, onRun, make = makeProb, levels = PRO
           setMarks(m); setGivens(g); setI(x => x + 1);
         }} />
       {/* (it. 948, Julian) Stop test: ends it here, with the answers so far (their results can be exported) */}
-      <div className="flex justify-end">
-        <button type="button" data-stop-test onClick={stopNow} className="mxk mxk-mini mxk-st"><KeyWords n="stop" t="Stop test" /></button>
-      </div>
+      <StopTest onStop={stopNow} />
     </div>
   );
 }

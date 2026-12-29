@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1158 — Stop test up on the line of Learning · Lessons · Testing, on every subject; a test is no longer lost when the screen turns (28 Dec) — StopTest.tsx, TestWindow.tsx — NOTES-CLAUDE.md
 - 1157 — Testing: the ladder of the four levels goes by a finger too (28 Dec) — drum.ts — NOTES-CLAUDE.md
 - 1156 — Testing's drum stops without a blink: the number, the edges, the keys (28 Dec) — – — NOTES-CLAUDE.md
 - 1155 — Every window's ✕ in the window's own corner; Draw it has a frame (28 Dec) — DrawBoard.tsx, draw.css, close-x.css — NOTES-CLAUDE.md
@@ -14,7 +15,7 @@
 - 1146 — The explanation's window fills the page; cards, lines, dots and keys in proportion (28 Dec) — – — NOTES-CLAUDE.md
 - 1145 — Draw it, the three things left: lessons and tests of the two new subjects, all of Areas' solids, Explain it on four more (28 Dec) — askMakers.ts, g8Model.tsx, voice.ts, nets.ts — NOTES-CLAUDE.md
 - 1144 — Draw it: a line, a curve, a shape or a solid drawn by hand becomes the exact one; two new subjects (27–28 Dec) — – — NOTES-CLAUDE.md
-- 1143 — Scrolling by finger while it explains: the slides add up; Resume explanation in one fixed place (27 Dec) — – — NOTES-CLAUDE.md
+- 1143 — Scrolling by finger while it explains: the slides add up; Resume explanation in one fixed place (27 Dec) — – — notes/history-1054-.md
 - 1142 — A phone held sideways: the explanation's window at the left, gliding there; a finger holds the explanation only when the child means to go (27 Dec) — pageMotion.ts — notes/history-1054-.md
 - 1141 — X, Y, Z sliders (Volume, Areas): at 180° the knob stays at the right end (27 Dec) — – — notes/history-1054-.md
 - 1140 — Volume and Areas on a phone: the degrees over the X, Y, Z sliders, the sliders longer (27 Dec) — – — notes/history-1054-.md

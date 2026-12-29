@@ -43,13 +43,13 @@ export function useRoom(ref: { current: HTMLElement | null }, on: boolean, ask =
   useLayoutEffect(() => {
     const el = ref.current, area = el?.closest<HTMLElement>('.steps-scroll');
     if (!on || !el || !area) return;
-    // (it. 1153, Julian) a test: under the picture stands « Stop test », as far from the frame's bottom as from its right side (in rem: on a big
-    // screen everything is bigger, and in px it came down on the edge)
-    const foot = 3.75 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
     const m = () => {
-      const W = el.clientWidth, H = area.clientHeight, land = window.matchMedia('(min-width: 48rem) and (max-height: 37.4375rem)').matches;
+      // (it. 1158) a question on a narrow phone held sideways (an iPhone SE, many Androids) too: the picture beside the keys. Above them the
+      // question was twice as high as the screen — and there the frame is as high as what is in it, so the picture grew with it
+      const low = ask && window.matchMedia('(orientation: landscape) and (max-width: 47.99rem) and (max-height: 37.4375rem)').matches && el.clientWidth >= 480;
+      const W = el.clientWidth, H = low ? Math.min(area.clientHeight, window.innerHeight) : area.clientHeight, land = low || window.matchMedia('(min-width: 48rem) and (max-height: 37.4375rem)').matches;
       const two = land || (W >= 700 && W > H * 1.05), head = el.getBoundingClientRect().top - area.getBoundingClientRect().top + area.scrollTop;
-      const w = Math.floor(two ? W * (land ? 0.47 : 0.54) : W) - 2, h = Math.round(two ? Math.max(170, Math.min(w * 0.92, H - Math.min(head, H * 0.4) - (land ? 8 : ask ? foot : 22), BIG() ? 900 : 640)) : Math.max(ask ? 165 : 190, Math.min(w * 0.9, ask && window.innerWidth < 768 ? H - 350 : H * (window.innerWidth < 768 ? 0.45 : ask ? 0.42 : 0.5), BIG() ? 760 : 560)));
+      const w = Math.floor(two ? W * (land ? 0.47 : 0.54) : W) - 2, h = Math.round(two ? Math.max(170, Math.min(w * 0.92, H - Math.min(head, H * 0.4) - (land ? 8 : 22), BIG() ? 900 : 640)) : Math.max(ask ? 165 : 190, Math.min(w * 0.9, ask && window.innerWidth < 768 ? H - 350 : H * (window.innerWidth < 768 ? 0.45 : ask ? 0.42 : 0.5), BIG() ? 760 : 560)));
       setRoom(r => (r.two === two && Math.abs(r.w - w) < 3 && Math.abs(r.h - h) < 6 ? r : { two, w, h }));
     };
     m();

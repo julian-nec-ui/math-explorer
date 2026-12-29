@@ -181,7 +181,7 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
   const retake = () => { setRetakeOf(null); begin(questions); };
   // New test (Julian): the setup again, everything free to change; new numbers at Start
   const newTest = () => { setRetakeOf(null); toSetup(); };
-  // Cancel test (Julian): stops the test under way, back to the setup; nothing is scored or kept
+  // Stop test with nothing answered: stops the test under way, back to the setup; nothing is scored or kept
   const cancel = () => { discardUnfinished(); setRetakeOf(null); setPhase('setup'); setElapsed(0); setLog(['Test cancelled.']); };
   const reset = useCallback(() => { setDemo(null); setPhase('setup'); setElapsed(0); setLog([]); setQuestions([]); setAnswers([]); setCarries([]); }, []);
 

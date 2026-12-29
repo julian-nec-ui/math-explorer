@@ -15,7 +15,8 @@ export function useFrameScroll(lessonsOn: boolean, lsOpen: number | null, lsPart
     const id = window.setTimeout(() => {
       const f = document.querySelector<HTMLElement>('[data-test-frame]');
       if (!f) return;
-      const top = f.getBoundingClientRect().top + window.scrollY - 6;
+      // (it. 1158) a test with Stop test up in the header: no further than its row
+      const stop = document.querySelector('[data-stop-test]')?.getBoundingClientRect(), y = f.getBoundingClientRect().top, top = (stop ? Math.min(stop.top, y) : y) + window.scrollY - 6;
       if (Math.abs(top - window.scrollY) > 4) window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
     }, 450);
     return () => window.clearTimeout(id);

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: "Step-by-step column arithmetic, animated.",
 };
 
-// On a phone the on-screen keyboard shrinks the page (Julian: in the test, the answer box, Check and Cancel test stay
+// On a phone the on-screen keyboard shrinks the page (Julian: in the test, the answer box, Check and Finish test stay
 // above the keyboard instead of under it): the panel is the screen's height (dvh), which then is the part left visible
 export const viewport: Viewport = {
   width: "device-width",

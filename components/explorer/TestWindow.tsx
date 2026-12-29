@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { Way } from './modeWay';
 
@@ -31,7 +31,7 @@ const MORE_LEFT = 55 / 22; // rem: 55px at Julian's 22px root
 // `content`: the test itself (addition, Julian); without it the frame only says the test will appear there
 // `cover` (a test under way, Julian): on a phone (upright or sideways — with the keyboard open an upright phone is
 // wider than tall) the frame covers the whole panel (3px in), over the title and
-// the controls, so the question, the answer box, Check / Cancel test, the progress and the steps strip all fit above the
+// the controls, so the question, the answer box, Check / Finish test, the progress and the steps strip all fit above the
 // keyboard. The same element, only `fixed` (the panel's backdrop filter makes it the frame's containing block), so the
 // frame isn't mounted again and its entrance animation doesn't play again
 const WIDER = 1.25;
@@ -48,9 +48,15 @@ export function TestWindow({ label, color, labels, content, cover = false, onBac
   const [left, setLeft] = useState<number | null>(null);
   // (Julian, it. 277) the operation tabs stay visible (dimmed) in Testing: the frame starts under them
   const [top, setTop] = useState<number>(GAP);
+  // (it. 1158, Julian) a phone turned during a test: the frame changes its place in the page (inside the board's area, or drawn in the panel), and
+  // what was in it was made again from nothing — the test was lost. Now it lives in a box of its own (`host`), made once and handed from one
+  // frame to the other; the frame made by a turn doesn't slide in again (`turned`)
+  const [host] = useState(() => { if (typeof document === 'undefined') return null; const d = document.createElement('div'); d.className = 'contents'; return d; });
+  const [known, setKnown] = useState(false), [turned, setTurned] = useState(false), shown = useRef(false);
+  const hold = useCallback((el: HTMLDivElement | null) => { if (el && host) el.append(host); }, [host]);
   useLayoutEffect(() => {
     const mq = window.matchMedia(WIDE);
-    const on = () => setWide(mq.matches);
+    const on = (e?: Event) => { setWide(mq.matches); setKnown(true); if (e) setTurned(true); };
     on();
     mq.addEventListener('change', on);
     setPanel(markRef.current?.closest<HTMLElement>('[data-panel]') ?? null);
@@ -154,6 +160,8 @@ export function TestWindow({ label, color, labels, content, cover = false, onBac
           )}
           {/* (it. 826) sideways, an open lesson: its own title and parts take this row (the operation's name is above) */}
           <div data-frame-name className={`text-xs font-black uppercase tracking-[0.2em] ${(kind === 'Lessons' && backLabel === 'Back to Lessons') || landFull ? 'land:hidden' : ''}`} style={{ color }}>{label} · {kind}</div>
+          {/* (it. 1158) Stop test on a phone, where the test covers the page's header: testing/StopTest.tsx */}
+          <span data-stop-back className="ml-auto empty:hidden flex" />
           {/* (it. 324) Lessons: How to use here, in the frame's own row (under the title it ran over the frame) */}
           {/* (it. 826) sideways, an open lesson: its parts take this row's right side — Reset / How to use stay on the list */}
           {extra && <div className={`ml-auto ${kind === 'Lessons' && backLabel === 'Back to Lessons' ? 'land:hidden' : ''}`}>{extra}</div>}
@@ -163,24 +171,26 @@ export function TestWindow({ label, color, labels, content, cover = false, onBac
       {children}
     </>
   );
-  const look = `border border-zinc-700 bg-zinc-900/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] flex flex-col desk:lg:flex-row ${enter === 'l' ? 'animate-frame-from-left' : enter === 'r' ? 'animate-frame-from-right' : IN[way ?? (kind === 'Lessons' ? 'grow' : 'r')]}`;
+  const look = `border border-zinc-700 bg-zinc-900/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] flex flex-col desk:lg:flex-row ${turned ? '' : enter === 'l' ? 'animate-frame-from-left' : enter === 'r' ? 'animate-frame-from-right' : IN[way ?? (kind === 'Lessons' ? 'grow' : 'r')]}`;
   // (it. 556, Julian) from Learning: Lessons grows out as before; Testing slides in from the right, towards the left
   // (it. 1139: now one of four ways, by chance: `way`, modeWay.ts)
   // (`enter`, it. 329: another operation chosen while the frame is open — it slides in from that side instead)
+  // (it waits for its first frame to have its place, so that what is measured in it is right from the start)
+  const placed = known && (!wide || (!!panel && left !== null));
+  if (placed) shown.current = true;
   return (
     <>
       <div ref={markRef} className="w-0 shrink-0" aria-hidden="true" />
       {wide && panel ? (left !== null && createPortal(
         // concentric with the panel's corners (1rem) at 3px in
-        <div data-test-frame className={`absolute z-10 rounded-[0.8125rem] ${look}`} style={{ top: `${top}rem`, right: `${GAP}rem`, bottom: `${GAP}rem`, left: `${left}rem` }}>
-          {body}
+        <div ref={hold} data-test-frame className={`absolute z-10 rounded-[0.8125rem] ${look}`} style={{ top: `${top}rem`, right: `${GAP}rem`, bottom: `${GAP}rem`, left: `${left}rem` }}>
         </div>,
         panel,
       )) : (
-        <div data-test-frame className={`mt-[0.1875rem] up:-mt-[0.75rem] mb-[0.1875rem] mr-[0.1875rem] -ml-[0.125rem] flex-1 min-w-0 self-stretch min-h-[12rem] max-md:portrait:min-h-0 ${cover ? 'max-md:fixed max-md:inset-[0.1875rem] max-md:z-40 max-md:m-0! max-md:bg-[#17181f] max-md:min-h-0' : ''} rounded-[0.8125rem] ${look}`}>
-          {body}
+        <div ref={hold} data-test-frame className={`mt-[0.1875rem] up:-mt-[0.75rem] mb-[0.1875rem] mr-[0.1875rem] -ml-[0.125rem] flex-1 min-w-0 self-stretch min-h-[12rem] max-md:portrait:min-h-0 ${cover ? 'max-md:fixed max-md:inset-[0.1875rem] max-md:z-40 max-md:m-0! max-md:bg-[#17181f] max-md:min-h-0' : ''} rounded-[0.8125rem] ${look}`}>
         </div>
       )}
+      {host && shown.current && createPortal(body, host)}
     </>
   );
 }

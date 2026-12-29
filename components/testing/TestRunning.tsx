@@ -1,16 +1,17 @@
 "use client";
 
-import { KeyIcon, KeyWords } from '../ui/KeyIcon';
+import { KeyWords } from '../ui/KeyIcon';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import SevenSeg, { formatElapsed, timerColor } from '../math/SevenSeg';
 import { TimerBubble } from './TimerBubble';
 import { carryBoxes, carryText, decOf, dropsCarry, answerText, exprText, fracOf, groupLabel, isMul2, markBoxes, mul2Widths, showOperand, type Question } from './model/additionModel';
 import { type AdditionTest } from './useAdditionTest';
-import { AnswerRow, CANCEL, CHECK, CarryRow, ChoicePill, Column, DivLine, Fit, Frac, FracLine, LABEL, Mul2Column, NEXT, NavButton, Num, SFrac, Steady, colsFor, gapsOf, numFont, opWord, signOf, widestOperand, zeroShown } from './testUi';
-// (it. 494, refactor) UnansweredDialog / CancelDialog: ./ui/dialogs.tsx
-import { CancelDialog, UnansweredDialog } from './ui/dialogs';
+import { AnswerRow, CHECK, CarryRow, ChoicePill, Column, DivLine, Fit, Frac, FracLine, LABEL, Mul2Column, NEXT, NavButton, Num, SFrac, Steady, colsFor, gapsOf, numFont, opWord, signOf, widestOperand, zeroShown } from './testUi';
+// (it. 494, refactor) UnansweredDialog: ./ui/dialogs.tsx
+import { StopTest } from './StopTest';
+import { UnansweredDialog } from './ui/dialogs';
 import { runningBoxes } from './runningBoxes';
-export { CancelDialog, UnansweredDialog };
+export { UnansweredDialog };
 
 export function Running({ t }: { t: AdditionTest }): ReactElement {
   const q = t.questions[t.index];
@@ -71,8 +72,6 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
   const [focusZ, setFocusZ] = useState<number | null>(null);
   // Finish test with questions left without an answer: the dialog (see UnansweredDialog)
   const [ask, setAsk] = useState(false);
-  // Cancel test: asked first (see CancelDialog)
-  const [askCancel, setAskCancel] = useState(false);
   // the answer the boxes make: right to left with no empty box in between (else none yet); a 0 in front falls away
   const cellsValue = (cs: string[]): string => {
     let top = -1;
@@ -312,13 +311,12 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
         : isDiv ? <Fit dep={t.index}><DivLine q={q} pad="1rem" answer={divBoxes()} /></Fit>
         : mul2 ? <Fit dep={t.index}><Mul2Column q={q} cols={colsFor(t.questions, q)} pad="1.6rem" dense={dense} p1={<AnswerRow n={mw.p1} cell={k => rowBox(0, k)} />} p2={<AnswerRow n={mw.p2} cell={k => rowBox(1, k)} />} sum={<AnswerRow n={nCells} cell={cellBox} />} /></Fit>
         : <Fit dep={t.index}><Column q={q} cols={colsFor(t.questions, q)} pad="1.6rem" dense={dense} ghost={zeroBox} carry={<CarryRow n={boxes} box={carryBox} labelRight dec={decOf(q)} sub={q.op === 'sub'} />} answer={<AnswerRow n={nCells} cell={cellBox} dec={decOf(q)} />} /></Fit>)}
-        {/* (Julian) "Finish test": on a phone the three are a little tighter (less padding, no letter spacing, 4px apart) so they fit on one line */}
+        {/* (Julian) "Finish test": on a phone the keys are a little tighter (less padding, no letter spacing, 4px apart) so they fit on one line */}
         <div className="flex flex-wrap items-center gap-(--k-gap)">
           <button ref={checkBtn} type="submit" className={CHECK} disabled={!anyWritten || !changed}><KeyWords n="check" t="Check" /></button>
           {/* (Julian) the test ends only here (or when the time is up) */}
           {/* (Julian) "Finish test" */}
           <button type="button" className={NEXT} onClick={() => (t.answered < t.questions.length ? setAsk(true) : t.finishNow())}><KeyWords n="flag" t="Finish test" /></button>
-          <button type="button" className={CANCEL} onClick={() => setAskCancel(true)}><KeyIcon n="close" /><span>Cancel<span className="max-sm:hidden"> test</span></span></button>
         </div>
       </form>
       {/* (Julian) every question answered: said in big letters (then 30% smaller), in the cyan of the +, under the rest — the answers can still
@@ -330,9 +328,9 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
         <UnansweredDialog total={t.questions.length} missing={t.answers.flatMap((a, i) => (a === null ? [i] : []))}
           onClose={() => setAsk(false)} onGo={i => { setAsk(false); t.goTo(i); }} onFinish={() => { setAsk(false); t.finishNow(); }} />
       )}
-      {askCancel && (
-        <CancelDialog answered={t.answered} total={t.questions.length} onClose={() => setAskCancel(false)} onCancel={() => { setAskCancel(false); t.cancel(); }} />
-      )}
+      {/* (it. 1158, Julian) Stop test up by the page's switch, as on every other subject, in the place of Cancel test: with an answer given the
+          results, with none back to the levels */}
+      <StopTest covers onStop={() => (t.answered > 0 ? t.finishNow() : t.cancel())} />
       <div className="min-h-6 text-sm" aria-live="polite">
         {/* (only kept: whether it is right is told at Finish, the answer can still be changed) */}
         {last && <span className="font-bold text-zinc-300">Saved: {last.n}. {last.q.op === 'frac' ? exprText(last.q) : <>{showOperand(last.q, 'a', dense)} {signOf(last.q)} {showOperand(last.q, 'b', dense)}</>} = <span className="text-amber-200">{answerText(last.q, last.value, dense)}</span>{carryBoxes(last.q) > 0 && <> · {isMul2(last.q) ? 'rows' : last.q.op === 'sub' ? 'borrow' : 'carry'} <span className="text-amber-200">{carryText(last.q, last.carry)}</span></>}</span>}

@@ -1,5 +1,13 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1143 — Scrolling by finger while it explains: the slides add up; Resume explanation in one fixed place (27 Dec)
+Julian, on his phone: two slides are too few (three short or two long); after Resume ONE slide stopped it again; the key seemed to follow the page. Then: slides far apart are not messing about — "a cumulative effect?".
+- **Why one slide after Resume:** slides made while it was held stayed counted. Now every pause and every Resume empties the count (`afresh`), and nothing is counted while it is held.
+- ResumeHold: a short slide 1, a long one (`LONG`, 40% of the screen, the finger's way or the page's after a flick) 1.5; at `FULL` 3 it holds. By the time since the finger was lifted: under `QUICK` 1.2 s (`QUICK_LONG` 2 s after a long one: its page still runs) it adds; up to `CALM` 2.5 s it adds nothing, the sum stays; later the sum begins again. So one slide every 2 s never stops it. The times are guesses, not measured on children.
+- The key: the middle of the screen, reckoned once as it comes; again only if the screen's WIDTH changes (turned): a phone's address bar coming and going is a `resize` too — that moved it. No stepping aside for the voice's box (sideways it covers its corner by a few px), no dragging, nothing remembered.
+- A finger on our own scroll bar was a hold at once: now a slide like any other (`mx-user-scroll` says `finger`). The wheel, the keys, a mouse on the bar: at once, as before.
+- Checked with made-up fingers on Volume, 412×860, 844×390, 1180×820 (820×1180: the long ones and after Resume), and three slides in a lesson. For such tests: a fresh explanation before each one — Volume's ends after 56 s, then everything "goes on". TO CONFIRM by Julian: the 1.2 s.
+
 ### 1142 — A phone held sideways: the explanation's window at the left, gliding there; a finger holds the explanation only when the child means to go (27 Dec)
 Julian: at Explain to Me the window with the cylinder jumped to the right; he wants it at the left, coming there in one flow, the picture a little smaller. And one small slide stopped the explanation: "two slides one after the other, or a long one — then the child leaves; Resume in the middle of the screen".
 - The room for the voice's box (`cardAside`, MathExplorer) is at the right now for every board with the teacher's wand ([data-say-wand]: Volume, Areas, boardShell's subjects), VoiceDock and the Back / Next bar with it. Boards with a balloon (Ratios, Proportions …) as they were: window right, balloon left.

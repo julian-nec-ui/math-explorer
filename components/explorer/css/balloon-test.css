@@ -62,7 +62,7 @@ html[data-explain-start] .animate-say-in { animation: sayGlide 0.9s cubic-bezier
   0% { clip-path: polygon(0 0, 0 0, 0 100%, 100% 100%, 100% 0, 100% 0, 100% 100%, 0 100%); opacity: 0.4; }
   100% { clip-path: polygon(0 0, 50% 0, 50% 100%, 50% 100%, 50% 0, 100% 0, 100% 100%, 0 100%); opacity: 1; }
 }
-/* Back to the test's set-up (Julian; after Close, Cancel test, New test): it comes in from the left, wiped over to the
+/* Back to the test's set-up (Julian; after Close, Stop test, New test): it comes in from the left, wiped over to the
    right, sliding a little in; 1s like the others, no fill after */
 @keyframes wipeIn {
   0% { clip-path: inset(0 100% 0 0); opacity: 0.4; transform: translateX(-1.2rem); }

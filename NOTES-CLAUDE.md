@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 28 Dec 2026, after iteration 1157) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 28 Dec 2026, after iteration 1158) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -310,6 +310,9 @@ Cerut de Julian, ales pe mostre. Unde: `components/testing/reel/` (harta, §2). 
 - **Cuvintele** de pe scuturi spun ce întreabă nivelul (`kinds` din model): titlu ≤ 18 litere, explicația ≤ 29, exemplul ≤ 30. Schimbi întrebările → schimbi și scutul. **O materie nouă fără intrare în `REEL_WORDS` cade la Testing.**
 - **Așezarea** (`build`): cardul e lat cât 67% din fereastră pe calculator și pe tableta culcată (cel puțin 49,5 rem, cu ~20% mai lat decât în 1152), 3 lucruri unul lângă altul dacă încap (`wide`), altfel unul sub altul (`rows`). Când nu e loc pe înălțime pleacă pe rând: o parte din cardul de deasupra (`thin`), exemplele, propoziția, explicațiile mici (`s1`–`s6`); numai pe cele mai mici telefoane și numele lucrurilor (`s7`), ca butoanele să rămână pe ecran. Alegerile operațiilor: fără numele lor (`nol`), apoi un singur buton fiecare (`cmp`); butoanele sub numere dacă nu încap pe un rând (`fold`); pe telefonul culcat alegerile stau în colțul liber de sus al cardului (`--up`), minutele lângă butoane. Pe card nu se derulează cu degetul (`touch-action: none`): totul trebuie să încapă. Mouse-ul: degetul peste carduri, mâna strânsă doar cât apeși.
 - **De la o fereastră la alta în Testing** (it. 1154, `components/explorer/windowSwap.ts`): cea veche se stinge și se retrage puțin (320 ms), apoi se schimbă conținutul nevăzut (`flushSync`) și intră cea nouă, 1,5 s, din dreapta, din stânga sau de jos, niciodată la fel de două ori; de sus NU, trece peste numele materiei. `swapWindow(then)`: Stop, Cancel, Finish, New test, Back to Testing, timpul expirat, înapoi din Show me how. `swapWindow(then, 0)`: Show me how doar apare pe loc (mâna arată locuri măsurate pe pagină). `swapToTest(then)`: Start și Again; **pe ecran tactil se schimbă chiar în apăsare**, altfel iPhone-ul nu mai deschide tastatura. Orice schimbare nouă de fereastră în Testing trece pe aici, nu direct prin `setPhase`; tot ce ține de testul lăsat (`discard`, `saveResult`) stă înăuntrul lui `then`, altfel salvarea de la 3 s îl aduce înapoi.
+- **Stop test** (it. 1158, `testing/StopTest.tsx`): la TOATE materiile, numai cât ține testul, în capul paginii, pe rândul Learning · Lessons · Testing, puțin mai la dreapta (`[data-stop-slot]`, MathExplorer). Testul îl desenează acolo printr-un portal, deci apare și dispare odată cu el, iar stingerea ferestrei îl ia cu ea (`windowSwap`, `modeWay`). Cu răspunsuri → rezultatele; fără → nivelurile. Cele cinci operații îl au în locul lui Cancel test (scos); Finish test a rămas lângă Check, întreabă de cele fără răspuns. Unde rândul de sus nu se vede: la cele cinci pe telefon (testul acoperă ecranul) stă lângă « Back to Testing » (`[data-stop-back]`); la celelalte, pe un telefon îngust ținut culcat, lângă ceas (`[data-stop-here]`).
+- **⚠ Rotirea ecranului în timpul unui test** (it. 1158, `explorer/TestWindow.tsx`): peste 768 px rama se mută în altă parte a paginii, iar React refăcea tot ce era în ea: testul se pierdea. Acum conținutul stă într-o cutie făcută o singură dată (`host`), mutată dintr-o ramă în alta. Orice verificare pe telefon se face și ROTIND ecranul în mijlocul lucrului, nu doar deschis pe rând în fiecare poziție.
+- **Întrebarea pe un telefon îngust culcat** (sub 768 px; `picFit.ts` `low`): poza lângă taste, ca pe telefoanele late.
 - **Capcane**: măsurarea se face într-o copie pusă pe pagină (`lab`), pentru că fereastra vine cu animație și e strâmbă atunci; umbra de pe tambur e un singur strat (`shade`), nu una pe fâșie (se redesena totul la fiecare cadru); Georgia de pe Mac e mai lată decât fontul din testele din cloud, deci exemplul se micșorează singur lângă titlu (`--f2`).
 
 ### R29 — ⚠ FEREASTRA EXPLICAȚIEI pe calculator și PROPORȚIILE tablelor (it. 1146, 28 Dec 2026)
@@ -775,6 +778,13 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1158 — Stop test up on the line of Learning · Lessons · Testing, on every subject; a test is no longer lost when the screen turns (28 Dec)
+Julian: Stop test, down in the right corner, is very awkward; put it up, on the line of the three, a little to the right, only while a test is under way, on every device. Then: "on the phone I don't see it".
+- New `testing/StopTest.tsx` (R30). On small phones the old one was under the screen's edge. The five operations had no Stop test, but Cancel test and Finish test: Stop test took the place of Cancel test (with its dialog, gone), by his word.
+- What he saw on the phone: turning it during a test took the test away, Stop test with it. It was so before this too; I had opened every size by itself and never turned one. `TestWindow.tsx` repaired (R30).
+- On a narrow phone held sideways the question was twice as high as the screen, and its picture grew with it: beside the keys now. The room kept under the picture for Stop test is given back to the picture.
+- Checked: 9 to 11 sizes on Systems and Division, some of them on Volume, Tenths, Quadratic Equations, Addition, Multiplication, Fractions; turned three times during a test on 4 devices; stopped with and without answers; also on his own localhost:3000. To try by Julian: a real phone.
+
 ### 1157 — Testing: the ladder of the four levels goes by a finger too (28 Dec)
 Julian: on a phone a slide on the four icons at the right did nothing (on a desktop two fingers on the trackpad did).
 - `drum.ts`: a hand that came down on an icon was left out (only a press and the wheel were heard there), on every touch screen. Now the light stays under it (R30). The numbers' own slide (10, 15, 20) is as it was.
@@ -862,11 +872,3 @@ Julian approved the mock-up ("Draw by hand"), then: do them all, excellent on a 
 - On a tablet held upright the row of keys had no room for it (Back fell on a second row): there the key has no icon.
 - Checked with made-up hands on 412×860, 360×640, 844×390, 740×360, 820×1180, 1180×820, 1440×900, 2056×1203 (not every subject on every size). TO CHECK by Julian: a real finger, the real voice.
 - Left open here, done in 1145: the lessons and tests, the other solids of Areas, Explain it on the other subjects.
-
-### 1143 — Scrolling by finger while it explains: the slides add up; Resume explanation in one fixed place (27 Dec)
-Julian, on his phone: two slides are too few (three short or two long); after Resume ONE slide stopped it again; the key seemed to follow the page. Then: slides far apart are not messing about — "a cumulative effect?".
-- **Why one slide after Resume:** slides made while it was held stayed counted. Now every pause and every Resume empties the count (`afresh`), and nothing is counted while it is held.
-- ResumeHold: a short slide 1, a long one (`LONG`, 40% of the screen, the finger's way or the page's after a flick) 1.5; at `FULL` 3 it holds. By the time since the finger was lifted: under `QUICK` 1.2 s (`QUICK_LONG` 2 s after a long one: its page still runs) it adds; up to `CALM` 2.5 s it adds nothing, the sum stays; later the sum begins again. So one slide every 2 s never stops it. The times are guesses, not measured on children.
-- The key: the middle of the screen, reckoned once as it comes; again only if the screen's WIDTH changes (turned): a phone's address bar coming and going is a `resize` too — that moved it. No stepping aside for the voice's box (sideways it covers its corner by a few px), no dragging, nothing remembered.
-- A finger on our own scroll bar was a hold at once: now a slide like any other (`mx-user-scroll` says `finger`). The wheel, the keys, a mouse on the bar: at once, as before.
-- Checked with made-up fingers on Volume, 412×860, 844×390, 1180×820 (820×1180: the long ones and after Resume), and three slides in a lesson. For such tests: a fresh explanation before each one — Volume's ends after 56 s, then everything "goes on". TO CONFIRM by Julian: the 1.2 s.

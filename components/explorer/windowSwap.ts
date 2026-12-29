@@ -34,6 +34,8 @@ export function swapWindow(then: () => void, ms = 1500): void {
   if (!old || is('(prefers-reduced-motion: reduce)')) { then(); return; }
   busy = true; old.inert = true;
   const out = old.animate({ opacity: 0, scale: 0.965 }, { duration: OUT, easing: 'ease-in-out', fill: 'forwards' });
+  // (Stop test stands up in the header: it goes with the test)
+  document.querySelector('[data-stop-test]')?.animate({ opacity: 0 }, { duration: OUT, easing: 'ease-in-out', fill: 'forwards' });
   window.setTimeout(() => {
     // (nothing is painted in between: the new window is made, and measures itself, in its place and at its size)
     busy = false; old.inert = false; out.cancel();

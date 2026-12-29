@@ -25,5 +25,5 @@ export const nextWay = (m: Mode): Way => {
 const PARTS = '[data-enter]:not([data-mode-row], nav), [data-enter-mode], [data-mode-out]';
 // (laid over the elements' own motions, so one caught half-way in goes out from where it is; kept at 0 until `cancel`)
 export const fadeOut = (from: Mode): Animation[] =>
-  [...document.querySelectorAll<HTMLElement>(from === 'learning' ? PARTS : '[data-test-frame]')]
+  [...document.querySelectorAll<HTMLElement>(from === 'learning' ? PARTS : '[data-test-frame], [data-stop-test]')]
     .map(e => e.animate({ opacity: 0 }, { duration: OUT_MS, easing: 'ease-in-out', fill: 'forwards' }));

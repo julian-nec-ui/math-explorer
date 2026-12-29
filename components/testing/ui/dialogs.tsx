@@ -13,7 +13,7 @@ import { CloseX } from '@/components/ui/CloseX';
 // The test's dialogs (Julian): modal — a dark metal window (a gradient, a light top edge, a sheen) over a dimmed,
 // blurred page. × (top right), the red button, Esc or a click outside it close it (back to the test); the green button
 // does what it asks. Both darken under the pointer. The red one has the keyboard at first (the safe answer)
-// `oneLine` (Julian, Cancel test): the title on one line — a wider window, on a phone the title on its own line under the
+// `oneLine` (Julian): the title on one line — a wider window, on a phone the title on its own line under the
 // sign, and if it still doesn't fit it is zoomed down (the browser's smallest font is too big for it on a phone)
 export function TestDialog({ id, title, onClose, ok, okLabel, closeLabel, close, focusOk = false, oneLine = false, icon = '!', children }: { id: string; title: string; onClose: () => void; ok: () => void; okLabel: string; closeLabel?: string; close?: () => void; focusOk?: boolean; oneLine?: boolean; icon?: string; children: ReactNode }): ReactElement {
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -57,7 +57,7 @@ export function TestDialog({ id, title, onClose, ok, okLabel, closeLabel, close,
     document.body,
   );
 }
-// Back to Learning while a test or a Show me how is under way (Julian): asked first, in the same dialog as Cancel test —
+// Back to Learning while a test or a Show me how is under way (Julian): asked first, in the same dialog —
 // the title on one line; Yes (green) leaves (the test is cancelled, nothing saved / the demo stops), No (red) stays
 // `toTesting` (Julian, it. 314): ← Back to Testing — back to the test's set-up, not to Learning
 export function LeaveTestDialog({ t, onStay, onLeave, toLabel, fromLabel = 'Addition', toTesting = false, count, demo = false }: { demo?: boolean; t: AdditionTest; onStay: () => void; onLeave: () => void; toLabel?: string; fromLabel?: string; toTesting?: boolean; count?: { answered: number; total: number } }): ReactElement {
@@ -153,18 +153,6 @@ export function UnansweredDialog({ missing, total, onClose, onGo, onFinish }: { 
         ))}
       </div>
       <p className="mt-3 text-[0.85rem] text-zinc-400">If you finish now, they count as wrong.</p>
-    </TestDialog>
-  );
-}
-// Cancel test (Julian): asked first — Yes (green) cancels it, No (red) goes back to it
-export function CancelDialog({ answered, total, onClose, onCancel }: { answered: number; total: number; onClose: () => void; onCancel: () => void }): ReactElement {
-  return (
-    <TestDialog id="cancel-test" title="Do you really want to cancel this test?" oneLine onClose={onClose} ok={onCancel} okLabel="Yes" closeLabel="No">
-      <p className="mt-3 text-[0.95rem] leading-relaxed text-zinc-300">
-        {answered > 0
-          ? <>You have answered <b className="text-white">{answered}</b> of <b className="text-white">{total}</b> questions. If you cancel, the test stops here and nothing is saved.</>
-          : <>If you cancel, the test stops here and nothing is saved.</>}
-      </p>
     </TestDialog>
   );
 }
