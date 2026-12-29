@@ -1,5 +1,9 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1150 — Where lines meet: still everywhere, on Systems a beat much smaller and slower, with a black wave (28 Dec)
+Julian: only the point, without its beat; on Systems of Equations the beat much smaller and slower. `GraphPoint` (`beat`): 4.8 s (was 2.4), the ring +9% (was +32%), the light half as strong. Quadratic's two answers no longer beat.
+Then: with each beat a black, metallic wave (`WAVE`): a dot in the centre, a ring that opens to the point's edge and is gone there, the centre white again behind it. The drawing board of Systems: three beats of the same size, then still.
+
 ### 1149 — Slope & Lines, Upload m and b: the same line twice in a file is drawn as two, three times stops (28 Dec)
 Julian: accept m1, b1 = m2, b2, one line on the other; a triplet: stop and warn that something is wrong.
 - `readLinesFile`: counted in the whole file, also past the five that are drawn; three or more = a red note with the rows, nothing drawn; two = `twin`, a yellow note says which lines they are.

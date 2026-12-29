@@ -181,14 +181,17 @@
 .mxdr .fa.wide1 dl { grid-template-columns: 1fr 1fr; gap: .4em 1.6em; }
 .mxdr .fa .on dd { color: #f4f4f5; }
 /* (it. 1164, Julian: "lit from the middle to its ends, a little raised") the bar on the card's edge: a small rod, round, its light in the middle */
-.mxdr .ebar { --bw: 8px; position: absolute; right: calc(-1px - var(--bw)/2); top: 1.05rem; bottom: 1.05rem; width: var(--bw); visibility: hidden; touch-action: none; }
+.mxdr .ebar { --bw: 10px; position: absolute; right: calc(-1px - var(--bw)/2); top: 1.05rem; bottom: 1.05rem; width: var(--bw); visibility: hidden; touch-action: none; }
 .mxdr .ebar.has { visibility: visible; }
 .mxdr .ebar::after { content: ''; position: absolute; inset: 0 -8px; }
 .mxdr .ebar span { position: absolute; z-index: 1; left: 0; top: 0; width: 100%; height: 3.8rem; border-radius: 99px; cursor: grab;
-  background: linear-gradient(90deg,color-mix(in srgb,var(--c) 58%,#0b0e13),color-mix(in srgb,var(--c) 84%,#27272a) 38%,color-mix(in srgb,var(--c) 76%,#1b1f26) 62%,color-mix(in srgb,var(--c) 42%,#0b0e13));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 1px rgba(0,0,0,.4),0 0 0 1px rgba(8,11,15,.7),0 2px 4px rgba(0,0,0,.6); transition: filter .2s; }
+  background: linear-gradient(180deg,color-mix(in srgb,var(--c) 52%,#fff),color-mix(in srgb,var(--c) 86%,#fff) 30%,color-mix(in srgb,var(--c) 86%,#fff) 70%,color-mix(in srgb,var(--c) 94%,#fff));
+  box-shadow: 0 0 3px 1px rgba(8,11,15,.75),0 2px 5px rgba(0,0,0,.55); transition: filter .2s; }
+/* (its outline is a whole ring, the same all round, with only soft shadows past it: a hard 1px line, or a light on the top alone, broke into steps at the round ends) */
+.mxdr .ebar span::before,.mxdr .ebar span::after { content: ''; position: absolute; inset: 1px; border-radius: inherit; pointer-events: none; }
+.mxdr .ebar span::before { background: linear-gradient(90deg,color-mix(in srgb,var(--c) 44%,#0b0e13),color-mix(in srgb,var(--c) 80%,#27272a) 40%,color-mix(in srgb,var(--c) 74%,#1b1f26) 60%,color-mix(in srgb,var(--c) 36%,#0b0e13)); }
 /* (a white stripe down the rod, melting to its sides and to its ends: the light on a round rod) */
-.mxdr .ebar span::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+.mxdr .ebar span::after {
   background: linear-gradient(90deg,transparent 2%,rgba(255,255,255,.12) 16%,rgba(255,255,255,.42) 32%,rgba(255,255,255,.92) 45%,rgba(255,255,255,.92) 55%,rgba(255,255,255,.42) 68%,rgba(255,255,255,.12) 84%,transparent 98%);
   -webkit-mask: linear-gradient(transparent 3%,rgba(0,0,0,.55) 18%,#000 38%,#000 62%,rgba(0,0,0,.55) 82%,transparent 97%); mask: linear-gradient(transparent 3%,rgba(0,0,0,.55) 18%,#000 38%,#000 62%,rgba(0,0,0,.55) 82%,transparent 97%); }
 @media (hover: hover) { .mxdr .ebar span:hover { filter: brightness(1.12); } }

@@ -3,7 +3,7 @@
 export function edgeBar(card: HTMLElement, box: HTMLElement): void {
   const bar = document.createElement('div'), knob = document.createElement('span'); bar.className = 'ebar'; bar.setAttribute('aria-hidden', 'true'); bar.append(knob); card.append(bar);
   const over = () => box.scrollHeight - box.clientHeight, way = () => bar.clientHeight - knob.offsetHeight;
-  const look = () => { bar.classList.toggle('has', over() > 4); box.classList.toggle('end', over() - box.scrollTop < 6); knob.style.transform = `translateY(${way() * Math.min(1, box.scrollTop / Math.max(1, over()))}px)`; };
+  const look = () => { bar.classList.toggle('has', over() > 4); box.classList.toggle('end', over() - box.scrollTop < 6); const d = window.devicePixelRatio || 1; knob.style.transform = `translateY(${Math.round(way() * Math.min(1, box.scrollTop / Math.max(1, over())) * d) / d}px)`; }; // (on whole pixels: its ends stay sharp)
   look(); box.addEventListener('scroll', look, { passive: true });
   let hold = null as { y: number; top: number } | null;
   bar.addEventListener('pointerdown', e => {
