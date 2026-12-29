@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 29 Dec 2026, after iteration 1169) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 29 Dec 2026, after iteration 1170) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -354,7 +354,8 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 - **CULORILE** — un singur loc, `colOf(cuvânt)` în `VolSpin.tsx`; linia, litera ei, triunghiul scos și rândul din text au aceeași culoare, pe orice corp:
   h (și linia lăsată drept în jos, cât h) mov `#c4a5ff` · R, R′ portocaliu `#ff9a3d` · r, r′, a/2 verde `#4ff07f` · s, g albastru `#38d6ff` · e (muchia) și d al cubului galben
   `#ffe14d` · l, D roz `#ff86d3` · laturile a, b alb. O linie nouă: întâi în `LINE_C`. Punctatele: 1,9 px, 6–4; muchiile ascunse 0,88.
-- **LITERELE** — `put` + `boxTo`: litera stă lângă linia ei, nu pe altă linie și nu mai aproape de alta decât de a ei; liniile gri ale bazei (`faint`) contează mai puțin decât o muchie.
+- **ROTITĂ, FIGURA IESE CEL MULT 12 PX din locul ei** (it. 1170, cerut de Julian: „puțin e în regulă, mult mai puțin ca acum”; telefon în ambele feluri, tabletă în picioare; Volume și Areas): `VolSpin.tsx` `OVER`, `tame`, `back`, `keep`. La început umple locul ca înainte; rotită, se trage înapoi doar cât trebuie și revine. Pe calculator neschimbat. La măsurat, umbra (`fill="#000"`) nu se pune la socoteală.
+- **LITERELE** — `put` + `boxTo`: litera stă lângă linia ei, nu pe altă linie și nu mai aproape de alta decât de a ei; liniile gri ale bazei (`faint`) contează mai puțin decât o muchie. Cilindrul (it. 1170): linia albă de sus și cele două cercuri se ocolesc și ele; pe unul foarte îngust „D” stă în afară.
 - **POZIȚIILE DE START** (X, Y în grade; fi = latura spre care merge r, vi = colțul spre care merge R) — `pyrBases.ts`: `view` piramida, `fr` trunchiul (`frView`):
   | Baza | Pyramid | Cut Pyramid |
   |---|---|---|
@@ -756,10 +757,8 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 ## Open items
 - **The data on a server, with a database (Julian, 27 Dec 2026): planned, not begun; SQL or not is NOT decided.** Kept for it: lib/api.ts, axios, server/index.ts (port 4000). Only lib/testStore.ts would change (notes/reference.md, 6c: the
   browser's copy stays as the offline buffer). To decide with him first: SQL or not, whose results (accounts are only in the browser today: lib/accounts.ts), where the server runs (GitHub Pages can't).
-- **Volume, the cylinder at the start (told Julian 28 Dec, no answer yet):** "D = 15" touches the circle's front edge and "r = 12" the thin line of the base. The words are placed by `put` / `beside` in VolSpin.tsx, tuned with him many times: move them only if he asks.
 - `clsx` and `tailwind-merge` in package.json have no user since 27 Dec; told Julian (`pnpm remove clsx tailwind-merge`), his to do.
 - **(12 Dec 2026, after it. 698) State:** branch `main` only (+ `main-backup`); `grade-topics` merged and deleted; all committed (1b7e7b4 = it. 698), NOT pushed yet (Julian pushes).
-- **To fix (offered, Julian didn't answer yet):** the home title's h1 textContent reads "MathExplorerhhhhhhpppppp" — TitleArc's SVG <text> copies (portal into the h1). Move the SVGs out of the h1 (portal to its parent, positioned the same) or draw the copies as paths, so the h1 text stays "Math Explorer". Nothing visible changes.
 - Decimal places (N1 / N2 Decimals) are − / + buttons, not drums; Julian asked about "drums for decimals" (it. 697) — offered to make them drums, no answer yet.
 - **(11 Dec, Julian: „marchează acest punct, ne vom reîntoarce”) REORGANIZAREA PE CLASE — Grades Roadmap.** Problema: 7 operații pe un rând de tab-uri și un How to use prea lung — copilul se pierde. Plan discutat: după Sign in, o pagină „Grades Roadmap” — drum animat cu 3 școli (Elementary 1–6, Middle 6–8, High 9–12) → apeși o școală: apar doar clasele ei (stații) → apeși o clasă: temele ei (carduri; gata / SOON) → aplicația se deschide pe tema aleasă, cu tab-uri doar pentru temele clasei; turul How to use scurt, pe clasă. Pagina de login va fi rafinată și ea. Machetă: https://claude.ai/artifact/Wmd78jUyhmcdz95pWBnWVj (slug f113ff7b-67ef-4df7-89d1-87aa9081fc1e, fișier /home/claude/roadmap-mock/index.html). Întrebări deschise: clasa 6 și la Elementary și la Middle (în SUA de obicei K–5 / 6–8)? Liceul 9–12 împreună sau 9–10 / 11–12? Nimic implementat încă.
 - **Probability** (it. 367, Julian: a temporary tab, grade 7 US, 7.SP.5–8; colour #efef8f; to be moved elsewhere later).
@@ -789,6 +788,13 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
+
+### 1170 — Volume: a turned shape hardly comes under keys and words; the cylinder's letters off the lines; short phones; the home title read right (29 Dec)
+Julian: solve the two open points; turned, the shapes come under keys and texts: a little is fine, much less than now, the phone above all, the upright tablet too.
+- The shapes: R27. Before, up to 38 px past their place on a phone and 80 on an upright tablet (« Ex. 1 of 8 » covered, the tabs reached); now 12 at most.
+- Found on the way, worse: on a SHORT phone held upright (375 × 553, an iPhone SE in Safari; 320 × 568, 360 × 560) the boards took the arrangement of a phone on its side, because `isTall` (grade4/boardSize.ts) judged by the height left for the board. Volume and Areas had words out of their keys. Now a phone held upright is upright, whatever its height: every board that asks `isUpright`.
+- The home title: its h1 was read "MathExplorerhhhhhhpppppp", the drawn « h » and « p » counted in. The h1 is now the inner block (`.site-title-in`), the drawings beside it in `.site-title` (a div), its name given (`aria-label`), or the two hidden letters were missing. Compared on three screens: not one pixel different.
+- Checked: seven shapes turned 120 steps each on a phone; the cylinder and the cone on a phone on its side and an upright tablet; 13 subjects on three short phones. A long (full page) screenshot changes the window's height and shows false overlaps: scroll and take the screen.
 
 ### 1169 — The standards of the layout, in numbers, in one permanent place: notes/layout-standards.md (29 Dec)
 Julian: how the keys are laid out, at what distances, how they slide, on a phone, a tablet and a laptop: written down as guidance, never deleted, so that a new page starts from what is known and not from new calculations; for better work, not only quicker.
@@ -885,10 +891,3 @@ Julian saw three: "10" beside First steps written again each time a card came ba
 - The edges: the card in strips was changed at once for the real one, 1–2 px lower, whose border lit up in 0.35 s with a glow. The same place and border now, one comes softly over the other; the glow is gone.
 - The keys: they lay over the card as a layer of their own and faded in by themselves over an empty foot. They are put into the card that stands now (`house`).
 - Measured frame by frame at the stop, not looked at: on his screen 14,861 points changed at once before, 1 now (the card's upper left part); the foot's light fell by 10% and came back, 1–2% now. The whole card at 8 sizes on Systems, some also on Division and Addition; swipes, the ladder, back to 10, Start test as before. Lesson: **after a repair measure the whole thing that moves, not only the part that was wrong.**
-
-### 1155 — Every window's ✕ in the window's own corner; Draw it has a frame (28 Dec)
-Julian: on Draw it the ✕ stood inside the window, not in its corner, as at the others; look at all of them.
-- Draw it had no frame at all, so its ✕ had no corner to go into: `DrawBoard.tsx`, `draw.css` (R28). The place it chooses (beside / under) is the same as before on every size (a tablet upright had changed: the limits are measured with the frame now).
-- `close-x.css`: the ✕ without `corner` (the warning of Fractions, the « Press Play » balloon) stood 7 px in on a computer; it is in the corner on every screen now. The others already were: dialogs, PDF, Upload, Log out, Grade, How it works, the site's cards.
-- The sentence at Draw it's foot was cut on a small phone (Areas, held sideways): on two lines there now.
-- Looked at: Draw it on 9 subjects on the two smallest phones, 4 of them on 10 sizes; a line drawn by mouse and by finger is still read right, the ✕ closes.

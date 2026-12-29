@@ -9,11 +9,12 @@ Cum se măsoară din nou: `claude-tools/measure-layout.js`, lipit în consola pa
 ## 1. Ecranele: cinci feluri, atât
 | Fel | Când (`app/globals.css`) | Mărimi de probă | Ce are special |
 |---|---|---|---|
-| Telefon în picioare | `up`: sub 48rem lățime, portret | 320×568, 360×640, 390×664, 412×780, 430×800 | cuvinte fără iconițe pe Explain / New / Stop; pagina derulează |
+| Telefon în picioare | `up`: sub 48rem lățime, portret | 320×568, **375×553 (iPhone SE)**, 360×640, 390×664, 412×780, 430×800 | cuvinte fără iconițe pe Explain / New / Stop; pagina derulează |
 | Telefon culcat | `side`; `land` de la 48rem lățime | 667×375, 844×390, 932×430 | totul pe cel mult două rânduri; iconițe + cuvinte |
 | Tabletă în picioare | `desk`, mai înaltă decât lată | 768×1024, 820×1180 (744×1133 = telefon în picioare!) | figura pe toată lățimea, rândurile sub ea |
 | Tabletă culcată | `desk` | 1024×768, 1180×820 | de la ~1180 rândul de butoane urcă lângă comutator |
 | Calculator | `desk` | 1280×720, 1440×810, 1920×970, **al lui Julian: 2056×1203, rădăcina 22 px, literă minimă 18 px** | înălțimea e fixă, derulează tabla |
+- Un telefon ținut în picioare e telefon în picioare ORICÂT de scund (it. 1170; la fel în Testing, R30): se judecă după cum e ținut, nu după înălțimea care rămâne pentru tablă.
 - `phone` = tot ce nu e `desk` (sub 48rem lățime SAU sub 37,5rem înălțime). În cod: `components/math/media.ts`. Praguri noi NU se inventează.
 - Înălțimile de probă sunt cu barele browserului scăzute: pe un telefon adevărat ai mai puțin decât scrie în fișa lui.
 - Distanțele se scriu în rem (la Julian 1 px de-al nostru = 1,375 px). Fiecare ecran se verifică și ROTIT în mijlocul lucrului.
@@ -62,7 +63,7 @@ Lățimi care încap la limită: rama cu cei trei cere 298 px doar cu cuvinte ș
 - Stop test stă sus, lângă Learning · Lessons · Testing. « Back to Testing » / « Back to Lessons » e mereu primul lucru din ramă, stânga sus.
 
 ## 5. Tablele cu figură (materiile noi)
-Se fac pe `boardShell.tsx`, niciodată de la zero (R21, R23). Fereastra pe calculator: 5 px la stânga, la dreapta și jos (`fullWindow.ts` `EDGE`, R29). Figura: telefon în picioare până în marginile cardului, cel mult 46% din ecran; tabletă în picioare cel mult 50% din zonă, 760 px; calculator cel mult 820 px, cu rândurile la dreapta ei. Pe telefon și pe tableta în picioare rândurile stau SUB figură, iar figura rămâne pe ecran când se derulează (R17).
+Se fac pe `boardShell.tsx`, niciodată de la zero (R21, R23). Fereastra pe calculator: 5 px la stânga, la dreapta și jos (`fullWindow.ts` `EDGE`, R29). Figura: telefon în picioare până în marginile cardului, cel mult 46% din ecran; tabletă în picioare cel mult 50% din zonă, 760 px; calculator cel mult 820 px, cu rândurile la dreapta ei. Pe telefon și pe tableta în picioare rândurile stau SUB figură, iar figura rămâne pe ecran când se derulează (R17). O figură care se rotește iese cel mult 12 px din locul ei (R27).
 
 ## 6. Butoanele: forma spune ce face
 | Fel | Formă | Înălțime | Unde |
@@ -98,5 +99,5 @@ Tot ce se trage cu mouse-ul merge și cu degetul, și cu două degete pe trackpa
 ## 9. O pagină sau o fereastră nouă: pașii
 1. Ecranul din §1, locul din §3 sau §4: ce rămâne pentru exercițiu e deja scris acolo. Se desenează de la telefonul de 320 px în sus.
 2. Piesele gata făcute: `ControlsRows`, `BoardShell`, `TestWindow`, `.mxk` / `.mxq`, `ReelOption`, `CloseX`, `swapWindow`. Distanțele numai din `--k-…`.
-3. Se verifică pe 320, 390, 430, 667 culcat, 844 culcat, 768, 1024, 1280 și ecranul lui Julian; rotit în mijlocul lucrului; cu vocea pornită și oprită.
+3. Se verifică pe 320, 375×553, 390, 430, 667 culcat, 844 culcat, 768, 1024, 1280 și ecranul lui Julian; rotit în mijlocul lucrului; cu vocea pornită și oprită.
 4. Se arată lui Julian ca poză înainte de commit. O cifră nouă care devine regulă se scrie aici.

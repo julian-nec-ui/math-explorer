@@ -79,8 +79,8 @@ nav[data-noic] .site-tab-ic { display: none; }
 .site-contact-val { background: linear-gradient(180deg, #ffffff 0%, #e4e9ee 45%, #bcc5cd 62%, #eef2f5 100%); -webkit-background-clip: text;
   background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.5)); }
 /* (it. 693, Julian) the title's "h" and "p" with a gently bent stroke (TitleArc draws them in an SVG over the hidden
-   letter, which keeps the spacing; it. 689–692's ::after tail is now part of the "p"'s band). (it. 695) the SVG sits in
-   the h1, outside .site-title-in's filter: it draws the 3D edge itself (pink under the bent strokes) and takes only the
+   letter, which keeps the spacing; it. 689–692's ::after tail is now part of the "p"'s band). (it. 695) the SVG sits
+   beside the h1 (it. 1170), outside .site-title-in's filter: it draws the 3D edge itself (pink under the bent strokes) and takes only the
    halo and the soft shadows */
 .site-title-arc { display: inline-block; }
 /* (it. 789, Julian) the pink bars at the foot of the "h" and "p": once the title is in, each comes down its stroke from the

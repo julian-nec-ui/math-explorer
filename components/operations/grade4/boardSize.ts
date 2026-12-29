@@ -21,7 +21,9 @@ export function useBoardWidth(VW: number, VH: number, availableWidth?: number, a
 }
 
 // a phone held upright: a narrow board, taller than wide
-export const isTall = (w?: number, h?: number): boolean => (w ?? 640) < 480 && (!h || h > (w ?? 640) * 1.1);
+// (it. 1170) or simply held upright: on a short phone (375 × 553, an iPhone SE in Safari) the keys left the board's area lower than wide, and it took the
+// arrangement of a phone on its side, the picture and the keys squeezed beside each other
+export const isTall = (w?: number, h?: number): boolean => (w ?? 640) < 480 && (!h || h > (w ?? 640) * 1.1 || (typeof window !== 'undefined' && window.innerHeight > window.innerWidth * 1.1));
 
 // (it. 1030, Julian: "bigger, on a tablet held upright too, there is room") upright for a board with a figure over its lines: a
 // phone, or a tablet higher than wide — the figure across the whole width, the lines under it

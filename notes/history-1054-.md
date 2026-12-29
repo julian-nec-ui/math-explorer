@@ -1,5 +1,12 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1155 — Every window's ✕ in the window's own corner; Draw it has a frame (28 Dec)
+Julian: on Draw it the ✕ stood inside the window, not in its corner, as at the others; look at all of them.
+- Draw it had no frame at all, so its ✕ had no corner to go into: `DrawBoard.tsx`, `draw.css` (R28). The place it chooses (beside / under) is the same as before on every size (a tablet upright had changed: the limits are measured with the frame now).
+- `close-x.css`: the ✕ without `corner` (the warning of Fractions, the « Press Play » balloon) stood 7 px in on a computer; it is in the corner on every screen now. The others already were: dialogs, PDF, Upload, Log out, Grade, How it works, the site's cards.
+- The sentence at Draw it's foot was cut on a small phone (Areas, held sideways): on two lines there now.
+- Looked at: Draw it on 9 subjects on the two smallest phones, 4 of them on 10 sizes; a line drawn by mouse and by finger is still read right, the ✕ closes.
+
 ### 1154 — Testing: the window that is there goes first, then the next one comes in (28 Dec)
 Julian: on Stop test the test goes away beautifully, and only then the levels come in (nothing answered), or the results with Export (something answered).
 - New `explorer/windowSwap.ts` (R30), the way of 1139 inside Testing. Used by `AdditionTest.tsx` (the five operations: the view's own `t`, the hook stays as it was), `useAdditionTest.ts` (time's up), `probTry.tsx` (the other subjects), `MathExplorer.tsx` (Back to Testing). Before, the page changed in one frame.

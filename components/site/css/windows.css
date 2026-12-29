@@ -52,7 +52,7 @@
 
 /* (it. 549) a phone: the hero section is display: contents (the card goes between the words and the grades), so its
    slide-in from the left goes to the title */
-@media (width < 48rem) { .site-hero > h1 { animation: siteFromLeft 1.125s cubic-bezier(0.5, 0, 0.25, 1) both; } }
+@media (width < 48rem) { .site-hero > .site-title { animation: siteFromLeft 1.125s cubic-bezier(0.5, 0, 0.25, 1) both; } }
 
 
 /* (it. 569, Julian) the emblem behind the sign in page (SiteShell, MathLogo); it fades in as the page comes in.

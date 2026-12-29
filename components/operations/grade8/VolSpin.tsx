@@ -16,6 +16,9 @@ import { VO_TRI, COL, N, type V3, type Turn, turnStart, type BFrame, dims, pyrPt
 import { useSolidTurn } from './useSolidTurn';
 import { drawSolid } from './volSolid';
 
+// a phone, held either way; a tablet held upright
+const SMALL = 'not ((min-width: 48rem) and (min-height: 37.5rem)), (orientation: portrait) and (max-width: 62.5rem)';
+
 export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTurn, still = false, frame, show, pb, anchors, cut, dots = false, dia = false, disk = false, water = 0, rl, hl, al, dl, vals }: { vals?: Record<string, string>; b?: number; pyK?: 'g' | 'D' | 'inv' | 'o'; dl?: string; water?: number; dia?: boolean; disk?: boolean; rl?: string; hl?: string; al?: string; dots?: boolean; cut?: string[]; pb?: PyrBase; t: VolT; r: number; h: number; a?: number; px?: number; turn: Turn; onTurn?: (t: Turn) => void; still?: boolean; frame?: BFrame | null; show?: Record<string, number>; anchors?: { current: TriAnchors | null } }): ReactElement {
   // (it. 962, Julian) Explain to Me draws each line right after it is named: `show` — how far each is drawn (0 … 1;
   // its label once it is whole); none given: all shown
@@ -99,11 +102,18 @@ export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTu
   const netS = lk ? Math.min((0.94 * bw) / lk.w, (0.92 * bh) / lk.h) : fitS;
   // (and at every moment on the way nothing leaves the picture: what is drawn now, measured)
   const nb = lk ? (frame?.faces ?? []).reduce((o, f) => { for (const p of f.p) { const q = pr(p); o[0] = Math.min(o[0], q[0]); o[1] = Math.max(o[1], q[0]); o[2] = Math.min(o[2], q[1]); o[3] = Math.max(o[3], q[1]); } return o; }, [1e9, -1e9, 1e9, -1e9]) : null;
-  const sc = lk && nb ? Math.min(1 / ((1 - lk.k) / fitS + lk.k / netS), (0.93 * bw) / Math.max(1, nb[1] - nb[0]), (0.93 * bh) / Math.max(1, nb[3] - nb[2])) : frame?.reach ? fitS * Math.min(1, norm / frame.reach) : fitS;
+  // (it. 1170, Julian: "turned, the shapes come under keys and words; a little is fine, much less than now; the phone above all") it fills its frame as it stands
+  // at first; turned, it reaches further: there it draws back, just enough to pass the frame by no more than OVER px (a phone, a tablet held upright)
+  const OVER = 12 * remK(), tame = !still && !!onTurn && typeof window !== 'undefined' && window.matchMedia(SMALL).matches;
+  const now = tame ? shapePts.reduce((o, p) => { const q = pr(p); return [Math.min(o[0], q[0]), Math.max(o[1], q[0]), Math.min(o[2], q[1]), Math.max(o[3], q[1])]; }, [1e9, -1e9, 1e9, -1e9]) : null;
+  const back = now ? Math.min(1, (bw + 2 * OVER) / ((now[1] - now[0]) * fitS), (bh + 2 * OVER) / ((now[3] - now[2]) * fitS)) : 1;
+  const sc0 = lk && nb ? Math.min(1 / ((1 - lk.k) / fitS + lk.k / netS), (0.93 * bw) / Math.max(1, nb[1] - nb[0]), (0.93 * bh) / Math.max(1, nb[3] - nb[2])) : frame?.reach ? fitS * Math.min(1, norm / frame.reach) : fitS, sc = sc0 * (lk ? 1 - (1 - back) * (1 - lk.k) : back);
   const vbW = bw / sc, vbH = bh / sc;
   const hold = (v: number, size: number, lo: number, hi: number) => Math.min(lo - 0.03 * size, Math.max(hi - 0.97 * size, v));
   const vbX0 = (bx0 + bx1) / 2 + (lk ? (lk.cx - (bx0 + bx1) / 2) * lk.k : 0) - vbW / 2, vbY0 = (by0 + by1) / 2 + (lk ? (-lk.cy - (by0 + by1) / 2) * lk.k : 0) - vbH * (0.47 + (lk ? 0.03 * lk.k : 0));
-  const vbX = nb ? hold(vbX0, vbW, nb[0], nb[1]) : vbX0, vbY = nb ? hold(vbY0, vbH, nb[2], nb[3]) : vbY0;
+  // (moved no more than it takes to keep each side within OVER of the frame)
+  const keep = (v: number, size: number, lo: number, hi: number) => { const o = OVER / sc; return hi - lo > size + 2 * o ? (lo + hi - size) / 2 : Math.min(lo + o, Math.max(hi - size - o, v)); };
+  const vbX = nb ? hold(vbX0, vbW, nb[0], nb[1]) : now ? keep(vbX0, vbW, now[0], now[1]) : vbX0, vbY = nb ? hold(vbY0, vbH, nb[2], nb[3]) : now ? keep(vbY0, vbH, now[2], now[3]) : vbY0;
   const k = 1 / sc, fs = (px < 320 ? 12.5 : 15) * remK() * k;
   const [c0, c1] = COL[t];
   const out: ReactElement[] = [];
@@ -177,7 +187,7 @@ export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTu
   // (the shape's words: put when all its lines are known)
   const wait: { own: number; o: number[]; s: string; on: boolean; c: string }[] = [];
   const away = (a: V3, b: V3, o: V3, s: string, on: boolean, c = colOf(s)) => { const own = seg(a, b); if (len(a, b) > 24) wait.push({ own, o: pr(o), s, on, c }); };
-  const putAll = () => wait.forEach(w => put(w.s, beside(w.own, w.s, w.o, 5, 0.5, /^[Rr]′/.test(w.s)), w.own, w.c, fs, w.on));
+  const putAll = () => wait.forEach(w => put(w.s, beside(w.own, w.s, w.o, 5, 0.5, /^[Rr]′/.test(w.s) || (t === 0 && w.s[0] === 'D')), w.own, w.c, fs, w.on));
   // (it. 1013) the right angle at c, its two sides along u and w (each as long as it is drawn)
   const right = (c: V3, u: V3, w: V3) => { const at = (i: number, j: number) => [0, 1, 2].map(n => c[n] + u[n] * i + w[n] * j) as V3; out.push(<polygon key={pen.key++} points={pts([c, at(1, 0), at(1, 1), at(0, 1)])} fill={RIGHT} fillOpacity={0.22} />, <polyline key={pen.key++} points={pts([at(1, 0), at(1, 1), at(0, 1)])} fill="none" stroke={RIGHT} strokeWidth={1.7 * k} strokeLinejoin="miter" />); };
   // (it. 1036: along the radius, which is not on x any more)

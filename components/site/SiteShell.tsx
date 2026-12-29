@@ -202,7 +202,8 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
               display: contents; its slide-in is given to the title instead, site/css .site-hero) */}
           {/* (it. 571, Julian) further right: md from the column's left edge (was 4rem before it), a phone 2.5rem in */}
           <section className="site-from-left site-hero max-md:contents">
-            <h1 className="site-title md:-mt-[0.15em] font-black leading-[0.95] text-[3.2rem] sm:text-[4rem] lg:text-[5rem]"><span className="site-title-in">Mat<TitleArc ch="h" arc={0.05} /><br />Ex<TitleArc ch="p" arc={0.08} ext={0.008} />lorer</span></h1>
+            {/* (it. 1170) the title is the inner block alone: the drawn « h » and « p » (TitleArc) stand beside it, or their letters were read as part of it */}
+            <div className="site-title md:-mt-[0.15em] font-black leading-[0.95] text-[3.2rem] sm:text-[4rem] lg:text-[5rem]"><h1 aria-label="Math Explorer" className="site-title-in">Mat<TitleArc ch="h" arc={0.05} />{' '}<br />Ex<TitleArc ch="p" arc={0.08} ext={0.008} />lorer</h1></div>
             <p className="site-lead site-from-right mt-5 max-md:portrait:mt-2.5 max-w-md text-[1rem] leading-relaxed">
               {/* (it. 879, Julian: grades 1 to 12) */}
               Addition, subtraction, multiplication, division, fractions, probabilities and more — explained step by step,

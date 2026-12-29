@@ -364,6 +364,14 @@ export function drawSolid({ frame, glass, curve, seen, c1, out, pen, pts, k, pr,
     if (t === 0) curve([[-R * Math.cos(ta), H / 2, -R * Math.sin(ta)], [R * Math.cos(ta), H / 2, R * Math.sin(ta)]], () => seen([0, 1, 0]), '#fff', 1.6, false);
     const B: V3 = [0, -H / 2, 0], T: V3 = [0, H / 2, 0], E: V3 = [R * ec, -H / 2, R * es];
     segs.push(...sides2);
+    // (it. 1170) the two white lines count too (the base's dotted one less): a cylinder's « D ≈ … » stood right on the one at the top, struck through
+    if (t === 0) { const wl = [[[-R * Math.cos(ta), H / 2, -R * Math.sin(ta)], [R * Math.cos(ta), H / 2, R * Math.sin(ta)]], [[0, -H / 2, 0], [R * Math.cos(lv), -H / 2, R * Math.sin(lv)]]].map(l => l.map(p => pr(p as V3))); segs.push(...wl); faint.add(wl[1]);
+      // (and the two circles: « D = 15 » lay across the top one; the far side of the base, dashed, counts less)
+      for (let i = 0; i < 36; i++) {
+        const m = ((i + 0.5) / 36) * 2 * Math.PI, near = seen([Math.cos(m), 0, Math.sin(m)]), at = (y: number) => [i, i + 1].map(j => { const q = (j / 36) * 2 * Math.PI; return pr([R * Math.cos(q), y, R * Math.sin(q)]); }), low = at(-H / 2);
+        segs.push(at(H / 2), low); if (!near) faint.add(low);
+      }
+    }
     // (it. 994) Explain to Me draws them one by one (show); the triangle for TriFly
     pen.tris = { tris: { D: [pr(T), pr(B), pr(E)] } };
     const cross = (y: number): [V3, V3][] => [[[-R, y, 0], [R, y, 0]], [[0, y, -R], [0, y, R]]];
