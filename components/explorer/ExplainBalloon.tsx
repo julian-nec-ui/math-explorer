@@ -31,7 +31,9 @@ export { balloonHold } from './balloonHold';
 // (it. 447) the tour's Aa demonstration: the balloon keeps its place while it changes size
 export const AWAY_TEXT = 'Welcome back! Press Resume, and we go on from where we stopped.';
 // (it. 987, Julian) `steps`: the explanation's lines (Learning) — the last balloon ("Done! …") offers a Summary of them
-export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivElement | null>; steps?: string[] }): ReactElement | null {
+// (it. 1175, Julian: "he does not read there, he wants to hear it") `heard`: grade 1's Addition and Subtraction — only the voice, always on: no words, no
+// Summary, no key that brings them back
+export function ExplainBalloon({ viewRef, steps, heard = false }: { viewRef: RefObject<HTMLDivElement | null>; steps?: string[]; heard?: boolean }): ReactElement | null {
   // (it. 258) what the board says (`incoming`) and what the balloon shows (`say`): a new step is shown when its voice is
   // ready, so they come together
   const [incoming, setIncoming] = useState<Say | null>(null);
@@ -64,8 +66,9 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
   // more lines: its lines come out even (and the text is balanced too, text-wrap: balance). Once per text and width
   const fitKey = useRef('');
   const { fitWidth } = useBalloonFit({ fitKey, viewRef, say, setPos, heldRef, posRef, boxRef, setStripAt, dodging, fastUntil, setPhone });
-  const { menu, setMenu, setVoice, setVoices, voice, spoken, spokenParts, voiceRef, talk, pg, kState, voices } = useBalloonVoice({ say, boxRef, viewRef, incoming, setSay, incomingRef });
-  const { keepSize, only, sizeRef, dockRef, dockBox, menuBox, setMenuMaxW, setMenuUp, menuRef, menuMaxW, menuMaxH, menuUp, menuFlip } = useBalloonMenu({ menu, setMenu, menuHold, holdFor, setVoice, setVoices, boxRef });
+  const { menu, setMenu, setVoice, setVoices, voice, spoken, spokenParts, voiceRef, talk, pg, kState, voices } = useBalloonVoice({ say, boxRef, viewRef, incoming, setSay, incomingRef, heard });
+  const { keepSize, only: aa, sizeRef, dockRef, dockBox, menuBox, setMenuMaxW, setMenuUp, menuRef, menuMaxW, menuMaxH, menuUp, menuFlip } = useBalloonMenu({ menu, setMenu, menuHold, holdFor, setVoice, setVoices, boxRef });
+  const only = aa || heard;
   const toggleVoice = () => {
     keepSize();
     const v = !voice;
@@ -150,7 +153,7 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
   };
   const panel = viewRef.current?.closest<HTMLElement>('[data-panel]');
   if (!say || !panel) return null;
-  const small = mini && !away && !silent;
+  const small = mini && !away && !silent && !heard;
   // (it. 996) the fold / open button: a triangle in a ring, a little bigger than the voice menu's arrow
   const foldBtn = (
     <button type="button" onMouseEnter={onBtnEnter} onClick={() => { releaseBtn(); toggleMini(); }} aria-label={small ? 'Open the balloon' : 'Make the balloon small'} aria-expanded={!small}
@@ -248,7 +251,7 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
       style={{ visibility: pos ? 'visible' : 'hidden', transformOrigin: pos?.dock ? '50% 50%' : `${pos?.px ?? 0}px 0px` }}
     >
       <div ref={boxRef} data-explain-box role="status" aria-live="polite"
-        className={`relative w-fit ${phone ? (say.free ? 'max-w-[calc(100vw-2rem)] text-[1.05rem]'  : 'max-w-[min(15rem,calc(100vw-2.5rem))] text-[1.05rem]') : 'max-w-[30rem] text-[1.2rem]'} rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] ${small ? 'p-1' : `pl-[0.8rem] ${phone ? 'pr-[2.4rem] py-[0.6rem]' : 'pr-[2.7rem] py-[0.6rem]'} min-h-[5.6rem]`} leading-snug font-semibold text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}>
+        className={`relative w-fit ${phone ? (say.free ? 'max-w-[calc(100vw-2rem)] text-[1.05rem]'  : 'max-w-[min(15rem,calc(100vw-2.5rem))] text-[1.05rem]') : 'max-w-[30rem] text-[1.2rem]'} rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] ${small ? 'p-1' : `pl-[0.8rem] ${phone ? 'pr-[2.4rem] py-[0.6rem]' : 'pr-[2.7rem] py-[0.6rem]'} ${heard ? '' : 'min-h-[5.6rem]'}`} leading-snug font-semibold text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}>
         {/* its pointer: the arrow up, centred under what it speaks of (as in Show me how) */}
         <svg ref={arrowRef} aria-hidden="true" viewBox={`0 0 ${w} ${h}`} className={`absolute overflow-visible ${pos?.dock || pos?.nop ? 'hidden' : ''}`} style={pos?.side
           // (to the right of what it speaks of: the same arrow, turned to point left)
@@ -268,7 +271,7 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
             <SpeakerToggle k={say.key} on={voice} onEnter={onBtnEnter} onToggle={() => { releaseBtn(); toggleVoice(); }} />
             {foldBtn}
           </span>
-        ) : away ? (
+        ) : away && !heard ? (
           <span key="away" data-no-pause className="animate-text-in flex items-center min-h-[4.4rem] max-w-[19rem] text-[0.95em] text-zinc-100">
             {AWAY_TEXT}
           </span>
@@ -276,14 +279,14 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
           <span key="silent" data-no-pause className="animate-text-in flex items-center min-h-[4.4rem] max-w-[19rem] text-[0.92em] leading-[1.9] text-zinc-200">
             <span><SilentNote paused={mutePaused} onSpeaker={() => { releaseBtn(); toggleVoice(); }} onWords={() => { releaseBtn(); toggleWords(); }} /></span>
           </span>
-        ) : hideWords ? <span key={`o${say.key}`} className="flex items-center min-h-[4.4rem]"><VoiceOnly noSpeaker k={say.key} say={sayAgain} /></span> : (
+        ) : hideWords ? <span key={heard ? 'heard' : `o${say.key}`} className={`flex items-center ${heard ? 'min-h-[2.6rem]' : 'min-h-[4.4rem]'}`}><VoiceOnly noSpeaker={!heard} icons={heard} row={heard} k={say.key} say={sayAgain} /></span> : (
         words
         )}
         {/* (it. 987, Julian) the last balloon: Summary opens the whole worked solution, numbered, the result in gold (it
             scrolls in the balloon when long); only in Learning, only here — no copy, no export */}
-        {!small && !away && !silent && steps && /^Done/.test(say.text) && steps.length > 1 && <Summary key={`sum${say.key}`} steps={steps} onEnter={onBtnEnter} away={replay === say.key} />}
+        {!small && !away && !silent && !heard && steps && /^Done/.test(say.text) && steps.length > 1 && <Summary key={`sum${say.key}`} steps={steps} onEnter={onBtnEnter} away={replay === say.key} />}
         {/* (it. 996) open: the fold button sits on the balloon's top-left corner, half outside it — over no word */}
-        {!small && !away && !silent && <span className="absolute -top-3 -left-3 z-10 rounded-full bg-[#14232c] shadow-[0_2px_6px_rgba(0,0,0,0.5)]">{foldBtn}</span>}
+        {!small && !away && !silent && !heard && <span className="absolute -top-3 -left-3 z-10 rounded-full bg-[#14232c] shadow-[0_2px_6px_rgba(0,0,0,0.5)]">{foldBtn}</span>}
         {/* 🔊 read aloud: on / off */}
         {/* 🔊 and, right after it, ▾ the voice menu (Julian: the arrow on the right, twice as big, the speaker's colour, so
             it reads as belonging to it; both light up under the pointer; their names show after 0.3 s). On a phone they
@@ -291,13 +294,13 @@ export function ExplainBalloon({ viewRef, steps }: { viewRef: RefObject<HTMLDivE
         {/* (it. 446, Julian) one under the other on the right: the speaker (on / off), ▾ the voices, Aa the words */}
         <div ref={menuBox} className={`absolute flex flex-col items-center gap-0 top-1 right-1 ${small ? 'hidden' : ''}`}>
           {/* (it. 446, Julian) the speaker that shows the voice coming out is the on / off too (a red ✕ on it when off) */}
-          <SpeakerToggle k={say.key} on={voice} pulse={silent} onEnter={onBtnEnter} onToggle={() => { releaseBtn(); toggleVoice(); }} />
+          {!heard && <SpeakerToggle k={say.key} on={voice} pulse={silent} onEnter={onBtnEnter} onToggle={() => { releaseBtn(); toggleVoice(); }} />}
           <button type="button" onMouseEnter={onBtnEnter} onClick={() => { releaseBtn(); setVoices(englishVoices()); setMenuMaxW(Math.max(160, (menuBox.current?.getBoundingClientRect().left ?? 300) - 12)); setMenuUp(false); setMenu(m => !m); }} aria-expanded={menu} aria-label="Choose the voice"
             className={`group relative w-6 h-7 flex items-center justify-center rounded-full cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 ${voice ? 'text-[#86efa3]' : 'text-zinc-400'}`}>
             <svg viewBox="0 0 10 10" className={`w-3.5 h-3.5 transition-transform duration-200 ${menu ? 'rotate-180' : ''}`} aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
             {!menu && <Tip>Choose the voice</Tip>}
           </button>
-          <WordsToggle hidden={hideWords} pulse={silent} onEnter={onBtnEnter} onToggle={() => { releaseBtn(); toggleWords(); }} />
+          {!heard && <WordsToggle hidden={hideWords} pulse={silent} onEnter={onBtnEnter} onToggle={() => { releaseBtn(); toggleWords(); }} />}
           {/* (it. 447) the list opens beside the column, on its left, from the arrow down (up when there is no room below) */}
           {menu && (
             <div ref={menuRef} role="menu" style={{ ...(phone ? { maxWidth: menuMaxW } : {}), ...(menuMaxH ? { maxHeight: menuMaxH } : {}) }} className={`absolute ${phone ? '[&_button]:truncate' : ''} ${menuUp || menuFlip ? 'right-[calc(100%+0.3rem)] bottom-[calc(100%-3.4rem)] origin-bottom-right' : 'right-[calc(100%+0.3rem)] top-[1.6rem] origin-top-right'} z-50 max-h-[16rem] w-max min-w-[11rem] overflow-auto rounded-lg border border-cyan-400/40 bg-[#14232c] p-1 text-[0.8rem] font-medium shadow-[0_8px_20px_rgba(0,0,0,0.5)] animate-pop-in`}>

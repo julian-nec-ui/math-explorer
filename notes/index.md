@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1175 — Grade 1: Explain to Me only heard; Write it puts every sign right; a wrong answer slides away and the right one takes its place (necomis) — neat.ts, pad.ts, say.ts, demo.ts — NOTES-CLAUDE.md
 - 1174 — Write it: the star matt, a little metallic, with its shadow; no light round it (29 Dec) — icons.tsx — NOTES-CLAUDE.md
 - 1173 — Write it explains every key, step by step; the voices' list whole on the screen; the star whiter (29 Dec) — demo.ts, pad.ts — NOTES-CLAUDE.md
 - 1172 — Write it: a sum written by hand in grade 1, read, said, checked and corrected; no words, only the voice (29 Dec) — – — NOTES-CLAUDE.md
@@ -14,7 +15,7 @@
 - 1163 — Testing: the minutes stand over their switch, off until Timer; the light on the ladder arrives with the card (28 Dec) — dock.css, drum.ts — NOTES-CLAUDE.md
 - 1162 — A test left in the middle is offered back on every subject; one left by choice is dropped (28 Dec) — testStore.ts — NOTES-CLAUDE.md
 - 1161 — Testing: the choices are sliders; a timer and « answers at the end » from middle school up; the card turns over in 3D (28 Dec) — useSwitch.ts, turnCard.ts, timeBits.tsx, useProbClock.ts, rim.ts, GradeCarousel.tsx — NOTES-CLAUDE.md
-- 1160 — Testing on a phone: both words of each choice are seen, the chosen one lit; signs only on the smallest phones (28 Dec) — ReelOption.tsx, TestSetup.tsx, drum.ts, reel.css — NOTES-CLAUDE.md
+- 1160 — Testing on a phone: both words of each choice are seen, the chosen one lit; signs only on the smallest phones (28 Dec) — ReelOption.tsx, TestSetup.tsx, drum.ts, reel.css — notes/history-1054-.md
 - 1159 — Testing: Timer and No time leave the card as it is; the minutes come in softly in a place kept for them (28 Dec) — LevelReel.tsx, TestSetup.tsx, drum.ts, reel.css — notes/history-1054-.md
 - 1158 — Stop test up on the line of Learning · Lessons · Testing, on every subject; a test is no longer lost when the screen turns (28 Dec) — StopTest.tsx, TestWindow.tsx — notes/history-1054-.md
 - 1157 — Testing: the ladder of the four levels goes by a finger too (28 Dec) — drum.ts — notes/history-1054-.md

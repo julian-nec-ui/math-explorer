@@ -2,11 +2,12 @@
 // phone's own volume turns it down), quiet only while How to use speaks
 import { useEffect, useRef, useState } from 'react';
 import { sayParts, voiceAllowed, voiceHush, voiceResume, voiceSay, whenSaying } from '../explorer/voice';
+import type { Way } from './neat';
 import type { Told, Ui } from './pad';
 
 const WORDS: Record<string, string> = { '+': 'plus', '−': 'minus', '=': 'equals' };
 export const spoken = (s: string): string => WORDS[s] ?? s;
-export const HELLO = 'Write a sum with your finger, and then equals.', SHOWS = 'Press the question mark, and I show you how.', AGAIN = 'Write it again, nice and big. Then press OK.', WHICH = 'Which one is it?', PRESS = 'Press the one that you meant.', OTHER = 'Or take the pencil, and write it again.';
+export const HELLO = 'Write a sum with your finger, and then equals.', SHOWS = 'Press the question mark, and let’s see how.', AGAIN = 'Write it again, nice and big. Then press OK.', WHICH = 'Which one is it?', PRESS = 'Press the one that you meant.', OTHER = 'Or take the pencil, and write it again.';
 /** what is missing, said when the child waits, or presses the star too early */
 export const missing = (u: Ui, minus: boolean): string => {
   const sign = minus ? 'minus' : 'plus';
@@ -22,12 +23,15 @@ export const question = (near: string[]): { t: string; at: number[] } => {
 /** what happens at a word (counted from 0) */
 export type Cue = [word: number, does: () => void];
 type Line = { t: string; cues: Cue[] };
-type On = { glow: (n: number | null) => void; judge: (ok: boolean) => void; reveal: () => void; move: () => void; count: (n: number) => void; balls: () => void };
+/** (it. 1175, Julian) said while the child's signs are put right */
+const BETTER = { one: 'Let’s draw this better.', many: 'Let’s draw these better.' }, OTHERWISE = { one: 'Let’s draw this in a different way.', many: 'Let’s draw these in a different way.' };
+type On = { neaten: (way: Way) => void; glow: (n: number | null) => void; judge: (ok: boolean) => void; reveal: () => void; move: () => void; count: (n: number) => void; balls: () => void };
 const upTo = (from: number, to: number): number[] => Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
 /** a sum, said: each number and sign lights up at its word, the answer is written as it is said; a wrong answer: counted together first */
 export const story = (o: Told, on: On): Line[] => {
   const n = o.says.length, words = o.says.join(' '), lights: Cue[] = [...upTo(0, n).map((i): Cue => [i, () => on.glow(i)])], out: Line[] = [];
-  if (o.anew.length) out.push({ t: `Let’s write ${o.anew.map(spoken).join(' and ')} this way.`, cues: [] });
+  if (o.seen.other) out.push({ t: OTHERWISE[o.seen.other > 1 ? 'many' : 'one'], cues: [[1, () => on.neaten('other')]] });
+  if (o.seen.better) out.push({ t: BETTER[o.seen.better > 1 ? 'many' : 'one'], cues: [[1, () => on.neaten('better')]] });
   const total: Line = { t: `${words} equals ${o.total}.`, cues: [...lights, [n + 1, () => { on.glow(null); on.reveal(); }]] };
   const { small } = o;
   // the balls, counted: all of them up to ten; more: on from the first number
@@ -40,7 +44,7 @@ export const story = (o: Told, on: On): Line[] => {
   if (o.given === null) return [...out, total, ...counted()];
   const asked: Line = { t: `${words} equals ${o.given}${o.right ? '.' : '?'}`, cues: [...lights, [n + 1, () => on.glow(n + 1)]] };
   if (o.right) return [...out, asked, { t: 'It is right. Well done!', cues: [[0, () => { on.judge(true); on.reveal(); }]] }, ...counted()]; // (and why: counted too)
-  return [...out, asked, { t: 'Not yet.', cues: [[0, () => on.judge(false)]] }, ...counted(), total, ...(small ? [] : [{ t: 'Press the blue key, and I show you why.', cues: [] }])];
+  return [...out, asked, { t: 'Not yet.', cues: [[0, () => on.judge(false)]] }, ...counted(), total, ...(small ? [] : [{ t: 'Press the blue key, and let’s see why.', cues: [] }])];
 };
 
 const readMs = (t: string): number => 500 + t.split(/\s+/).length * 330;

@@ -24,7 +24,7 @@ import type { Line } from './reader';
 // (« ? » is spoken of once, the first time the window opens)
 let greeted = false;
 type Place = { l: number; t: number; w: number; h: number; way: 'up' | 'side' | 'tab' | 'desk' };
-const NONE: Ui = { chips: [], state: 'empty', eq: false, column: false, any: false, star: 'wait', ans: null, quiz: null };
+const NONE: Ui = { chips: [], state: 'empty', eq: false, column: false, any: false, star: 'wait', ans: null, swapped: false, quiz: null };
 const TONES = [['#5b95e6', '#2a63b8', '#183f7d'], ['#f2ab45', '#d57f18', '#9c540b'], ['#df6a9f', '#b43a74', '#7a214e']];
 const onDesk = onMedia(DESK_QUERY), FINGER = '(pointer: coarse)', onFinger = onMedia(FINGER);
 
@@ -72,15 +72,16 @@ export function WriteBoard({ panelRef, viewRef, color, minus, silent, onExplain,
   const turn = useRef(0);
   const told = useRef<Told | null>(null);
   const say = useCallback(async (o: Told) => {
-    told.current = { ...o, anew: [], neater: false };
+    told.current = { ...o, seen: { better: 0, other: 0 } };
     const me = ++turn.current, on = () => me === turn.current, wait = (ms: number) => new Promise(r => setTimeout(r, ms)), { small } = o; setBalls(null);
+    const still = async () => { for (let i = 0; i < 80 && on() && !pad.current?.settled(); i++) await wait(90); };
     const put = (f: (c: Count) => Count) => setBalls(c => c && f(c));
     if (playing.current || live.current.silent) {
-      await wait(o.neater ? 1300 : 300); if (!on()) return; if (o.given !== null) pad.current?.judge(o.right ? 'ok' : 'no'); pad.current?.reveal(); return;
+      pad.current?.neaten('other'); await still(); if (!on()) return; pad.current?.neaten('better'); await still(); await wait(300); if (!on()) return; if (o.given !== null) pad.current?.judge(o.right ? 'ok' : 'no'); pad.current?.reveal(); return;
     }
-    if (o.neater && !o.anew.length) await wait(1100); if (!on()) return;
-    const lines = story(o, { glow: n => pad.current?.glow(n), judge: ok => pad.current?.judge(ok ? 'ok' : 'no'), reveal: () => pad.current?.reveal(), balls: () => { if (small) setBalls({ ...small, moved: false, n: 0 }); }, move: () => put(c => ({ ...c, moved: true })), count: n => put(c => ({ ...c, n })) });
-    for (const l of lines) { if (!(await live.current.teller.tell(l.t, l.cues)) || !on()) return; await wait(l === lines[lines.length - 1] ? 0 : 260); if (!on()) return; }
+    if (!o.seen.better) pad.current?.neaten('better'); // (almost right already: without a word)
+    const lines = story(o, { neaten: w => pad.current?.neaten(w), glow: n => pad.current?.glow(n), judge: ok => pad.current?.judge(ok ? 'ok' : 'no'), reveal: () => pad.current?.reveal(), balls: () => { if (small) setBalls({ ...small, moved: false, n: 0 }); }, move: () => put(c => ({ ...c, moved: true })), count: n => put(c => ({ ...c, n })) });
+    for (const l of lines) { if (!(await live.current.teller.tell(l.t, l.cues)) || !on()) return; await still(); if (!on()) return; await wait(l === lines[lines.length - 1] ? 0 : 260); if (!on()) return; }
     pad.current?.glow(null);
   }, []);
   useEffect(() => {
@@ -163,7 +164,7 @@ export function WriteBoard({ panelRef, viewRef, color, minus, silent, onExplain,
   const host = panelRef.current; if (!at || !host) return null;
   const { ans, quiz, chips, star } = ui, busy = !!show, sum = ans || chips.some(c => c.verdict) ? pad.current?.sum() ?? null : null, wants = ui.state === 'ok' && !ui.eq;
   // (the speaker: what was said last, once more)
-  const horn = () => { if (busy) return; if (quiz) ask(quiz); else if (star === 'next') { const o = told.current; if (o) void say(o); } else void tell(star === 'tell' ? READY.tell : star === 'check' ? READY.check : missing(ui, minus)); };
+  const horn = () => { if (busy) return; if (quiz) ask(quiz); else if (star === 'next') { const o = told.current; if (o) void say(ui.swapped ? { ...o, given: null } : o); } else void tell(star === 'tell' ? READY.tell : star === 'check' ? READY.check : missing(ui, minus)); };
   return createPortal(
     <section ref={root} data-write-board data-way={at.way} aria-label="Write it" className={`wr ${out ? 'is-out' : ''} ${quiz ? 'asks' : ''} ${show ? 'shows' : ''}`} style={{ left: at.l, top: at.t, width: at.w, height: at.h, '--sc': color } as CSSProperties} onPointerDownCapture={e => { swallow.current = false; if (busy && !(e.target as Element).closest('[data-wr-help], [data-wr-nav]')) { swallow.current = true; e.preventDefault(); e.stopPropagation(); endShow(); } }} onClickCapture={e => { if (swallow.current) { swallow.current = false; e.preventDefault(); e.stopPropagation(); } }}>
       <div className="wr-win">
@@ -171,7 +172,7 @@ export function WriteBoard({ panelRef, viewRef, color, minus, silent, onExplain,
           <button type="button" data-wr-help className={`wr-help ${busy ? 'is-on' : ''} ${asks ? 'is-asked' : ''}`} aria-label={busy ? 'Stop showing' : 'Show me how to use it'} title={busy ? 'Stop' : 'How to use it'} onClick={() => (busy ? endShow() : void play())}>{busy ? <KeyIcon n="stop" /> : '?'}</button>{show && <span className="wr-nav" data-wr-nav role="group" aria-label="The parts of the explanation">{demo(minus).map((_, i) => <button key={i} type="button" aria-label={`Part ${i + 1}`} aria-current={i === show.part} onClick={() => void play(i)}>{i + 1}</button>)}</span>}</div>
         <div className="wr-top">{quiz ? <Horn big talking={talking || busy} onClick={horn} /> : <>
           {/* (nothing written yet: the places of a sum, empty) */}
-          <div className="wr-read" aria-label="What I read">{chips.length ? chips.map(c => <button key={c.key} type="button" className={`wr-chip ${/\d/.test(c.s) ? '' : 'is-op'} ${c.sure ? '' : 'is-unsure'} ${c.under ? 'is-under' : ''} ${c.verdict ? `is-${c.verdict}` : ''}`} aria-label={`I read ${spoken(c.s)}. Change it`} disabled={star === 'next'} onClick={() => setPick(c)}>{c.s}</button>) : ['', minus ? '−' : '+', '', '='].map((s, i) => <span key={i} className={`wr-chip is-empty ${s ? 'is-op' : ''}`} aria-hidden="true">{s}</span>)}{wants && !ui.column && <span className="wr-chip is-empty is-op is-wanted" aria-hidden="true">=</span>}{ans && <span className="wr-chip is-ans">{ans}</span>}</div>
+          <div className="wr-read" aria-label="What I read">{chips.length ? chips.map(c => <button key={c.key} type="button" className={`wr-chip ${/\d/.test(c.s) ? '' : 'is-op'} ${c.sure ? '' : 'is-unsure'} ${c.under ? 'is-under' : ''} ${c.verdict ? `is-${c.verdict}` : ''} ${ui.swapped && c.verdict === 'no' ? 'is-gone' : ''}`} aria-label={`I read ${spoken(c.s)}. Change it`} disabled={star === 'next'} onClick={() => setPick(c)}>{c.s}</button>) : ['', minus ? '−' : '+', '', '='].map((s, i) => <span key={i} className={`wr-chip is-empty ${s ? 'is-op' : ''}`} aria-hidden="true">{s}</span>)}{wants && !ui.column && <span className="wr-chip is-empty is-op is-wanted" aria-hidden="true">=</span>}{ans && <span className="wr-chip is-ans">{ans}</span>}</div>
           <div className="wr-say" role="status" aria-label={ans ?? ''}>{balls && <Balls {...balls} />}</div>
         </>}</div>
         <canvas ref={cv} className="wr-cv" role="img" aria-label="The paper: write a sum here with a finger, a pen or the mouse" />

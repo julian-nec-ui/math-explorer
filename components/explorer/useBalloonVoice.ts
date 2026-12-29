@@ -14,11 +14,12 @@ export type UseBalloonVoiceIn = {
   incoming: Say | null;
   setSay: Dispatch<SetStateAction<Say | null>>;
   incomingRef: RefObject<Say | null>;
+  /** (it. 1175) only heard: the voice is on, whatever the speaker was left at */ heard: boolean;
 };
 
-export function useBalloonVoice({ say, boxRef, viewRef, incoming, setSay, incomingRef }: UseBalloonVoiceIn) {
+export function useBalloonVoice({ say, boxRef, viewRef, incoming, setSay, incomingRef, heard }: UseBalloonVoiceIn) {
   // 🔊 (Julian's idea for children who can't read yet): reads each new balloon aloud while on
-  const [voice, setVoice] = useState(false);
+  const [chosen, setVoice] = useState(false), voice = chosen || heard;
   // (it. 290) which words have been said (see Prog)
   const pg = useSyncExternalStore(subscribeProg, getProg, getProg);
   const [menu, setMenu] = useState(false);

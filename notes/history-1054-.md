@@ -1,5 +1,11 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1160 — Testing on a phone: both words of each choice are seen, the chosen one lit; signs only on the smallest phones (28 Dec)
+Julian: on a phone "Write it", "Remainder", "No time" stood alone; "the child doesn't know something is there". Of three samples he took A (one under the other), and for even smaller phones C (signs, the chosen one's word under them).
+- `ReelOption.tsx`, `TestSetup.tsx` (the signs), `drum.ts` (steps `sg`, `xs`, `s8`), `reel.css` (R30). A press on the lit one no longer changes it for the other.
+- Repaired on the way: at 320–344 px "20" and "Show me how" came out of the card (since 1159); a phone of 320 × 460 held upright was taken for one held sideways.
+- Checked on made-up screens, 12 sizes from 412 × 780 to 320 × 460 and sideways down to 568 × 280, on Division, some of them on Addition, Fractions, Multiplication: nothing over anything else, nothing moves at a press; swipes, turning during a test, the start. Division on desktop and tablet: the same to the pixel. TO CONFIRM by Julian: sideways the keys are 26 px high, under a real finger.
+
 ### 1159 — Testing: Timer and No time leave the card as it is; the minutes come in softly in a place kept for them (28 Dec)
 Julian: choosing Timer or No time changes the whole picture, the examples come and go; the card must keep its size and not tremble, the two keys slide a little to the left, the minutes come in beside them. "Not consistent, disturbing, a little complicated."
 - Why: the timer was one of the things the drum measured itself by (`fitKey`), so each press laid the card out again, with less room. Now the place of the minutes is always counted (R30), and the drum isn't built again.

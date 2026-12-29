@@ -19,9 +19,11 @@ export const demo = (minus: boolean): Part[] => [
     { say: 'Now the star looks if it is right.', at: [star(1)] },
     { say: 'It is right. Well done!', at: [], until: done },
     { say: 'And if it is not right?', at: [], act: c => c.write('wrong') },
-    { say: 'Press the star. I say: not yet. We count together, and I write the right one.', at: [star(1)], until: done },
+    { say: 'Press the star. I say: not yet. We count together, and the right one takes its place.', at: [star(1)], until: done },
   ] },
   { intro: 'Write it: and when a sign is not clear? Let us open it.', steps: [
+    { say: 'Is a sign not drawn right? Let’s draw it better, together.', at: [], act: c => c.write('bent') },
+    { say: 'Press the star, and look.', at: [star(1)], until: done },
     { say: 'Sometimes a sign is not clear.', at: [], act: c => c.write('odd') },
     { say: 'Press the star.', at: [star(1)] },
     { say: 'A circle goes round the sign, and I ask: did you mean 7, or 1?', at: [{ el: WR.paper, word: 1, fx: minus ? 0.6 : 0.52, fy: 0.42 }, { el: WR.card('7'), word: 12, light: 0 }, { el: WR.card('1'), word: 14, light: 1 }] },

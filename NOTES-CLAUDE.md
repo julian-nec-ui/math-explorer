@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 29 Dec 2026, after iteration 1174) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 29 Dec 2026, after iteration 1175) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -308,6 +308,10 @@ Copilul scrie cu degetul, pe un rând sau în coloană, câți digiți încap; t
 - **Citirea**, `reader.ts`: fiecare semn e o listă de modele (drumuri SVG); `apart` = cât de departe e forma, `walk` = cum merge mâna pe linie (de unde pleacă, unde se întoarce): asta deosebește un 8 subțire de 1, un 2 colțuros de 4. `HAND` = cele 59 de cifre desenate de Julian (toate sunt și în pagina lui „Catalog de semne”). `edge`: 1 sau 7 = cât de lungă și cât de urcată e liniuța de sus; 0, 6 sau 9 = cât din semn e cercul.
 - **Foaia**, `sums.ts`: două linii care se taie = +; două linii una sub alta care NU se taie = `=`, la orice unghi, drepte sau curbate, niciodată cifre (Julian); două cercuri unul pe altul = 8. Rândurile, linia coloanei, apoi cea mai bună tăiere în semne (număr, semn, număr). Ce e după = sau sub linie e răspunsul copilului (`given`).
 - **Sub 95 % sigur, ÎNTREABĂ** (`SURE`): semnul e încercuit pe foaie, vocea spune „Did you mean 7, or 1?”, 2–3 cartonașe mari, fiecare cu culoarea lui, se aprind când sunt numite, apoi creionul (niciunul: îl scrie din nou pe o foaie curată, `AgainSheet.tsx`). Ce răspunde se ține minte pe dispozitiv (`math-explorer-write-signs`). Semnele prea strâmbe se îndreaptă puțin (`neat.ts`), cel întrebat se scrie din nou.
+- **⚠ Toate semnele se îndreaptă până la capăt** (it. 1175, cerut de Julian: „fiecare cifră și semn, așa cum ar trebui să se facă”; `tidy` în `neat.ts`, `neaten` / `settled` în `pad.ts`): pe rând, albastru cât se mișcă. `better` = liniile copilului alunecă în forma corectă („Let’s draw this better”); `other` = forma nu e bună sau semnul a fost întrebat: dispare și se scrie din nou („Let’s draw this in a different way”). Abia se mișcă (sub 0,04 din înălțime) = se îndreaptă fără vorbă. Și linia coloanei.
+- **Răspunsul greșit pleacă, cel bun îi ia locul** (it. 1175, cerut de Julian; `swap`, `SWAP` în `pad.ts`): tăiat cu roz, cel bun se scrie în dreapta lui (și în coloană), apoi greșitul alunecă la stânga și se stinge, iar cel bun alunecă în locul lui; la fel și cartonașul de sus (`is-gone`).
+- **Explain to Me la clasa 1, Addition și Subtraction: DOAR VOCE** (it. 1175, cerut de Julian: „acolo copilul nu citește”; `heard` în `ExplainBalloon.tsx`, dat din MathExplorer): fără cuvinte, fără Summary, fără Aa și fără oprit vocea; vocea merge oricum a fost lăsat 🔊; doar semne (pauză, încă o dată, alegerea vocii). How to use, lecțiile, testele și celelalte clase: ca înainte.
+- **Tonul vocii** (it. 1175, Julian): „noi”, împreună („Let’s draw it better”, „let’s see why”), nu „I show you”; niciodată „crooked” sau alt cuvânt care critică scrisul copilului.
 - **Steaua are trei înțelesuri** (`Star` în `pad.ts`): lipsește ceva (fără = nu dă răspunsul: „Now write equals”, un = punctat pe foaie); `= ?` spune cât face; ✓ verifică răspunsul copilului. Corect, greșit sau spus de tablă: până la 10 + 10 se numără cu bile, cu voce; la numere mai mari un răspuns greșit trimite la cheia albastră (Explain it: `setExample`, apoi Explain to Me pornește cu numerele copilului).
 - **FĂRĂ TEXT în fereastră (Julian: „e clasă prea mică, nu o să citească”)**: cifre, semne, iconițe și vocea; toate cuvintele sunt în `say.ts`. Vorbește mereu, și cu 🔊 oprit în rest; lângă difuzor se alege doar vocea (`VoiceControls` `menuOnly`), fără Aa. `story` = ce se spune și ce se întâmplă la fiecare cuvânt (`Cue`); o voce care nu vine niciodată nu blochează nimic (limita din `tell`).
 - **Explicația ei, buton cu buton** (it. 1173): `demo.ts`, o singură dată, în PATRU părți: o adunare și răspunsul ei; răspunsul copilului, bun și greșit; semnul neclar (cartonașele, creionul, foaia curată, guma ei, OK); toate cheile (înapoi, guma, semnele citite sus și corectarea lor, cheia albastră, săgețile verzi, difuzorul, alegerea vocii, „?”, ✕). La Subtraction se arată cu 3 − 1. Orice cheie NOUĂ în fereastră intră și aici. O joacă „?” din fereastră (numerele 1–4 de sus duc la o parte, orice altă atingere oprește; prima dată vocea spune de „?”) și How to use (`writeStop.ts`, câte o oprire de parte: 12 la clasa 1), prin `ctl.ts`. Totul se face cu adevărat; foaia copilului se pune deoparte și revine. În How to use fereastra tace, iar bara turului urcă deasupra cheilor (`mx-tour-lift`).
@@ -803,6 +807,13 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1175 — Grade 1: Explain to Me only heard; Write it puts every sign right; a wrong answer slides away and the right one takes its place (necomis)
+Julian: no words over the voice in this chapter (How to use stays); every digit and sign corrected as it should be made, "let's draw this better" / "in a different way"; 3 + 4 = 1: the 1 slides to the left and is gone, the 7 slides into its place.
+- R31 has the rules. `ExplainBalloon` `heard`, `useBalloonVoice` `heard`, `VoiceOnly` `icons`; `neat.ts` `tidy` (ways, turns), `pad.ts` (`neaten`, `settled`, `swap`), `say.ts` (the two sentences).
+- On the way: a full page became smaller with a jump when the answer needed room: now softly (`from` in `pad.ts`).
+- « ? » and How to use tell both (`demo.ts`, `bent`): "Is a sign not drawn right? Let's draw it better, together." Julian: never "crooked" to a child, and WE do it together ("let's"), not "I show you".
+- Checked with a made-up voice: a phone upright and on its side, an upright tablet, a computer; a row and a column, right, wrong, asked; « ? » whole; How to use and grade 2 still have their words. NOT yet: a real finger, a real voice.
+
 ### 1174 — Write it: the star matt, a little metallic, with its shadow; no light round it (29 Dec)
 Julian: the round light behind the star, cut into quarters at the edges, is to go; the key's own brushed metal behind it; matt, a fine shadow, more metallic than it was.
 - `Star` in `write/icons.tsx`: each arm a lit face and one in the shade, the middle smooth under the smile, a thin edge. A sample first, large and at its real size (a phone upright and on its side), awake and asleep.
@@ -897,8 +908,3 @@ Julian: from middle school up the tests have no timer; what else is their own, a
 - Checked on made-up screens, 17 sizes, on Systems, Division, some on Sine & Cosine, Addition, Multiplication: nothing over anything else, nothing moves at a press; the slider by mouse and wheel; turned, pressed fast, dragged, the screen turned meanwhile; a test of 3 minutes to its end; one left and gone on with (Probability). TO CONFIRM by Julian: a real trackpad and a real phone.
 - Found, not touched here: only Probability (and the five operations) offer to go on with a test left in the middle.
 
-### 1160 — Testing on a phone: both words of each choice are seen, the chosen one lit; signs only on the smallest phones (28 Dec)
-Julian: on a phone "Write it", "Remainder", "No time" stood alone; "the child doesn't know something is there". Of three samples he took A (one under the other), and for even smaller phones C (signs, the chosen one's word under them).
-- `ReelOption.tsx`, `TestSetup.tsx` (the signs), `drum.ts` (steps `sg`, `xs`, `s8`), `reel.css` (R30). A press on the lit one no longer changes it for the other.
-- Repaired on the way: at 320–344 px "20" and "Show me how" came out of the card (since 1159); a phone of 320 × 460 held upright was taken for one held sideways.
-- Checked on made-up screens, 12 sizes from 412 × 780 to 320 × 460 and sideways down to 568 × 280, on Division, some of them on Addition, Fractions, Multiplication: nothing over anything else, nothing moves at a press; swipes, turning during a test, the start. Division on desktop and tablet: the same to the pixel. TO CONFIRM by Julian: sideways the keys are 26 px high, under a real finger.

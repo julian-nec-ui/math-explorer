@@ -1,5 +1,5 @@
 // (it. 1172) Write it: how each sign looks when it is written neatly. The answer is written with these; a sign too crooked is pulled a little
-// towards its neat form, one the board had to ask about is written anew: the child sees how it is done
+// towards its neat form, one the board had to ask about, or made in another way, is written anew: the child sees how it is done
 import { boxOf, cloud, far, lenOf, line, type Line } from './reader';
 import { lineOf, meet, type Sign, type Sum } from './sums';
 
@@ -39,31 +39,40 @@ export const written = (txt: string, x: number, y: number, S: number, right: boo
   return { lines, end: t, w };
 };
 
-const even = (l: Line): Line => cloud([l], 40);
+export const even = (l: Line): Line => cloud([l], 40);
 const gap = (a: Line, b: Line): number => a.reduce((s, q, i) => s + Math.hypot(q[0] - b[i][0], q[1] - b[i][1]), 0);
-/** how crooked a sign is: 0 = left as it is, 1 = written anew */
-const crook = (t: Sign, asked: boolean): number => {
-  if (asked) return 1;
+/** is a sign crooked? (so much that it is told) */
+const crook = (t: Sign): boolean => {
   const l = t.strokes.map(lineOf);
-  if (t.s === '−') return l[0] && Math.abs(l[0].t) < 11 ? 0 : 0.75;
-  if (t.s === '=') { const [a, b] = l; return l.length === 2 && a && b && !a.arc && !b.arc && Math.abs(a.t) < 11 && Math.abs(b.t) < 11 && Math.abs(a.t - b.t) < 11 && Math.max(a.L, b.L) < 1.5 * Math.min(a.L, b.L) ? 0 : 0.8; }
-  if (t.s === '+') { const [a, b] = l; if (l.length !== 2 || !a || !b) return 0.75; const at = meet(a, b); return [a, b].every(z => Math.abs(z.t) < 14 || Math.abs(z.t) > 76) && at && at.every(u => u > 0.24 && u < 0.76) ? 0 : 0.75; }
-  return far(t.s, t.strokes) > 0.095 ? 0.65 : 0;
+  if (t.s === '−') return l[0] && Math.abs(l[0].t) < 11 ? false : true;
+  if (t.s === '=') { const [a, b] = l; return l.length === 2 && a && b && !a.arc && !b.arc && Math.abs(a.t) < 11 && Math.abs(b.t) < 11 && Math.abs(a.t - b.t) < 11 && Math.max(a.L, b.L) < 1.5 * Math.min(a.L, b.L) ? false : true; }
+  if (t.s === '+') { const [a, b] = l; if (l.length !== 2 || !a || !b) return true; const at = meet(a, b); return [a, b].every(z => Math.abs(z.t) < 14 || Math.abs(z.t) > 76) && at && at.every(u => u > 0.24 && u < 0.76) ? false : true; }
+  return far(t.s, t.strokes) > 0.095;
 };
-export type Tidy = { /** a stroke's way to its neat form (without `to`: it goes, `fresh` comes) */ neat: Record<number, { by: number; from?: Line; to?: Line }>; fresh: Line[]; names: string[]; full: string[] };
+/** (it. 1175, Julian: "every digit and every sign put right, as it should be made") each sign goes all the way to its neat form, at its turn, one after
+ *  the other. `better`: the child's own lines slide into it; `other`: a shape that is not the one, or one the board had to ask about: it goes, and is written anew */
+export type Way = 'better' | 'other';
+export type Tidy = { /** a stroke's way to its neat form (without `to`: it goes, `fresh` comes) */ neat: Record<number, { way: Way; at: number; from?: Line; to?: Line }>; fresh: { p: Line; way: Way; at: number; for: number; id: number }[]; /** how many signs are seen to change: said */ seen: Record<Way, number>; /** how long each way takes */ long: Record<Way, number> };
+export const SLIDE = 800;
 export const tidy = (r: Sum, asked: (t: Sign) => boolean): Tidy => {
-  const neat: Tidy['neat'] = {}, fresh: Line[] = [], names: string[] = [], full: string[] = [];
+  const neat: Tidy['neat'] = {}, fresh: Tidy['fresh'] = [], seen = { better: 0, other: 0 }, long = { better: 0, other: 0 }; let turn = 0;
   for (const t of r.items) {
-    const by = crook(t, asked(t)); if (!by) continue;
-    const n = t.strokes.length, b = t.b, own = t.strokes.map(even);
-    const put = (ls: Line[]): Line[] => { const m = boxOf(ls), k = /[−=]/.test(t.s) ? Math.min(b.w, r.S * 0.75) / m.w : t.s === '+' ? Math.min(Math.max(b.w, b.h), r.S * 0.8) / m.w : Math.min(Math.max(b.h, b.w * 0.8), r.S * 1.15) / m.h; return ls.map(l => l.map(q => [b.cx + (q[0] - m.cx) * k, b.cy + (q[1] - m.cy) * k])); };
+    const n = t.strokes.length, b = t.b, own = t.strokes.map(even), S = Math.max(r.S, 1);
+    const put = (ls: Line[]): Line[] => { const m = boxOf(ls), k = /[−=]/.test(t.s) ? Math.min(b.w, r.S * 0.75) / m.w : t.s === '+' ? Math.min(Math.max(b.w, b.h), r.S * 0.8) / m.w : Math.max(r.S * 0.85, Math.min(Math.max(b.h, b.w * 0.8), r.S * 1.15)) / m.h; return ls.map(l => l.map(q => [b.cx + (q[0] - m.cx) * k, b.cy + (q[1] - m.cy) * k])); };
     const roof = n === 1 && t.s === '1' && !lineOf(t.strokes[0]), forms = NEAT[t.s].filter(ls => ls.length === n && (t.s !== '1' || n > 1 || roof === ls[0].length > 2)).map(put);
     let best = null as { d: number; to: Line[] } | null;
     // (its strokes in either order, each drawn either way)
-    for (const ls of forms) for (const o of n === 2 ? [[0, 1], [1, 0]] : [[0]]) { let d = 0; const to = own.map((p, i) => { const a = even(ls[o[i]]), z = [...a].reverse(), x = gap(p, a), y = gap(p, z); d += Math.min(x, y); return x <= y ? a : z; }); if (!best || d < best.d) best = { d, to }; }
-    if (best) { const { to } = best; t.ids.forEach((id, i) => { neat[id] = { from: own[i], to: to[i], by }; }); } else { t.ids.forEach(id => { neat[id] = { by }; }); fresh.push(...put(NEAT[t.s][0])); }
-    if (!names.includes(t.s)) names.push(t.s);
-    if (by === 1 && !full.includes(t.s)) full.push(t.s);
+    for (const ls of forms) for (const o of n === 2 ? [[0, 1], [1, 0]] : [[0]]) { let d = 0; const to = own.map((p, i) => { const a = even(ls[o[i]]), z = [...a].reverse(), x = gap(p, a), y = gap(p, z); d += Math.min(x, y) / p.length; return x <= y ? a : z; }); if (!best || d < best.d) best = { d: d / n, to }; }
+    if (best && !asked(t)) {
+      const at = turn, off = best.d / S; // (hardly anything to put right: it is done without a word)
+      if (off > 0.04 || crook(t)) { seen.better++; turn += 300; }
+      t.ids.forEach((id, i) => { neat[id] = { way: 'better', at, from: own[i], to: best.to[i] }; }); long.better = Math.max(long.better, at + SLIDE);
+    } else {
+      seen.other++; const at = long.other; let w = at + 380;
+      t.ids.forEach(id => { neat[id] = { way: 'other', at }; });
+      for (const p of put(NEAT[t.s][t.s === '1' ? 1 : 0])) { const time = 260 + lenOf(p) * 1.6; fresh.push({ p: even(p), way: 'other', at: w, for: time, id: t.ids[0] }); w += time + 90; }
+      long.other = w + 150;
+    }
   }
-  return { neat, fresh, names, full };
+  return { neat, fresh, seen, long };
 };

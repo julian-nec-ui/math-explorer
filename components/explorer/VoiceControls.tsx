@@ -264,7 +264,7 @@ export function SpeakerToggle({ k, on, onToggle, onEnter, pulse = false }: { k: 
     </button>
   );
 }
-export function VoiceOnly({ k, say, pause, noSpeaker = false, row = false }: { k: number; say: () => void; pause?: { paused: boolean; toggle: () => void; off?: boolean }; noSpeaker?: boolean; row?: boolean }): ReactElement {
+export function VoiceOnly({ k, say, pause, noSpeaker = false, row = false, icons = false }: { k: number; say: () => void; pause?: { paused: boolean; toggle: () => void; off?: boolean }; noSpeaker?: boolean; row?: boolean; /** (it. 1175) for a child who cannot read: signs alone */ icons?: boolean }): ReactElement {
   const pg = useVoiceProg();
   const [held, setHeld] = useState(false);
   const mine = !!pg && pg.key === k;
@@ -329,13 +329,13 @@ export function VoiceOnly({ k, say, pause, noSpeaker = false, row = false }: { k
       {(
         <button type="button" data-voice-pause onClick={toggle} disabled={!canPause} aria-label={paused ? 'Resume' : 'Pause'} className={`mx-vbtn mxk ${paused ? 'mxk-re' : 'mxk-pa'}`}>
           <KeyIcon n={paused ? 'play' : 'pause'} />
-          {paused ? 'Resume' : 'Pause'}
+          {!icons && (paused ? 'Resume' : 'Pause')}
         </button>
       )}
       {/* (it. 996, Julian) Say it again: its own colour, a round "again" arrow */}
-      <button type="button" data-say-again onClick={say} className={`mx-vbtn mxk mxk-ag ${noSpeaker ? '' : 'col-start-2'} desk:col-auto`}>
+      <button type="button" data-say-again onClick={say} aria-label={icons ? 'Say it again' : undefined} className={`mx-vbtn mxk mxk-ag ${noSpeaker ? '' : 'col-start-2'} desk:col-auto`}>
         <KeyIcon n="again" />
-        Say it again
+        {!icons && 'Say it again'}
       </button>
     </span>
   );
