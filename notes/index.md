@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1164 — Testing: « More » on every grade, a back worth reading for a parent or a tutor; every scroll there is for its words; its bar a lit rod (29 Dec) — aboutTest.ts, edgeBar.ts, drum.ts, probTry.tsx, TestSetup.tsx — NOTES-CLAUDE.md
 - 1163 — Testing: the minutes stand over their switch, off until Timer; the light on the ladder arrives with the card (28 Dec) — dock.css, drum.ts — NOTES-CLAUDE.md
 - 1162 — A test left in the middle is offered back on every subject; one left by choice is dropped (28 Dec) — testStore.ts — NOTES-CLAUDE.md
 - 1161 — Testing: the choices are sliders; a timer and « answers at the end » from middle school up; the card turns over in 3D (28 Dec) — useSwitch.ts, turnCard.ts, timeBits.tsx, useProbClock.ts, rim.ts, GradeCarousel.tsx — NOTES-CLAUDE.md
@@ -14,7 +15,7 @@
 - 1152 — Testing: 10, 15 or 20 by a swipe anywhere in the window; the drum comes in and stops together with the window (28 Dec) — useCountSlide.ts, onePush.ts, drum.ts — NOTES-CLAUDE.md
 - 1151 — Testing: the four levels on a drum that turns from above, on every subject; 10, 15 or 20 questions; the levels' colours as in games (28 Dec) — probTry.tsx, TestSetup.tsx, grades.ts, additionModel.ts — NOTES-CLAUDE.md
 - 1150 — Where lines meet: still everywhere, on Systems a beat much smaller and slower, with a black wave (28 Dec) — – — NOTES-CLAUDE.md
-- 1149 — Slope & Lines, Upload m and b: the same line twice in a file is drawn as two, three times stops (28 Dec) — twice.tsx, sysGeo.tsx — NOTES-CLAUDE.md
+- 1149 — Slope & Lines, Upload m and b: the same line twice in a file is drawn as two, three times stops (28 Dec) — twice.tsx, sysGeo.tsx — notes/history-1054-.md
 - 1148 — Systems, the same line twice: line 1 orange with dots, line 2 blue, a legend on the graph (28 Dec) — twice.tsx — notes/history-1054-.md
 - 1147 — Graphs: the points brighter, the one where lines meet beats, lime (28 Dec) — graphPoint.tsx — notes/history-1054-.md
 - 1146 — The explanation's window fills the page; cards, lines, dots and keys in proportion (28 Dec) — – — notes/history-1054-.md

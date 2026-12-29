@@ -1,5 +1,11 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1149 — Slope & Lines, Upload m and b: the same line twice in a file is drawn as two, three times stops (28 Dec)
+Julian: accept m1, b1 = m2, b2, one line on the other; a triplet: stop and warn that something is wrong.
+- `readLinesFile`: counted in the whole file, also past the five that are drawn; three or more = a red note with the rows, nothing drawn; two = `twin`, a yellow note says which lines they are.
+- `grade8/twice.tsx`: what draws the same line twice (`BOTH`, `TwiceDefs`, `TwiceBar`, `TwiceLegend`, `TwiceBit`, `corner`), moved out of `sysGeo.tsx`: Systems, its drawing board and Slope & Lines use the same. Here a little narrower (`TWICE` 0.62); the legend stands in the first free corner, top left first; on a phone held sideways, with no free corner, the list beside the graph says it (`TwiceBit`).
+- Repaired: « n / N » stood still on such a pair (both have the same m and b): the one picked is kept (`at`, `upIndex`).
+
 ### 1148 — Systems, the same line twice: line 1 orange with dots, line 2 blue, a legend on the graph (28 Dec)
 Julian: with infinitely many solutions the two lines (gold under teal) could not be told apart; then: which is line 1, which is line 2, clearly.
 - `BOTH` in `twice.tsx`: line 2 metal blue on both sides, line 1 metal orange inside with small black dots (the colours go ACROSS the line: a turned bar with a gradient). Julian then had the blue made twice as wide and the orange 50% wider, centred (`w` 28.1, `in` 8.85, beside 4 of a line). Tried and refused: red with white, red with black, slanted stripes.

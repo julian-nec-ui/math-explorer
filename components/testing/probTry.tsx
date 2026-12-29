@@ -27,8 +27,9 @@ import { TimerBubble } from './TimerBubble';
 import { useProbClock } from './useProbClock';
 import { timerColor } from '../math/SevenSeg';
 import { ReelOption, SIGN } from './reel/ReelOption';
+import { aboutTest, answerBy } from './reel/aboutTest';
 import { Minutes, TimerSwitch, timeNote, timeWords } from './reel/timeBits';
-import { COUNTS, LevelReel, factsOf, shieldsOf } from './reel/LevelReel';
+import { COUNTS, LevelReel, shieldsOf } from './reel/LevelReel';
 import { manyQuestions, useGrade } from '../roadmap/grades';
 import { WorkLine, isWork } from './lessons/work';
 import { type Page } from './lessons/lessonExamples';
@@ -312,7 +313,7 @@ export function ProbTest({ op = '', showMe, onRun, make = makeProb, levels = PRO
     return (
     <LevelReel shields={shields} level={lvl} onLevel={k => { setLvl(k); setTotal(COUNTS[0]); }} count={total} onCount={setTotal} more={more} hint={hint} spin={first}
       time={timeWords(more && timerOn, minutes)} note={more ? timeNote({ on: timerOn, short, perQ, count: total, grade: null, avg }) : undefined}
-      about={more ? n => factsOf(hint, hist.filter(h => h.level === levels[n].id).map(h => ({ ...h, time: mmss(Math.round(h.ms / 1000)) }))) : undefined}
+      about={n => aboutTest({ shields, level: n, answer: answerBy(hint, more), timer: more ? 'one minute for each question' : undefined, same: false, past: hist.filter(h => h.level === levels[n].id).map(h => ({ ...h, time: mmss(Math.round(h.ms / 1000)) })) })}
       options={more ? <ReelOption name="Answers" value={late} set={setLate} of={[{ v: false, label: 'After each', sign: SIGN.pick, title: 'Right or not, and why, after each question' }, { v: true, label: 'At the end', sign: SIGN.write, title: 'As in an exam: right or not only when the test is over' }]} /> : undefined}
       timer={more ? { on: timerOn, tray: <TimerSwitch on={timerOn} set={on => { setTimerOn(on); if (!on) setMins(null); }} />, control: <Minutes on={timerOn} n={minutes} set={setMins} short={short} /> } : undefined}
       onStart={start} onShow={() => { voiceHush(); swapWindow(() => { setFirst(false); setPhase('show'); }, 0); }}

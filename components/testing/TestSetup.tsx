@@ -5,8 +5,9 @@ import { formatElapsed } from '../math/SevenSeg';
 import { LEVELS, type Op } from './model/additionModel';
 import { FIRST_MINUTES, type AdditionTest } from './useAdditionTest';
 import { useGrade, manyQuestions } from '../roadmap/grades';
-import { COUNTS, LevelReel, factsOf, shieldsFrom } from './reel/LevelReel';
+import { COUNTS, LevelReel, shieldsFrom } from './reel/LevelReel';
 import { ReelOption, SIGN } from './reel/ReelOption';
+import { aboutTest, answerOf } from './reel/aboutTest';
 import { Minutes, TimerSwitch, timeNote, timeWords } from './reel/timeBits';
 import { basicWords } from './reel/basicWords';
 
@@ -34,7 +35,7 @@ export function Setup({ t, back = false }: { t: AdditionTest; back?: boolean }):
   return (
     <LevelReel shields={shields} level={LEVELS.findIndex(l => l.id === t.level)} onLevel={n => { t.setLevel(LEVELS[n].id); t.setCount(COUNTS[0]); }} count={t.count} onCount={t.setCount} more={manyQuestions(TAB[t.op], grade)}
       time={timeWords(t.timerOn, t.minutes)} hint="Write the answers or pick them, with a timer or without." spin={!back} onStart={t.start} onShow={t.showMe}
-      about={manyQuestions(TAB[t.op], grade) ? n => factsOf('Write each answer digit by digit, or pick the right one of four: you choose on the card. You can go back and change it until you finish.', t.history.filter(h => h.level === LEVELS[n].id).map(h => ({ ...h, time: formatElapsed(h.ms) }))) : undefined}
+      about={n => aboutTest({ shields, level: n, answer: answerOf(t.op, plus || t.op === 'div' || t.op === 'frac'), timer: `${FIRST_MINUTES} minutes`, same: true, past: t.history.filter(h => h.level === LEVELS[n].id).map(h => ({ ...h, time: formatElapsed(h.ms) })) })}
       fitKey={`${plus}${t.op}`} timer={{ on: t.timerOn, tray: <TimerSwitch on={t.timerOn} set={on => { t.setTimerOn(on); if (!on) t.setMinutes(FIRST_MINUTES); }} />, control: <Minutes on={t.timerOn} n={t.minutes} set={t.setMinutes} short={tooShort} /> }} note={timeNote({ on: t.timerOn, short: tooShort, perQ, count: t.count, grade, avg })}
       options={<>
         <ReelOption name="Answers" value={t.mode} set={t.setMode} of={[{ v: 'write', label: 'Write it', sign: SIGN.write }, { v: 'choice', label: 'Multiple choices', short: 'Pick one', sign: SIGN.pick }]} />

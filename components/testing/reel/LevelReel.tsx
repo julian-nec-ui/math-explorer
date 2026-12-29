@@ -5,19 +5,13 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { KeyWords } from '../../ui/KeyIcon';
 import { SHOW_ME, START_TEST } from '../testUi';
-import { makeDrum, type Drum, type DrumLevel, type Fact } from './drum';
+import { makeDrum, type Drum, type DrumLevel } from './drum';
+import type { Fact } from './aboutTest';
 import { useCountSlide } from './useCountSlide';
 import { REEL_WORDS, type ReelShield } from './reelWords';
 import './reel.css';
 import './dock.css';
 
-// (it. 1161, Julian) the back of a card, from middle school up: how to answer, how it counts, the time and stopping, the last tests of that level
-export const factsOf = (answer: string, mine: readonly { at: number; score: number; total: number; time: string }[]): Fact[] => [
-  { icon: 'pencil', name: 'How you answer', text: answer },
-  { icon: 'check', name: 'How it counts', text: '1 point for each right answer. A wrong answer takes nothing away.' },
-  { icon: 'clock', name: 'The time, and stopping', text: 'With the timer, the test ends when the time is up. Stop test ends it sooner: your answers are kept, and explained.' },
-  { icon: 'list', name: 'Your last tests here', ...(mine.length ? { rows: mine.slice(0, 3).map(h => [`${h.score} / ${h.total}`, `${h.time} · ${new Date(h.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`] as const) } : { text: 'None yet. The results of this level will stand here.' }) },
-];
 export const COUNTS = [10, 15, 20] as const;
 const TAGS = ['First steps', 'Find your way', 'Full speed', 'The top of it'], ICONS = ['sprout', 'compass', 'rocket', 'crown'];
 export const shieldsFrom = (w: readonly ReelShield[], levels: readonly { label: string; color: string }[]): DrumLevel[] => levels.map((l, i) => ({ label: l.label, color: l.color, icon: ICONS[i], tag: TAGS[i], say: w[i].say, k: w[i].k }));
@@ -30,8 +24,8 @@ type Props = {
   more: boolean; time?: string; hint: string; spin: boolean; onStart: () => void; onShow: () => void; last?: readonly { at: number; body: ReactNode }[];
   /** the test's own choices, above the keys; `fitKey`: changes when they take more room, or less */
   options?: ReactNode; fitKey?: string;
-  /** (it. 1161) what stands on the back of each level's card: « More » turns it over */
-  about?: (level: number) => readonly Fact[];
+  /** (it. 1161) what stands on the back of each level's card (aboutTest.ts): « More » turns it over */
+  about: (level: number) => readonly Fact[];
   /** the timer: its switch, the minutes; `note`: what there is to say about the time, in the sentence above */
   timer?: { on: boolean; tray: ReactNode; control: ReactNode }; note?: ReactNode;
 };
@@ -45,9 +39,9 @@ export function LevelReel({ shields, level, onLevel, count, onCount, more, time 
   const came = useRef(shields);
   useLayoutEffect(() => {
     if (!root.current || !dock.current) return;
-    const d = drum.current = makeDrum({ root: root.current, dock: dock.current, levels: shields, at: now.current.level, count: now.current.count, elem: !more, time, intro: now.current.spin && came.current === shields, onLevel: n => now.current.onLevel(n), about: about && (n => now.current.about?.(n) ?? []) });
+    const d = drum.current = makeDrum({ root: root.current, dock: dock.current, levels: shields, at: now.current.level, count: now.current.count, elem: !more, time, intro: now.current.spin && came.current === shields, onLevel: n => now.current.onLevel(n), about: n => now.current.about(n) });
     return () => { d.stop(); drum.current = null; };
-  }, [shields, more, !!about]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [shields, more]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { drum.current?.count(count); }, [count]);
   useEffect(() => { drum.current?.to(level); }, [level]);
   useEffect(() => { drum.current?.time(time); }, [time]);
