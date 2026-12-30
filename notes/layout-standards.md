@@ -76,7 +76,7 @@ Se fac pe `boardShell.tsx`, niciodată de la zero (R21, R23). Fereastra pe calcu
 | ALEGE și rămâne (tab, nivel, caz) | rotunjit, ridicat; cel ales aprins și apăsat | 34 (`.mxq`) | `ui/keys.css` |
 | ALEGERE din două | un comutator pe o șină, butonul alunecă, AMÂNDOUĂ cuvintele se văd | 34–38 | `reel/ReelOption.tsx`, `ModeToggle.tsx` |
 | Închide o fereastră | ✕ în colțul ei, pe curba ei, niciodată înăuntru | colțul | `ui/CloseX.tsx` |
-| Cheia mare a unei ferestre pentru cei mici (steaua, OK din Write it) | placă de metal periat în colțul de jos, pe curba ferestrei, sub ✕; în relief: buza de 4 px înăuntru, apăsată 2 px, sub mouse 0,76 (it. 1178) | 40 calculator (22 px: 55), 44 la deget; culcat 48, pe coloana din dreapta (it. 1176) | `write/write.css` `.wr-metal` |
+| Cheia mare a unei ferestre pentru cei mici (steaua, OK din Write it) | placă de metal periat în colțul de jos, pe curba ferestrei, sub ✕; în relief: buza de 4 px înăuntru, apăsată 2 px, sub mouse 0,76 (it. 1178); toate tastele de jos au aceeași înălțime, și « Step by step » (it. 1193); semnele alb curat, linia 2 px (it. 1195) | 40 calculator (22 px: 55), 44 la deget; culcat 48, pe coloana din dreapta (it. 1176) | `write/write.css` `.wr-metal` |
 | Bara unei foi pe care se scrie (Write it) | aceeași tijă ca pe cardurile din Testing, pe marginea foii, în culoarea materiei; apare doar când scrisul e mai lung decât foaia (it. 1185) | 60 lungime, 1rem față de colțuri | `write/paperBar.ts` |
 | Cartonașe de ales (o cifră) | mari, câte o culoare mată fiecare, se aprind când sunt spuse | cel mult 104 × 92 și 16% din ecran (it. 1176) | `.wr-card` |
 | Back | ca o plăcuță metalică, săgeată + cuvânt | 32 telefon, 36 rest | `BoardBack.tsx` |

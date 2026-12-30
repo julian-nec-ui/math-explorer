@@ -137,7 +137,7 @@ export default function AddSubBoard({ op, num1, num2, run, onStatus, onDone, ren
     return renderSlots(
       which,
       col => (
-        <div ref={(el: HTMLDivElement | null) => { (isNum1 ? topRefs : bottomRefs).current[col] = el; }} className="relative shrink-0" style={move}>
+        <div ref={(el: HTMLDivElement | null) => { (isNum1 ? topRefs : bottomRefs).current[col] = el; }} data-operand={(digitAt(n, col, layoutDec)?.index ?? -1) >= 0 ? which : undefined} className="relative shrink-0" style={move}>
           {numberCell(n, isNum1, which, col)}
           {/* Crossed out in red, the new value written small above it (subtraction, see `crossed`).
               (These cells are positioned, so the +/− sign buttons sit above them with z-20, or they would cover them) */}

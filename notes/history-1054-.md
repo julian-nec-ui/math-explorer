@@ -1,5 +1,22 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1180 — Write it: the « ? » answers everywhere on it
+Julian: over the ? the pointer is sometimes a hand, sometimes not; its hover must come at once.
+- Why: the line of the signs (`.wr-read`, pulled up on the title's line on a tablet / a computer since it. 1172, its empty part too) lay over the ?: only 6% of it took the mouse, 0% on a tablet upright (it could not be tapped). `write.css`: the ? stands over that line (`z-index`), the line begins after it (18rem; a tablet upright 17.5).
+- Its hover: 0.76 in 0.06 s, on a lighter disc (0.87 could not be seen).
+- Measured point by point with elementFromPoint on 7 screens: ?, the speaker, ✕, Undo, the star 96–100% (what is left is their round corners).
+- After all of it (1176–1180): the ?'s four parts and How to use's Write it stop run whole at 1440, 820, 390 and 844 on its side. Not tried yet: a real iPhone / iPad (the finger, the real voice, the ✕ in Safari's round corner).
+
+### 1179 — Write it: a taller paper
+Julian: the paper taller, its top at half the way between where it was and the signs with + and =.
+- `write.css` `.wr-say` (the balls' line: 1.25rem, 1.4375 on a tablet / a computer), `.wr-balls`. At 1440 the paper goes from 469 to 502 px, at 390 from 572 to 600; the balls are smaller (37 px → 23). A phone on its side: the balls stand beside the signs, nothing changed. Also nearer to where the paper stands in the question (245 / 251), so it moves less.
+
+### 1178 — Write it: its metal keys in relief, a hover one can see, « Undo » instead of « Back »
+Julian: the star, Back and the rubber have no 3D and no hover: so, or a glitch? And not "Back": there is one above already.
+- So: the relief was a 2 px shadow on a nearly black key, the hover 13% darker on it: neither could be seen. `write.css` `.wr-metal`: lighter metal, a 4 px lip inside, pressed = 2 px down, hover 0.76. The same on OK and the clean page's rubber.
+- The word and the label are "Undo" (`WriteBoard.tsx`).
+- The bench's Chrome has no mouse (`hover: none`): to see a hover, `--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4`.
+
 ### 1177 — The ✕ carved into the corner on every device: the whole-screen windows go to the screen's edge
 Julian: on the computer the ✕ is set into the corner; on the phone and the tablet it is not.
 - Why: Write it (phone, tablet) and Draw it (phone) stood 3 px inside the screen, with the page's own frame showing around: two lines, two curves. Now 1 px, the page's curve (`--r` 15px, the ✕ takes it: `radius="var(--r)"`), the page's line dark, near-black outside the curve. `write.css`, `draw.css`.

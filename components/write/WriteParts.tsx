@@ -32,7 +32,7 @@ export function WriteFoot({ any, rub, star, sum, pad, onExplain }: { any: boolea
   return (
     <div className="wr-foot">
       <div className="wr-left"><button type="button" className="wr-metal" aria-label="Undo: take away the last thing written" title="Take away the last thing written" disabled={!any} onClick={() => pad.current?.undo()}><Undo /><b className="wr-w">Undo</b></button><button type="button" className={`wr-metal${rub ? ' is-asked' : ''}`} aria-label="Clear" title="Clear" disabled={!any} onClick={() => pad.current?.clear()}><Rubber /></button></div>
-      {sum && <button type="button" className={`mxk mxk-ex wr-why${sum.op === '×' ? ' is-step' : ''}`} onClick={onExplain} aria-label="Explain it" title="Explain it"><KeyIcon n="explain" />{sum.op === '×' && 'Step by step'}</button>}
+      {sum && <button type="button" className="wr-metal is-cobalt wr-why" onClick={onExplain} aria-label="Step by step: explain it" title="Explain it"><KeyIcon n="explain" /><b>Step by step</b></button>}
       <button type="button" data-wr-star className={`wr-metal wr-star ${star === 'next' ? 'is-moss' : 'is-cobalt'} ${star === 'tell' || star === 'check' ? 'is-ready' : star === 'wait' ? 'is-asleep' : ''}`} aria-label={star === 'next' ? 'A new sum' : star === 'check' ? 'Is it right?' : 'How much is it?'} disabled={!any} onClick={() => pad.current?.star()}>{star === 'next' ? <KeyIcon n="next" /> : <><Star />{star === 'check' ? <KeyIcon n="check" /> : <b>= ?</b>}</>}</button>
     </div>
   );

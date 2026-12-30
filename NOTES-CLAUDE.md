@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 30 Dec 2026, after iteration 1192) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 30 Dec 2026, after iteration 1195) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -335,7 +335,10 @@ Copilul scrie cu degetul, pe un rând sau în coloană, câți digiți încap; t
 - **Foaia**, `sums.ts`: două linii care se taie = +; două linii una sub alta care NU se taie = `=`, la orice unghi, drepte sau curbate, niciodată cifre (Julian); două cercuri unul pe altul = 8. Rândurile, linia coloanei, apoi cea mai bună tăiere în semne (număr, semn, număr). Ce e după = sau sub linie e răspunsul copilului (`given`).
 - **⚠ Semnele taie suma, nu rândurile** (it. 1182, regula lui Julian): toate cifrele până la + sunt primul număr, cele dintre + și = al doilea, ce e după = e răspunsul copilului, pe orice rând ar sta (și un număr pe două rânduri). `sums.ts`: `cut` citește tot șirul o dată (`step`), în două ordini: pe rânduri și în ordinea în care s-a scris (`byHand`); a doua câștigă când mâna nu s-a întors (`forward`). Doar o coloană CU linie își păstrează regula (fiecare rând un număr). Două = într-o sumă: se citește iar cu ele despărțite. Ce nu se leagă (niciun +, un semn în plus, un număr care începe cu 0) se ÎNTREABĂ, nu se ghicește. Un + cu liniile neunite e tot +. Răspunsul tablei se scrie lângă =, la înălțimea lui (`endOf` în `pad.ts`). Se măsoară cu `claude-tools/refactor/write-bench.cjs`.
 - **⚠ Și la MULTIPLICATION, clasele 3 și 4** (it. 1184, cerut de Julian; `WRITES` în `ctl.ts` spune ce clase scriu): aceeași fereastră, `op: '+' | '−' | '×'`. Două linii care se taie = × acolo, la orice unghi, și un + (`CROSS` în `sums.ts`); un singur ×, două numere de cel mult 4 cifre (`MOST` în `pad.ts`), doar pozitive; ce trece de atât = `Halt` (`halted` în `say.ts`), ca la 1 − 2. O înmulțire lucrată în coloană, cu rândurile ei și a doua linie: se citește doar răspunsul (`finished`).
-- **⚠ La înmulțire întâi REZULTATUL, apoi, la cerere, animația** (it. 1185, cerut de Julian; schimbă regula din it. 1184): semnele se îndreaptă, tabla scrie rezultatul și îl spune; cheia albastră spune « Step by step » (`is-step`, pulsează) și abia ea trimite cifrele în zbor la locul lor pe tablă (`fly.ts`; locurile: `[data-operand]` în `MultiplicationBoard.tsx`), fereastra se stinge și pornește Explain to Me cu numerele copilului (`toBoard` în `WriteBoard.tsx`, `onExplain` în `MathExplorer.tsx`). La fel după un răspuns greșit sau corect. Nimic nu pornește singur.
+- **⚠ La înmulțire întâi REZULTATUL, apoi, la cerere, animația** (it. 1185, cerut de Julian; schimbă regula din it. 1184): semnele se îndreaptă, tabla scrie rezultatul și îl spune; cheia albastră spune « Step by step » (`.wr-why`, pulsează) și abia ea trimite cifrele în zbor la locul lor pe tablă (`fly.ts`; locurile: `[data-operand]` în `MultiplicationBoard.tsx`), fereastra se stinge și pornește Explain to Me cu numerele copilului (`toBoard` în `WriteBoard.tsx`, `onExplain` în `MathExplorer.tsx`). La fel după un răspuns greșit sau corect. Nimic nu pornește singur.
+- **« Step by step » la TOATE trei operațiile** (it. 1193, cerut de Julian: adunarea și scăderea „exact ca la înmulțire”): după rezultat, bun, greșit sau spus de tablă, cifrele scrise zboară pe tabla mare (`[data-operand]` și în `AddSubBoard.tsx`) și pornește Explain to Me cu numerele copilului. Bilele se numără în continuare pe foaie, înainte. Tasta e una din tastele de metal ale ferestrei (`.wr-metal.is-cobalt.wr-why`), cât Undo și cât săgețile de înaltă, pe toate ecranele; a înlocuit tasta albastră cu semn („Explain it”).
+- **Cât arată « ? », mâna pe foaie nu oprește nimic** (it. 1194, Julian): clic, tras sau scroll pe suprafața de desenat (`.wr-cv, .ebar, .wr-sheet`) nu face nimic; în afara ei (tastele, capul ferestrei) oprește, ca înainte. Tasta « Step by step » își păstrează textul la toate clasele, și la clasa 1 (confirmat de Julian).
+- **Semnele de pe tastele de metal: alb curat și clare** (it. 1195, ales de Julian după mostră): `.wr-metal` text #fff, umbra tăiată drept (0 1px 0), linia iconițelor 4.4 din 48 (= 2px la 22px), stins 0.62. Culoarea metalului neschimbată.
 - **⚠ Virgula miilor în rezultat** (it. 1186, cerut de Julian): tabla scrie 9,337,456, pe foaie și sus (`withCommas`, `comma` în `neat.ts`), de la 1,000 în sus, la toate trei operațiile. Copilul nu e obligat s-o pună: răspunsul lui bun fără virgulă primește una de la noi (cifrele se depărtează puțin, apoi virgula, apoi ✓), iar una pusă greșit trece la locul ei. Numerele din sumă rămân cum le-a scris. O virgulă scrisă de copil NU e semn: `commas` în `sums.ts` o desprinde înainte de citit (mică, la piciorul unei cifre, puțin la dreapta) și o ține pe cifra ei (`Sign.commas`). În coloană cifrele nu se mișcă de la locul lor. Vocea spune numărul întreg, ca înainte.
 - **⚠ Mai mult de două semne nesigure = nu ghicim** (it. 1185, cerut de Julian: „noi nu suntem o aplicație de corect writing”; `dim` și `halt` în `pad.ts`, `unread`): „I cannot read this. Can you please write it again?”, apoi pulsează guma. Unul sau două = cartonașele, ca înainte. La fel un șir din care nu iese o sumă, deși fiecare semn pare clar. La toate cele trei operații.
 - **Cifrele cu coada ruptă** (it. 1185): 2 cu liniuța de jos separată, 3 cu cel de sus separat au modelele lor (`reader.ts`); la × un minus nu există, deci o linie culcată lipită de o cifră e a cifrei (`loose` în `sums.ts`).
@@ -346,10 +349,10 @@ Copilul scrie cu degetul, pe un rând sau în coloană, câți digiți încap; t
 - **⚠ Toate semnele se îndreaptă până la capăt** (it. 1175, cerut de Julian: „fiecare cifră și semn, așa cum ar trebui să se facă”; `tidy` în `neat.ts`, `neaten` / `settled` în `pad.ts`): pe rând, albastru cât se mișcă. `better` = liniile copilului alunecă în forma corectă („Let’s draw this better”); `other` = forma nu e bună sau semnul a fost întrebat: dispare și se scrie din nou („Let’s draw this in a different way”). Abia se mișcă (sub 0,04 din înălțime) = se îndreaptă fără vorbă. Și linia coloanei.
 - **Răspunsul greșit pleacă, cel bun îi ia locul** (it. 1175, cerut de Julian; `swap`, `SWAP` în `pad.ts`): tăiat cu roz, cel bun se scrie în dreapta lui (și în coloană), apoi greșitul alunecă la stânga și se stinge, iar cel bun alunecă în locul lui; la fel și cartonașul de sus (`is-gone`).
 - **Explain to Me la clasa 1, Addition și Subtraction: DOAR VOCE** (it. 1175, cerut de Julian: „acolo copilul nu citește”; `heard` în `ExplainBalloon.tsx`, dat din MathExplorer): fără cuvinte, fără Summary, fără Aa și fără oprit vocea; vocea merge oricum a fost lăsat 🔊; doar semne (pauză, încă o dată, alegerea vocii). How to use, lecțiile, testele și celelalte clase: ca înainte.
-- **Tonul vocii** (it. 1175, Julian): „noi”, împreună („Let’s draw it better”, „let’s see why”), nu „I show you”; niciodată „crooked” sau alt cuvânt care critică scrisul copilului.
-- **Steaua are trei înțelesuri** (`Star` în `pad.ts`): lipsește ceva (fără = nu dă răspunsul: „Now write equals”, un = punctat pe foaie); `= ?` spune cât face; ✓ verifică răspunsul copilului. Corect, greșit sau spus de tablă: până la 10 + 10 se numără cu bile, cu voce; la numere mai mari un răspuns greșit trimite la cheia albastră (Explain it: `setExample`, apoi Explain to Me pornește cu numerele copilului).
+- **Tonul vocii** (it. 1175, Julian): „noi”, împreună („Let’s draw it better”, „let’s see it step by step”), nu „I show you”; niciodată „crooked” sau alt cuvânt care critică scrisul copilului.
+- **Steaua are trei înțelesuri** (`Star` în `pad.ts`): lipsește ceva (fără = nu dă răspunsul: „Now write equals”, un = punctat pe foaie); `= ?` spune cât face; ✓ verifică răspunsul copilului. Corect, greșit sau spus de tablă: până la 10 + 10 se numără cu bile, cu voce; la numere mai mari un răspuns greșit trimite la cheia albastră (« Step by step », mai sus).
 - **FĂRĂ TEXT în fereastră (Julian: „e clasă prea mică, nu o să citească”)**: cifre, semne, iconițe și vocea; toate cuvintele sunt în `say.ts`. Vorbește mereu, și cu 🔊 oprit în rest; lângă difuzor se alege doar vocea (`VoiceControls` `menuOnly`), fără Aa. `story` = ce se spune și ce se întâmplă la fiecare cuvânt (`Cue`); o voce care nu vine niciodată nu blochează nimic (limita din `tell`).
-- **Explicația ei, buton cu buton** (it. 1173): `demo.ts`, o singură dată, în PATRU părți: o adunare și răspunsul ei; răspunsul copilului, bun și greșit; semnul neclar (cartonașele, creionul, foaia curată, guma ei, OK); toate cheile (înapoi, guma, semnele citite sus și corectarea lor, cheia albastră, săgețile verzi, difuzorul, alegerea vocii, „?”, ✕). La Subtraction se arată cu 3 − 1. Orice cheie NOUĂ în fereastră intră și aici. O joacă „?” din fereastră (numerele 1–4 de sus duc la o parte, orice altă atingere oprește; prima dată vocea spune de „?”) și How to use (`writeStop.ts`, câte o oprire de parte: 12 la clasa 1), prin `ctl.ts`. Totul se face cu adevărat; foaia copilului se pune deoparte și revine. În How to use fereastra tace, iar bara turului urcă deasupra cheilor (`mx-tour-lift`).
+- **Explicația ei, buton cu buton** (it. 1173): `demo.ts`, o singură dată, în PATRU părți: o adunare și răspunsul ei; răspunsul copilului, bun și greșit; semnul neclar (cartonașele, creionul, foaia curată, guma ei, OK); toate cheile (înapoi, guma, semnele citite sus și corectarea lor, cheia albastră, săgețile verzi, difuzorul, alegerea vocii, „?”, ✕). La Subtraction se arată cu 3 − 1. Orice cheie NOUĂ în fereastră intră și aici. O joacă „?” din fereastră (numerele 1–4 de sus duc la o parte, o atingere în afara foii oprește; prima dată vocea spune de „?”) și How to use (`writeStop.ts`, câte o oprire de parte: 12 la clasa 1), prin `ctl.ts`. Totul se face cu adevărat; foaia copilului se pune deoparte și revine. În How to use fereastra tace, iar bara turului urcă deasupra cheilor (`mx-tour-lift`).
 - **Foaia începe la 33 px (28 pe telefon) sub semne** (it. 1179, jumătate din cât era); bulinele numărate umplu locul acela.
 - **Relieful tastelor de metal** (it. 1178): ca `.mxk`, dar buza de 4 px e ÎNĂUNTRU (`--lip`), fiindcă tasta stă pe marginea ferestrei; apăsată, conținutul coboară 2 px; sub mouse 0,76 (0,87 al aplicației nu se vedea pe ele). Până nu e scris ceva sunt stinse, fără hover.
 - **Pe tot ecranul fereastra merge până la marginea lui** (it. 1177; la fel Draw it pe telefon): 1 px (sau zona sigură), curba 15 px = a paginii, linia paginii stinsă, așa că ✕ stă încastrat chiar în colț.
@@ -850,6 +853,18 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1195 — Write it: whiter, sharper signs on the metal keys
+Julian: he likes the keys' colour; Undo's and the rubber's sign and text whiter, crisper. Chosen from a before / after. The numbers: R31.
+- Seen at 1440 (Subtraction), 390 (Addition), 844 (Multiplication).
+
+### 1194 — Write it: a hand on the paper doesn't stop « ? »
+Julian: only a click outside the drawing surface stops what is being shown. The rule: R31.
+- Seen: taps and drags all through « ? » at 390 (Addition), 820 (Multiplication); clicks, drags and the wheel at 1440 (Subtraction). A click between the keys stops it.
+
+### 1193 — Write it: « Step by step » as tall as the keys beside it, and for Addition and Subtraction too
+Julian: the key was lower than Undo and the arrows; the sum and the difference explained as the product is. The rules: R31.
+- Seen: 23 + 14 at 1440, 3 + 1 at 390 and 360, 15 − 4 = 12 at 820, 23 × 45 at 844 and 320: the three keys measured, the flight, the explanation begun.
+
 ### 1192 — Volume, Areas: « Top view », « Side view »: lit while on, once more = back to where it began
 Julian: a child knows what a view is; the second press as Back to the start. The rule: R27. How to use says and does it too (`voStops.ts`; not played to its end).
 - Seen at 1440, 390, 844, 820: top, off, side, top, side, spinning, stopped, back to the start.
@@ -924,20 +939,3 @@ Julian: he wrote 3 + 1, under it = 7; it read « 3 plus 11 ». "Accept every dig
 ### 1181 — Refactor 2: Testing's drum and Write it cut into small files, nothing changed
 Julian: look what is too much, what can be a file of its own; the app must stay identical, atom by atom, on every device.
 - What, why and how it was compared: the section REFACTOR 2. The map of §2 has the new files.
-
-### 1180 — Write it: the « ? » answers everywhere on it
-Julian: over the ? the pointer is sometimes a hand, sometimes not; its hover must come at once.
-- Why: the line of the signs (`.wr-read`, pulled up on the title's line on a tablet / a computer since it. 1172, its empty part too) lay over the ?: only 6% of it took the mouse, 0% on a tablet upright (it could not be tapped). `write.css`: the ? stands over that line (`z-index`), the line begins after it (18rem; a tablet upright 17.5).
-- Its hover: 0.76 in 0.06 s, on a lighter disc (0.87 could not be seen).
-- Measured point by point with elementFromPoint on 7 screens: ?, the speaker, ✕, Undo, the star 96–100% (what is left is their round corners).
-- After all of it (1176–1180): the ?'s four parts and How to use's Write it stop run whole at 1440, 820, 390 and 844 on its side. Not tried yet: a real iPhone / iPad (the finger, the real voice, the ✕ in Safari's round corner).
-
-### 1179 — Write it: a taller paper
-Julian: the paper taller, its top at half the way between where it was and the signs with + and =.
-- `write.css` `.wr-say` (the balls' line: 1.25rem, 1.4375 on a tablet / a computer), `.wr-balls`. At 1440 the paper goes from 469 to 502 px, at 390 from 572 to 600; the balls are smaller (37 px → 23). A phone on its side: the balls stand beside the signs, nothing changed. Also nearer to where the paper stands in the question (245 / 251), so it moves less.
-
-### 1178 — Write it: its metal keys in relief, a hover one can see, « Undo » instead of « Back »
-Julian: the star, Back and the rubber have no 3D and no hover: so, or a glitch? And not "Back": there is one above already.
-- So: the relief was a 2 px shadow on a nearly black key, the hover 13% darker on it: neither could be seen. `write.css` `.wr-metal`: lighter metal, a 4 px lip inside, pressed = 2 px down, hover 0.76. The same on OK and the clean page's rubber.
-- The word and the label are "Undo" (`WriteBoard.tsx`).
-- The bench's Chrome has no mouse (`hover: none`): to see a hover, `--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4`.

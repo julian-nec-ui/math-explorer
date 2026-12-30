@@ -29,7 +29,7 @@ let greeted = false;
 const NONE: Ui = { chips: [], state: 'empty', eq: false, column: false, any: false, star: 'wait', ans: null, swapped: false, quiz: null, halt: null };
 const onDesk = onMedia(DESK_QUERY), FINGER = '(pointer: coarse)', onFinger = onMedia(FINGER);
 
-type Props = { panelRef: RefObject<HTMLDivElement | null>; viewRef: RefObject<HTMLDivElement | null>; /** the subject's colour */ color: string; /** the subject's sign */ op: WriteOp; /** How to use speaks: the board is quiet */ silent: boolean; /** `from`: (Multiplication) its digits fly to the big board; the page closes the window as they land */ onExplain: (op: WriteOp, a: string, b: string, from?: Flying[]) => void; onClose: () => void };
+type Props = { panelRef: RefObject<HTMLDivElement | null>; viewRef: RefObject<HTMLDivElement | null>; /** the subject's colour */ color: string; /** the subject's sign */ op: WriteOp; /** How to use speaks: the board is quiet */ silent: boolean; /** `from`: its digits fly to the big board; the page closes the window as they land */ onExplain: (op: WriteOp, a: string, b: string, from: Flying[]) => void; onClose: () => void };
 export function WriteBoard({ panelRef, viewRef, color, op, silent, onExplain, onClose }: Props): ReactElement | null {
   const desk = useSyncExternalStore(onDesk, () => window.matchMedia(DESK_QUERY).matches, () => true), finger = useSyncExternalStore(onFinger, () => window.matchMedia(FINGER).matches, () => false);
   const cv = useRef<HTMLCanvasElement>(null), bar = useRef<HTMLDivElement>(null), pad = useRef<Pad | null>(null), root = useRef<HTMLElement>(null);
@@ -50,7 +50,7 @@ export function WriteBoard({ panelRef, viewRef, color, op, silent, onExplain, on
     void live.current.teller.tell(`${t} ${PRESS} ${OTHER}`, [...words.map((w, i): Cue => [w, () => setLit(i)]), [long - 7, () => setLit(null)], [long + 3, () => setLit(near.length)]]).then(ok => { if (ok) setLit(null); });
   }, []);
   // its numbers go to the big board, to be explained there; Multiplication's digits fly to it
-  const toBoard = () => { const s = pad.current?.sum(); if (!s) return; if (s.op !== '×') { onExplain(s.op, s.a, s.b); return; } const from = pad.current?.digits() ?? []; stop(); setOut(true); onExplain(s.op, s.a, s.b, from); };
+  const toBoard = () => { const s = pad.current?.sum(); if (!s) return; const from = pad.current?.digits() ?? []; stop(); setOut(true); onExplain(s.op, s.a, s.b, from); };
   // a sum is said, and shown at its words. In the demonstration, and while How to use speaks, only shown
   const turn = useRef(0);
   const told = useRef<Told | null>(null);
@@ -127,7 +127,7 @@ export function WriteBoard({ panelRef, viewRef, color, op, silent, onExplain, on
   // (the speaker: what was said last, once more)
   const horn = () => { if (busy) return; if (quiz) ask(quiz); else if (ui.halt) void warn(ui.halt); else if (star === 'next') { const o = told.current; if (o) void say(ui.swapped ? { ...o, given: null } : o); } else void tell(star === 'tell' ? READY.tell : star === 'check' ? READY.check : missing(ui, op)); };
   return createPortal(
-    <section ref={root} data-write-board data-way={at.way} aria-label="Write it" className={`wr ${out ? 'is-out' : ''} ${quiz ? 'asks' : ''} ${show ? 'shows' : ''}`} style={{ left: at.l, top: at.t, width: at.w, height: at.h, '--sc': color } as CSSProperties} onPointerDownCapture={e => { swallow.current = false; if (busy && !(e.target as Element).closest('[data-wr-help], [data-wr-nav]')) { swallow.current = true; e.preventDefault(); e.stopPropagation(); endShow(); } }} onClickCapture={e => { if (swallow.current) { swallow.current = false; e.preventDefault(); e.stopPropagation(); } }}>
+    <section ref={root} data-write-board data-way={at.way} aria-label="Write it" className={`wr ${out ? 'is-out' : ''} ${quiz ? 'asks' : ''} ${show ? 'shows' : ''}`} style={{ left: at.l, top: at.t, width: at.w, height: at.h, '--sc': color } as CSSProperties} onPointerDownCapture={e => { swallow.current = false; if (busy && !(e.target as Element).closest('[data-wr-help], [data-wr-nav]')) { swallow.current = true; e.preventDefault(); e.stopPropagation(); if (!(e.target as Element).closest('.wr-cv, .ebar, .wr-sheet')) endShow(); /* (it. 1194: a hand on the paper doesn't stop what is shown) */ } }} onClickCapture={e => { if (swallow.current) { swallow.current = false; e.preventDefault(); e.stopPropagation(); } }}>
       <div className="wr-win">
         <div className="wr-head">{!quiz && <Horn talking={talking} onClick={horn} />}<VoiceControls on menuOnly onPicked={horn} className="wr-voice" />{!show && <h2>Write it</h2>}
           <button type="button" data-wr-help className={`wr-help ${busy ? 'is-on' : ''} ${asks ? 'is-asked' : ''}`} aria-label={busy ? 'Stop showing' : 'Show me how to use it'} title={busy ? 'Stop' : 'How to use it'} onClick={() => (busy ? endShow() : void play())}>{busy ? <KeyIcon n="stop" /> : '?'}</button>{show && <span className="wr-nav" data-wr-nav role="group" aria-label="The parts of the explanation">{demo(op).map((_, i) => <button key={i} type="button" aria-label={`Part ${i + 1}`} aria-current={i === show.part} onClick={() => void play(i)}>{i + 1}</button>)}</span>}</div>

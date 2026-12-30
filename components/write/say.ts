@@ -44,11 +44,12 @@ export const story = (o: Told, on: On): Line[] => {
     return [{ t: `We have ${a}.`, cues: [[0, on.balls]] }, { t: `Take away ${b}.`, cues: [[1, on.move]] }, a === b ? { t: 'Nothing is left.', cues: [] } : { t: `Left: ${upTo(1, a - b).join(', ')}.`, cues: upTo(1, a - b).map((k): Cue => [k, () => on.count(k)]) }];
   };
   // (it. 1185, Julian: "not straight into the explanation: the result first, and a key, step by step") Multiplication: its digits fly to the big board at that key
-  const steps: Line[] = o.says.includes('times') ? [{ t: 'Press the blue key, and let’s see it step by step.', cues: [] }] : [];
+  // (it. 1193: Addition and Subtraction too)
+  const steps: Line[] = [{ t: 'Press the blue key, and let’s see it step by step.', cues: [] }];
   if (o.given === null) return [...out, total, ...counted(), ...steps];
   const asked: Line = { t: `${words} equals ${o.given}${o.right ? '.' : '?'}`, cues: [...lights, [n + 1, () => on.glow(n + 1)]] };
   if (o.right) return [...out, asked, { t: 'It is right. Well done!', cues: [[0, () => { on.judge(true); on.reveal(); }]] }, ...counted()]; // (and why: counted too)
-  return [...out, asked, { t: 'Not yet.', cues: [[0, () => on.judge(false)]] }, ...counted(), total, ...(small ? [] : steps.length ? steps : [{ t: 'Press the blue key, and let’s see why.', cues: [] }])];
+  return [...out, asked, { t: 'Not yet.', cues: [[0, () => on.judge(false)]] }, ...counted(), total, ...steps];
 };
 
 const AGAIN_FROM = 'Press the rubber, and let’s write it again.';

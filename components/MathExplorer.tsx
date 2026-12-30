@@ -294,7 +294,7 @@ export default function MathExplorer(): ReactElement {
               onNew={() => problem.regenerate(problem.digitCounts[activeOp].n1, problem.digitCounts[activeOp].n2, problem.numberTypes[activeOp])} /></Suspense>}
             {drawing && writes && !framed && !isAnimating && <Suspense fallback={null}><WriteBoard panelRef={panelRef} viewRef={viewRef} color={activeConfig.color} op={sign!} silent={!!tour} onClose={closeDrawing} onExplain={(s, a, b, from) => {
               const op = s === '+' ? 'addition' : s === '−' ? 'subtraction' : 'multiplication', d = (n: string) => [...n.replace(/^0+(?=\d)/, '')].map(Number), x1 = d(a), x2 = d(b);
-              const there = () => { setDrawing(false); setWrote(`${op} ${x1.join('')} ${x2.join('')}`); }; problem.setExample(op, x1, x2); if (!from) { there(); return; }
+              const there = () => { setDrawing(false); setWrote(`${op} ${x1.join('')} ${x2.join('')}`); }; problem.setExample(op, x1, x2);
               // (a 0 written before a number stays behind)
               void flyDigits([...from.filter(f => !f.of).slice(-x1.length), ...from.filter(f => f.of).slice(-x2.length)], () => [...(viewRef.current?.querySelectorAll<HTMLElement>('[data-operand]') ?? [])]).then(there);
             }} /></Suspense>}
