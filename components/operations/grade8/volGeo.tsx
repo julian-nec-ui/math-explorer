@@ -21,11 +21,12 @@ export type VolT = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 // diameters, so it is seen to be the centre), and they stay while the line is drawn — `show['@h']` 1: where it starts,
 // 2: both ends; (it. 1013, Julian) 3: the line drawn, both ends small, and they stay (no pulse, no crossing diameters)
 export type Mark = { p: number[]; cross?: number[][][] };
-const END_S = 0.58;
+// (it. 1201, Julian: "the yellow points a little smaller; the two ends of the height in another colour")
+const END_S = 0.45, H_END = '#c4a5ff';
 // (it. 1013, Julian) the right angle: a little bigger than it was, coral — no line of a shape has that colour
 export const RIGHT = '#ff6b5e';
 // (`still`: the shape is being turned by hand — the dots go with it at once)
-export const marksOf = (show: Record<string, number> | undefined, ends: Record<string, Mark[]>, k: number, still = false): ReactElement[] => Object.entries(ends).flatMap(([key, m]) => m.slice(0, show?.[`@${key}`] ?? 0).map((d, i) => (
+export const marksOf = (show: Record<string, number> | undefined, ends: Record<string, Mark[]>, k: number, still = false): ReactElement[] => Object.entries(ends).sort((a, b) => Number(a[0] === 'h') - Number(b[0] === 'h')).flatMap(([key, m]) => m.slice(0, show?.[`@${key}`] ?? 0).map((d, i) => (
   <g key={`m-${key}-${i}`} data-vo-dot={(show?.[`@${key}`] ?? 0) < 3 ? key : undefined} data-vo-end={key} style={{ animation: 'fadeSlow .35s ease-out both' }}>
     {(show?.[`@${key}`] ?? 0) < 3 && d.cross?.map((c, j) => <line key={j} x1={c[0][0]} y1={c[0][1]} x2={c[1][0]} y2={c[1][1]} stroke="#fcd34d" strokeWidth={1.3 * k} strokeDasharray={`${3 * k} ${3 * k}`} opacity={0.85} />)}
     {(show?.[`@${key}`] ?? 0) < 3 && [0, 0.55].map(b => (
@@ -34,7 +35,7 @@ export const marksOf = (show: Record<string, number> | undefined, ends: Record<s
         <animate attributeName="opacity" values="0.95;0" dur="1.1s" begin={`${b}s`} repeatCount="indefinite" />
       </circle>
     ))}
-    <g style={{ transform: `translate(${d.p[0]}px, ${d.p[1]}px) scale(${(show?.[`@${key}`] ?? 0) < 3 ? 1 : END_S})`, transition: still ? undefined : 'transform .6s ease-out' }}><circle r={5.5 * k} fill="#fcd34d" stroke="#0b0f14" strokeWidth={1.5 * k} /></g>
+    <g style={{ transform: `translate(${d.p[0]}px, ${d.p[1]}px) scale(${(show?.[`@${key}`] ?? 0) < 3 ? 1 : END_S})`, transition: still ? undefined : 'transform .6s ease-out' }}><circle r={(key === 'h' && (show?.['@h'] ?? 0) >= 3 ? 7 : 5.5) * k} fill={key === 'h' && (show?.['@h'] ?? 0) >= 3 ? H_END : '#fcd34d'} stroke="#0b0f14" strokeWidth={1.5 * k} /></g>
   </g>
 )));
 

@@ -36,6 +36,8 @@ import { TABS, valsOf, FR_BASES, frPyr, linesOf } from './volLines';
 import { areaLinesOf, AREA_SHOW } from './areaWork';
 import { type St, tabState } from './volState';
 import { explainVolume } from './volScript';
+import { SolidTree } from './SolidTree';
+import { KeyIcon } from '../../ui/KeyIcon';
 import { comeIn, pickFresh, slideAway } from './volEnter';
 // (it. 953, Julian) the Volume line in a raised 3D box, tinted in the shape's colour, sharp (little blur)
 const box3 = (c: string) => ({ borderColor: `color-mix(in srgb, ${c} 45%, #3b4a5c)`, background: `linear-gradient(180deg, color-mix(in srgb, ${c} 16%, #222c39), color-mix(in srgb, ${c} 8%, #131a23))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.08), 0 4px 0 color-mix(in srgb, ${c} 40%, #0a0e13), 0 7px 0 #06080c, 0 9px 4px rgba(0,0,0,.45)` });
@@ -239,6 +241,8 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
   const spinIn = useRef(0);
   // (it. 1093, Julian: "the shape must not be there all of a sudden") the one before slides away and fades as the new one slides in, from the
   // side it stands on in the row: a copy of its picture, for a moment, where it was
+  const tap = useRef([0, 0, 0]);
+  const [apart, setApart] = useState(false), panelOf = useRef<HTMLDivElement | null>(null), viewOf = useRef<HTMLDivElement | null>(null); // (it. 1201) « Take it apart »
   const figBox = useRef<HTMLDivElement>(null), ghost = useRef<HTMLDivElement>(null), side0 = useRef(1);
   const leave = (dir: number) => {
     side0.current = dir;
@@ -451,10 +455,15 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
             })()}
           </div>
   );
+  // (it. 1201, Julian: "the child presses the figure and it splits into its pieces") « Take it apart »: a key at the figure's corner (a phone on its side: beside the
+  // tabs, the figure is small there), or a tap on the figure itself
+  const splits = !area && !!S.sel && !run && !frame && !gone, takeApart = () => { const el = rootRef.current; panelOf.current = el?.closest<HTMLDivElement>('[data-panel]') ?? null; viewOf.current = el?.closest<HTMLDivElement>('.steps-scroll') ?? null; if (panelOf.current) setApart(true); };
+  const apartKey = splits && <button type="button" data-vo-apart className="mxk mxk-mini mxk-sm absolute right-0 z-[4]" style={{ top: phone && !low ? '2.3rem' : 0 }} title="The solid comes apart into its pieces" onClick={takeApart}><KeyIcon n="box" />Take it apart</button>;
   return (
     <div ref={rootRef} data-vo-full={full ? '' : undefined} data-say-left data-say-wand className={`flex flex-col items-center gap-2 ${phone ? 'pt-3' : 'pt-4'} ${lay ? 'desk:pt-[26px] desk:pb-3' : 'desk:pt-[52px]'} ${lay ? 'pb-4' : 'pb-28'}`} style={{ width: w, ...(out ? { marginLeft: -out, marginRight: -out } : {}) }}>
       <div ref={cardRef} style={{ minHeight: kept && !under && sameW(mem.w, w) && mem.card ? mem.card : full && fill && cardT ? cardT : undefined, ...(reach[0] || reach[1] ? { marginLeft: -reach[0], marginRight: -reach[1], width: 'auto', alignSelf: 'stretch' } : {}) }} data-vo-board data-draw-here data-tour-avoid className={`${reach[0] || reach[1] ? '' : 'w-full'} rounded-[1.3rem] border border-[#5a2a36] bg-[linear-gradient(160deg,#141a22,#0d1117_70%)] shadow-[0_3px_0_#9b3a4c,0_6px_0_#843042,0_9px_0_#6c2637,0_12px_0_#541d2b,0_15px_0_#3d1520,0_30px_48px_rgba(0,0,0,0.55)] ${low ? 'p-2' : 'p-3'}`}>
         <div ref={innerRef} className="relative flow-root">
+        {(low || phone) && apartKey}
         {/* (it. 1057, Julian) the shape tabs on a round carousel (ShapeCarousel): 5 seen at a time, 3 on a phone */}
         <div ref={tabsRef}>
           <ShapeCarousel order={area ? [0, 1, 2, 3, 4] : TAB_ORDER} cur={S.t} onPick={i => pick(i as VolT)} show={phone || low ? 3 : 5} gone={gone} locked={!!run} small={phone || low} gap={phone || low ? 6 : 9 * R} k={R}
@@ -479,13 +488,14 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
           <div ref={figColRef} data-stick-fig={under ? '' : undefined} className="min-w-0 mx-auto w-full flex flex-col items-center gap-2" style={{ maxWidth: tall ? w + reach[0] + reach[1] : low ? 300 : Math.max(990, figH), position: side || under || beside ? 'sticky' : 'relative', top: side || beside || (under && hand) ? 8 : under ? 0 : undefined, bottom: beside ? 8 : undefined, zIndex: 2, ...(lift ? { marginTop: -lift, alignSelf: 'start' } : liftS ? { marginTop: -liftS, alignSelf: 'start', width: '50%', marginLeft: 0 } : {}), transform: wideT, transition: 'transform 1s cubic-bezier(.45,0,.25,1)' }}>
           {/* (the lines pass behind it) */}
           {under && <i aria-hidden="true" className={`absolute inset-x-0 ${hand ? '-top-2' : 'top-0'} -bottom-3 -z-10`} style={{ background: 'linear-gradient(180deg, #10151c calc(100% - 14px), transparent)' }} />}
-          <div ref={figBox} key={S.sel && !run ? `fig-${enter.n}` : S.py ? 'fig-py' : 'fig'} data-wand-zone="figure" className="relative w-full" style={{ height: figH, '--from': `${side0.current * 90}px`, animation: S.sel && !run && enter.n ? (enter.v === 1 || enter.v === 2 ? `${enter.v === 1 ? 'voFigRise' : 'voFigFlip'} 1.3s cubic-bezier(.45,0,.25,1) both` : 'voFigSlide .95s cubic-bezier(.25,.7,.3,1) both') : undefined } as CSSProperties}>
+          <div ref={figBox} onPointerDownCapture={ev => { tap.current = [ev.clientX, ev.clientY, ev.timeStamp]; }} onClick={ev => { const [x, y, at] = tap.current; if (splits && ev.target instanceof SVGElement && ev.target.closest('[data-vo-spin]') && Math.hypot(ev.clientX - x, ev.clientY - y) < 6 && ev.timeStamp - at < 350) takeApart(); }} key={S.sel && !run ? `fig-${enter.n}` : S.py ? 'fig-py' : 'fig'} data-wand-zone="figure" className="relative w-full" style={{ height: figH, '--from': `${side0.current * 90}px`, animation: S.sel && !run && enter.n ? (enter.v === 1 || enter.v === 2 ? `${enter.v === 1 ? 'voFigRise' : 'voFigFlip'} 1.3s cubic-bezier(.45,0,.25,1) both` : 'voFigSlide .95s cubic-bezier(.25,.7,.3,1) both') : undefined } as CSSProperties}>
             {area ? (S.sel && !run
               ? <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={turn} onTurn={setTurn} frame={opened} pb={pb} anchors={anchors} show={AREA_SHOW[S.t]} dl="s" vals={valsOf(S.t, e, pb)} rl={S.t === 4 ? `a/2 = ${e.a / 2}` : undefined} />
               : <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={over && hand ? turn : opened?.look ? mixTurn(home(S.t, pb), opened.look.turn, opened.look.k) : home(S.t, pb)} still={!over || !hand} onTurn={over && hand ? setTurn : undefined} show={reveal} frame={opened} pb={pb} anchors={anchors} cut={Object.keys(tris)} dl="s" vals={valsOf(S.t, e, pb)} rl={S.t === 4 ? `a/2 = ${e.a / 2}` : undefined} />)
               : S.sel && !run ? <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={turn} onTurn={setTurn} frame={frame} pb={pb} anchors={anchors} vals={valsOf(S.t, e, pb)} dots />
               : S.t >= 3 || S.py ? <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={over && hand ? turn : home(S.t, pb)} still={!over || !hand} onTurn={over && hand ? setTurn : undefined} frame={over && hand ? frame : undefined} show={reveal} pb={pb} anchors={anchors} vals={valsOf(S.t, e, pb)} cut={Object.keys(tris)} />
               : <VolFig t={S.t} r={r} h={h} id="vob" fill={S.fill} disk={S.disk} cyl={S.cyl} pour={S.pour} narrow={tall || low} px={Math.round(figH * 0.85)} fit show={reveal} />}
+            {!low && !phone && apartKey}
             {/* (it. 1114) an upright phone or tablet: the figure is almost as wide as the screen — its right edge moves the page (not where the bases stand at its right) */}
             {tall && !liftS && <FigStrip />}
           </div>
@@ -496,6 +506,7 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
           {hand ? <div data-vo-side className="min-w-0 w-full">{!!run && lines}{ctrls}{/* (explained: the voice's box stays at the foot — room, so the keys can be brought up over it) */}{over && own && <div aria-hidden="true" style={{ height: VOICE_ROOM + 50 }} />}</div> : lines}
         </div>
         {!hand && S.sel && !run && ctrls}
+        {apart && S.sel && !run && <SolidTree key={`${S.t} ${S.ex} ${pb.id} ${e.r} ${e.a} ${e.h} ${e.b}`} panelRef={panelOf} viewRef={viewOf} t={S.t} e={e} pb={pb} spin={{ r, h, a: A6, b: B6 ?? 0 }} onClose={() => setApart(false)} />}
         <div ref={ghost} aria-hidden="true" className="absolute pointer-events-none" style={{ zIndex: 1 }} />
         </div>
       </div>

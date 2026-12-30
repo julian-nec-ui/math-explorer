@@ -36,7 +36,7 @@ function Frame({ faces, flat, dot, color, edge, ring }: { faces: Face[]; flat?: 
   const sorted = faces.map(f => ({ f, z: f.p.reduce((s, p) => s + rot(p)[2], 0) / f.p.length, rn: rot(f.n) })).sort((a, b) => a.z - b.z);
   const d = dot ? rot(dot) : null;
   return (
-    <svg viewBox="-50 -54 100 104" className="block w-full h-auto" aria-hidden="true">
+    <svg viewBox="-50 -54 100 104" className="block w-full h-auto overflow-visible" aria-hidden="true">
       <ellipse cx={0} cy={44} rx={38} ry={6} fill="#000" opacity={0.35} />
       {sorted.map(({ f, rn }, i) => { const lit = Math.max(0, rn[0] * L[0] + rn[1] * L[1] + rn[2] * L[2]); const front = rn[2] > 0; return <polygon key={i} points={pts(f.p)} fill={color} fillOpacity={front ? 0.14 + lit * 0.22 : 0.07} stroke="none" />; })}
       {faces.length > 0 && !ring && <polygon points={pts(faces.map(f => f.p[0]))} fill="none" stroke={edge} strokeWidth={1.4} opacity={0.9} />}

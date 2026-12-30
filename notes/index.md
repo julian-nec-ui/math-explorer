@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1201 — Volume: « Take it apart »: a solid splits, like a tree, into its pieces — volBuild.tsx — NOTES-CLAUDE.md
 - 1200 — Volume: a frustum always shows its slant, worked out; no line on another; one circle's radii in one colour — – — NOTES-CLAUDE.md
 - 1199 — The speaker pulses only while a sound is heard — – — NOTES-CLAUDE.md
 - 1198 — Draw it: the graph takes in the whole line, the starting point is there, Stop / Play, the speaker's waves — – — NOTES-CLAUDE.md
@@ -14,7 +15,7 @@
 - 1189 — Volume: « 3D Print », and its layers called after the base: hexagon 1 of 10, not coin — – — NOTES-CLAUDE.md
 - 1188 — Multiplication on a phone: the + between the rows seen on its side; « × Table » off a long answer — – — NOTES-CLAUDE.md
 - 1187 — Multiplication: the times table under the drums, and beside the numbers while it is explained — TimesSeat.tsx, TimesTable.tsx — NOTES-CLAUDE.md
-- 1186 — Write it: the answer with its comma for the thousands; the child's own comma is read — neat.ts, sums.ts — NOTES-CLAUDE.md
+- 1186 — Write it: the answer with its comma for the thousands; the child's own comma is read — neat.ts, sums.ts — notes/history-1054-.md
 - 1185 — Write it, Multiplication: the answer first, « Step by step » when asked; the paper makes room; more than two unread signs = write it again — – — notes/history-1054-.md
 - 1184 — Write it for Multiplication, 3rd and 4th grade: its digits fly to the big board — fly.ts, say.ts, write.css — notes/history-1054-.md
 - 1183 — Write it, Subtraction: as Addition, and never under 0 — – — notes/history-1054-.md

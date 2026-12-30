@@ -20,7 +20,13 @@ import { drawSolid } from './volSolid';
 const SMALL = 'not ((min-width: 48rem) and (min-height: 37.5rem)), (orientation: portrait) and (max-width: 62.5rem)';
 
 const toLine = (q: number[], [a, b]: number[][]): number => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(q[0] - a[0] - dx * t, q[1] - a[1] - dy * t); };
-export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTurn, still = false, frame, show, pb, anchors, cut, dots = false, dia = false, disk = false, water = 0, rl, hl, al, dl, vals }: { vals?: Record<string, string>; b?: number; pyK?: 'g' | 'D' | 'inv' | 'o'; dl?: string; water?: number; dia?: boolean; disk?: boolean; rl?: string; hl?: string; al?: string; dots?: boolean; cut?: string[]; pb?: PyrBase; t: VolT; r: number; h: number; a?: number; px?: number; turn: Turn; onTurn?: (t: Turn) => void; still?: boolean; frame?: BFrame | null; show?: Record<string, number>; anchors?: { current: TriAnchors | null } }): ReactElement {
+/** (it. 1201) which faces are lit, in what colour (« Take it apart »: a side, a base, all of it) */
+export type Lit = { on: 'side' | 'base' | 'top' | 'whole'; c: string } | undefined;
+// (it. 1201, Julian: "the edges a little sharper") a solid's own edges: a little brighter, a little firmer than they were
+const CRISP = 1.14;
+// `edge`: the section stands on the outline as it is seen (Julian: "why not use the edge already drawn?"): the radii go straight to it, a slant IS the edge.
+// `mini`: a small still figure: smaller words, no room round it
+export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTurn, still = false, frame, show, pb, anchors, cut, dots = false, dia = false, disk = false, water = 0, rl, hl, al, dl, vals, edge = false, lit, mini = false }: { edge?: boolean; lit?: Lit; mini?: boolean; vals?: Record<string, string>; b?: number; pyK?: 'g' | 'D' | 'inv' | 'o'; dl?: string; water?: number; dia?: boolean; disk?: boolean; rl?: string; hl?: string; al?: string; dots?: boolean; cut?: string[]; pb?: PyrBase; t: VolT; r: number; h: number; a?: number; px?: number; turn: Turn; onTurn?: (t: Turn) => void; still?: boolean; frame?: BFrame | null; show?: Record<string, number>; anchors?: { current: TriAnchors | null } }): ReactElement {
   // (it. 962, Julian) Explain to Me draws each line right after it is named: `show` — how far each is drawn (0 … 1;
   // its label once it is whole); none given: all shown
   // (it. 1058) a frustum by hand: only the lines of its own Pythagoras (the slant, or the diagonal)
@@ -118,7 +124,7 @@ export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTu
   // (moved no more than it takes to keep each side within OVER of the frame)
   const keep = (v: number, size: number, lo: number, hi: number) => { const o = OVER / sc; return hi - lo > size + 2 * o ? (lo + hi - size) / 2 : Math.min(lo + o, Math.max(hi - size - o, v)); };
   const vbX = nb ? hold(vbX0, vbW, nb[0], nb[1]) : now ? keep(vbX0, vbW, now[0], now[1]) : vbX0, vbY = nb ? hold(vbY0, vbH, nb[2], nb[3]) : now ? keep(vbY0, vbH, now[2], now[3]) : vbY0;
-  const k = 1 / sc, fs = (px < 320 ? 12.5 : 15) * remK() * k;
+  const k = 1 / sc, fs = (mini ? 13 : px < 320 ? 12.5 : 15) * remK() * k;
   const [c0, c1] = COL[t];
   const out: ReactElement[] = [];
   // (what the drawing below leaves for the rest: the next part's key, the right triangles' corners)
@@ -126,9 +132,9 @@ export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTu
   const pts = (ps: V3[]) => ps.map(p => pr(p)).map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
   // a 3D curve, cut in seen (solid) and hidden (dashed) pieces
   const curve = (ps: V3[], front: (i: number) => boolean, col: string, w: number, closed = true, op = 1) => {
-    const n = closed ? ps.length : ps.length - 1;
+    const n = closed ? ps.length : ps.length - 1; if (col === c1) w *= CRISP;
     let cur: V3[] = [], cf: boolean | null = null;
-    const flush = () => { if (cur.length > 1) out.push(<polyline key={pen.key++} points={cur.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')} fill="none" stroke={col} strokeWidth={(cf ? w : Math.max(1.3, w * 0.75)) * k} strokeDasharray={cf ? undefined : `${5 * k} ${4 * k}`} opacity={(cf ? 1 : 0.88) * op} strokeLinecap={cf ? 'round' : 'butt'} />); cur = []; };
+    const flush = () => { if (cur.length > 1) out.push(<polyline key={pen.key++} points={cur.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')} fill="none" stroke={col} strokeWidth={(cf ? w : Math.max(1.3, w * 0.75)) * k} strokeDasharray={cf ? undefined : `${5 * k} ${4 * k}`} opacity={(cf ? 1 : 0.88) * op} strokeLinecap={cf ? 'round' : 'butt'} shapeRendering="geometricPrecision" />); cur = []; };
     for (let i = 0; i < n; i++) { const f = front(i), a = pr(ps[i]), b = pr(ps[(i + 1) % ps.length]); if (f !== cf) { flush(); cf = f; } if (!cur.length) cur.push(a); cur.push(b); }
     flush();
   };
@@ -144,7 +150,9 @@ export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTu
   const segs: number[][][] = [], placed: number[][] = [], faint = new Set<number[][]>(), rim = new Set<number[][]>(); // (`rim`: a cut cone's outline — the slant g runs along it, so g may stand outside it) (`faint`: the base's thin grey lines — a word may rather stand on one of them than on an edge)
   const seg = (p: V3, q: V3) => { segs.push([pr(p), pr(q)]); return segs.length - 1; };
   const word = (key2: string, x: number, y: number, s: string, fill: string, size: number) => <text key={key2} data-vo-word={s} x={x} y={y} textAnchor="middle" dominantBaseline="middle" fontSize={size} fontWeight={800} fill={fill} style={{ paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 2.2 * k, strokeLinejoin: 'round', fontFamily: 'Inter, system-ui, sans-serif' }}>{s}</text>;
-  const put = (s: string, cands: { p: number[]; pen: number }[], own: number, fill: string, size: number, on: boolean) => {
+  const put = (s0: string, cands: { p: number[]; pen: number }[], own: number, fill: string, size: number, on: boolean) => {
+    // (it. 1201: a small still figure keeps only the letters)
+    const s = mini ? s0.replace(/ *[=≈].*$/, '') : s0;
     const hw = (s.length * 0.29 + 0.12) * size, hh = 0.5 * size;
     const mem = wordMem.current.get(s);
     let at = cands[0].p, best = -Infinity, bi = 0;
@@ -210,13 +218,17 @@ export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTu
   // (it. 1003) the two ends of each line, lit before it is drawn (see marksOf)
   const ends: Record<string, Mark[]> = {};
   const end = (p: V3, ...cr: [V3, V3][]): Mark => ({ p: pr(p), cross: cr.map(c => [pr(c[0]), pr(c[1])]) });
-  const Lt: V3 = [-0.45, 0.6, 0.65];
+  const glow = lit, Lt: V3 = [-0.45, 0.6, 0.65];
   const glass = (F: { p: V3[]; n: V3; cap?: boolean; o?: number; c?: string; two?: number }[]) => F.map(f => ({ f, rn: rot(f.n), z: f.p.reduce((s, p) => s + rot(p)[2], 0) / f.p.length })).sort((x, y) => x.z - y.z).forEach(({ f, rn }) => {
     const lit = Math.max(0, rn[0] * Lt[0] + rn[1] * Lt[1] + rn[2] * Lt[2]), front = rn[2] > 0, edge = Math.min(1, Math.abs(rn[2]) * 3);
     const op = (f.cap ? 0.16 : front ? 0.12 + lit * 0.22 : 0.06 + (f.two ?? 0) * (0.06 + 0.22 * Math.max(0, -(rn[0] * Lt[0] + rn[1] * Lt[1] + rn[2] * Lt[2])))) * (f.cap ? 1 : 0.35 + 0.65 * edge) * (f.o ?? 1);
-    out.push(<polygon key={pen.key++} points={pts(f.p)} fill={f.c ?? c0} fillOpacity={op} stroke="none" />);
+    // (it. 1201) lit: these faces in the piece's colour, the others fainter
+    const cap = f.cap || Math.abs(f.n[1]) > 0.99, me = !!glow && !frame && (glow.on === 'whole' || (t === 2 ? false : glow.on === 'side' ? !cap : cap && (glow.on === 'top') === f.n[1] > 0));
+    out.push(<polygon key={pen.key++} points={pts(f.p)} fill={me ? glow!.c : f.c ?? c0} fillOpacity={me ? (cap ? 0.3 : 0.1 + op * 0.95) : glow && !frame ? op * 0.6 : op} stroke="none" />);
   });
-  drawSolid({ frame, glass, curve, seen, c1, out, pen, pts, k, pr, fs, vals, t, R, RB, H, circ, level, SEC30, secStart, segs, ends, end, show, sv, tri, clearOf, mix, corner, away, hl, h, r, rl, b, nv, putAll, pb, a, A, right, al, pyK, rotAt, st, seg, faint, rim, wait, placed, put, beside, water, disk, dia, dl, DIST, rot, limb, A0 });
+  // (the outline's right-hand edge: where the circle reaches furthest right)
+  const eA = edge && t !== 3 && t !== 4 && t !== 6 ? (limb.length ? limb.map(q => ({ q, x: pr([R * Math.cos(q), -H / 2, R * Math.sin(q)])[0] })).sort((x, y) => y.x - x.x)[0].q : level(t === 2 ? 0 : -H / 2)) : null;
+  drawSolid({ eA, lit, edge, frame, glass, curve, seen, c1, out, pen, pts, k, pr, fs, vals, t, R, RB, H, circ, level, SEC30, secStart, segs, ends, end, show, sv, tri, clearOf, mix, corner, away, hl, h, r, rl, b, nv, putAll, pb, a, A, right, al, pyK, rotAt, st, seg, faint, rim, wait, placed, put, beside, water, disk, dia, dl, DIST, rot, limb, A0 });
   if (!frame && secAt >= 0 && appear < 1) out.splice(secAt, out.length - secAt, <g key="sec" opacity={appear}>{out.slice(secAt)}</g>);
 
   // dragging; inertia after letting go

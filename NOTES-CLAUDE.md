@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 30 Dec 2026, after iteration 1200) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 30 Dec 2026, after iteration 1201) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -114,7 +114,7 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 | Fractions board | operations/fractions/ (FractionBoard, script, scriptMulDiv, FractionLcm, FractionMixed, useFractionFit) |
 | Place Value · Money & Time · Probability · Slope & Lines | operations/placevalue, moneytime, probability, lines: LinesBoard.tsx, linesScript.tsx (Explain to Me), linesGraph.tsx (the drawing), linesFit.ts (sizes), linesGeo, linesFx, LinesUpload |
 | Equal Fractions, Tenths · Ratios · Proportions | operations/grade4, grade6, grade7 |
-| **Volume, Areas of Solids** | operations/grade8/VolumeBoard.tsx (the board), volScript.ts (Explain to Me), volExamples.ts (the numbers), volLines.tsx + volWords.tsx (the worked lines), areaWork.tsx (Areas' lines), volEnter.ts (how a solid comes in), volState.ts; VolSpin.tsx (the solid in 3D: volSolid.tsx draws it, useSolidTurn.ts turns it), VolSpinControls.tsx, CalcWindow.tsx (a phone, a tablet: the window of the sums), volSpace.ts (turns, sizes, colours); volPlay.tsx (how it is built: the player), volWays.ts, volDraw.ts, volPrint.ts, volPieces.ts; volGeo.tsx, solNets.ts + NetCtrl.tsx (nets), areaLines.tsx + areaStory.ts, TriFly.tsx, frTurn.ts, LinesScroll.tsx, ShapeCarousel.tsx, PyrCarousel.tsx, pyrBases.ts |
+| **Volume, Areas of Solids** | operations/grade8/VolumeBoard.tsx (the board), volScript.ts (Explain to Me), volExamples.ts (the numbers), volLines.tsx + volWords.tsx (the worked lines), areaWork.tsx (Areas' lines), volEnter.ts (how a solid comes in), volState.ts; VolSpin.tsx (the solid in 3D: volSolid.tsx draws it, useSolidTurn.ts turns it), VolSpinControls.tsx, CalcWindow.tsx (a phone, a tablet: the window of the sums), volSpace.ts (turns, sizes, colours); volPlay.tsx (how it is built: the player), volWays.ts, volDraw.ts, volPrint.ts, volPieces.ts; volGeo.tsx, solNets.ts + NetCtrl.tsx (nets), areaLines.tsx + areaStory.ts, TriFly.tsx, frTurn.ts, LinesScroll.tsx, ShapeCarousel.tsx, PyrCarousel.tsx, pyrBases.ts; « Take it apart »: SolidTree.tsx (the window) + solidTree.css, solidPieces.tsx (what each solid is made of, worked out and said), FlatPiece.tsx (a piece laid flat) |
 | a grade 8 subject on the common board | operations/grade8/boardShell.tsx + `<Name>Board.tsx`, `<xx>Geo.tsx` (the figure), `<xx>Story.ts` (Explain to Me); the case picked, the figure that builds itself: cases.ts; the cards: CardCarousel.tsx, carouselMove.ts (`useCardRow`, the dragging, PyrCarousel's too). **xx**: af Algebraic Fractions, fc Factoring, fm Short Formulas, iq Inequalities, iv Intervals, lt Like Terms, qd Quadratic, rd Square Roots, un Union. On the older board: eq Equations, fn Functions, py Pythagoras, sys Systems |
 | **Lessons**: the list, a lesson, its words | testing/Lessons.tsx, LearnPages.tsx, LessonDock.tsx, lessonHold.ts, useLessons.tsx; a subject's lessons: testing/lessons/lessons<Subject>.tsx (the five of Algebra: lessonsG8.tsx); pictures: testing/pics/, picFit.ts |
 | Try it | testing/TryIt.tsx, tryDivFrac.tsx, tryMul2.tsx; question subjects: probTry.tsx |
@@ -413,6 +413,12 @@ Copilul desenează cu mâna, linia tremurată devine cea exactă. Fără AI: geo
 
 ### R27 — ⚠ Volume: cum arată și cum se poartă figurile și fereastra (starea de acum; it. 1103–1114, 26 Dec 2026)
 Aprobat de Julian. Se schimbă doar dacă cere el.
+- **⚠ „Take it apart”: divide and conquer** (it. 1201, cerut de Julian; numai la Volume): apăsată figura sau tasta ei, o fereastră peste tablă (`useWritePlace`, ca Write it) arată corpul ÎNTREG, cu toate liniile, apoi îl desface ca un copac în bucăți: fiecare = același corp cu UN triunghi dreptunghic, o arie sau volumul. „Put it back together” le strânge.
+  - Bucățile: o listă pe corp în `solidPieces.tsx` (`show` = liniile, `lit` = fețele aprinse, `need` = ce trebuie știut întâi, `tri` / `flat` = desenul plat, `rows` = calculul, `say` = o propoziție sau două pentru FIECARE rând, `v` = pe cartonaș). Corp nou = o listă nouă. Cartonașul arată „?” până e lucrată, apoi rezultatul; fără ce îi trebuie: „First we need…”, dusă acolo și înapoi („Now: …”).
+  - **Aici secțiunea stă pe CONTUR** (`edge` în VolSpin, `eA` în volSolid; ideea lui Julian): la con și trunchi panta ESTE marginea desenată, razele merg drept la ea; h e linie plină. Pe tablă rămâne ca înainte (18° mai în spate).
+  - Vocea aplicației, pornită / oprită ca peste tot; rândul vine când începe propoziția lui (`whenSaying`), fără voce la 0,45 s. Explain to Me, New Numbers și Draw it închid fereastra.
+  - Așezarea: `data-way` (up, side, tab, desk) și `data-lay` (cols = corpul la stânga; rows = sus). Pe telefon bucata ia locul celorlalte (‹ ›, All pieces). Figurile mici își țin doar literele (`mini`).
+- **Muchiile corpurilor +14 %, capetele galbene mai mici (0,45), capetele lui h mov** (it. 1201, cerut de Julian; `CRISP` în VolSpin, `END_S`, `H_END` în volGeo): peste tot unde e VolSpin.
 - **CULORILE** — un singur loc, `colOf(cuvânt)` în `VolSpin.tsx`; linia, litera ei, triunghiul scos și rândul din text au aceeași culoare, pe orice corp:
   h (și linia lăsată drept în jos, cât h) mov `#c4a5ff` · R, R′ portocaliu `#ff9a3d` · r, r′, a/2 verde `#4ff07f` · s, g albastru `#38d6ff` · e (muchia) și d al cubului galben
   `#ffe14d` · l, D roz `#ff86d3` · laturile a, b alb. O linie nouă: întâi în `LINE_C`. Punctatele: 1,9 px, 6–4; muchiile ascunse 0,88.
@@ -862,6 +868,11 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1201 — Volume: « Take it apart »: a solid splits, like a tree, into its pieces
+Julian: "from the full, complicated figure the child presses it and it splits into all its pieces; I press one and see its working; put it back together: divide and conquer"; the slant = the edge already drawn; the height underlined, its ends in another colour; sharper edges, smaller yellow points. The rules: R27.
+- Found on the way: in lesson 10 the little « How it is built » pictures were cut at the bottom: whole now (`volBuild.tsx`).
+- Seen: seven solids, every piece, at 1440, 1280, 1180, 1024, 820, 768, 844, 667, 390, 320 (measured: nothing out of its place); the other bases at 1280, 844, 390; 45,000 pieces worked out with made-up numbers, none broken; the simulated voice on a cut cone (1440) and a pyramid (390). Lessons 5, 6, 10, 12, a test's first question, Areas' board opened at 1280. Not yet: the natural voice, a real phone.
+
 ### 1200 — Volume: a frustum always shows its slant, worked out; no line on another; one circle's radii in one colour
 Julian: the diagonal was there, the side's own slope was not; "no lines stuck together, still or turning"; "not one radius white and one green". The rules: R27.
 - Seen: cut cone (D, l) and cut pyramid (e, l) on every base at 1440, 1280, 1180, 820, 844, 390, 320; seven turns of six solids; Explain to Me to its end at 390, 820, 844, 1280; Areas opened. Lessons and tests give their own lines (`show`): the same as before but for the colour and the 18°.
@@ -927,10 +938,3 @@ Julian: "too far to the right"; under the drums, 30 px under the grey line, in l
 - Found on the way, older: the beginning of a long result was cut at the left (R32). A 2 × 2 one slides a little too now: its + and the line under the rows were cut.
 - After Julian's first look: 13 % bigger under the drums, the turn slower (1.2 → 2.1 s).
 - Seen at 1440, 1280 × 720, 2056 at 22 px, 1180 × 820, 1024, 820, 768: idle, explained, Stop, New Numbers, again; 4 × 4 digits to the end at 1024 and 820; How to use at 1440 and 820; Step by step from Write it at 1440; the phone (390, 844 on its side) as before.
-
-### 1186 — Write it: the answer with its comma for the thousands; the child's own comma is read
-Julian: "show the answer with the comma, when the child asks for it; and when the child writes the answer, do it again and put the comma".
-- The rules: R31. New: `withCommas`, `comma`, `rowOf` in `neat.ts`; `commas`, `thousands`, `inkOf` in `sums.ts`.
-- Found on the way: a comma written by the child was taken for a 1, so 1,784 × 5,234 was almost never read right (4 % of made-up sums; now 94 %; `COM=1` in write-bench.cjs). Without commas as before: × 98 %, + and − 99 %.
-- The answer in the row of the signs was cut on a small phone, on a phone on its side and on a tablet: whole now. A right answer on the same row is made even with the sum. In Multiplication a line under a column is a line even when the answer is longer.
-- Seen at 390, 320, 844, 820, 1440: asked for, right without a comma, with one, with one in the wrong place, wrong, in a column. Addition (1440) and Subtraction (412) as before: write.cjs identical.

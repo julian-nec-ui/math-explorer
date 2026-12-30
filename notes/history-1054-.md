@@ -1,5 +1,12 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1186 — Write it: the answer with its comma for the thousands; the child's own comma is read
+Julian: "show the answer with the comma, when the child asks for it; and when the child writes the answer, do it again and put the comma".
+- The rules: R31. New: `withCommas`, `comma`, `rowOf` in `neat.ts`; `commas`, `thousands`, `inkOf` in `sums.ts`.
+- Found on the way: a comma written by the child was taken for a 1, so 1,784 × 5,234 was almost never read right (4 % of made-up sums; now 94 %; `COM=1` in write-bench.cjs). Without commas as before: × 98 %, + and − 99 %.
+- The answer in the row of the signs was cut on a small phone, on a phone on its side and on a tablet: whole now. A right answer on the same row is made even with the sum. In Multiplication a line under a column is a line even when the answer is longer.
+- Seen at 390, 320, 844, 820, 1440: asked for, right without a comma, with one, with one in the wrong place, wrong, in a column. Addition (1440) and Subtraction (412) as before: write.cjs identical.
+
 ### 1185 — Write it, Multiplication: the answer first, « Step by step » when asked; the paper makes room; more than two unread signs = write it again
 Julian: 23 × 45 was read "7 − 9 7 0 1 × 45"; find the × and the =, split the digits; more than two not known: ask to write it again; the writing smaller little by little, animated; a scroll as on the tests' cards; not straight to the steps: the answer, then a key for them.
 - The rules: R31 (five new points; the one about the animation is changed).
