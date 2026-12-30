@@ -53,10 +53,12 @@ export const beside = ([px, py]: [number, number], lines: number[], hw: number, 
   const all = a.map((v, i) => { const w = (((a[(i + 1) % a.length] - v) % TAU) + TAU) % TAU, m = v + w / 2, u = [Math.cos(m), Math.sin(m)], far = Math.max(off + hh, ...[v, v + w].map(q => (hw * Math.abs(Math.sin(q)) + hh * Math.abs(Math.cos(q))) / Math.max(0.05, Math.sin(Math.min(w / 2, Math.PI / 2))))), x = px + u[0] * far, y = py + u[1] * far; return { x, y, cost: far + (x - hw < x0 || x + hw > x1 || y - hh < y0 || y + hh > y1 ? 1e4 : 0) }; });
   const best = all.sort((p, q) => p.cost - q.cost)[0]; return [Math.max(x0 + hw, Math.min(x1 - hw, best.x)), Math.max(y0 + hh, Math.min(y1 - hh, best.y))];
 };
-// the graph: x −1 … 7 (wider when the solution is), y −4 … 12; line 1, line 2 (drawn in), the crossing point
+// the graph: x −1 … 7 (wider when the solution is), y −4 … 12 (lower when the lines are); line 1, line 2 (drawn in), the crossing point
 // (it. 1030) `pr`: line 1, line 2, the crossing point moved by the story (0 … 1); `at`: an x tried, a plumb line with both y's
 export function SGraph({ s, st = 3, label = true, id = 'sg', W = 420, H = 380, fs = 11, pr, at }: { s: Sys; st?: number; label?: boolean; id?: string; W?: number; H?: number; fs?: number; pr?: [number, number, number]; at?: number }): ReactElement {
-  const xl = Math.min(-1, Math.floor(s.x - 1)), xh = Math.max(7, Math.ceil(s.x + 1)), yl = Math.min(-4, Math.floor(s.y - 2)), yh = Math.max(12, Math.ceil(s.y + 2));
+  const xl = Math.min(-1, Math.floor(s.x - 1)), xh = Math.max(7, Math.ceil(s.x + 1)), low = s.kind === 'one' ? s.y - 1 : Math.min(...[[s.m1, s.b1], [s.m2, s.b2]].flatMap(([m, b]) => [b, b + m * (Math.abs(m) < 3 ? 2 : 1)]));
+  // (it. 1198) two lines that never meet, or the same one: where they start and where they go is always on the graph (−x − 6 was all under it)
+  const yl = Math.min(-4, Math.floor(low - 1)), yh = yl < -4 && s.kind !== 'one' ? Math.max(4, Math.ceil(Math.max(s.b1, s.b2) + 2)) : Math.max(12, Math.ceil(s.y + 2));
   const L = 23 + fs, T = 10, R = W - 10, B = H - 17 - fs, k = fs / 11, t = thin(k), lit = pr ? pr[2] : st >= 3 ? 1 : 0;
   const X = (x: number) => L + ((x - xl) / (xh - xl)) * (R - L), Y = (y: number) => B - ((y - yl) / (yh - yl)) * (B - T);
   const xs: number[] = [], ys: number[] = [];

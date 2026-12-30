@@ -276,6 +276,13 @@ export function explainVolume({ run, setReveal, cardRef, onStatus, numRef, area,
         if (!(await next())) return;
         if (!(await triSay(LL, 'l', `Take it out. Pythagoras: l squared = h squared + R squared = ${Hh * Hh} + ${P * P} = ${Hh * Hh + P * P}. So l is ${rootSay(Hh * Hh + P * P)}.`))) return;
       }
+      if (nm !== 'g') {
+        // (it. 1200, Julian) the side's own slope too, always: the slant g, over R − r
+        const g2 = Hh * Hh + (P - q) ** 2;
+        if (!(await next())) return;
+        if (!(await slantPart())) return;
+        if (!(await triSay(LL, 'g', `Take it out. Pythagoras: g squared = h squared + (R − r) squared = ${Hh * Hh} + ${(P - q) ** 2} = ${g2}. So g is ${rootSay(g2)}.`))) return;
+      }
       if (!(await next())) return;
       await say('Done! A cone frustum holds 1/3 · π · h · (R² + R · r + r²).', true);
     } else if (t === 6) {
@@ -344,6 +351,13 @@ export function explainVolume({ run, setReveal, cardRef, onStatus, numRef, area,
         await tell('From the top centre O′, slanting down to that corner: call it l. The height h, R and l make a right triangle, its right angle at O.', draw('l', 'centre', 'slanting', 'corner'), { fig: true });
         if (!(await next())) return;
         if (!(await triSay(LL, 'l', `Take it out. Pythagoras: l squared = h squared + R squared = ${Hh * Hh} + ${fm(F.R2)} = ${fm(F.v2)}. So l is ${rootSay(F.v2, ex2(F.v2))}.`))) return;
+      }
+      if (F.py === 'D' || F.py === 'o') {
+        // (it. 1200, Julian) the slanted height s too, always: from the middle of a side on top to the middle of the one below, square to both
+        const d2 = (1 - F.k) ** 2 * F.r2, s2 = Hh * Hh + d2;
+        if (!(await next())) return;
+        if (!(await trap())) return;
+        if (!(await triSay(LL, 's', `Take it out. Pythagoras: s squared = h squared + (r − r′) squared = ${Hh * Hh} + ${fm(d2)} = ${fm(s2)}. So s is ${rootSay(s2, ex2(s2))}.`))) return;
       }
       if (!(await next())) return;
       await say(F.sq ? 'Done! A pyramid frustum holds 1/3 · h · (a² + a · b + b²).' : 'Done! A pyramid frustum holds 1/3 · h · (B + B′ + the square root of B · B′).', true);

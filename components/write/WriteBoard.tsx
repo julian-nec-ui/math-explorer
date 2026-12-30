@@ -9,6 +9,7 @@ import { createPortal } from 'react-dom';
 import { DESK_QUERY, onMedia } from '../math/media';
 import { remK } from '../math/remK';
 import { VoiceControls } from '../explorer/VoiceControls';
+import { useVoiceSound } from '../explorer/voice';
 import { CloseX } from '../ui/CloseX';
 import { KeyIcon } from '../ui/KeyIcon';
 import { AgainSheet, type SheetCtl } from './AgainSheet';
@@ -35,7 +36,7 @@ export function WriteBoard({ panelRef, viewRef, color, op, silent, onExplain, on
   const cv = useRef<HTMLCanvasElement>(null), bar = useRef<HTMLDivElement>(null), pad = useRef<Pad | null>(null), root = useRef<HTMLElement>(null);
   const [ui, setUi] = useState<Ui>(NONE), [lit, setLit] = useState<number | null>(null), [sheet, setSheet] = useState(false), [pick, setPick] = useState<Chip | null>(null), [out, setOut] = useState(false);
   const [show, setShow] = useState<Show | null>(null), [balls, setBalls] = useState<Count | null>(null), playing = useRef(0), swallow = useRef(false), sheetCtl = useRef<SheetCtl | null>(null);
-  const teller = useTeller(silent), { talking, tell, stop } = teller, live = useRef({ silent, teller, ui, op });
+  const teller = useTeller(silent), { tell, stop } = teller, talking = useVoiceSound() && teller.talking, live = useRef({ silent, teller, ui, op });
   live.current = { silent, teller, ui, op };
   const close = useCallback(() => { setOut(true); stop(); window.setTimeout(onClose, 200); }, [onClose, stop]);
 

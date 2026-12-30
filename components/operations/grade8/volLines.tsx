@@ -57,9 +57,9 @@ export function valsOf(t: VolT, e: Ex, pb: PyrBase): Record<string, string> {
   const { r, h, a } = e;
   if (t <= 2) { const v = eqv(Math.hypot(t === 2 ? r : h, r)); return { D: v, s: v }; }
   if (t === 3) return { d: eqv(a * Math.SQRT2), D: eqv(a * Math.sqrt(3)) };
-  if (t === 5) { const L = frLegs(true, e); return { [L.name]: eqv(Math.sqrt(L.v2)) }; }
+  if (t === 5) { const L = frLegs(true, e); return { g: eqv(Math.hypot(h, e.r - (e.b ?? 1))), [L.name]: eqv(Math.sqrt(L.v2)) }; }
   const cv = (x: number): Record<string, string> => (['rhombus', 'para', 'tri'].includes(pb.id) ? { c: eqv(baseRows(pb, x).c) } : {});
-  if (t === 6) { const F = frPyr(pb, e); return { ...cv(F.a), r: eqv(F.r0), 'r′': eqv(F.k * F.r0), R: eqv(F.R0), 'R′': eqv(F.k * F.R0), [F.name]: eqv(Math.sqrt(F.v2)) }; }
+  if (t === 6) { const F = frPyr(pb, e); return { ...cv(F.a), r: eqv(F.r0), 'r′': eqv(F.k * F.r0), R: eqv(F.R0), 'R′': eqv(F.k * F.R0), s: eqv(Math.hypot(h, (1 - F.k) * F.r0)), [F.name]: eqv(Math.sqrt(F.v2)) }; }
   const { R2, r2 } = pyrLens(pb, a);
   return { ...cv(a), r: eqv(Math.sqrt(r2)), R: eqv(Math.sqrt(R2)), e: eqv(Math.sqrt(h * h + R2)), s: eqv(Math.sqrt(h * h + r2)) };
 }
@@ -102,6 +102,8 @@ export function frPyr(pb: PyrBase, e: Ex) {
 export const ex2 = (x: number) => Math.abs(x * 100 - Math.round(x * 100)) < 1e-6;
 // a square root: worked out when whole, else about
 const rootOf = (v2: number, nm: string): Line[] => (whole(v2) ? rootLines(Math.round(v2), nm) : [{ on: true, k: `√${fm(v2)}`, kc: colOf(nm), l: <M>{nm} <AP /> <Rad>{fm(v2)}</Rad> <AP /> <Ok>{Math.sqrt(v2).toFixed(2)}</Ok></M> }]);
+// (it. 1200) the slant beside another length: its root on one line
+const rootShort = (v2: number, nm: string): Line => ({ on: true, id: `${nm}-end`, k: 'The root', kc: colOf(nm), l: <M>{nm} <Q /> <Rad>{fm(v2)}</Rad> {ex2(Math.sqrt(v2)) ? <Q /> : <AP />} <Ok>{fm(Math.sqrt(v2))}</Ok></M> });
 // (the top: half as long every way)
 export const topNums = (pb: PyrBase, a: number): [string, number][] => (pb.id === 'rect' ? [['a', a], ['b', a - 2]] : pb.id === 'rhombus' ? [['d₁', a + 2], ['d₂', a]] : pb.id === 'tri' ? [['b', a + 2], ['height', a]] : [['a', pyrSide(a)]]);
 const topSay = (pb: PyrBase, a: number): ReactNode => <M>{topNums(pb, a).flatMap(([n, v], i) => [`${i ? ', ' : ''}${n === 'height' ? 'height' : `${n}′`}`, <Q key={`q${i}`} />, <Fr key={`f${i}`} a={v} b={2} />, <Q key={`r${i}`} />, fm(v / 2)])}</M>;
@@ -141,11 +143,13 @@ function frPyrLines(e: Ex, withPy: boolean, pb: PyrBase): Line[] {
   }
   if (!withPy) return [head, ...vol];
   const nm = F.name;
-  if (F.py === 'o') return [head, ...vol, Rb, Rt, { k: "From O' to a corner", kc: colOf('l'), tri: { kind: 'l', hh: h, bb: F.leg, ...lab(['h', 'R', 'l']) }, l: <M>l² <Q /> h² + R² <Q /> {h * h} + {fm(F.R2)} {Eq(F.v2)} {fm(F.v2)}</M> }, ...endId(rootOf(F.v2, 'l'), 'l-end')];
+  // (it. 1199, Julian) the slanted height s, always: it joins the middles of two parallel sides, square to both, over r − r′
+  const d2 = (1 - F.k) ** 2 * F.r2, s2 = h * h + d2, side: Line[] = [...rb, rt, { k: 'Slanted height s', kc: colOf('s'), tri: { kind: 's', hh: h, bb: Math.sqrt(d2), ...lab(['h', 'r − r′', 's']) }, l: <M>s² <Q /> h² + (r − r′)² <Q /> {h * h} + {fm(d2)} {Eq(s2)} {fm(s2)}</M> }, rootShort(s2, 's')];
+  if (F.py === 'o') return [head, ...vol, Rb, Rt, { k: "From O' to a corner", kc: colOf('l'), tri: { kind: 'l', hh: h, bb: F.leg, ...lab(['h', 'R', 'l']) }, l: <M>l² <Q /> h² + R² <Q /> {h * h} + {fm(F.R2)} {Eq(F.v2)} {fm(F.v2)}</M> }, rootShort(F.v2, 'l'), ...side];
   const dd = F.py === 'D' ? 'R − R′' : 'r − r′';
   return [head, ...vol, ...(F.py === 'D' ? [Rb, Rt] : [...rb, rt]),
     { k: F.py === 'D' ? 'Edge e' : 'Slanted height s', kc: colOf(nm), tri: { kind: nm, hh: h, bb: F.leg, ...lab(['h', dd, nm]) }, l: <M>{nm}² <Q /> h² + ({dd})² <Q /> {h * h} + {fm(F.leg2)} {Eq(F.v2)} {fm(F.v2)}</M> },
-    ...endId(rootOf(F.v2, nm), `${nm}-end`)];
+    ...(F.py === 'D' ? [rootShort(F.v2, nm), ...side] : endId(rootOf(F.v2, nm), `${nm}-end`))];
 }
 function frLines(ex: number, e: Ex, withPy: boolean, pb: PyrBase = PYR_BASES[0]): Line[] {
   if (ex === 7) return frPyrLines(e, withPy, pb);
@@ -170,7 +174,10 @@ function frLines(ex: number, e: Ex, withPy: boolean, pb: PyrBase = PYR_BASES[0])
   if (!withPy) return [head, ...vol];
   const nm = L.name, dd = nm === 'D' ? 'R + r' : nm === 'l' ? 'R' : 'R − r';
   const first: Line = { k: nm === 'D' ? 'Diagonal D' : nm === 'l' ? 'From the top centre' : 'Slant g', kc: colOf(nm), tri: { kind: nm, hh: h, bb: L.d, ...lab(['h', dd, nm]) }, l: <M>{nm}² <Q /> h² + {nm === 'l' ? 'R²' : `(${dd})²`} <Q /> {h}² + {fm(L.d)}² <Q /> {h * h} + {fm(L.d2)} <Q /> {fm(L.v2)}</M> };
-  return [head, ...vol, first, ...endId(rootOf(L.v2, nm), `${nm}-end`)];
+  // (it. 1199, Julian) the side's own slope g, always: from the small circle's edge to the big one's, over R − r
+  const sd = P - q, g2 = h * h + sd * sd;
+  const side: Line[] = nm === 'g' ? [] : [{ k: 'Slant g', kc: colOf('g'), tri: { kind: 'g', hh: h, bb: sd, ...lab(['h', 'R − r', 'g']) }, l: <M>g² <Q /> h² + (R − r)² <Q /> {h}² + {sd}² <Q /> {h * h} + {sd * sd} <Q /> {g2}</M> }, rootShort(g2, 'g')];
+  return [head, ...vol, first, ...endId(rootOf(L.v2, nm), `${nm}-end`), ...side];
 }
 export function linesOf(ex: number, e6: Ex, withPy = false, t: VolT = 0, pb: PyrBase = PYR_BASES[0]): Line[] {
   if (ex >= 6) return frLines(ex, e6, withPy, pb);

@@ -20,3 +20,15 @@ nav[data-snaking] path[data-u] { opacity: 0 !important; }
   color: transparent; background-image: linear-gradient(180deg, #e9edf0 0%, #c3c9cf 45%, #8d959d 55%, #b4bbc2 100%);
   -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
 }
+
+/* (it. 1198, Julian: "the waves that go out and grow", as Write it's) the voice's speaker (VoiceControls.tsx) while it speaks */
+.mx-spk > i { position: absolute; inset: 0; border: 2px solid #86efa3; border-radius: 50%; opacity: 0; pointer-events: none; }
+.mx-spk.is-on > i { animation: mx-spk-wave 1.8s cubic-bezier(0.2, 0.6, 0.4, 1) infinite; }
+.mx-spk.is-on > i:nth-of-type(2) { animation-delay: 0.6s; }
+.mx-spk.is-on > i:nth-of-type(3) { animation-delay: 1.2s; }
+@keyframes mx-spk-wave { 0% { opacity: 0; scale: 0.92; } 12% { opacity: 0.75; } 100% { opacity: 0; scale: 1.75; } }
+.mx-spk .w { transform-box: view-box; transform-origin: 8px 8px; }
+.mx-spk.is-on .w { animation: mx-spk-out 1.05s ease-out infinite; }
+.mx-spk.is-on .w:nth-of-type(3) { animation-delay: 0.2s; }
+@keyframes mx-spk-out { 0% { opacity: 0.15; transform: translateX(-2px) scale(0.78); } 40% { opacity: 1; } 100% { opacity: 0.1; transform: translateX(1.7px) scale(1.2); } }
+@media (prefers-reduced-motion: reduce) { .mx-spk > i, .mx-spk .w { animation: none !important; } }

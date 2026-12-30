@@ -1,6 +1,6 @@
 // (it. 1144) Functions, Quadratic Equations and Sine & Cosine on the drawing board: a curve asked, or the hand's own, on a graph with all four parts.
 // Read as a level line, a line, a parabola or a wave (curves.ts); each subject says which of them it takes, what it shows, and its words
-import { along, axes, inGrid, paper, plane, type Axes } from './axes';
+import { along, axes, inGrid, lineNeeds, paper, plane, upDown, type Axes } from './axes';
 import { linear, neatCurves, offTo, others, parabola, plus, readGraph, times, wave, type Curve, type Good, type Scale } from './curves';
 import { even, P, type Pt } from './engine';
 import { COL, clamp, ease, int, mix, num, type Kind, type Pad, type Part, type Tag, type Val, THIN } from './pad';
@@ -26,21 +26,26 @@ export const graphKind = (pad: Pad, ask: GraphAsk): Kind => {
   const { any, sort } = ask, isWave = sort === 'waves', quads = sort === 'quadratic';
   let T = ask.T, now: Curve | null = null, a: Axes, curve: Shown | null = null, ghost: Shown | null = null, trace: Pt[] | null = null, dots: Dot[] = [];
 
+  // (it. 1198, Julian: "a starting point, else one guesses") where it starts — a line, a wave: at x = 0; a parabola: its lowest or highest point — is
+  // always on the graph with its two numbers, while the hand draws too
+  let home: Dot | null = null;
+  const homeOf = (n: Curve): Dot => { const at = n.kind === 'parabola' ? P(n.h, n.k) : P(0, n.f(0)); return { at: P(at.x, Math.round(at.y * 1e6) / 1e6), c: n.kind === 'linear' || n.kind === 'constant' ? COL.b : X_C, r: 5, tag: `(${num(at.x)}, ${num(at.y)})` }; };
+  const marks = () => (any ? [] : [homeOf(T)].map(d => ({ v: d.at.y, c: d.c })));
   // ——— how much of the graph ———
   const range = (n: Curve): [[number, number], [number, number]] => {
     if (isQuad(n)) { const xs = [...n.roots, n.h, 0], x0 = Math.floor(Math.min(...xs) - 2), x1 = Math.ceil(Math.max(...xs) + 2), up = n.a > 0, far = Math.max(Math.abs(n.f(x0)), Math.abs(n.f(x1)), 4) * 0.8; return [[x0, x1], up ? [Math.floor(Math.min(-2, n.k - 1)), Math.ceil(Math.min(Math.max(4, far), Math.max(6, 1.4 * Math.abs(n.k))))] : [Math.floor(-Math.min(Math.max(4, far), Math.max(6, 1.4 * Math.abs(n.k)))), Math.ceil(Math.max(2, n.k + 1))]]; }
-    return [[-4, 5], [-4, 8]];
+    return [[-4, 5], upDown(n.kind === 'parabola' ? [n.k, n.f(n.h + 1)] : lineNeeds(n.a, n.b), [-4, 8])];
   };
   const fit = () => {
-    if (isWave) { const tall = (n: Curve | null) => (n ? Math.abs(n.A) + Math.abs(n.up) : 0), A = Math.max(2, Math.ceil(Math.max(any ? 1.6 : tall(T), tall(now)) + 0.4)); a = axes(pad, [-PI, (pad.W > pad.H * 1.2 ? 3 : 2) * PI], [-A, A], WAVE_X, PI / 2); }
-    else { const n = any ? now : T; a = any && !n ? plane(pad, quads ? [-4, 5] : [-4, 5], quads ? [-5, 6] : [-4, 7]) : plane(pad, ...range(n!)); }
+    if (isWave) { const tall = (n: Curve | null) => (n ? Math.abs(n.A) + Math.abs(n.up) : 0), A = Math.max(2, Math.ceil(Math.max(any ? 1.6 : tall(T), tall(now)) + 0.4)); a = axes(pad, [-PI, (pad.W > pad.H * 1.2 ? 3 : 2) * PI], [-A, A], WAVE_X, PI / 2, marks()); }
+    else { const n = any ? now : T; a = any && !n ? plane(pad, quads ? [-4, 5] : [-4, 5], quads ? [-5, 6] : [-4, 7]) : plane(pad, ...range(n!), marks()); }
     label();
   };
   const s = (): Scale => ({ x: a.ux / 34 / pad.k, y: a.uy / 34 / pad.k });
   const line = (c: Shown) => along(a, c.n.f, c.from, c.to, 240);
   const label = () => {
     const O = P(clamp(0, a.x[0], a.x[1]), clamp(0, a.y[0], a.y[1])), whole = (c: Shown) => along(a, c.n.f, a.x[0], a.x[1], 240);
-    pad.place(dots.filter(d => d.tag).map((d): Tag => ({ at: a.toS(d.at), t: d.tag!, c: d.c, px: 15, to: d.to })), [...(curve ? [whole(curve)] : []), ...(ghost ? [whole(ghost)] : []), ...(!curve && !any ? [along(a, T.f, a.x[0], a.x[1], 240)] : []), ...(trace ? [trace.map(a.toS)] : []), ...dots.map(d => { const q = a.toS(d.at); return [P(q.x - 5, q.y), P(q.x + 5, q.y)]; }), [a.toS(P(a.x[0], O.y)), a.toS(P(a.x[1], O.y))], [a.toS(P(O.x, a.y[0])), a.toS(P(O.x, a.y[1]))]], { x: a.l + 3, y: a.t + 2, w: a.r - a.l - 6, h: a.b - a.t - 4 });
+    pad.place([...dots.filter(d => d.tag), ...(home && !dots.some(d => d.tag && Math.hypot(d.at.x - home!.at.x, d.at.y - home!.at.y) < 0.01) ? [home] : [])].map((d): Tag => ({ at: a.toS(d.at), t: d.tag!, c: d.c, px: 15, to: d.to })), [...(curve ? [whole(curve)] : []), ...(ghost ? [whole(ghost)] : []), ...(!curve && !any ? [along(a, T.f, a.x[0], a.x[1], 240)] : []), ...(trace ? [trace.map(a.toS)] : []), ...dots.map(d => { const q = a.toS(d.at); return [P(q.x - 5, q.y), P(q.x + 5, q.y)]; }), [a.toS(P(a.x[0], O.y)), a.toS(P(a.x[1], O.y))], [a.toS(P(O.x, a.y[0])), a.toS(P(O.x, a.y[1]))]], { x: a.l + 3, y: a.t + 2, w: a.r - a.l - 6, h: a.b - a.t - 4 });
   };
   const paint = () => {
     paper(pad, a);
@@ -49,7 +54,7 @@ export const graphKind = (pad: Pad, ask: GraphAsk): Kind => {
       if (trace) pad.line(trace.map(a.toS), '#ffffff99', 2, false, [1, 7]);
       if (curve) pad.line(line(curve), curve.c, THIN);
     });
-    for (const d of dots) if (d.r > 0 && d.at.y >= a.y[0] - 0.01 && d.at.y <= a.y[1] + 0.01 && d.at.x >= a.x[0] - 0.01 && d.at.x <= a.x[1] + 0.01) pad.dot(a.toS(d.at), d.c, d.r);
+    for (const d of [...(home ? [home] : []), ...dots]) if (d.r > 0 && d.at.y >= a.y[0] - 0.01 && d.at.y <= a.y[1] + 0.01 && d.at.x >= a.x[0] - 0.01 && d.at.x <= a.x[1] + 0.01) pad.dot(a.toS(d.at), d.c, d.r);
   };
   const vals = (n: Curve | null): Val[] => {
     const v = (k: string, x: number | null, c: string, lo: number, hi: number, by = 1): Val => ({ n: k, v: n ? x : null, c, lo, hi, by });
@@ -61,7 +66,7 @@ export const graphKind = (pad: Pad, ask: GraphAsk): Kind => {
   const mark = (n: Curve): Pt[] => (isQuad(n) ? n.roots.map(x => P(x, 0)) : isWave ? [-1, -0.5, 0, 0.5, 1, 1.5, 2].map(k => P(k * PI, n.f(k * PI))) : (n.kind === 'parabola' ? [-2, -1, 0, 1, 2].map(d => n.h + d) : [0, 1, 2, 3]).map(x => P(x, n.f(x)))).map(q => P(q.x, Math.round(q.y * 1e6) / 1e6));
   const table = (n: Curve | null, upTo = 0) => pad.out({ table: sort === 'functions' ? (n ? { x: mark(n).map(q => q.x), y: mark(n).map(q => num(q.y)), upTo } : { x: [0, 1, 2, 3], y: ['', '', '', ''], upTo: 0 }) : null });
   const show = (n: Curve | null) => pad.out({ head: n ? eqParts(n.eq) : quads ? eqParts('y = ax² + bx + c') : isWave ? eqParts('y = ? sin ?x') : eqParts('y = ?'), vals: vals(n) });
-  const wipe = () => { curve = ghost = trace = null; dots = []; if (any) { now = null; show(null); } table(any ? null : T); };
+  const wipe = () => { curve = ghost = trace = null; dots = []; home = any ? null : homeOf(T); if (any) { now = null; show(null); } table(any ? null : T); };
 
   // ——— what happens at a word ———
   const pop = (d: Dot[], each = 240) => () => { const all = d.length > 1; dots = d.map(q => ({ ...q, r: 0 })); label(); d.forEach((q, i) => { void pad.rest(i * each + 1).then(() => { if (all) table(now ?? T, i + 1); return pad.tween(380, t => { if (dots[i]) dots[i].r = q.r * (t < 0.7 ? (1.25 * t) / 0.7 : 1.25 - (0.25 * (t - 0.7)) / 0.3); }); }); }); };
@@ -143,7 +148,7 @@ export const graphKind = (pad: Pad, ask: GraphAsk): Kind => {
   };
   const hint = ask.touch ? ' with your finger' : ' on the graph';
   return {
-    fit, paint, wipe, read, set,
+    fit, paint, wipe: () => { wipe(); label(); }, read, set,
     open: () => {
       fit();
       if (any) { show(null); void pad.tell('', `Draw ${quads ? 'a parabola' : isWave ? 'a wave' : 'a line or a parabola'}`, quads ? 'Down and up again, or up and down. I read its equation and its answers.' : isWave ? 'From left to right, at least one whole wave. I read its height and its length.' : 'From left to right, in one go. I read its rule and its table.'); return; }

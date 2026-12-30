@@ -33,7 +33,8 @@ export type DrawSolidIn = {
   end: (p: V3, ...cr: [V3, V3][]) => Mark;
   show: Record<string, number> | undefined;
   sv: (key: string) => number;
-  tri: (a: V3, b: V3, front?: boolean, col?: string) => void;
+  tri: (a: V3, b: V3, front?: boolean, col?: string, op?: number) => void;
+  clearOf: (a: V3, b: V3, by: number[][][]) => number;
   mix: (p: V3, q: V3, f: number) => V3;
   corner: (c: V3, s: number, d?: V3) => void;
   away: (a: V3, b: V3, o: V3, s: string, on: boolean, c?: string) => void;
@@ -54,6 +55,7 @@ export type DrawSolidIn = {
   st: Turn;
   seg: (p: V3, q: V3) => number;
   faint: Set<number[][]>;
+  rim: Set<number[][]>;
   wait: { own: number; o: number[]; s: string; on: boolean; c: string; }[];
   placed: number[][];
   put: (s: string, cands: { p: number[]; pen: number; }[], own: number, fill: string, size: number, on: boolean) => void;
@@ -69,7 +71,7 @@ export type DrawSolidIn = {
   A0: number;
 };
 
-export function drawSolid({ frame, glass, curve, seen, c1, out, pen, pts, k, pr, fs, vals, t, R, RB, H, circ, level, SEC30, secStart, segs, ends, end, show, sv, tri, mix, corner, away, hl, h, r, rl, b, nv, putAll, pb, a, A, right, al, pyK, rotAt, st, seg, faint, wait, placed, put, beside, water, disk, dia, dl, DIST, rot, limb, A0 }: DrawSolidIn) {
+export function drawSolid({ frame, glass, curve, seen, c1, out, pen, pts, k, pr, fs, vals, t, R, RB, H, circ, level, SEC30, secStart, segs, ends, end, show, sv, tri, clearOf, mix, corner, away, hl, h, r, rl, b, nv, putAll, pb, a, A, right, al, pyK, rotAt, st, seg, faint, rim, wait, placed, put, beside, water, disk, dia, dl, DIST, rot, limb, A0 }: DrawSolidIn) {
   if (frame) {
     // ——— a frame of "How it is built" ———
     glass(frame.faces ?? []);
@@ -98,37 +100,46 @@ export function drawSolid({ frame, glass, curve, seen, c1, out, pen, pts, k, pr,
     curve(circ(H / 2, RB), i => seen(sideN(i)) || seen([0, 1, 0]), c1, 2.2);
     const sides2: number[][][] = [];
     for (const q of limb) { const sd: V3[] = [[R * Math.cos(q), -H / 2, R * Math.sin(q)], [RB * Math.cos(q), H / 2, RB * Math.sin(q)]]; curve(sd, () => true, c1, 2.2, false); sides2.push(sd.map(p => pr(p))); }
-    const lv = level(-H / 2), ec = Math.cos(SEC30), es = Math.sin(SEC30);
+    // (it. 1200) its lines stand 18° further round than the other solids': the slant g well inside the outline, not along it
+    const SEC = SEC30 - Math.PI / 10, lv = level(-H / 2), ec = Math.cos(SEC), es = Math.sin(SEC), at = (rr: number, y: number): V3 => [rr * ec, y, rr * es], lo = -H / 2, hi = H / 2;
     secStart();
-    curve([[0, -H / 2, 0], [R * Math.cos(lv), -H / 2, R * Math.sin(lv)]], () => false, '#fff', 1.6, false);
-    const Bc: V3 = [0, -H / 2, 0], T: V3 = [0, H / 2, 0], E: V3 = [R * ec, -H / 2, R * es], Et: V3 = [RB * ec, H / 2, RB * es], Fg: V3 = [RB * ec, -H / 2, RB * es];
-    const Eo: V3 = [-RB * ec, H / 2, -RB * es], Fo: V3 = [-RB * ec, -H / 2, -RB * es];
-    segs.push(...sides2);
-    pen.tris = { tris: { g: [pr(Et), pr(Fg), pr(E)], D: [pr(Eo), pr(Fo), pr(E)], l: [pr(T), pr(Bc), pr(E)] } };
+    // the slant g and its drop: on the side where R goes; with l (from the top's centre, over R) on the other side, so the two triangles stand apart
+    const sg = pyK === 'o' ? -1 : 1, Bc: V3 = [0, lo, 0], T: V3 = [0, hi, 0], E = at(R, lo), Et = at(sg * RB, hi), Eg = at(sg * R, lo), Fg = at(sg * RB, lo), Eo = at(-RB, hi), Fo = at(-RB, lo);
+    segs.push(...sides2); sides2.forEach(q => rim.add(q));
+    // (no word across the two circles either; the far side of the base, dashed, and the level radius count less)
+    for (let i = 0; i < 36; i++) { const low = [i, i + 1].map(j => pr([R * Math.cos((j / 18) * Math.PI), lo, R * Math.sin((j / 18) * Math.PI)])), m = ((i + 0.5) / 18) * Math.PI; segs.push([i, i + 1].map(j => pr([RB * Math.cos((j / 18) * Math.PI), hi, RB * Math.sin((j / 18) * Math.PI)])), low); if (!seen([Math.cos(m), 0, Math.sin(m)])) faint.add(low); }
+    const S = (p: V3, q: V3) => [pr(p), pr(q)], lvE: V3 = [R * Math.cos(lv), lo, R * Math.sin(lv)], hS = S(T, Bc), lvS = S(Bc, lvE); segs.push(lvS); faint.add(lvS);
+    // (it. 1200, Julian: "the radii of one circle in one colour") the level one too, out to the outline
+    tri(Bc, lvE, false, PY_E, sv('R') > 0 ? 0.9 * clearOf(Bc, lvE, [S(Bc, E), ...(sg < 0 ? [S(Bc, Eg)] : [])]) : 0.9);
+    pen.tris = { tris: { g: [pr(Et), pr(Fg), pr(Eg)], D: [pr(Eo), pr(Fo), pr(E)], l: [pr(T), pr(Bc), pr(E)] } };
     const cross = (y: number, rr: number): [V3, V3][] => [[[-rr, y, 0], [rr, y, 0]], [[0, y, -rr], [0, y, rr]]];
-    Object.assign(ends, { h: [end(T, ...cross(H / 2, RB)), end(Bc, ...cross(-H / 2, R))], R: [end(Bc, ...cross(-H / 2, R)), end(E)], r: [end(T, ...cross(H / 2, RB)), end(Et)], g: [end(Et), end(E)], hg: [end(Et), end(Fg)], D: [end(Eo), end(E)], hD: [end(Eo), end(Fo)], d: [end(Fo), end(E)], l: [end(T, ...cross(H / 2, RB)), end(E)] });
+    Object.assign(ends, { h: [end(T, ...cross(hi, RB)), end(Bc, ...cross(lo, R))], R: [end(Bc, ...cross(lo, R)), end(E)], r: [end(T, ...cross(hi, RB)), end(Et)], g: [end(Et), end(Eg)], hg: [end(Et), end(Fg)], D: [end(Eo), end(E)], hD: [end(Eo), end(Fo)], d: [end(Fo), end(E)], l: [end(T, ...cross(hi, RB)), end(E)] });
     Object.keys(ends).forEach(k2 => { if (!show && !(sv(k2) > 0)) delete ends[k2]; });
-    const gSeen = seen([ec * Math.cos(sl), Math.sin(sl), es * Math.cos(sl)]);
+    const gSeen = seen([sg * ec * Math.cos(sl), Math.sin(sl), sg * es * Math.cos(sl)]), top = seen([0, 1, 0]);
+    const oG = clearOf(Et, Fg, [hS, ...sides2]), oD = clearOf(Eo, Fo, [hS, ...sides2, ...(sv('hg') > 0 ? [S(Et, Fg)] : [])]);
     if (sv('h') > 0) tri(T, mix(T, Bc, sv('h')), false, PY_H);
     if (sv('d') > 0) tri(Fo, mix(Fo, E, sv('d')), false, PY_S);
     if (sv('R') > 0) tri(Bc, mix(Bc, E, sv('R')), false, PY_E);
-    if (sv('r') > 0) tri(T, mix(T, Et, sv('r')), seen([0, 1, 0]), PY_S);
-    if (sv('hg') > 0) tri(Et, mix(Et, Fg, sv('hg')), false, PY_H);
-    if (sv('g') > 0) tri(Et, mix(Et, E, sv('g')), gSeen, colOf('g'));
-    if (sv('hD') > 0) tri(Eo, mix(Eo, Fo, sv('hD')), false, PY_H);
-    if (sv('D') > 0) tri(Eo, mix(Eo, E, sv('D')), false, colOf('D'));
+    if (sg < 0 && sv('hg') > 0) tri(Bc, mix(Bc, Eg, sv('hg')), false, PY_E);
+    if (sv('r') > 0) tri(T, mix(T, Et, sv('r')), top, PY_S);
+    if (sv('hD') > 0) tri(T, mix(T, Eo, sv('hD')), top, PY_S);
+    if (sv('hg') > 0) tri(Et, mix(Et, Fg, sv('hg')), false, PY_H, oG);
+    if (sv('g') > 0) tri(Et, mix(Et, Eg, sv('g')), gSeen, colOf('g'), gSeen ? 1 : clearOf(Et, Eg, sides2));
+    if (sv('hD') > 0) tri(Eo, mix(Eo, Fo, sv('hD')), false, PY_H, oD);
+    if (sv('D') > 0) tri(Eo, mix(Eo, E, sv('D')), false, colOf('D'), clearOf(Eo, E, [hS, ...sides2]));
     // (it. 1059, Julian: "from the centres of the two circles to the big one's edge: Pythagoras with h, R and that line")
-    if (sv('l') > 0) tri(T, mix(T, E, sv('l')), false, colOf('l'));
+    if (sv('l') > 0) tri(T, mix(T, E, sv('l')), false, colOf('l'), clearOf(T, E, [hS, ...sides2]));
     const cz = Math.min(R, H) * 0.14;
     if (sv('h') >= 1 && sv('R') >= 1) corner(Bc, cz, [ec, 0, es]);
-    if (sv('hg') >= 1) corner(Fg, cz, [ec, 0, es]);
-    if (sv('hD') >= 1) corner(Fo, cz, [ec, 0, es]);
+    if (sv('hg') >= 1 && oG > 0.5) corner(Fg, cz, [sg * ec, 0, sg * es]);
+    if (sv('hD') >= 1 && oD > 0.5) corner(Fo, cz, [ec, 0, es]);
     away(Bc, T, E, hl ?? `h = ${h}`, sv('h') >= 1);
     away(Bc, E, T, `R = ${r}`, sv('R') >= 1);
     away(T, Et, Bc, rl ?? `r = ${b}`, sv('r') >= 1);
-    if (sv('g') > 0) away(Et, E, Bc, nv('g'), sv('g') >= 1);
+    if (sv('g') > 0) away(Et, Eg, Bc, nv('g'), sv('g') >= 1);
     if (sv('D') > 0) away(Eo, E, T, nv('D'), sv('D') >= 1);
     if (sv('l') > 0) away(T, E, Bc, nv('l'), sv('l') >= 1);
+    if (sv('hg') > 0) segs.push(S(Et, Fg)); if (sv('hD') > 0) segs.push(S(Eo, Fo));
     putAll();
   } else if (t >= 3) {
     // ——— the cube and the square pyramid: corners, faces (outward normals), edges between two faces ———
@@ -191,29 +202,31 @@ export function drawSolid({ frame, glass, curve, seen, c1, out, pen, pts, k, pr,
       Object.assign(ends, { h: [ct, co], rb: [co, end(M)], rt: [ct, end(Mt)], g: [end(Mt), end(M)], hg: [end(Mt), end(Fs)], Rb: [co, end(Vc)], Rt: [ct, end(Vt)], D: [end(Vt), end(Vc)], hD: [end(Vt), end(Fe)], l: [ct, end(Vc)] });
       Object.keys(ends).forEach(k2 => { if (!show && !(sv(k2) > 0)) delete ends[k2]; });
       const sSeen = seen(faces[2 + fi].n), eSeen = seen(faces[2 + vi].n) || seen(faces[2 + ((vi + nb - 1) % nb)].n);
-      const ln6 = (p0: V3, q0: V3, key6: string, col: string, solid = false, w = 2) => { const f = sv(key6); if (f <= 0) return; const p = pr(p0), q = pr(mix(p0, q0, f)); out.push(<line key={pen.key++} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke={col} strokeWidth={(solid ? w : w * 0.95) * k} strokeDasharray={solid ? undefined : `${6 * k} ${4 * k}`} strokeLinecap={solid ? 'round' : 'butt'} />); };
+      const ln6 = (p0: V3, q0: V3, key6: string, col: string, solid = false, w = 2, op = 1) => { const f = sv(key6); if (f <= 0 || op <= 0.02) return; const p = pr(p0), q = pr(mix(p0, q0, f)); out.push(<line key={pen.key++} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke={col} strokeWidth={(solid ? w : w * 0.95) * k} strokeDasharray={solid ? undefined : `${6 * k} ${4 * k}`} strokeLinecap={solid ? 'round' : 'butt'} opacity={op} />); };
+      // (it. 1200) the drops go out where, turned, they come to lie along h, an edge up the side, or each other
+      const S6 = (p: V3, q: V3) => [pr(p), pr(q)], up6 = [...Array(nb).keys()].map(j => S6(V[j], V[nb + j])), oG = clearOf(Mt, Fs, [S6(T6, O), ...up6]), oD = clearOf(Vt, Fe, [S6(T6, O), ...up6, ...(sv('hg') > 0 ? [S6(Mt, Fs)] : [])]);
       // (it. 1107: its edges too: no word on one of them)
       E.forEach(e => segs.push([pr(V[e.v[0]]), pr(V[e.v[1]])]));
       if ((id5 === 'penta' || id5 === 'hexa') && (show ? (show.tri1 ?? 0) > 0 : !!vals && sv('rb') > 0)) out.push(<polygon key={pen.key++} points={pts([O, V[fi], V[(fi + 1) % nb]])} fill={PY_S} fillOpacity={0.2} stroke="none" />);
       ln6(T6, O, 'h', PY_H);
       ln6(O, M, 'rb', PY_S); ln6(T6, Mt, 'rt', PY_S, seen([0, 1, 0]));
-      ln6(Mt, Fs, 'hg', PY_H); ln6(Mt, M, 'g', colOf('s'), sSeen, 2.2);
+      ln6(Mt, Fs, 'hg', PY_H, false, 2, oG); ln6(Mt, M, 'g', colOf('s'), sSeen, 2.2);
       ln6(O, Vc, 'Rb', PY_E); ln6(T6, Vt, 'Rt', PY_E, seen([0, 1, 0]));
-      ln6(Vt, Fe, 'hD', PY_H); ln6(Vt, Vc, 'D', colOf('e'), eSeen, 2.2);
+      ln6(Vt, Fe, 'hD', PY_H, false, 2, oD); ln6(Vt, Vc, 'D', colOf('e'), eSeen, 2.2);
       ln6(T6, Vc, 'l', colOf('l'));
       const cz = Math.min(A, H) * 0.14, unit = (p: V3, q: V3): V3 => { const d: V3 = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], l = Math.hypot(...d) || 1; return [d[0] / l, d[1] / l, d[2] / l]; };
       const mk6 = (c: V3, u: V3, w: V3) => right(c, u.map(v => v * cz) as V3, w.map(v => v * cz) as V3);
       if (sv('h') >= 1 && sv('rb') >= 1) mk6(O, [0, 1, 0], unit(O, M));
       if (sv('h') >= 1 && sv('Rb') >= 1 && sv('rb') <= 0) mk6(O, [0, 1, 0], unit(O, Vc));
-      if (sv('hg') >= 1) mk6(Fs, [0, 1, 0], unit(Fs, M));
-      if (sv('hD') >= 1) mk6(Fe, [0, 1, 0], unit(Fe, Vc));
+      if (sv('hg') >= 1 && oG > 0.5) mk6(Fs, [0, 1, 0], unit(Fs, M));
+      if (sv('hD') >= 1 && oD > 0.5) mk6(Fe, [0, 1, 0], unit(Fe, Vc));
       [[O, PY_H, sv('h') >= 1], [T6, PY_H, sv('h') >= 1]].forEach(([p0, c, on]) => { if (on) { const q = pr(p0 as V3); out.push(<circle key={pen.key++} cx={q[0]} cy={q[1]} r={2.4 * k} fill={c as string} />); } });
       // the words: the bottom edge(s) as the pyramid's, b on the top for a square, then the lines'
       // (it. 1112: each number on a side of its own length — of its equal ones the nearest to us, not the one with M —, and the same side on top, half as
       // long; a rhombus: its numbers are its two diagonals, thin and grey on the floor)
       const nearE = (L: number[]) => L.map(j => ({ j, y: -rotAt(mix(V[j], V[(j + 1) % nb], 0.5), st)[1] - (j === fi && sv('rb') > 0 ? 1e4 : 0) })).sort((x, y) => y.y - x.y)[0].j;
       // (on top: not the side the line h runs behind — h stands at x = 0 —, nor one where r′ or R′ ends)
-      const used = (j: number) => (pyK === 'D' || pyK === 'o' ? j === vi || (j + 1) % nb === vi : j === fi);
+      const used = (j: number) => ((pyK === 'D' || pyK === 'o') && (j === vi || (j + 1) % nb === vi)) || j === fi;
       const topE = (L: number[]) => L.map(j => { const p = rotAt(V[nb + j], st), q = rotAt(V[nb + ((j + 1) % nb)], st), mx = (p[0] + q[0]) / 2; return { j, y: -(p[1] + q[1]) / 2 - (Math.abs(mx) < 0.3 * Math.abs(p[0] - q[0]) ? 1e4 : 0) - (used(j) ? 1e4 : 0) }; }).sort((x, y) => y.y - x.y)[0].j;
       const allE = [...Array(nb).keys()], id6 = pb?.id ?? 'square';
       if (id6 === 'rhombus' && pb) {
@@ -238,6 +251,7 @@ export function drawSolid({ frame, glass, curve, seen, c1, out, pen, pts, k, pr,
       if (sv('Rt') > 0) away(T6, Vt, O, nv('R′'), sv('Rt') >= 1);
       if (sv('D') > 0) away(Vt, Vc, O, nv('e'), sv('D') >= 1);
       if (sv('l') > 0) away(T6, Vc, O, nv('l'), sv('l') >= 1);
+      if (sv('hg') > 0) segs.push(S6(Mt, Fs)); if (sv('hD') > 0) segs.push(S6(Vt, Fe));
       putAll();
     } else if (pv && pb) {
       // ——— (it. 993, Julian — mock-ups "pyramid: all bases, best view" v1…v6) the pyramid on any base, its right
@@ -363,8 +377,10 @@ export function drawSolid({ frame, glass, curve, seen, c1, out, pen, pts, k, pr,
     // the level radius of it. 1036 (square to the sides) stays, white and dotted
     const lv = level(-H / 2), ea = SEC30, ec = Math.cos(ea), es = Math.sin(ea), ta = level(H / 2);
     secStart();
-    curve([[0, -H / 2, 0], [R * Math.cos(lv), -H / 2, R * Math.sin(lv)]], () => false, '#fff', 1.6, false);
-    if (t === 0) curve([[-R * Math.cos(ta), H / 2, -R * Math.sin(ta)], [R * Math.cos(ta), H / 2, R * Math.sin(ta)]], () => seen([0, 1, 0]), '#fff', 1.6, false);
+    // (it. 1200, Julian: "the radii of one circle in one colour, not one white and one green") as r; where the two come together it goes out
+    const lvE: V3 = [R * Math.cos(lv), -H / 2, R * Math.sin(lv)];
+    tri([0, -H / 2, 0], lvE, false, PY_S, 0.9 * (sv('r') > 0 ? clearOf([0, -H / 2, 0], lvE, [[pr([0, -H / 2, 0]), pr([R * ec, -H / 2, R * es])]]) : 1));
+    if (t === 0) curve([[-R * Math.cos(ta), H / 2, -R * Math.sin(ta)], [R * Math.cos(ta), H / 2, R * Math.sin(ta)]], () => seen([0, 1, 0]), PY_S, 1.6, false);
     const B: V3 = [0, -H / 2, 0], T: V3 = [0, H / 2, 0], E: V3 = [R * ec, -H / 2, R * es];
     segs.push(...sides2);
     // (it. 1170) the two white lines count too (the base's dotted one less): a cylinder's « D ≈ … » stood right on the one at the top, struck through
@@ -397,7 +413,7 @@ export function drawSolid({ frame, glass, curve, seen, c1, out, pen, pts, k, pr,
     curve(eq, i => seen(mid(eq, i)), c1, 1.8); curve(mer, i => seen(mid(mer, i)), c1, 1.4);
     const lv = level(0), ea = SEC30, ec = Math.cos(ea), es = Math.sin(ea);
     secStart();
-    curve([[0, 0, 0], [R * Math.cos(lv), 0, R * Math.sin(lv)]], () => false, '#fff', 1.6, false);
+    { const lvE: V3 = [R * Math.cos(lv), 0, R * Math.sin(lv)]; tri([0, 0, 0], lvE, false, PY_S, 0.9 * (sv('r') > 0 ? clearOf([0, 0, 0], lvE, [[pr([0, 0, 0]), pr([R * ec, 0, R * es])]]) : 1)); }
     // (it. 1040: "the ball must be seen to turn") two more meridians, fixed in it, 60° apart
     for (const q of [Math.PI / 3, (2 * Math.PI) / 3]) { const m: V3[] = mer.map(p => [p[2] * Math.sin(q), p[1], p[2] * Math.cos(q)]); curve(m, i => seen(mid(m, i)), c1, 1.1, true, 0.55); }
     const O: V3 = [0, 0, 0], T: V3 = [0, R, 0], E: V3 = [R * ec, 0, R * es];

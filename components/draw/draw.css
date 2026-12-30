@@ -29,6 +29,12 @@ html[data-drawing] [data-draw-here] { visibility: hidden; }
 @keyframes dw-say { from { opacity: 0; translate: 0 4px; } }
 .dw-say b { display: block; font-size: 1.2rem; font-weight: 900; line-height: 1.25; }
 .dw-say > span { display: block; margin-top: 0.15rem; font-size: 1rem; font-weight: 500; line-height: 1.4; color: #b9c5d1; text-wrap: pretty; }
+/* (it. 1198) Stop / Play, at the words' first row: the ✕'s garnet plate, all four corners the same; held: a matt green one. The words go round it */
+.dw-say::before { content: ''; float: right; width: 3rem; height: 2.5rem; }
+.dw .dw-hold { top: 0; right: 0; width: 2.375rem; height: 2.375rem; border-radius: 0.6rem; transition: opacity 0.25s, visibility 0.25s, filter 0.15s; }
+.dw .dw-hold svg { width: 1.125rem; height: 1.125rem; fill: #fff; }
+.dw .dw-hold.is-held { border-color: #0d2a1b; background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0.14)), linear-gradient(90deg, #1c4a31 0%, #4f9470 9%, #2f7350 22%, #2f7350 78%, #4f9470 91%, #1c4a31 100%); }
+.dw .dw-hold.is-idle { opacity: 0; visibility: hidden; transition: opacity 0.25s 0.5s, visibility 0.25s 0.5s; }
 .dw-say.ok b { color: #46e08a; } .dw-say.no b { color: #ff86ac; }
 .dw-vals { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
 .dw-vals:empty { display: none; }
@@ -111,3 +117,5 @@ html[data-drawing] [data-draw-here] { visibility: hidden; }
 .dw[data-way='right'] .dw-say { min-height: 6.4rem; } .dw[data-way='right'] .dw-say b { font-size: 1.35rem; }
 .dw[data-way='under'] { grid-template: 'ask' auto 'board' minmax(0, 1fr) 'rest' auto / minmax(0, 1fr); gap: 0.875rem; }
 @media (prefers-reduced-motion: reduce) { .dw, .dw * { animation: none !important; } }
+/* (it. 1198) the smallest phone: the keys without their icons, never cut */
+@media (width < 23rem) { .dw[data-way='up'] .dw-keys .mxk svg { display: none; } }

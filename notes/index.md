@@ -1,5 +1,8 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1200 — Volume: a frustum always shows its slant, worked out; no line on another; one circle's radii in one colour — – — NOTES-CLAUDE.md
+- 1199 — The speaker pulses only while a sound is heard — – — NOTES-CLAUDE.md
+- 1198 — Draw it: the graph takes in the whole line, the starting point is there, Stop / Play, the speaker's waves — – — NOTES-CLAUDE.md
 - 1197 — Roadmap: what is there goes out softly before the next comes in — – — NOTES-CLAUDE.md
 - 1196 — Back from a lesson: straight to the grade, no motion; Roadmap = its first page — – — NOTES-CLAUDE.md
 - 1195 — Write it: whiter, sharper signs on the metal keys — – — NOTES-CLAUDE.md
@@ -12,9 +15,9 @@
 - 1188 — Multiplication on a phone: the + between the rows seen on its side; « × Table » off a long answer — – — NOTES-CLAUDE.md
 - 1187 — Multiplication: the times table under the drums, and beside the numbers while it is explained — TimesSeat.tsx, TimesTable.tsx — NOTES-CLAUDE.md
 - 1186 — Write it: the answer with its comma for the thousands; the child's own comma is read — neat.ts, sums.ts — NOTES-CLAUDE.md
-- 1185 — Write it, Multiplication: the answer first, « Step by step » when asked; the paper makes room; more than two unread signs = write it again — – — NOTES-CLAUDE.md
-- 1184 — Write it for Multiplication, 3rd and 4th grade: its digits fly to the big board — fly.ts, say.ts, write.css — NOTES-CLAUDE.md
-- 1183 — Write it, Subtraction: as Addition, and never under 0 — – — NOTES-CLAUDE.md
+- 1185 — Write it, Multiplication: the answer first, « Step by step » when asked; the paper makes room; more than two unread signs = write it again — – — notes/history-1054-.md
+- 1184 — Write it for Multiplication, 3rd and 4th grade: its digits fly to the big board — fly.ts, say.ts, write.css — notes/history-1054-.md
+- 1183 — Write it, Subtraction: as Addition, and never under 0 — – — notes/history-1054-.md
 - 1182 — Write it reads by the signs, not by the rows — sums.ts, pad.ts — notes/history-1054-.md
 - 1181 — Refactor 2: Testing's drum and Write it cut into small files, nothing changed — – — notes/history-1054-.md
 - 1180 — Write it: the « ? » answers everywhere on it — write.css — notes/history-1054-.md

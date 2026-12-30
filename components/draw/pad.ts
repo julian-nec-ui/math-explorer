@@ -3,8 +3,8 @@
 // an edge (`tag` looks for the free place); the picture comes at the word that names it, or with it, never seconds before or after
 import { WAVE } from '../operations/grade8/graphPoint';
 import { all, runCues, type Cue } from '../explorer/wordCues';
-import { voiceAllowed, voiceHush, voiceResume, voiceSay } from '../explorer/voice';
-import { pauseState } from '../math/timing';
+import { goOnHeld, voiceAllowed, voiceHush, voiceResume, voiceSay } from '../explorer/voice';
+import { atLatest, pauseAll, pauseState, resumeAll } from '../math/timing';
 import { dist, even, lengthOf, P, type Pt } from './engine';
 
 export { all, type Cue };
@@ -18,7 +18,7 @@ export type Val = { n: string; v: number | null; c: string; lo: number; hi: numb
 /** a function's pairs */
 export type Table = { x: number[]; y: string[]; upTo: number };
 export type Chip = { t: string; pick: () => void };
-export type Ui = { head: Part[]; say: Say; vals: Val[]; chips: Chip[]; drawn: boolean; table: Table | null; /** the word before the question, when it is not Draw / Yours */ verb?: string };
+export type Ui = { head: Part[]; say: Say; vals: Val[]; chips: Chip[]; drawn: boolean; table: Table | null; /** the board speaks or draws; it is held */ going?: boolean; held?: boolean; /** the word before the question, when it is not Draw / Yours */ verb?: string };
 export type Kind = {
   /** the board has a new size: its scale again */
   fit: () => void;
@@ -59,10 +59,15 @@ export function createPad(cv: HTMLCanvasElement, out: (u: Partial<Ui>) => void, 
   let tags: Tag[] = [];
   const live = new Set<(dt: number) => void>();
 
+  // ——— held by its own key (it. 1198): the voice, the hand and the pictures wait where they are, and go on from there ———
+  let held = false, telling = false, went = false;
+  const hold = (on: boolean) => { if (on === held) return; held = on; if (on) pauseAll(true); else { resumeAll(); goOnHeld(); } out({ held: on }); };
+  const going = () => { const on = busy || telling; if (on !== went) { went = on; out({ going: on }); } };
+
   // ——— time: held while the page is paused ———
   const loop = (now: number) => {
     raf = 0;
-    const dt = pauseState.paused ? 0 : Math.min(50, now - last);
+    const dt = pauseState.paused ? 0 : clamp(now - last, 0, 50); // (a frame's time can be a little before `wake`'s: never backwards)
     last = now;
     for (const a of [...live]) a(dt);
     draw();
@@ -135,16 +140,17 @@ export function createPad(cv: HTMLCanvasElement, out: (u: Partial<Ui>) => void, 
   /** the words on the board, said if the voice is on, and what happens at each of them. Done when the words are over and the cues have run */
   const tell = async (k: Say['kind'], b: string, s = '', cues: Cue[] = []): Promise<void> => {
     const my = run, key = ++keyN, text = `${b}${/[.!?:]$/.test(b) ? '' : '.'} ${s}`.trim(), aloud = opt.voiced() && voiceAllowed();
-    out({ say: { kind: k, b, s, key } });
+    out({ say: { kind: k, b, s, key } }); telling = true; going(); wake();
     let done: Promise<void> = Promise.resolve();
     if (aloud) { voiceHush(); voiceResume(); done = voiceSay(text, key).done; }
     // (the first picture never waits long for a voice that is slow to start)
     let i = 0;
     const acts = cues.map(([w, f]) => { let was = false; return [w, () => { if (!was) { was = true; i++; f(); } }] as Cue; });
-    if (aloud && acts.length) window.setTimeout(() => { if (my === run && !i) acts[0][1](); }, 1500);
+    if (aloud && acts.length) atLatest(() => { if (my === run && !i) acts[0][1](); }, 1500);
     await runCues(text, acts, () => my === run && !dead, () => aloud);
     if (aloud) await done; else await rest(Math.max(600, text.split(' ').length * 130));
     if (my !== run) await new Promise(() => {});
+    telling = false; going();
   };
 
   // ——— the stroke goes over to the exact line, point by point ———
@@ -175,12 +181,12 @@ export function createPad(cv: HTMLCanvasElement, out: (u: Partial<Ui>) => void, 
   };
 
   // ——— the hand ———
-  const fresh = () => { run++; live.clear(); voiced(); ink = morph = finger = null; inkA = 1; inkCol = COL.ink; tags = []; down = busy = false; };
+  const fresh = () => { run++; live.clear(); voiced(); hold(false); ink = morph = finger = null; inkA = 1; inkCol = COL.ink; tags = []; down = busy = telling = false; going(); };
   const voiced = () => { if (opt.voiced()) voiceHush(); };
   /** everything stops and goes; the kind asks again */
   const start = () => { fresh(); kind?.wipe(); out({ chips: [], drawn: false }); kind?.open(); wake(); };
-  const read = async (raw: Pt[]) => { const my = run; busy = true; await kind!.read(raw); if (my === run) { busy = false; wake(); } };
-  const show = async (how?: 'quick' | 'bad') => { fresh(); kind!.wipe(); out({ chips: [], drawn: false }); busy = true; const my = run; wake(); await kind!.show(how); if (my === run) busy = false; };
+  const read = async (raw: Pt[]) => { const my = run; busy = true; going(); await kind!.read(raw); if (my === run) { busy = false; going(); wake(); } };
+  const show = async (how?: 'quick' | 'bad') => { fresh(); kind!.wipe(); out({ chips: [], drawn: false }); busy = true; going(); const my = run; wake(); await kind!.show(how); if (my === run) { busy = false; going(); } };
   const at = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); return P(((e.clientX - r.left) * W) / r.width, ((e.clientY - r.top) * H) / r.height); };
   // (a tap alone takes nothing away: what was drawn goes only when a new stroke really begins)
   let first: Pt | null = null;
@@ -213,7 +219,7 @@ export function createPad(cv: HTMLCanvasElement, out: (u: Partial<Ui>) => void, 
     hair: () => W / cv.width,
     use: (k: Kind) => { kind = k; if (W) { kind.fit(); start(); } else size(); },
     kindSet: (n: string, v: number) => kind?.set(n, v),
-    stop: fresh,
+    stop: fresh, hold,
     end: () => { dead = true; fresh(); cancelAnimationFrame(raf); ro.disconnect(); cv.removeEventListener('pointerdown', onDown); cv.removeEventListener('pointermove', onMove); cv.removeEventListener('pointerup', onUp); cv.removeEventListener('pointercancel', onUp); },
   };
 }

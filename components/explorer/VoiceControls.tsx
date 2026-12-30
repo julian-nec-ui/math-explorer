@@ -7,7 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 
 import { createPortal } from 'react-dom';
 import { explaining, pauseState, subscribePause } from '../math/timing';
-import { kokoroCrashed, unblockKokoro, useVoiceOn, bestVoice, englishVoices, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, pickVoice, setVoiceOn, setVoiceOnly, useVoiceHeld, useVoiceOnly, useVoiceProg, useVoiceWaiting, voicePause, voiceResume, VOICE_NAME_KEY } from './voice';
+import { kokoroCrashed, unblockKokoro, useVoiceOn, bestVoice, englishVoices, KOKORO_VOICES, kokoroListeners, kokoroState, kokoroSupported, kokoroVoice, loadKokoro, pickVoice, setVoiceOn, setVoiceOnly, useVoiceHeld, useVoiceOnly, useVoiceSound, useVoiceProg, useVoiceWaiting, voicePause, voiceResume, VOICE_NAME_KEY } from './voice';
 
 // 🔊 and ▾ the voice menu, as on Learning's balloon (`onPicked`: a voice chosen — say the words again)
 // (`words`, it. 344: also the Aa button — the words shown, or voice only; where a balloon can hide its words)
@@ -54,6 +54,8 @@ export function SilentNote({ paused, onSpeaker, onWords }: { paused: boolean; on
 
 export function VoiceControls({ on, onPicked, up = false, className = '', words = false, menuOnly = false }: { on: boolean; onPicked?: () => void; up?: boolean; className?: string; words?: boolean; /** (it. 1172) which voice, nothing else: a window that always speaks */ menuOnly?: boolean }): ReactElement {
   const only = useVoiceOnly();
+  // (it. 1198, Julian: "it doesn't pulse any more") while a voice speaks, waves leave the speaker and grow: .mx-spk
+  const talks = useVoiceSound() && on;
   const [menu, setMenu] = useState(false);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [kState, setKState] = useState(kokoroState);
@@ -120,10 +122,11 @@ export function VoiceControls({ on, onPicked, up = false, className = '', words 
     <div ref={box} className={`${/\babsolute\b/.test(className) ? '' : 'relative'} flex items-center gap-1 ${className}`}>
       {words && <WordsToggle hidden={hidden} pulse={silent} onToggle={() => setVoiceOnly(!hidden)} />}
       {!menuOnly && <button type="button" onClick={() => setVoiceOn(!on)} aria-pressed={on} aria-label={on ? 'Stop reading aloud' : 'Read aloud'} {...(silent ? { 'data-no-pause': '' } : {})}
-        className={`group relative w-7 h-7 flex items-center justify-center rounded-full ${ROUND} ${silent ? RING : ''} cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 ${on ? 'text-[#86efa3]' : 'text-zinc-400'}`}>
-        <svg viewBox="0 0 16 16" className="w-4 h-4" aria-hidden="true">
+        className={`group relative w-7 h-7 flex items-center justify-center rounded-full ${ROUND} ${silent ? RING : ''} cursor-pointer transition-[color,background-color,scale] duration-200 hover:scale-115 hover:text-cyan-300 hover:bg-white/10 mx-spk ${talks ? 'is-on' : ''} ${on ? 'text-[#86efa3]' : 'text-zinc-400'}`}>
+        <i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" />
+        <svg viewBox="0 0 16 16" className="w-4 h-4 overflow-visible" aria-hidden="true">
           <path d="M2.5 6h2.5l3.5-3v10l-3.5-3h-2.5z" fill="currentColor" />
-          {on ? <path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12 3.8a6 6 0 0 1 0 8.4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+          {on ? ['M10.5 5.5a3.5 3.5 0 0 1 0 5', 'M12 3.8a6 6 0 0 1 0 8.4'].map(d => <path key={d} className="w" d={d} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />)
             : <path d="M10.5 6l3 4M13.5 6l-3 4" fill="none" stroke="#ff4d4d" strokeWidth="1.7" strokeLinecap="round" />}
         </svg>
         <Tip>{on ? 'Stop reading aloud' : 'Read aloud'}</Tip>
@@ -227,7 +230,7 @@ export function useVoiceLit(k: number, paused = false): number {
   const held = useVoiceHeld();
   const mine = !!pg && pg.key === k;
   // (it. 468) not while the voice is held — Pause, the tour's Pause, the page away —: still, as when nobody speaks
-  const speaking = !paused && !held && !pauseState.paused && mine && pg.w !== Infinity;
+  const speaking = useVoiceSound() && !paused && !held && !pauseState.paused && mine && pg.w !== Infinity;
   const wordId = mine ? `${pg.s}.${pg.w}` : '';
   const [beat, setBeat] = useState(0);
   useEffect(() => {
@@ -298,8 +301,9 @@ export function VoiceOnly({ k, say, pause, noSpeaker = false, row = false, icons
   if (wordBeat.current.id !== wordId) wordBeat.current = { id: wordId, at: beat };
   const since = beat - wordBeat.current.at;
   // how many segments are lit (0 when quiet): a new word — high (4 to 6), then it settles and flickers (2 to 4)
+  const sounds = useVoiceSound();
   const lit = ((): number => {
-    if (!speaking) return 0;
+    if (!speaking || !sounds) return 0;
     const h = Math.sin((pg ? pg.s * 131 + pg.w * 17 : 0) + beat * 1.9) * 0.5 + 0.5;
     const env = since < 1 ? 1 : since < 2 ? 0.85 : 0.55;
     return Math.max(1, Math.min(VU.length, Math.round(env * (0.62 + 0.38 * h) * VU.length)));

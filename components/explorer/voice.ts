@@ -276,6 +276,18 @@ const soundOf = (pcm: Float32Array, rate: number): Sound => {
   return { from: a / n, to: (b + 1) / n, gaps };
 };
 let audioEl: HTMLAudioElement | null = null;
+// (it. 1199, Julian: "after the voice is over it still pulses, and in its pauses too") is there a sound right now? What moves with the voice (the
+// speakers' waves) follows this, not the words: `sound(ms)`: for that long, unless it is told again; `sound(0)`: quiet
+let heardOn = false, heardOff = 0;
+const soundSubs = new Set<() => void>();
+const sound = (ms: number) => {
+  window.clearTimeout(heardOff);
+  if (ms > 0) heardOff = window.setTimeout(() => sound(0), ms);
+  if (heardOn !== ms > 0) { heardOn = ms > 0; soundSubs.forEach(f => f()); }
+};
+export const useVoiceSound = (): boolean => useSyncExternalStore(f => { soundSubs.add(f); return () => { soundSubs.delete(f); }; }, () => heardOn, () => false);
+/** how long a word lasts as it is said (a device's voice), and a breath */
+const wordMs = (w: string): number => Math.max(260, (w.length * 1000) / 11.5) + 170;
 const stopAudio = () => { if (audioEl) { audioEl.onended = null; audioEl.pause(); URL.revokeObjectURL(audioEl.src); audioEl = null; } };
 
 type Item = { text: string; gap: number; audio: Promise<Blob | null> | null };
@@ -407,6 +419,13 @@ export const resumeHeld = async (announce: string, stillWanted: () => boolean): 
   vWaiters.splice(0).forEach(f => f());
   return true;
 };
+/** (it. 1198) the held sentence at once, nothing said first (the drawing board's Play) */
+export const goOnHeld = (): void => {
+  if (!holding) return;
+  holding = false; vPaused = false; tellHeld();
+  cur?.again();
+  vWaiters.splice(0).forEach(f => f());
+};
 const playNext = async (gen: number) => {
   if (gen !== sayGen) return;
   while (vPaused) await new Promise<void>(r => { vWaiters.push(r); });
@@ -423,7 +442,7 @@ const playNext = async (gen: number) => {
   // word, went on being "said" for ever)
   let saying: SpeechSynthesisUtterance | null = null;
   // (said: a hold in the pause after it has nothing to say again)
-  const next = () => { cur = null; saying = null; done(); window.setTimeout(() => { void playNext(gen); }, queue[0]?.gap ?? 0); };
+  const next = () => { cur = null; saying = null; sound(0); done(); window.setTimeout(() => { void playNext(gen); }, queue[0]?.gap ?? 0); };
   // (the browser's voice says where each word starts; its words are counted on the text as written — "×" is said
   // "times": one word each, so the counts match, else in proportion)
   // (it. 361, Julian: the counting ran ahead of the voice — at "7" the squares were at 10) a word weighs what it takes to
@@ -466,15 +485,17 @@ const playNext = async (gen: number) => {
     const tick = () => {
       if (gen !== sayGen || saying !== u || real || !t0) return;
       const base = from ? sums[from - 1] / wTotal : 0;
+      if (!window.speechSynthesis.paused && !holding && performance.now() - t0 < est) sound(200);
       if (!window.speechSynthesis.paused && !holding) setProg({ key, s, w: wordAt(Math.min(0.98, base + (1 - base) * ((performance.now() - t0) / est))) });
       requestAnimationFrame(tick);
     };
-    u.onstart = () => { heardNow(gen); t0 = performance.now(); requestAnimationFrame(tick); };
+    u.onstart = () => { heardNow(gen); if (gen === sayGen) sound(500); t0 = performance.now(); requestAnimationFrame(tick); };
     u.onboundary = e => {
       if (gen !== sayGen || saying !== u || (e.name && e.name !== 'word')) return;
       if (e.charIndex > 0) real = true; // (it. 1013: some voices tell only the first word — then the estimate goes on)
       if (!real) return;
       const before = wordsIn(said.slice(0, e.charIndex)).length;
+      sound(wordMs(said.slice(e.charIndex).split(/\s/)[0] ?? ''));
       setProg({ key, s, w: Math.min(words.length - 1, from + Math.max(0, saidTo.findIndex(n => n > before))) });
     };
   };
@@ -485,7 +506,7 @@ const playNext = async (gen: number) => {
     bounds(u, from, text);
     u.onend = () => { if (live) next(); };
     cur = {
-      hold: () => { live = false; saying = null; window.speechSynthesis.cancel(); },
+      hold: () => { live = false; saying = null; sound(0); window.speechSynthesis.cancel(); },
       again: () => { const at = prog && prog.s === s && Number.isFinite(prog.w) ? Math.max(0, prog.w - 1) : from; setProg({ key, s, w: at }); browserSay(at); },
     };
     window.speechSynthesis.speak(u);
@@ -503,17 +524,19 @@ const playNext = async (gen: number) => {
     // (the natural voice gives the whole sentence's sound only: each word's moment is estimated from how far the sound
     // has played, the words weighed by their length — a sentence at a time, so it never drifts further than that)
     // (a phone may not know the sound's length — duration Infinity / NaN: the time estimate then)
-    const est = (spokenText(it.text).length / 11.5) * 1000, place = pinned(heardIn.get(blob));
+    const est = (spokenText(it.text).length / 11.5) * 1000, snd = heardIn.get(blob), place = pinned(snd);
+    const loud = (f: number) => (snd ? f >= snd.from && f <= snd.to && !snd.gaps.some(([g0, g1]) => f > g0 && f < g1) : f < 0.97);
     const follow = () => {
       if (audioEl !== a || gen !== sayGen) return;
       if (!a.paused && !holding) {
         const f = Number.isFinite(a.duration) && a.duration > 0 ? place(a.currentTime / a.duration) : Math.min(0.98, (a.currentTime * 1000) / 0.95 / est);
         setProg({ key, s, w: wordAt(f) });
+        sound(loud(Number.isFinite(a.duration) && a.duration > 0 ? a.currentTime / a.duration : f) ? 200 : 0);
       }
       requestAnimationFrame(follow);
     };
     cur = {
-      hold: () => a.pause(),
+      hold: () => { sound(0); a.pause(); },
       again: () => {
         const len = a.duration;
         if (prog && prog.s === s && Number.isFinite(prog.w) && Number.isFinite(len) && len > 0) {
@@ -588,7 +611,7 @@ export const speakMore = (text: string) => {
   for (const t of sentences(text)) queue.push(item(t, ADD_GAP_MS));
   if (!playing) { explainSpeaking(true); void playNext(sayGen); }
 };
-export const hush = () => { const h = heard; heard = null; h?.res(); setProg(null); sayGen++; queue = []; cur = null; holding = false; playing = false; doneWaiters.splice(0).forEach(f => f()); vPaused = false; vWaiters.splice(0).forEach(f => f()); if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.resume(); explainSpeaking(false); stopAudio(); if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); };
+export const hush = () => { sound(0); const h = heard; heard = null; h?.res(); setProg(null); sayGen++; queue = []; cur = null; holding = false; playing = false; doneWaiters.splice(0).forEach(f => f()); vPaused = false; vWaiters.splice(0).forEach(f => f()); if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.resume(); explainSpeaking(false); stopAudio(); if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); };
 seekStartHooks.add(hush);
 pauseHooks.add(hush);
 

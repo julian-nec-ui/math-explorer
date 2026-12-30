@@ -18,7 +18,7 @@ export const linesKind = (pad: Pad, ask: LineAsk): Kind => {
   const { any } = ask;
   let a: Axes, curve: Curve | null = null, ghost: Curve | null = null, trace: Pt[] | null = null, steps: Step[] = [], begin: { b: number; r: number; c: string } | null = null, now: Ln | null = null;
   const vals = (v: { m: number; b: number } | null): Val[] => [{ n: 'm', v: v?.m ?? null, c: COL.m, lo: ask.range.n1[0], hi: ask.range.n1[1] }, { n: 'b', v: v?.b ?? null, c: COL.b, lo: ask.range.n2[0], hi: ask.range.n2[1] }];
-  const fit = () => { a = axes(pad, [0, 10], [0, any ? Math.max(20, now ? drawScale(now.m, now.b)[1] : 0) : drawScale(ask.m, ask.b)[1]]); label(); };
+  const fit = () => { a = axes(pad, [0, 10], [0, any ? Math.max(20, now ? drawScale(now.m, now.b)[1] : 0) : drawScale(ask.m, ask.b)[1]], undefined, undefined, any ? [] : [{ v: ask.b, c: COL.b }]); label(); };
   // (as far as the graph goes: up to its top)
   const pts = (c: Curve) => along(a, x => c.m * x + c.b, c.from, Math.max(c.from, Math.min(c.to, (a.y[1] - c.b) / c.m)), 40);
   const stepPts = (s: Step): Pt[] => { const o = P(s.at, s.m * s.at + s.b), r = P(s.at + Math.min(1, s.t), o.y); return s.t <= 1 ? [o, r].map(a.toS) : [o, r, P(s.at + 1, o.y + s.m * (s.t - 1))].map(a.toS); };
@@ -27,7 +27,7 @@ export const linesKind = (pad: Pad, ask: LineAsk): Kind => {
     const list: Tag[] = [], s = steps[0];
     if (s && s.t >= 1) list.push({ at: a.toS(P(s.at + 0.5, s.m * s.at + s.b)), t: '1', c: COL.right, px: 15, to: [0, 1] });
     if (s && s.t >= 2) list.push({ at: a.toS(P(s.at + 1, s.m * (s.at + 0.5) + s.b)), t: `${s.m} up`, c: COL.m, px: 15, to: [1, 0] });
-    if (begin) list.push({ at: a.toS(P(0, begin.b)), t: `start at ${begin.b}`, c: COL.b, px: 15, to: [1, 1] });
+    if (begin) list.push({ at: a.toS(P(0, begin.b)), t: `(0, ${begin.b})`, c: COL.b, px: 15, to: [1, 1] });
     const full = (c: Curve) => pts({ ...c, from: 0, to: 10 });
     pad.place(list, [...(curve ? [full(curve)] : []), ...(ghost ? [full(ghost)] : []), ...(!curve ? [along(a, x => ask.m * x + ask.b, 0, 10, 40)] : []), ...steps.map(q => stepPts({ ...q, t: 2 })), ...(trace ? [trace.map(a.toS)] : []), [a.toS(P(0, a.y[0])), a.toS(P(0, a.y[1]))]], { x: a.l + 3, y: a.t + 2, w: a.r - a.l - 5, h: a.b - a.t - 5 });
   };
@@ -41,7 +41,8 @@ export const linesKind = (pad: Pad, ask: LineAsk): Kind => {
     });
     if (begin) pad.dot(a.toS(P(0, begin.b)), begin.c, begin.r);
   };
-  const wipe = () => { curve = ghost = trace = begin = now = null; steps = []; if (any) pad.out({ head: head('m', 'b', false), vals: vals(null) }); };
+  // (it. 1198, Julian: "without it one guesses") where it starts is always there, while the hand draws too
+  const wipe = () => { curve = ghost = trace = now = null; begin = any ? null : { b: ask.b, r: 5, c: COL.b }; steps = []; if (any) pad.out({ head: head('m', 'b', false), vals: vals(null) }); };
 
   // ——— what happens at a word ———
   const startAt = (b: number) => () => { begin = { b, r: 0, c: COL.b }; label(); void pad.tween(420, t => { if (begin) begin.r = 5 * (t < 0.7 ? (1.25 * t) / 0.7 : 1.25 - (0.25 * (t - 0.7)) / 0.3); }); };
@@ -95,7 +96,7 @@ export const linesKind = (pad: Pad, ask: LineAsk): Kind => {
   };
 
   return {
-    fit, paint, wipe, read,
+    fit, paint, wipe: () => { wipe(); label(); }, read,
     open: () => {
       fit();
       if (any) { void pad.tell('', ask.touch ? 'Draw a line with your finger' : 'Draw a line', 'From left to right, going up. I read its m and b.'); return; }

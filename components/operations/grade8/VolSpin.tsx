@@ -19,6 +19,7 @@ import { drawSolid } from './volSolid';
 // a phone, held either way; a tablet held upright
 const SMALL = 'not ((min-width: 48rem) and (min-height: 37.5rem)), (orientation: portrait) and (max-width: 62.5rem)';
 
+const toLine = (q: number[], [a, b]: number[][]): number => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(q[0] - a[0] - dx * t, q[1] - a[1] - dy * t); };
 export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTurn, still = false, frame, show, pb, anchors, cut, dots = false, dia = false, disk = false, water = 0, rl, hl, al, dl, vals }: { vals?: Record<string, string>; b?: number; pyK?: 'g' | 'D' | 'inv' | 'o'; dl?: string; water?: number; dia?: boolean; disk?: boolean; rl?: string; hl?: string; al?: string; dots?: boolean; cut?: string[]; pb?: PyrBase; t: VolT; r: number; h: number; a?: number; px?: number; turn: Turn; onTurn?: (t: Turn) => void; still?: boolean; frame?: BFrame | null; show?: Record<string, number>; anchors?: { current: TriAnchors | null } }): ReactElement {
   // (it. 962, Julian) Explain to Me draws each line right after it is named: `show` — how far each is drawn (0 … 1;
   // its label once it is whole); none given: all shown
@@ -26,12 +27,14 @@ export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTu
   // (it. 1059: the pyramid's from the centres — r, r′ to the middles of the sides, R, R′ to the corners; l from O′ to a corner)
   // (it. 1112: a pentagon, a hexagon: r always, its base is worked out from it)
   const many: Record<string, number> = vals && (pb?.id === 'penta' || pb?.id === 'hexa') ? { rb: 1 } : {};
-  const FR_DEF: Record<string, number> | null = t === 5 ? (pyK === 'D' ? { h: 1, R: 1, r: 1, hD: 1, d: 1, D: 1 } : pyK === 'o' ? { h: 1, R: 1, r: 1, l: 1 } : { h: 1, R: 1, r: 1, hg: 1, g: 1 })
-    : t === 6 ? (pyK === 'D' ? { h: 1, a: 1, b: 1, ...many, Rb: 1, Rt: 1, hD: 1, D: 1 } : pyK === 'o' ? { h: 1, a: 1, b: 1, ...many, Rb: 1, Rt: 1, l: 1 } : { h: 1, a: 1, b: 1, rb: 1, rt: 1, hg: 1, g: 1 }) : null;
+  const FR_DEF: Record<string, number> | null = t === 5 ? (pyK === 'D' ? { h: 1, R: 1, r: 1, hD: 1, d: 1, D: 1, hg: 1, g: 1 } : pyK === 'o' ? { h: 1, R: 1, r: 1, l: 1, hg: 1, g: 1 } : { h: 1, R: 1, r: 1, hg: 1, g: 1 })
+    : t === 6 ? (pyK === 'D' ? { h: 1, a: 1, b: 1, ...many, Rb: 1, Rt: 1, hD: 1, D: 1, rb: 1, rt: 1, hg: 1, g: 1 } : pyK === 'o' ? { h: 1, a: 1, b: 1, ...many, Rb: 1, Rt: 1, l: 1, rb: 1, rt: 1, hg: 1, g: 1 } : { h: 1, a: 1, b: 1, rb: 1, rt: 1, hg: 1, g: 1 }) : null;
   const sv = (key: string) => (show ? show[key] ?? 0 : FR_DEF ? FR_DEF[key] ?? 0 : 1);
   // (it. 1112, Julian: "write them on the picture once they are worked out") a line's letter with its value (`vals`); explaining, once its sum is done
   // (`show['=r']`). The lessons and the tests give none: there it may be the question
-  const nv = (n: string) => (vals?.[n] && (!show || (show[`=${n}`] ?? 0) > 0) ? `${n} ${vals[n]}` : n);
+  // (it. 1200) a very small figure (a phone on its side) of a cut pyramid: its four radii keep only their letters, their values are in the text
+  const tiny = useRef(false);
+  const nv = (n: string) => (vals?.[n] && !(tiny.current && t === 6 && /^[Rr]/.test(n)) && (!show || (show[`=${n}`] ?? 0) > 0) ? `${n} ${vals[n]}` : n);
   // (it. 1040, Julian: "the names of the edges flicker, they jerk — wait a little longer and move with them, welded on") each
   // word keeps the place it had along its line unless another is clearly better; a change of place glides (0.6 s)
   const wordMem = useRef(new Map<string, { i: number; last: number[]; from: number[] | null; t0: number }>());
@@ -94,6 +97,7 @@ export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTu
   for (const p0 of shapePts) { const q = rotAt(p0, st), kk = DIST / (DIST - q[2]); const X = q[0] * kk, Y = -q[1] * kk; bx0 = Math.min(bx0, X); bx1 = Math.max(bx1, X); by0 = Math.min(by0, Y); by1 = Math.max(by1, Y); }
   const [box, setBox] = useState<[number, number]>([px, px]);
   const bw = Math.max(1, box[0]), bh = Math.max(1, box[1]);
+  tiny.current = bh < 190;
   // (a frame's reach is measured against the pyramid's own size — volPlay's NORM —: at NORM the size is the fitted
   // one, so the picture zooms back smoothly into it as the last side comes up)
   const fitS = Math.min((0.85 * bw) / Math.max(1, bx1 - bx0), (0.85 * bh) / Math.max(1, by1 - by0));
@@ -128,13 +132,16 @@ export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTu
     for (let i = 0; i < n; i++) { const f = front(i), a = pr(ps[i]), b = pr(ps[(i + 1) % ps.length]); if (f !== cf) { flush(); cf = f; } if (!cur.length) cur.push(a); cur.push(b); }
     flush();
   };
-  const tri = (a: V3, b: V3, front = false, col = VO_TRI) => { const p = pr(a), q = pr(b); out.push(<line key={pen.key++} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke={col} strokeWidth={(front ? 2.2 : 1.9) * k} strokeDasharray={front ? undefined : `${6 * k} ${4 * k}`} />); };
+  const tri = (a: V3, b: V3, front = false, col = VO_TRI, op = 1) => { if (op <= 0.02) return; const p = pr(a), q = pr(b); out.push(<line key={pen.key++} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke={col} strokeWidth={(front ? 2.2 : 1.9) * k} strokeDasharray={front ? undefined : `${6 * k} ${4 * k}`} opacity={op} />); };
+  // (it. 1200, Julian: "no line stuck to another, still or turning") how much a line inside shows: as the shape turns and it comes to lie along one of
+  // `by` (a height, an edge, the outline), it goes out — under 3 px nothing of it, from 11 px on all of it
+  const clearOf = (a: V3, b: V3, by: number[][][]): number => { const p = pr(a), q = pr(b); let near = Infinity; for (const g of by) { let d = 0; for (let i = 0; i <= 4; i++) d += toLine([p[0] + ((q[0] - p[0]) * i) / 4, p[1] + ((q[1] - p[1]) * i) / 4], g); near = Math.min(near, d / 5 / k); } return Math.max(0, Math.min(1, (near - 3) / 8)); };
   const len = (a: V3, b: V3) => { const p = pr(a), q = pr(b); return Math.hypot(p[0] - q[0], p[1] - q[1]) / k; };
   // (Julian, it. 993: h, R, s were crowded) each word tries places along its own line, on both sides, a little farther out
   // each time, and keeps the one farthest from every other line and word (near its line, near its middle). (it. 1025) on
   // every shape; a word is as wide as it is — not a circle —, never over its own line, never past the picture's edge; and
   // the lines and words still to come count too: a word already written does not jump when the next line is drawn
-  const segs: number[][][] = [], placed: number[][] = [], faint = new Set<number[][]>(); // (`faint`: the base's thin grey lines — a word may rather stand on one of them than on an edge)
+  const segs: number[][][] = [], placed: number[][] = [], faint = new Set<number[][]>(), rim = new Set<number[][]>(); // (`rim`: a cut cone's outline — the slant g runs along it, so g may stand outside it) (`faint`: the base's thin grey lines — a word may rather stand on one of them than on an edge)
   const seg = (p: V3, q: V3) => { segs.push([pr(p), pr(q)]); return segs.length - 1; };
   const word = (key2: string, x: number, y: number, s: string, fill: string, size: number) => <text key={key2} data-vo-word={s} x={x} y={y} textAnchor="middle" dominantBaseline="middle" fontSize={size} fontWeight={800} fill={fill} style={{ paintOrder: 'stroke', stroke: '#0b0f14', strokeWidth: 2.2 * k, strokeLinejoin: 'round', fontFamily: 'Inter, system-ui, sans-serif' }}>{s}</text>;
   const put = (s: string, cands: { p: number[]; pen: number }[], own: number, fill: string, size: number, on: boolean) => {
@@ -149,7 +156,7 @@ export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTu
       segs.forEach((g, i) => {
         const e = boxTo(x, y, hw, hh, g);
         if (i === own) { mine = e; if (e < 1.5 * k) d = Math.min(d, e - 6 * k); return; }
-        if (!faint.has(g)) near = Math.min(near, e);
+        if (!faint.has(g) && !(s[0] === 'g' && rim.has(g))) near = Math.min(near, e);
         d = Math.min(d, e < 0.8 * k ? (faint.has(g) ? -3 : -14) * k : e);
       });
       // (two words on top of each other: the worst of all)
@@ -187,7 +194,7 @@ export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTu
   // (the shape's words: put when all its lines are known)
   const wait: { own: number; o: number[]; s: string; on: boolean; c: string }[] = [];
   const away = (a: V3, b: V3, o: V3, s: string, on: boolean, c = colOf(s)) => { const own = seg(a, b); if (len(a, b) > 24) wait.push({ own, o: pr(o), s, on, c }); };
-  const putAll = () => wait.forEach(w => put(w.s, beside(w.own, w.s, w.o, 5, 0.5, /^[Rr]′/.test(w.s) || (t === 0 && w.s[0] === 'D')), w.own, w.c, fs, w.on));
+  const putAll = () => wait.forEach(w => put(w.s, beside(w.own, w.s, w.o, 5, 0.5, /^[Rr]′/.test(w.s) || (t === 0 && w.s[0] === 'D') || (t === 5 && /^[gDl]/.test(w.s))), w.own, w.c, fs, w.on));
   // (it. 1013) the right angle at c, its two sides along u and w (each as long as it is drawn)
   const right = (c: V3, u: V3, w: V3) => { const at = (i: number, j: number) => [0, 1, 2].map(n => c[n] + u[n] * i + w[n] * j) as V3; out.push(<polygon key={pen.key++} points={pts([c, at(1, 0), at(1, 1), at(0, 1)])} fill={RIGHT} fillOpacity={0.22} />, <polyline key={pen.key++} points={pts([at(1, 0), at(1, 1), at(0, 1)])} fill="none" stroke={RIGHT} strokeWidth={1.7 * k} strokeLinejoin="miter" />); };
   // (it. 1036: along the radius, which is not on x any more)
@@ -209,7 +216,7 @@ export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTu
     const op = (f.cap ? 0.16 : front ? 0.12 + lit * 0.22 : 0.06 + (f.two ?? 0) * (0.06 + 0.22 * Math.max(0, -(rn[0] * Lt[0] + rn[1] * Lt[1] + rn[2] * Lt[2])))) * (f.cap ? 1 : 0.35 + 0.65 * edge) * (f.o ?? 1);
     out.push(<polygon key={pen.key++} points={pts(f.p)} fill={f.c ?? c0} fillOpacity={op} stroke="none" />);
   });
-  drawSolid({ frame, glass, curve, seen, c1, out, pen, pts, k, pr, fs, vals, t, R, RB, H, circ, level, SEC30, secStart, segs, ends, end, show, sv, tri, mix, corner, away, hl, h, r, rl, b, nv, putAll, pb, a, A, right, al, pyK, rotAt, st, seg, faint, wait, placed, put, beside, water, disk, dia, dl, DIST, rot, limb, A0 });
+  drawSolid({ frame, glass, curve, seen, c1, out, pen, pts, k, pr, fs, vals, t, R, RB, H, circ, level, SEC30, secStart, segs, ends, end, show, sv, tri, clearOf, mix, corner, away, hl, h, r, rl, b, nv, putAll, pb, a, A, right, al, pyK, rotAt, st, seg, faint, rim, wait, placed, put, beside, water, disk, dia, dl, DIST, rot, limb, A0 });
   if (!frame && secAt >= 0 && appear < 1) out.splice(secAt, out.length - secAt, <g key="sec" opacity={appear}>{out.slice(secAt)}</g>);
 
   // dragging; inertia after letting go

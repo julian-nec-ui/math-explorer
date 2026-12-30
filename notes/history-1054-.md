@@ -1,5 +1,29 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1185 — Write it, Multiplication: the answer first, « Step by step » when asked; the paper makes room; more than two unread signs = write it again
+Julian: 23 × 45 was read "7 − 9 7 0 1 × 45"; find the × and the =, split the digits; more than two not known: ask to write it again; the writing smaller little by little, animated; a scroll as on the tests' cards; not straight to the steps: the answer, then a key for them.
+- The rules: R31 (five new points; the one about the animation is changed).
+- His 2 and 3 have a tail apart. Made-up handwriting with such tails (`DET=1` in write-bench.cjs): × 49 → 96 %, + and − 49 → 93 %. Without: as before (98–99 %).
+- Found on the way: my first version moved the writing a few pixels after each sign even with room enough; now nothing moves until it must.
+- Seen at 1440, 820, 390, 844, 320: 1784 × 5234, 9876 × 5432 = 51, 23 × 45, a column, scribbles; the rod by mouse, finger and wheel; « ? » and How to use at 390.
+- Addition (1440) as before: write.cjs identical. Subtraction (412): identical too, but for a row that comes to the right edge, which gets smaller. Not tried yet by a real hand on a phone.
+
+### 1184 — Write it for Multiplication, 3rd and 4th grade: its digits fly to the big board
+Julian: "for multiplication what we did for addition and subtraction; positive numbers; at most 4 digits for each number; and once we know the numbers, the animation exactly as Multiplication has it".
+- New: `fly.ts`; the ×; `product` and `halted` in `say.ts`; the sum's rules in R31. The grades are my choice: where Multiplication is learnt (the 5th–7th have it too, with decimals and signs: more keys on that row).
+- A phone's « × Table » key hung over the window (over Undo on a phone on its side): hidden while it is open (`write.css`).
+- Found on the way: a second = or a sign after the = could still be added up; now it is asked about.
+- Made-up handwriting (`OP=×` in write-bench.cjs): one or two digits 99 %, up to four 97.6 %, read wrong without asking about 1 in 150 (a 4 taken for a ×, a digit for another).
+- Seen at 1440, 390, 844, 820, 320; 1784 × 5234 at 1440 and 390; « ? » at 390, 1440; How to use at 390. Addition (1440) and Subtraction (412) as before: write.cjs identical.
+
+### 1183 — Write it, Subtraction: as Addition, and never under 0
+Julian: "for subtraction what we did for addition, exactly the same, with a minus; and warn that the first number must be bigger: no negative numbers, grade 1 does not know them".
+- Subtraction already had the same window, reading, questions, correcting (it. 1172–1182); seen again with a minus: right, wrong, the answer on the next row, = under the sum, 2 − 2.
+- New: 2 − 5 gets no answer (it said "minus 3"), but a word about it (R31). First words and « ? » say it from the start: "a number, minus, a smaller number, and then equals".
+- (20:52, Julian: "the = on the next row, the answer on the next row, as at addition?") Seen in the app at 1440 and 390: = and answer both on the next row (right and wrong), each sign on a row of its own; 600 made-up ones with a minus: 98.7 %, none read wrong without asking.
+- The big board of Subtraction puts the bigger number first by itself already (`signMode` natural, it. 229): not touched.
+- At 1440, 390, 844; « ? » at 1440 and 390; How to use at 1440, 390. Addition as before (write.cjs, 1440 and 412: pictures, looks, paper identical).
+
 ### 1182 — Write it reads by the signs, not by the rows
 Julian: he wrote 3 + 1, under it = 7; it read « 3 plus 11 ». "Accept every digit until the plus, then all until the equals, then the child's answer; not on the same line. A digit or a plus you are not sure of: ask."
 - Why: the rows were made first, by height, and each was read by itself; an = or an answer close under the sum fell into its row, in the wrong place, and the = could be taken for a column's line.

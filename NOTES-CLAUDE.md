@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 30 Dec 2026, after iteration 1197) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 30 Dec 2026, after iteration 1200) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -403,8 +403,12 @@ Copilul desenează cu mâna, linia tremurată devine cea exactă. Fără AI: geo
 - **Un `Kind`** pe materie: `lines.ts`, `graph.ts` (Functions, Quadratic, Sine & Cosine), `systems.ts`, `pyth.ts`, `volume.ts` (8 corpuri, pas cu pas), `unfold.ts` (Areas: cilindrul), `nets.ts` + `slice.ts` (Areas: conul, sfera, cubul, piramida; it. 1145), `flat.ts`.
 - **`nets.ts`**: un `Plan` pe corp — bucățile desfășurate (`pieces`: colțuri în spațiu, `roll` 0 = deschis, 1 = închis, `flip` = vin singure de sub prima), literele, privirea (`see`). Nimic nu se întinde: se îndoaie sau se rostogolește. Numerele lui sunt r și s la con, a și s la piramidă (ce se vede pe hârtia desfășurată), nu h.
 - **„Explain it” la toate cinci cu „Any” (it. 1145)**: `asked.ts` — tabla de desen spune ce a citit (`handDrew`), Explain it îl dă paginii (`giveDrawn`), tabla paginii îl ia cu `useYours(op, mem, n)` ca un caz în plus, „Yours”, după cele n ale ei; New Numbers îl uită (`forgetDrawn` în `regenerate`). Cazul poate avea orice numere: `drawnRule`, `drawnQd` (k 5: formula, și fără răspuns), `drawnSys` (`near` = rotunjit, atunci „≈”, „about”), Pitagora cu c neîntreg (`pour`: pătrățelele nu încap întregi, c² se umple). Slope & Lines scrie ca înainte m și b în pagină; Sine & Cosine nu are cheia.
+- **⚠ Graficul cuprinde mereu ce se desenează, și punctul de plecare se vede** (it. 1198, cerut de Julian: la −x − 1 și −x − 6 axa începea de la −4): `upDown` + `lineNeeds` din `axes.ts` = axa y cuprinde unde începe fiecare dreaptă și punctele ei următoare. Punctul de plecare (x = 0; la parabolă, vârful) stă pe grafic cu coordonatele lui, „(0, −6)”, și cât desenează copilul: `start` / `begin` / `home`. Valoarea lui e scrisă pe axa y în culoarea dreptei, și dacă e −0,5 (`marks`); numerele axei merg din 1 în 1 cât încap (18 px). La Systems, la „Go”: un pas la dreapta și panta. „Any two” care se întâlnesc în afara foii: graficul se micșorează până se vede punctul (`far`). Un grafic nou trece prin aceleași funcții. Și graficul din pagină (`SGraph`, paralele și aceeași dreaptă) coboară cât trebuie.
+- **Stop / Play lângă cuvinte** (it. 1198, cerut de Julian; `data-draw-hold`, `.dw-hold`): pătrat, metalul lui ✕, pătratul alb = oprește vocea ȘI desenul pe loc; ținut, e verde mat cu triunghi alb și merge mai departe de la cuvântul dinainte (`hold` în `pad.ts`: `pauseAll(true)` + `goOnHeld` din `voice.ts`). Se vede doar cât se vorbește sau se desenează; o linie nouă, Clear, Show me îl eliberează singure; în How to use lipsește (turul are Pause-ul lui).
+- **⚠ Difuzorul se mișcă DOAR cât se aude ceva** (it. 1199, cerut de Julian): `useVoiceSound` din `voice.ts` (la vocea naturală: unde e sunet în înregistrare, fără pauzele ei; la vocea dispozitivului: cât ține fiecare cuvânt), nu după textul care curge; tace în pauze și după ultimul cuvânt, și când dispozitivul anunță târziu sfârșitul. Orice se mișcă odată cu vocea trece prin el (și arcele din Explain to Me, și Write it).
+- **Difuzorul are unde cât vorbește** (it. 1198; `.mx-spk` în `app/css/small-parts.css`, `VoiceControls.tsx`): inele care pleacă și cresc, ca la Write it; oriunde e folosit `VoiceControls` (Draw it, lecții, Try it, Show me, Volume). Oprit sau ținut: stă.
 - **Fereastra ei** (it. 1155): are rama ei ca Testing (`DrawBoard.tsx` `place`: 3 px de marginile paginii, conținutul cu ~1 rem mai înăuntru; pe telefon, tot ecranul, rama e `::before`, `--ft/--fr/--fb/--fl` țin cont de decupajul ecranului) și ✕-ul în colțul ramei. **✕-ul ORICĂREI ferestre stă în colțul ei, lipit de margine, pe curba ei, niciodată înăuntru** (`ui/CloseX.tsx`, `app/css/close-x.css`): `corner` + `radius` = raza ferestrei pentru o fereastră; fără `corner`, placa mică a unui balon sau a unui avertisment, tot în colț. O fereastră nouă are nevoie deci de ramă, `position` și de rază.
-- **Capcane**: textul care își schimbă înălțimea mișca canvasul sub deget → `.dw-say` are înălțime fixă; o atingere scurtă nu șterge nimic, abia o linie nouă; lățimea unei figuri se măsoară din tot ce e în SVG, și din ce are opacitatea 0 (`picFit`): ce nu se vede nu se desenează deloc. How to use: `tours/drawStop.ts` prin `ctl.ts`; balonul nu stă peste canvas (`balloonPlace.ts`).
+- **Capcane**: timpul unui cadru poate fi cu puțin înaintea lui `wake` → `dt` negativ, rază negativă, eroare în desen și tabla se oprea (it. 1198: `clamp(…, 0, 50)`); textul care își schimbă înălțimea mișca canvasul sub deget → `.dw-say` are înălțime fixă; o atingere scurtă nu șterge nimic, abia o linie nouă; lățimea unei figuri se măsoară din tot ce e în SVG, și din ce are opacitatea 0 (`picFit`): ce nu se vede nu se desenează deloc. How to use: `tours/drawStop.ts` prin `ctl.ts`; balonul nu stă peste canvas (`balloonPlace.ts`).
 - **Materii noi**: `shapes` (clasa 6, `grade6/ShapesBoard`, `shGeo`), `waves` (clasa 11, `grade11/WavesBoard`, `waveGeo`), pe `BoardShell`. Lecțiile (6 și 5) și testele lor (4 niveluri), PDF-urile (it. 1145): `testing/model/geoModel.tsx`, `testing/lessons/lessonsGeo.tsx`; legate în `testing/model/askMakers.ts` (materia și id-ul lecției → cine face întrebările), aici intră orice materie nouă de felul acesta.
 
 ### R27 — ⚠ Volume: cum arată și cum se poartă figurile și fereastra (starea de acum; it. 1103–1114, 26 Dec 2026)
@@ -412,8 +416,11 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 - **CULORILE** — un singur loc, `colOf(cuvânt)` în `VolSpin.tsx`; linia, litera ei, triunghiul scos și rândul din text au aceeași culoare, pe orice corp:
   h (și linia lăsată drept în jos, cât h) mov `#c4a5ff` · R, R′ portocaliu `#ff9a3d` · r, r′, a/2 verde `#4ff07f` · s, g albastru `#38d6ff` · e (muchia) și d al cubului galben
   `#ffe14d` · l, D roz `#ff86d3` · laturile a, b alb. O linie nouă: întâi în `LINE_C`. Punctatele: 1,9 px, 6–4; muchiile ascunse 0,88.
+- **⚠ Trunchiurile: panta se vede și se calculează MEREU** (it. 1200, cerut de Julian): lângă D sau l (con: g, din h și R − r) și lângă e sau l (piramidă: s, din mijlocul unei laturi de sus în mijlocul celei de jos, perpendiculară pe amândouă, din h și r − r′), în text (`side`, `rootShort` în `volLines.tsx`), pe figură (`FR_DEF`) și în Explain to Me (`slantPart`, `trap`). La D se coboară din două puncte opuse ale cercului mic, unite prin centru.
+- **⚠ Nicio linie lipită de alta, nici pe loc, nici rotită** (it. 1200, cerut de Julian): cele două triunghiuri stau de o parte și de alta a lui h (conul cu l: g pe partea cealaltă; piramida: `frTurn.ts` alege latura cea mai opusă colțului și cântărește amândouă triunghiurile); liniile conului trunchiat stau cu 18° mai în spate, ca g să nu meargă pe contur; rotită, o înălțime sau o linie ajunsă peste alta se stinge (`clearOf`: 3–11 px). Sub 190 px înălțime (telefon culcat) razele piramidei își țin doar litera.
+- **⚠ Razele aceluiași cerc au aceeași culoare** (it. 1200, cerut de Julian): și cea punctată până la contur, care era albă: verde (r) la cilindru, con, sferă; portocalie (R) la trunchi.
 - **„Top view” și „Side view”** (it. 1192, cerut de Julian; erau „From the top / side”, neclare pentru un copil; `goTo`, `see` în `VolSpinControls.tsx`): se aleg, deci rotunde, aprinse cât figura e văzută așa; apăsate încă o dată, figura se întoarce la început, ca la „Back to the start”. De la una la alta direct. Orice altă rotire (deget, cursor, Spin slowly) le stinge. Figura alunecă acolo și înapoi (0,35–0,75 s), nu sare.
-- **Conturul unui corp rotund se calculează, nu se ia de la cea mai apropiată fâșie** (it. 1191; `limb`, `A0` în `VolSpin.tsx`): cilindrul, conul și trunchiul au 56 de fâșii plate; conturul sărea de la o muchie la alta cât se rotea (Julian: marginile clipeau). Acum fâșiile încep chiar la contur, deci stau pe loc cât se rotește corpul. Raza albă punctată (`level`) la fel, fin, nu din grad în grad.
+- **Conturul unui corp rotund se calculează, nu se ia de la cea mai apropiată fâșie** (it. 1191; `limb`, `A0` în `VolSpin.tsx`): cilindrul, conul și trunchiul au 56 de fâșii plate; conturul sărea de la o muchie la alta cât se rotea (Julian: marginile clipeau). Acum fâșiile încep chiar la contur, deci stau pe loc cât se rotește corpul. Raza punctată până la contur (`level`) la fel, fin, nu din grad în grad.
 - **„Spin slowly / Stop” e teșit, ca vecinii lui** (it. 1191, cerut de Julian): pornește și oprește, ca o tastă Play; rotunde rămân doar cele care se aleg (axele, felurile de construit). Axa după care se rotește se aprinde singură. Un singur loc, la Volume și Areas: `VolSpinControls.tsx`.
 - **„3D Print” (era „Print”) numește felia după BAZĂ** (it. 1189, cerut de Julian; `one`, `many`, `first` în `volPrint.ts`): *coin* doar la ce e rotund (cilindru, con, trunchi de con, sferă); *square* la cub; la piramidă și trunchiul ei *square, rectangle, rhombus, triangle, pentagon, hexagon*, după bază; la paralelogram *slice* (cuvântul nu încape pe felie). Vocea începe cu „Hexagon slices…”. Piramida e o treime din *box* doar la pătrat și dreptunghi, altfel din *prism*. O bază nouă în `pyrBases.ts` intră și aici.
 - **ROTITĂ, FIGURA IESE CEL MULT 12 PX din locul ei** (it. 1170, cerut de Julian: „puțin e în regulă, mult mai puțin ca acum”; telefon în ambele feluri, tabletă în picioare; Volume și Areas): `VolSpin.tsx` `OVER`, `tame`, `back`, `keep`. La început umple locul ca înainte; rotită, se trage înapoi doar cât trebuie și revine. Pe calculator neschimbat. La măsurat, umbra (`fill="#000"`) nu se pune la socoteală.
@@ -855,6 +862,19 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1200 — Volume: a frustum always shows its slant, worked out; no line on another; one circle's radii in one colour
+Julian: the diagonal was there, the side's own slope was not; "no lines stuck together, still or turning"; "not one radius white and one green". The rules: R27.
+- Seen: cut cone (D, l) and cut pyramid (e, l) on every base at 1440, 1280, 1180, 820, 844, 390, 320; seven turns of six solids; Explain to Me to its end at 390, 820, 844, 1280; Areas opened. Lessons and tests give their own lines (`show`): the same as before but for the colour and the 18°.
+
+### 1199 — The speaker pulses only while a sound is heard
+Julian: it went on in the pauses and after the end. The rule: R28 (`useVoiceSound`).
+- Seen: a voice whose end is told 1.5 s late, sampled every 85 ms: still between the sentences and after the last word.
+
+### 1198 — Draw it: the graph takes in the whole line, the starting point is there, Stop / Play, the speaker's waves
+Julian: −x − 1 and −x − 6 began at −4; "give me a starting point, else one guesses"; a square Stop by the words, a matt green Play; the speaker pulses again. The rules: R28.
+- Fixed on the way: the board could stop for good at a frame earlier than its clock; the second line's end now waits for the line itself; on 320 px New Numbers was cut.
+- Seen: Systems (parallel below −5, the same line, any two that meet at x = 30) at 1440, 390, 844, 820; Functions, Quadratic, Sine, Slope & Lines at 1440 and a phone; Volume at 390, 844; Stop held 2.5 s in the words and in Show me's hand, then on from there.
+
 ### 1197 — Roadmap: what is there goes out softly before the next comes in
 Julian: 12th Grade open, High School pressed in the path: the grades came in nicely, the rest vanished at once. The rule: R6.
 - The same for a grade → another, a school → another, a chapter, back to the three schools; the formulas behind stay still.
@@ -914,27 +934,3 @@ Julian: "show the answer with the comma, when the child asks for it; and when th
 - Found on the way: a comma written by the child was taken for a 1, so 1,784 × 5,234 was almost never read right (4 % of made-up sums; now 94 %; `COM=1` in write-bench.cjs). Without commas as before: × 98 %, + and − 99 %.
 - The answer in the row of the signs was cut on a small phone, on a phone on its side and on a tablet: whole now. A right answer on the same row is made even with the sum. In Multiplication a line under a column is a line even when the answer is longer.
 - Seen at 390, 320, 844, 820, 1440: asked for, right without a comma, with one, with one in the wrong place, wrong, in a column. Addition (1440) and Subtraction (412) as before: write.cjs identical.
-
-### 1185 — Write it, Multiplication: the answer first, « Step by step » when asked; the paper makes room; more than two unread signs = write it again
-Julian: 23 × 45 was read "7 − 9 7 0 1 × 45"; find the × and the =, split the digits; more than two not known: ask to write it again; the writing smaller little by little, animated; a scroll as on the tests' cards; not straight to the steps: the answer, then a key for them.
-- The rules: R31 (five new points; the one about the animation is changed).
-- His 2 and 3 have a tail apart. Made-up handwriting with such tails (`DET=1` in write-bench.cjs): × 49 → 96 %, + and − 49 → 93 %. Without: as before (98–99 %).
-- Found on the way: my first version moved the writing a few pixels after each sign even with room enough; now nothing moves until it must.
-- Seen at 1440, 820, 390, 844, 320: 1784 × 5234, 9876 × 5432 = 51, 23 × 45, a column, scribbles; the rod by mouse, finger and wheel; « ? » and How to use at 390.
-- Addition (1440) as before: write.cjs identical. Subtraction (412): identical too, but for a row that comes to the right edge, which gets smaller. Not tried yet by a real hand on a phone.
-
-### 1184 — Write it for Multiplication, 3rd and 4th grade: its digits fly to the big board
-Julian: "for multiplication what we did for addition and subtraction; positive numbers; at most 4 digits for each number; and once we know the numbers, the animation exactly as Multiplication has it".
-- New: `fly.ts`; the ×; `product` and `halted` in `say.ts`; the sum's rules in R31. The grades are my choice: where Multiplication is learnt (the 5th–7th have it too, with decimals and signs: more keys on that row).
-- A phone's « × Table » key hung over the window (over Undo on a phone on its side): hidden while it is open (`write.css`).
-- Found on the way: a second = or a sign after the = could still be added up; now it is asked about.
-- Made-up handwriting (`OP=×` in write-bench.cjs): one or two digits 99 %, up to four 97.6 %, read wrong without asking about 1 in 150 (a 4 taken for a ×, a digit for another).
-- Seen at 1440, 390, 844, 820, 320; 1784 × 5234 at 1440 and 390; « ? » at 390, 1440; How to use at 390. Addition (1440) and Subtraction (412) as before: write.cjs identical.
-
-### 1183 — Write it, Subtraction: as Addition, and never under 0
-Julian: "for subtraction what we did for addition, exactly the same, with a minus; and warn that the first number must be bigger: no negative numbers, grade 1 does not know them".
-- Subtraction already had the same window, reading, questions, correcting (it. 1172–1182); seen again with a minus: right, wrong, the answer on the next row, = under the sum, 2 − 2.
-- New: 2 − 5 gets no answer (it said "minus 3"), but a word about it (R31). First words and « ? » say it from the start: "a number, minus, a smaller number, and then equals".
-- (20:52, Julian: "the = on the next row, the answer on the next row, as at addition?") Seen in the app at 1440 and 390: = and answer both on the next row (right and wrong), each sign on a row of its own; 600 made-up ones with a minus: 98.7 %, none read wrong without asking.
-- The big board of Subtraction puts the bigger number first by itself already (`signMode` natural, it. 229): not touched.
-- At 1440, 390, 844; « ? » at 1440 and 390; How to use at 1440, 390. Addition as before (write.cjs, 1440 and 412: pictures, looks, paper identical).

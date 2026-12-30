@@ -105,7 +105,7 @@ function Board({ panelRef, viewRef, subject, silent, onNew, onExplain, onClose }
   // ——— the words, green as they are said ———
   const voiceOn = useVoiceOn(), only = useVoiceOnly() && voiceOn && !silent, pg = useVoiceProg(), { say } = ui;
   const first = `${say.b}${/[.!?:]$/.test(say.b) ? '' : '.'}`, plain = `${first} ${say.s}`.trim(), mark = saidMarker(plain, pg, say.key, voiceOn && !silent), n0 = first.split(/\s+/).length;
-  const again = () => { voiceHush(); voiceResume(); void voiceSay(plain, say.key); };
+  const again = () => { pad.current?.hold(false); voiceHush(); voiceResume(); void voiceSay(plain, say.key); };
 
   const host = panelRef.current, n = subject.picks?.names.length ?? 1;
   if (!at || !host) return null;
@@ -126,6 +126,10 @@ function Board({ panelRef, viewRef, subject, silent, onNew, onExplain, onClose }
       {/* (it. 1155, Julian) set into the corner of the board's own frame, as in every window */}
       <CloseX corner radius="var(--r)" onClick={close} label="Close the drawing board" className="dw-x" />
       <div className="dw-rest">
+        {/* (it. 1198, Julian) Stop, as the window's ✕ but square: the voice and the drawing wait; Play, green: they go on from there */}
+        {!silent && <button type="button" data-draw-hold className={`mx-close dw-hold ${ui.held ? 'is-held' : ''} ${ui.going || ui.held ? '' : 'is-idle'}`} disabled={!ui.going && !ui.held} aria-label={ui.held ? 'Play: go on' : 'Stop'} title={ui.held ? 'Play' : 'Stop'} onClick={() => pad.current?.hold(!ui.held)}>
+          <svg viewBox="0 0 12 12" aria-hidden="true">{ui.held ? <path d="M3.4 2.1v7.8L10 6z" /> : <rect x="2.4" y="2.4" width="7.2" height="7.2" rx="0.9" />}</svg>
+        </button>}
         <div className={`dw-say ${say.kind}`} role="status" aria-live="polite" key={say.key}>
           <b>{markSaid(whole(say.b), whole(say.b), mark)}</b>
           {!only && <span>{markSaid(whole(say.s), whole(say.s), w => mark(w < 0 ? w : w + n0))}</span>}
