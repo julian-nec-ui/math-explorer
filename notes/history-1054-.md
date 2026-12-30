@@ -1,5 +1,12 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1172 — Write it: a sum written by hand in grade 1, read, said, checked and corrected; no words, only the voice (29 Dec)
+Julian: a child of grade 1 writes 1 + 1 = with a finger, presses something cheerful and gets the answer, without any AI; what is not clear is asked; the crooked sign is corrected; it speaks and shows no writing; the child may write the answer too, and hears if it is right, and why.
+- The whole of it: R31. It began as a trial page (his 78 drawings taught it the way of the hand), then a mock-up over the real page, then here.
+- His words behind the choices: two lines one under the other are never digits, whatever their angle; under 95 % sure one asks; the child writes the whole row, with =, to learn what it means.
+- `KeyIcon` `write`: a pencil and a wavy line under it. `VoiceControls` `menuOnly`. How to use: one more stop in grade 1 (`skip` elsewhere).
+- Checked with a made-up voice: nine screens from 320 × 568 to his; without =, asked for, right, wrong, in a column; turned while it asks; « ? » and How to use upright, sideways and on his screen; the other grades and Draw it as they were. NOT yet: a real finger, a real voice.
+
 ### 1171 — The test's clock in the level's colour, with a timer or without, to the end (29 Dec)
 Julian: the time left or the time gone by in the test's own colour, as where the timer is set; it was white.
 - `RunClock` (`reel/timeBits.tsx`): the grey without a timer and the red of the last minute (both mine, it. 1168) are gone; the bubbles say when the time is nearly up.

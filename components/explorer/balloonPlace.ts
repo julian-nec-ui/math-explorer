@@ -8,6 +8,8 @@ import type { Say } from '../math/explain';
 // (`dock`, it. 289: the tour on a phone — right above the tour bar, as wide as the screen, no pointer)
 // (`nop`, it. 717: inside a graph, where it covers least — no pointer)
 export interface Pos { left: number; top: number; px: number; side: boolean; py: number; up?: boolean; dock?: boolean; nop?: boolean }
+/** (it. 1187) the room that the times table takes at the board area's right while an explanation runs (px; TimesSeat.tsx) */
+export const tableRoom = (): number => (document.querySelector('[data-times-seat][data-away]') ? parseFloat(document.querySelector<HTMLElement>('[data-panel]')?.style.getPropertyValue('--tt-room') ?? '') || 0 : 0);
 
 // (it. 445, Julian: the balloon fell under the bars at the bottom) the top of the lowest bars it must stay above: How to
 // use's bar and the Pause / Prev / Next player bar (when shown); Infinity when neither is there
@@ -140,7 +142,9 @@ export function placeBalloon(say: Say, view: HTMLElement, box: HTMLElement, pane
   const bh = box.offsetHeight;
   const col = document.querySelector('[data-controls]')?.getBoundingClientRect();
   const colClear = col && col.width && col.top < pr.top + top + bh && col.bottom > pr.top + top ? col.right - pr.left + 12 : -Infinity;
-  const lo = free ? 8 : Math.max(vr.left - pr.left + 4, colClear), hi = free ? pr.width - w - 8 : vr.right - pr.left - w - 8;
+  // (it. 1187) … and of the times table under Step delay
+  const table = tableRoom();
+  const lo = free ? 8 : Math.max(vr.left - pr.left + 4, colClear), hi = free ? pr.width - w - 8 : vr.right - table - pr.left - w - 8;
   let left = Math.round(Math.max(lo, Math.min(hi, x - w / 2)));
   let px = Math.round(Math.max(18, Math.min(w - 18, x - left)));
   let tp = top, side = false, py = 0, up = false;

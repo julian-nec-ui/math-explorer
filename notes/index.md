@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1187 — Multiplication: the times table under the drums, and beside the numbers while it is explained — TimesSeat.tsx, TimesTable.tsx — NOTES-CLAUDE.md
 - 1186 — Write it: the answer with its comma for the thousands; the child's own comma is read — neat.ts, sums.ts — NOTES-CLAUDE.md
 - 1185 — Write it, Multiplication: the answer first, « Step by step » when asked; the paper makes room; more than two unread signs = write it again — – — NOTES-CLAUDE.md
 - 1184 — Write it for Multiplication, 3rd and 4th grade: its digits fly to the big board — fly.ts, say.ts, write.css — NOTES-CLAUDE.md
@@ -14,7 +15,7 @@
 - 1175 — Grade 1: Explain to Me only heard; Write it puts every sign right; a wrong answer slides away and the right one takes its place (29 Dec) — neat.ts, pad.ts, say.ts, demo.ts — NOTES-CLAUDE.md
 - 1174 — Write it: the star matt, a little metallic, with its shadow; no light round it (29 Dec) — icons.tsx — NOTES-CLAUDE.md
 - 1173 — Write it explains every key, step by step; the voices' list whole on the screen; the star whiter (29 Dec) — demo.ts, pad.ts — NOTES-CLAUDE.md
-- 1172 — Write it: a sum written by hand in grade 1, read, said, checked and corrected; no words, only the voice (29 Dec) — – — NOTES-CLAUDE.md
+- 1172 — Write it: a sum written by hand in grade 1, read, said, checked and corrected; no words, only the voice (29 Dec) — – — notes/history-1054-.md
 - 1171 — The test's clock in the level's colour, with a timer or without, to the end (29 Dec) — timeBits.tsx — notes/history-1054-.md
 - 1170 — Volume: a turned shape hardly comes under keys and words; the cylinder's letters off the lines; short phones; the home title read right (29 Dec) — boardSize.ts — notes/history-1054-.md
 - 1169 — The standards of the layout, in numbers, in one permanent place: notes/layout-standards.md (29 Dec) — – — notes/history-1054-.md

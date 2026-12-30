@@ -25,7 +25,7 @@ const TOGGLE_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 // all end in line with it
 const EDGE_3 = 'md:-mr-[6px]';
 
-export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAnimating, stepDelay, setStepDelay, band, under, testing = false, lessons = false, timeLabel = 'Time elapsed', landFull = false, clockColor, clockBubble, row }: {
+export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAnimating, stepDelay, setStepDelay, band, testing = false, lessons = false, timeLabel = 'Time elapsed', landFull = false, clockColor, clockBubble, row }: {
   // (it. 1030) a subject on a wide card: Step delay alone in the corner over it ('corner'), or a row over it with the buttons ('row')
   row?: 'corner' | 'row';
   colRef: RefObject<HTMLDivElement | null>; cell: number; timerGap: number; elapsed: number; problem: Problem; isAnimating: boolean;
@@ -42,8 +42,6 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
   lessons?: boolean;
   // The control band, when it doesn't fit on the title's row (null otherwise)
   band: ReactNode;
-  // (it. 477, Julian) under the band (desktop, tablet): Multiplication's times table
-  under?: ReactNode;
 }): ReactElement {
   void timerGap; // (the timer now sits a fixed 25px above the drums' box)
   const { land, shift, colTop, colW, modeKey, cascade, gridRef, sideLeft, gridW, timerBox, rowGaps, side, sideX, sideTop, sdShift, sdRef, sdEl } = useColumnPlace({ cell, problem, colRef, row, testing, lessons });
@@ -213,8 +211,6 @@ export function ControlsColumn({ colRef, cell, timerGap, elapsed, problem, isAni
           (the same margins, swapped: the band −0.5px, this row mt-1); the rows land exactly where the other one was. From md up (tablet, desktop) the band stays at the end */}
       {/* (it. 431, Julian) Explain to Me / New Numbers / Stop first from md up (tablet, desktop), above Pause / Prev / Next */}
       {band && <div className="contents phone:hidden">{band}</div>}
-      {/* (it. 477, Julian) the times table under the band (it stays in the column when the band is on the title's row) */}
-      {under && <div className="col-span-2 w-0 min-w-full mt-3 phone:hidden">{under}</div>}
       {/* (it. 433, Julian) Pause / Prev / Next are no longer here: a player bar at the bottom (PlayerBar) */}
       {/* (it. 435, Julian) on a phone Explain to Me / New Numbers / Stop come first, right under the tabs (order-first), the
           settings under them */}

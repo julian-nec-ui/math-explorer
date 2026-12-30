@@ -22,7 +22,8 @@ import { rawPx } from '../math/remK';
 
 const MS = 900, EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 const NUMBER_OPS = ['addition', 'subtraction', 'multiplication', 'division'];
-const px = (v: string): number => { const d = document.documentElement, n = parseFloat(getComputedStyle(d).getPropertyValue(v)) || 0; return n * (parseFloat(getComputedStyle(d).fontSize) || 16); };
+/** a page variable (--k-…) in px */
+export const px = (v: string): number => { const d = document.documentElement, n = parseFloat(getComputedStyle(d).getPropertyValue(v)) || 0; return n * (parseFloat(getComputedStyle(d).fontSize) || 16); };
 
 // where the rows stand: `--k-layer` under the mode switch — or, on a wide window with room on that row, the first of them beside it, in
 // line (the middle of its keys on the switch's middle), so the exercise has the height
@@ -69,7 +70,7 @@ export function ControlsRows({ boxRef, problem, isAnimating, stepDelay, setStepD
   more?: ReactNode;
   /** a up: the choices fold away (while it explains) */
   fold?: boolean;
-  /** beside the exercise, at its right (Multiplication's times table) */
+  /** beside or under the exercise (Multiplication's times table: TimesSeat) */
   aside?: ReactNode;
 }): ReactElement {
   const { top, left } = useRowsPlace(boxRef);
@@ -128,16 +129,16 @@ export function ControlsRows({ boxRef, problem, isAnimating, stepDelay, setStepD
         <div ref={frame} data-enter data-band-col style={isAnimating && kept ? { minWidth: kept } : undefined} className={`${GROUP_BOX} shrink-0 rounded-2xl px-2.5 py-2 up:w-full up:px-2 up:py-1.5 up:rounded-xl`}>
           <div className={`flex items-center up:justify-between ${isAnimating ? 'justify-between' : ''}`} style={{ gap: 'var(--k-gap)' }}>{actions}</div>
         </div>
-        <div data-enter role="group" aria-label="Step delay" className="mxr-field shrink-0">
+        <div data-enter data-step-delay role="group" aria-label="Step delay" className="mxr-field shrink-0">
           <span className="mxr-label text-cyan-500">Step delay</span>
           <CountDrum value={stepDelay} min={0} max={STEP_DELAYS_MS.length - 1} onChange={setStepDelay} grow={1.3} color="cyan" label={`Step delay: ${STEP_DELAYS_MS[stepDelay] / 1000} seconds`} format={i => String(STEP_DELAYS_MS[i] / 1000)}
             textStyle={i => (STEP_DELAYS_MS[i] === 2000 ? { fontSize: '26.75px' } : undefined)} />
         </div>
         {draw && <span data-enter className={`shrink-0 ${left === null ? 'up:ml-auto' : ''}`}>{draw}</span>}
-        <span data-enter className={`shrink-0 ${left === null ? (draw ? 'ml-auto up:ml-0' : 'ml-auto') : ''}`} style={{ visibility: back ? undefined : 'hidden' }}><BackKey inline grade={grade} /></span>
+        <span data-enter data-back-slot className={`shrink-0 ${left === null ? (draw ? 'ml-auto up:ml-0' : 'ml-auto') : ''}`} style={{ visibility: back ? undefined : 'hidden' }}><BackKey inline grade={grade} /></span>
       </div>
       {choices.length > 0 && <div className={`mxr-fold ${fold ? 'is-folded' : ''}`} inert={fold}><div key={op} data-enter data-choices className="mxr-row">{choices}</div></div>}
-      {aside && <div className="absolute right-0 top-[calc(100%+var(--k-exercise))] w-[13.875rem]">{aside}</div>}
+      {aside}
     </div>
   );
 }

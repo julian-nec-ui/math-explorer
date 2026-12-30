@@ -3,11 +3,12 @@
 import { useContext, useEffect, useRef, useState, type ReactElement } from 'react';
 import { CarryChip, DigitDrums, DRUM_REACH, DRUM_W, DrumZoom, OperandTag, OperandDrum, CarryHop, Digit, SumPop, OpIcon, ResultSign, ThousandsComma, commasBefore, pickVariant, toRem, useCellSize, lowerScale, lowerStyle, CARRY_CHIP, REM_PX, SIGN_ROOM, SIGN_MS, SIGN_EASE, signShift, useDecSlide, type BoardProps } from '../../math/shared';
 import { COMMA_NUDGE, COMMA_W, type Cell, type Chip, DOT_ROOM, GAP, LEFT, OP_BAR, OP_MARK } from './multiplication/model';
+import { useDeskLayout } from '../../explorer/TimesTable';
 import { runMultiplication } from './multiplication/script';
 
 // Long multiplication: N1 is multiplied by each digit of N2 in turn (from the right),
 // each partial product is shifted one place to the left, then the partial products are added.
-export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone, renderSign, signs = true, onCycleDigit, hoverEdit = false, availableHeight }: BoardProps): ReactElement {
+export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone, renderSign, signs = true, onCycleDigit, hoverEdit = false, availableWidth, availableHeight }: BoardProps): ReactElement {
   const cell = useCellSize();
   const P = cell + GAP;
   const m = num1.digits.length;
@@ -45,10 +46,25 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
   // Everything under the first line (partial products, sum, carries) shrinks when the board would not fit the area's
   // height (see lowerScale); the board's box takes the height it is drawn at, so the area doesn't scroll for nothing
   const lowTop = yLine1 + 4;
+  // (the first digit's column, the sign buttons, the ×: see « Like addition » below)
+  const operandLead = Math.max(m, n) - 1, signLeft = x(operandLead) - 45, opLeft = signLeft - 50;
+  // (Julian, it. 255) where that + and line will finally start (the widest partial product or the sum), known before the
+  // first step: the page slides the board once, slowly, at the start of Explain (see MathExplorer's nudge), never mid-way
+  const finalLeftCol = (() => {
+    if (!multi) return operandLead;
+    const A = BigInt(num1.digits.join('') || '0'), B = num2.digits.map(Number);
+    const len = (v: bigint) => (v === BigInt(0) ? 1 : v.toString().length);
+    let c = Math.max(operandLead, len(A * BigInt(num2.digits.join('') || '0')) - 1);
+    B.slice().reverse().forEach((d, i) => { c = Math.max(c, i + len(A * BigInt(d)) - 1); });
+    return c;
+  })();
+  const finalLineLeft = Math.min(opLeft + (signs ? 0 : SIGN_ROOM), x(finalLeftCol) - 95);
   // (it. 507, Julian) the rows under the line drawn 10% bigger (they shrink with many rows; the units stay under the
   // units: they grow to the left and down) — less where the area's height can't hold them
   const LOWER_BOOST = 1.1;
-  const ls = Math.min(LOWER_BOOST, lowerScale(availableHeight, lowTop, lowTop + (fullHeight - lowTop) * LOWER_BOOST) * LOWER_BOOST);
+  // (it. 1187) and never wider than the board's area (4 × 4 digits on a tablet held upright): from its edge to the units, the tags' room (md:pl) counted
+  const desk = useDeskLayout(), widest = multi && desk && availableWidth ? Math.floor(((availableWidth + 72) / (width - finalLineLeft)) * 100) / 100 : LOWER_BOOST;
+  const ls = Math.min(LOWER_BOOST, widest, lowerScale(availableHeight, lowTop, lowTop + (fullHeight - lowTop) * LOWER_BOOST) * LOWER_BOOST);
   const height = lowTop + (fullHeight - lowTop) * ls;
   // Chip tops: on partial row `row` while it is being multiplied (12px above the digit's top edge, so
   // the 20px chip overlaps its corner by 8px); while adding, on the topmost row that has a digit in the column
@@ -106,27 +122,13 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
   // Like addition (Julian): both sign buttons on one vertical line, 13px before the leftmost first digit among the
   // operands; "N1 ▶" / "N2 ▶" 8px before them; the × 50px before them, between the two rows. Everything that is drawn
   // carries data-fit, so FitBoard sizes the board by what is on it, not by the room kept for the rows to come
-  const operandLead = Math.max(m, n) - 1;
-  const signLeft = x(operandLead) - 45;
   const hasDrums = !!useContext(DigitDrums);
-  const opLeft = signLeft - 50;
   const drumZoom = useContext(DrumZoom);
   const line1Left = hasDrums ? Math.min(opLeft, signLeft - DRUM_REACH - DRUM_W * (drumZoom - 1)) : opLeft;
   // The partial products' + and the lines start at the × or, once wider rows are written, before their first digit
   const leftCol = Math.max(operandLead, ...partials.flatMap(r => Object.keys(r).map(Number)), ...Object.keys(sum).map(Number));
   // (NATURAL numbers: the digits are drawn SIGN_ROOM further left, see below, the × not: so the line may start that much later)
   const lineLeft = Math.min(opLeft + (signs ? 0 : SIGN_ROOM), x(leftCol) - 95);
-  // (Julian, it. 255) where that + and line will finally start (the widest partial product or the sum), known before the
-  // first step: the page slides the board once, slowly, at the start of Explain (see MathExplorer's nudge), never mid-way
-  const finalLeftCol = (() => {
-    if (!multi) return operandLead;
-    const A = BigInt(num1.digits.join('') || '0'), B = num2.digits.map(Number);
-    const len = (v: bigint) => (v === BigInt(0) ? 1 : v.toString().length);
-    let c = Math.max(operandLead, len(A * BigInt(num2.digits.join('') || '0')) - 1);
-    B.slice().reverse().forEach((d, i) => { c = Math.max(c, i + len(A * BigInt(d)) - 1); });
-    return c;
-  })();
-  const finalLineLeft = Math.min(opLeft + (signs ? 0 : SIGN_ROOM), x(finalLeftCol) - 95);
 
   // Thousands separators of one row: every 3 integer digits, counted from the row's own decimal point (`dec`
   // digits from the right), when the row has digits on both sides. Whole numbers get extra room for each comma
@@ -157,7 +159,7 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
     // (signShift): only the numbers slide
     <div data-say-room className="relative mx-auto" style={{ ...toRem({ width, height }), translate: signs ? 'none' : `${-SIGN_ROOM / REM_PX}rem 0`, transition: `translate ${SIGN_MS}ms ${SIGN_EASE}` }}>
       {/* The operation sign, halfway between N1 and N2 */}
-      {multi && <div data-will aria-hidden="true" className="absolute w-px pointer-events-none" style={toRem({ left: finalLineLeft, top: yN1, height: height - yN1 })} />}
+      {multi && <div data-will aria-hidden="true" className="absolute w-px pointer-events-none" style={toRem({ left: width - (width - finalLineLeft) * ls, top: yN1, height: height - yN1 })} />}
       <div data-fit className="absolute -translate-y-1/2 text-cyan-500" style={{ ...toRem({ left: opLeft, top: (yN1 + yN2 + cell) / 2 }), ...signShift(!signs) }}>
         <OpIcon op="multiplication" />
       </div>

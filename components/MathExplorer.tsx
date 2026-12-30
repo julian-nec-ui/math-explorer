@@ -37,6 +37,7 @@ import { LogoutButton } from './explorer/LogoutButton';
 import { UserBadge } from './explorer/UserBadge';
 import { WelcomeGlide } from './explorer/WelcomeGlide';
 import { TestWindow } from './explorer/TestWindow';
+import { TimesSeat } from './explorer/TimesSeat';
 import { TimesTable } from './explorer/TimesTable';
 import { LeaveLessonDialog, LeaveTestDialog, ProbResumeDialog, ResumeTestDialog, TestDialog } from './testing/testUi';
 import { STORES, keepTests } from '../lib/testStore';
@@ -322,7 +323,7 @@ export default function MathExplorer(): ReactElement {
               {rows ? (
                 <ControlsRows draw={writes ? <WriteKey on={drawing} off={isAnimating} onClick={() => setDrawing(o => !o)} /> : DRAWN.has(activeOp) ? <DrawKey on={drawing} off={isAnimating || readsGraph} hint={readsGraph ? 'Draw it: with Draw line' : 'Draw it by hand: your line becomes the exact one'} onClick={() => setDrawing(o => !o)} /> : undefined} boxRef={colRef} problem={problem} isAnimating={isAnimating} stepDelay={stepDelay} setStepDelay={setStepDelay}
                   actions={actions(!desk, true)} back={!isAnimating && !tour && !general} fold={isAnimating && !tour && !desk && activeOp !== 'lines'}
-                  aside={activeOp === 'multiplication' && desk ? <TimesTable disabled={isAnimating || tour} panelRef={panelRef} /> : null}
+                  aside={activeOp === 'multiplication' && desk ? <TimesSeat away={isAnimating || x.steps.length > 0} disabled={isAnimating || tour} panelRef={panelRef} viewRef={viewRef} /> : null}
                   more={activeOp === 'moneytime' ? <>
                     <MtSwitch which="kind" row disabled={isAnimating} />
                     <MtSwitch which="clock" row disabled={isAnimating} />
@@ -361,7 +362,6 @@ export default function MathExplorer(): ReactElement {
                 lessons={lessonsOn}
                 row={wideCard ? (bandInline ? 'corner' : 'row') : undefined}
                 landFull={testing}
-                under={!framed && activeOp === 'multiplication' && desk ? <TimesTable disabled={isAnimating || tour} panelRef={panelRef} /> : null}
                 // (it. 728) Slope & Lines' own controls stay in the column when Explain to Me's band is up on the title's row
                 // (it. 882: Money & Time's switches too)
                 band={framed || (bandInline && activeOp !== 'lines' && activeOp !== 'moneytime') ? null : (
@@ -425,7 +425,7 @@ export default function MathExplorer(): ReactElement {
             <BoardBack view={viewRef} on={!rows && wideCard && !isAnimating && !tour && !general} />
             {/* (it. 1044) Back, under Step delay, on every subject without a board card (a phone held upright too) */}
             <StepBack view={viewRef} on={!rows && !framed && !isAnimating && !tour && !general} />
-            <div ref={viewRef} data-enter="f" style={{ ...(rows ? { marginTop: exTop } : {}), translate: nudge ? `${nudge}px 0` : undefined, transition: `translate ${SLIDE_MS}ms cubic-bezier(0.45, 0, 0.25, 1)` }} className={`steps-scroll relative flex-1 min-w-0 min-h-0 overflow-auto flex ${rows ? `md:-ml-[0.875rem] lg:-ml-[1.375rem] ${TAGGED.has(activeOp) ? 'md:pl-[4.125rem]!' : ''} ${activeOp === 'multiplication' ? 'desk:pr-[14.625rem]' : ''} ${wideCard ? 'desk:pb-4' : ''} phone:-mr-[0.1875rem] phone:-ml-[0.3125rem] phone:pl-[0.3125rem] phone:pb-[3.5rem] land:-ml-[0.875rem]! side:max-md:-ml-[0.625rem]! ${cardAside ? '' : 'side:max-md:pl-[0.625rem]!'} ${TAGGED.has(activeOp) ? '' : cardAside ? 'side:pl-[20rem]! side:max-md:pl-[18.5rem]! side:has-[[data-say-wand]]:pl-0! side:has-[[data-say-wand]]:pr-[20rem]! side:max-md:has-[[data-say-wand]]:pl-[0.625rem]! side:max-md:has-[[data-say-wand]]:pr-[20.75rem]!' /* (it. 1074) the balloon's room, beside the card; (it. 1142) the voice's box: on the right, the window at the left */ : 'land:pl-0!'} max-md:landscape:min-h-fit max-md:landscape:overflow-visible` : `${wideCard ? `desk:pb-[4.6rem]! desk:pl-[5.75rem]! ${bandInline ? '' : 'desk:mt-0!'}` : ''} md:pl-60 ${activeOp === 'probability' ? 'md:-mt-[0.5625rem]' : activeOp === 'fractions' ? 'md:-mt-[0.8125rem]' : 'md:-mt-[1.4375rem]'} land:pl-[23.5rem]! max-md:-ml-[0.125rem] max-md:pl-[0.125rem] phone:portrait:-ml-[0.3125rem]! phone:portrait:pl-[0.3125rem]! sm:max-md:-ml-[0.625rem] sm:max-md:pl-[0.625rem] max-md:landscape:min-h-fit max-md:landscape:pb-5 max-md:landscape:overflow-visible ${framed ? 'max-md:landscape:pb-0! overflow-hidden! max-md:-mr-3 sm:max-md:-mr-5' : 'phone:pb-[3.5rem]!'}`}`}>
+            <div ref={viewRef} data-enter="f" style={{ ...(rows ? { marginTop: exTop } : {}), translate: nudge ? `${nudge}px 0` : undefined, transition: `translate ${SLIDE_MS}ms cubic-bezier(0.45, 0, 0.25, 1)` }} className={`steps-scroll relative flex-1 min-w-0 min-h-0 overflow-auto flex ${rows ? `md:-ml-[0.875rem] lg:-ml-[1.375rem] ${TAGGED.has(activeOp) ? 'md:pl-[4.125rem]!' : ''} ${activeOp === 'multiplication' ? 'desk:pr-[var(--tt-room,14.625rem)]' : ''} ${wideCard ? 'desk:pb-4' : ''} phone:-mr-[0.1875rem] phone:-ml-[0.3125rem] phone:pl-[0.3125rem] phone:pb-[3.5rem] land:-ml-[0.875rem]! side:max-md:-ml-[0.625rem]! ${cardAside ? '' : 'side:max-md:pl-[0.625rem]!'} ${TAGGED.has(activeOp) ? '' : cardAside ? 'side:pl-[20rem]! side:max-md:pl-[18.5rem]! side:has-[[data-say-wand]]:pl-0! side:has-[[data-say-wand]]:pr-[20rem]! side:max-md:has-[[data-say-wand]]:pl-[0.625rem]! side:max-md:has-[[data-say-wand]]:pr-[20.75rem]!' /* (it. 1074) the balloon's room, beside the card; (it. 1142) the voice's box: on the right, the window at the left */ : 'land:pl-0!'} max-md:landscape:min-h-fit max-md:landscape:overflow-visible` : `${wideCard ? `desk:pb-[4.6rem]! desk:pl-[5.75rem]! ${bandInline ? '' : 'desk:mt-0!'}` : ''} md:pl-60 ${activeOp === 'probability' ? 'md:-mt-[0.5625rem]' : activeOp === 'fractions' ? 'md:-mt-[0.8125rem]' : 'md:-mt-[1.4375rem]'} land:pl-[23.5rem]! max-md:-ml-[0.125rem] max-md:pl-[0.125rem] phone:portrait:-ml-[0.3125rem]! phone:portrait:pl-[0.3125rem]! sm:max-md:-ml-[0.625rem] sm:max-md:pl-[0.625rem] max-md:landscape:min-h-fit max-md:landscape:pb-5 max-md:landscape:overflow-visible ${framed ? 'max-md:landscape:pb-0! overflow-hidden! max-md:-mr-3 sm:max-md:-mr-5' : 'phone:pb-[3.5rem]!'}`}`}>
               {/* (Julian) the explanation balloon: what each step does, in a few easy words, under the digits */}
               {(!framed || (tour && lessonsOn)) && <ExplainBalloon viewRef={viewRef} steps={tour ? undefined : x.steps} heard={writes && grade === 1 && !tour && !framed} />}
               {tour && (!framed || lessonsOn) && <Suspense fallback={null}><HowToUseTour key={lessonsOn ? 'tour-lessons' : general ? 'tour-general' : 'tour-learning'} lessons={lessonsOn} general={general && !lessonsOn} panelRef={panelRef} problemRef={problemRef} stepDelay={stepDelay} setStepDelay={setStepDelay} explain={{ start: startAnimation, stop: () => x.resetResult() }} onEnd={endTour} /></Suspense>}
@@ -470,7 +470,7 @@ export default function MathExplorer(): ReactElement {
                 over the tour's bar (it. 483); over Pause / Back / Next on an upright phone, which it covered (it. 1077) */}
             {!framed && activeOp === 'multiplication' && !desk && (
               // (in <body>: the panel's backdrop blur would make `fixed` mean "in the panel", which runs past a low screen)
-              createPortal(<div data-mode-out className={`fixed right-3 ${tour ? 'bottom-[4.5rem]' : !isAnimating && (x.canPrev || x.canNext) ? 'bottom-[4rem]' : 'bottom-[3.25rem]'} z-[42] transition-[bottom] duration-500`}><TimesTable compact disabled={isAnimating || tour} panelRef={panelRef} /></div>, document.body)
+              createPortal(<div data-mode-out className={`fixed right-3 ${tour ? 'bottom-[4.5rem]' : !isAnimating && (x.canPrev || x.canNext) ? 'bottom-[4rem]' : 'bottom-[3.25rem]'} z-[42] transition-[bottom] duration-500`}><TimesTable compact disabled={isAnimating || tour} /></div>, document.body)
             )}
             {!framed && <PlayerBar left={cardAside && !viewRef.current?.querySelector('[data-say-wand]')} top={activeOp === 'lines'} show={!tour && !isAnimating && (x.canPrev || x.canNext)} lift={tour} isAnimating={isAnimating} seeking={x.seeking} paused={x.paused} onTogglePause={x.togglePause} canPrev={x.canPrev} canNext={x.canNext} onPrev={x.prevStep} onNext={x.nextStep} />}
             {/* (it. 986, Julian) Learning's explanation window ("Ready to explain…", opened by All steps) is gone: the balloon,

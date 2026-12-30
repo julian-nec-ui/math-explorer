@@ -4,7 +4,7 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject, type Dispatch, type SetStateAction } from 'react';
 import { type Say } from '../math/explain';
 import { SETTLE_MS } from './voice';
-import { barsTop, placeBalloon, type Pos } from './balloonPlace';
+import { barsTop, placeBalloon, tableRoom, type Pos } from './balloonPlace';
 import { placeHold } from './balloonHold';
 
 export type UseBalloonFitIn = {
@@ -25,7 +25,7 @@ export function useBalloonFit({ fitKey, viewRef, say, setPos, heldRef, posRef, b
   const fitEl = useRef<HTMLElement | null>(null);
   const fitWidth = (box: HTMLElement, key: number) => {
     const txt = box.querySelector<HTMLElement>('[data-say-text]');
-    const k = `${key}|${box.textContent?.length ?? 0}|${window.innerWidth}|${window.innerHeight}|${getComputedStyle(box).maxWidth}|${getComputedStyle(box).fontSize}`;
+    const k = `${key}|${box.textContent?.length ?? 0}|${window.innerWidth}|${window.innerHeight}|${tableRoom()}|${getComputedStyle(box).maxWidth}|${getComputedStyle(box).fontSize}`;
     // (and once per element: the first balloon after none is made anew — its `round` key — right after its first fit)
     // (it. 387, Julian) Voice only: no width of its own left from the last words — its own compact size
     // (not while it glides to that size: the glide sets it when done)
@@ -37,7 +37,7 @@ export function useBalloonFit({ fitKey, viewRef, say, setPos, heldRef, posRef, b
     // with balanced text broke "Multiply by each bottom digit. Then add the rows." in two although it fits in one)
     const view = viewRef.current;
     const maxW = parseFloat(getComputedStyle(box).maxWidth) || 416;
-    const full = Math.round(Math.min(maxW, view ? view.getBoundingClientRect().width - 24 : maxW));
+    const full = Math.round(Math.min(maxW, view ? view.getBoundingClientRect().width - 24 - tableRoom() : maxW));
     box.style.width = `${full}px`;
     const h0 = txt.offsetHeight;
     let lo = Math.round(full * 0.3), hi = full;
@@ -111,7 +111,8 @@ export function useBalloonFit({ fitKey, viewRef, say, setPos, heldRef, posRef, b
       // (it. 447: and never past the screen's sides — a longer text made it wider after it had found its place)
       const bw = box.offsetWidth;
       const l0 = next.left;
-      if (pr.left + next.left + bw > window.innerWidth - 6) next = { ...next, left: Math.round(window.innerWidth - 6 - bw - pr.left) };
+      const right = Math.min(window.innerWidth - 6, tableRoom() && !say.free ? view.getBoundingClientRect().right - tableRoom() : Infinity); // (it. 1187: nor over the times table)
+      if (pr.left + next.left + bw > right) next = { ...next, left: Math.round(right - bw - pr.left) };
       if (pr.left + next.left < 6) next = { ...next, left: Math.round(6 - pr.left) };
       // (the arrow stays over what it points at)
       if (next.left !== l0 && !next.side) next = { ...next, px: Math.max(14, Math.min(bw - 14, next.px + (l0 - next.left))) };

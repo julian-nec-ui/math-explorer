@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 30 Dec 2026, after iteration 1186) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 30 Dec 2026, after iteration 1187) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -110,7 +110,7 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 | **small shared helpers** (look here before writing one) | math/num.ts (gcd, cl, ease, easeCubic), math/nowrap.tsx (nw), math/media.ts (the breakpoints, onMedia), math/timing.ts `waiter`, explorer/wordCues.ts `all`, explorer/tourHelpers.ts (what a tour points at), testing/model/askUi.tsx (Ok, hlOf), operations/grade8/solidParts.ts |
 | the drums and digits | math/Drum.tsx, OperandDrum.tsx, Digit.tsx, SevenSeg.tsx, chips.tsx |
 | **How to use** (the tour) | explorer/HowToUse.tsx (its engine), tourHelpers.ts, tourStops.ts, tours/<xx>Stops.ts — most only words, given to boardTour.ts (one board) or caseTour.ts (cases on cards / tabs); for Lessons: lessonStops.ts |
-| **+ −** / **×** / **÷** board | operations/basic/AddSubBoard, MultiplicationBoard, DivisionBoard .tsx; what is said and done: addsub/, multiplication/, division/ script.ts; the times table: explorer/TimesTable.tsx |
+| **+ −** / **×** / **÷** board | operations/basic/AddSubBoard, MultiplicationBoard, DivisionBoard .tsx; what is said and done: addsub/, multiplication/, division/ script.ts; the times table: explorer/TimesTable.tsx, its two places: explorer/TimesSeat.tsx (R32) |
 | Fractions board | operations/fractions/ (FractionBoard, script, scriptMulDiv, FractionLcm, FractionMixed, useFractionFit) |
 | Place Value · Money & Time · Probability · Slope & Lines | operations/placevalue, moneytime, probability, lines: LinesBoard.tsx, linesScript.tsx (Explain to Me), linesGraph.tsx (the drawing), linesFit.ts (sizes), linesGeo, linesFx, LinesUpload |
 | Equal Fractions, Tenths · Ratios · Proportions | operations/grade4, grade6, grade7 |
@@ -318,6 +318,14 @@ Aici intră numai schimbările mari, la care ne putem întoarce când depanăm c
 nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu de găsit (cauză + soluție). NU intră retușurile
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
+
+### R32 — ⚠ TABLA ÎNMULȚIRII în Learning are DOUĂ LOCURI (`explorer/TimesSeat.tsx`; it. 1187, 30 Dec 2026)
+Cerut de Julian; calculator, laptop, tabletă culcată și în picioare (`desk`). **Telefonul rămâne cum era** (tasta « × Table », cea mică).
+- **Acasă** (la deschidere, după New Numbers, după Stop, când se schimbă o cifră): la 30 px sub linia de sub numere (`UNDER`), marginea stângă pe Learning și pe tambure, lată cât Learning · Lessons · Testing (la deget până la capătul lui How to use; nu mai mult decât dincolo) și încă 13 % (`BIGGER`, cerut de Julian după probă), cât lasă înălțimea.
+- **Alături** (de la Explain to Me până se șterge tabla: și după ce s-a terminat, și la încă un Explain to Me): pătrat 11 × 11, de la marginea lui Step delay până la marginea din dreapta a lui Back, sus la nivelul numerelor. Unde nu încape pe înălțime (tableta culcată) rămâne pătrat, din stânga. Se măsoară pe `[data-step-delay]` și `[data-back-slot]`.
+- **Nu alunecă dintr-un loc în altul**: se întoarce până e cu muchia spre noi, iar dincolo aceeași întoarcere continuă până la capăt (0,82 s + 1,28 s; 0,48 + 0,76 era prea repede: Julian). Primele cuvinte ale explicației așteaptă până pleacă (`explainHold`). Pe rând în jurul axei Y și în jurul lui X; înapoi, aceeași axă în sens invers.
+- `--tt-room` (pe panou) = locul pe care îl ia la dreapta, ACELAȘI în ambele stări, ca numerele să nu sară. Bula explicației nu trece peste ea (`tableRoom` în `balloonPlace.ts`).
+- **⚠ Numerele lungi** (`boardReach` în `pageMotion.ts`): la 4 × 4 cifre rândurile se scriu mai la stânga decât numerele și ieșeau din zonă (62,632,415 se vedea ,632,415, din it. 1073). Acum tabla alunecă la dreapta exact cât trebuie, la începutul explicației, iar pe o tabletă îngustă rândurile de sub linie se micșorează cât să încapă (`widest` în `MultiplicationBoard.tsx`).
 
 ### R31 — ⚠ „Write it”: ADUNAREA ȘI SCĂDEREA SCRISE DE MÂNĂ, clasa 1 (`components/write/`; it. 1172–1186, 29–30 Dec 2026)
 Copilul scrie cu degetul, pe un rând sau în coloană, câți digiți încap; tabla citește, spune și corectează. **Fără AI**: geometrie. Doar la clasa 1, Addition și Subtraction (`writes` în `MathExplorer.tsx`); cheia stă exact unde e „Draw it” la celelalte.
@@ -836,6 +844,13 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1187 — Multiplication: the times table under the drums, and beside the numbers while it is explained
+Julian: "too far to the right"; under the drums, 30 px under the grey line, in line with Learning; at Explain to Me it goes, turning, and comes as a square from Step delay to Back, its cells bigger; it stays there until New Numbers or Stop; the phone not touched.
+- The rules: R32. New: `TimesSeat.tsx`. `TimesTable.tsx` no longer measures its room on a computer; `ControlsColumn`'s `under` is gone (nothing used it).
+- Found on the way, older: the beginning of a long result was cut at the left (R32). A 2 × 2 one slides a little too now: its + and the line under the rows were cut.
+- After Julian's first look: 13 % bigger under the drums, the turn slower (1.2 → 2.1 s).
+- Seen at 1440, 1280 × 720, 2056 at 22 px, 1180 × 820, 1024, 820, 768: idle, explained, Stop, New Numbers, again; 4 × 4 digits to the end at 1024 and 820; How to use at 1440 and 820; Step by step from Write it at 1440; the phone (390, 844 on its side) as before.
+
 ### 1186 — Write it: the answer with its comma for the thousands; the child's own comma is read
 Julian: "show the answer with the comma, when the child asks for it; and when the child writes the answer, do it again and put the comma".
 - The rules: R31. New: `withCommas`, `comma`, `rowOf` in `neat.ts`; `commas`, `thousands`, `inkOf` in `sums.ts`.
@@ -928,10 +943,3 @@ Julian: is the whole use of it told, button by button, in the question mark and 
 - Found on the way: two parts started quickly one after the other wrote on the same paper, and it stayed there (`writing` in `pad.ts`: an older hand stops). The voices' menu opened half outside the screen when its key stands at the left (`VoiceControls`: its own width is counted, not the drawn one, which grows as it opens).
 - The star: white, its edge a little yellow.
 - Checked with a made-up voice: « ? » on two phones upright and one on its side, all the four parts, Addition and Subtraction; How to use, its last two stops for Write it, on a phone upright and on its side.
-
-### 1172 — Write it: a sum written by hand in grade 1, read, said, checked and corrected; no words, only the voice (29 Dec)
-Julian: a child of grade 1 writes 1 + 1 = with a finger, presses something cheerful and gets the answer, without any AI; what is not clear is asked; the crooked sign is corrected; it speaks and shows no writing; the child may write the answer too, and hears if it is right, and why.
-- The whole of it: R31. It began as a trial page (his 78 drawings taught it the way of the hand), then a mock-up over the real page, then here.
-- His words behind the choices: two lines one under the other are never digits, whatever their angle; under 95 % sure one asks; the child writes the whole row, with =, to learn what it means.
-- `KeyIcon` `write`: a pencil and a wavy line under it. `VoiceControls` `menuOnly`. How to use: one more stop in grade 1 (`skip` elsewhere).
-- Checked with a made-up voice: nine screens from 320 × 568 to his; without =, asked for, right, wrong, in a column; turned while it asks; « ? » and How to use upright, sideways and on his screen; the other grades and Draw it as they were. NOT yet: a real finger, a real voice.

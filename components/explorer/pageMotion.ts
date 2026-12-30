@@ -1,6 +1,7 @@
 "use client";
 
 // (it. 494, refactor) three of the page's own motions, moved out of MathExplorer.tsx unchanged
+import { DESK_QUERY } from '../math/media';
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { explainHold } from '../math/explain';
 
@@ -63,6 +64,14 @@ export function useBandGlide(isAnimating: boolean, framed: boolean, bandInline: 
   });
 }
 
+/** (it. 1187) a long multiplication (4 × 4 digits) is written further left than its numbers: how far its board slides right so that all of it stays in the
+ *  board's area (px, wherever it is now) */
+const boardReach = (view: HTMLElement): { board: HTMLElement; need: number; scale: number } | null => {
+  const board = view.querySelector<HTMLElement>('[data-op-board]'), will = board?.querySelector('[data-will]'); if (!board || !will) return null;
+  const scale = board.offsetWidth ? board.getBoundingClientRect().width / board.offsetWidth : 1, now = (parseFloat(getComputedStyle(board).translate) || 0) * scale, need = Math.max(0, Math.ceil(view.getBoundingClientRect().left + 6 - (will.getBoundingClientRect().left - now)));
+  return { board, need, scale };
+};
+
 // the board sliding right, out of the controls column's way, while an explanation runs (`slideMs`: how long it slides)
 export function useBoardNudge(viewRef: RefObject<HTMLDivElement | null>, boardRun: boolean, framed: boolean, slideMs: number): number {
   const x = { boardRun };
@@ -75,11 +84,17 @@ export function useBoardNudge(viewRef: RefObject<HTMLDivElement | null>, boardRu
   const nudgeRef = useRef(0);
   nudgeRef.current = nudge;
   useEffect(() => {
-    if (!x.boardRun || framed) { setNudge(0); return; }
+    const home = viewRef.current?.querySelector<HTMLElement>('[data-op-board]');
+    if (!x.boardRun || framed) { setNudge(0); if (home?.style.translate) home.style.translate = '0 0'; return; }
     const check = (first = false) => {
       const view = viewRef.current, colEl = document.querySelector('[data-controls]');
-      // (it. 1073: the keys in rows over the board: nothing beside it to keep clear of)
-      if (!view || !colEl || colEl.hasAttribute('data-rows') || !window.matchMedia('(min-width: 48rem)').matches) return;
+      if (!view || !colEl || !window.matchMedia('(min-width: 48rem)').matches) return;
+      // (it. 1073: the keys in rows over the board: nothing beside it to keep clear of; it. 1187: but the area's own edge, which cut 62,632,415 to ,632,415)
+      if (colEl.hasAttribute('data-rows')) {
+        if (!window.matchMedia(DESK_QUERY).matches) return; // (a phone: as it was)
+        const r = boardReach(view), to = r?.need ? `${(r.need / r.scale).toFixed(1)}px 0` : ''; if (!r || !to || r.board.style.translate === to) return;
+        r.board.style.transition = `translate ${SLIDE_MS}ms cubic-bezier(0.45, 0, 0.25, 1)`; r.board.style.translate = to; if (first) explainHold(SLIDE_MS + 500); return;
+      }
       const c = colEl.getBoundingClientRect();
       // (where the slide is now — mid-transition too — so a move under way isn't counted twice)
       const now = parseFloat(getComputedStyle(view).translate) || 0;

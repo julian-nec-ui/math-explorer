@@ -1,16 +1,16 @@
 "use client";
 
-// (it. 477, Julian) The multiplication table under Explain to Me / New Numbers / Stop (Multiplication, Learning).
+// (it. 477, Julian) The multiplication table (Multiplication, Learning; where it stands, on a tablet and a computer: TimesSeat.tsx).
 // Yellow plastic keys; the numbers 1–10 on top and on the left are radio keys (blue, pressed: #ff0066). The first number
 // pressed sends two light-metal lines down (or across) its column's (row's) edges; the second number's lines run up to
 // the crossing, the rest of the first ones fades away, and the answer lights up green in the cell where they meet.
 // After an answer, another number on either side keeps the other one: its lines slide over and the new answer shows.
 // The red key in the corner clears the table.
-// Where 11 × 11 keys don't fit (Julian's 1456×828: ~215px under the band) a small table: the number, the one before and
+// Where 11 × 11 keys don't fit a small table: the number, the one before and
 // the one after on each side (3 × 3) — it re-centres on the number pressed.
 // `timesApi`: the explanation presses the keys itself (it. 478+).
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MutableRefObject, type ReactElement, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MutableRefObject, type ReactElement } from 'react';
 import { DESK_QUERY, onMedia } from '../math/media';
 
 type Kind = 'c' | 'r';
@@ -30,12 +30,11 @@ const EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
 const ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const around = (v: number): number[] => (v <= 1 ? [1, 2, 3] : v >= 10 ? [8, 9, 10] : [v - 1, v, v + 1]);
 const GAP = 2;
-// px: the smallest key of the whole table (smaller: the 3 × 3 one), the biggest key of either
+// px: a key before anything is measured
 const MIN_FULL = 20;
 // (it. 480, Julian) the small table shows that there is more: a narrow strip of dots before and after its three numbers
 // (only where numbers are left out), as wide as this part of a key
 const DOTS = 0.45;
-const MAX_KEY = 48;
 
 const CSS = `
 .tt-grid{position:relative;display:grid;gap:${GAP}px;padding:${GAP}px;background:#0b0b0d;border-radius:0.4rem;width:max-content}
@@ -80,11 +79,9 @@ const CSS = `
 // in a corner of the screen
 // (it. 484) `sizeRem`: the size given from outside (a key, in rem, and which table) — nothing measured; `apiRef`: this
 // table's own remote (Show me's), instead of the page's `timesApi`
-export function TimesTable({ disabled = false, panelRef, compact = false, sizeRem, apiRef }: { disabled?: boolean; panelRef?: RefObject<HTMLDivElement | null>; compact?: boolean; sizeRem?: { s: number; mini: boolean }; apiRef?: MutableRefObject<TimesApi | null> }): ReactElement {
-  const wrapRef = useRef<HTMLDivElement>(null);
+export function TimesTable({ disabled = false, compact = false, sizeRem, apiRef }: { disabled?: boolean; compact?: boolean; sizeRem?: { s: number; mini: boolean }; apiRef?: MutableRefObject<TimesApi | null> }): ReactElement {
   const linesRef = useRef<HTMLDivElement>(null);
-  // the key size (px) and which table: measured from the room under the band (not while an explanation runs: the band
-  // leaves the column then and the room grows — the table keeps its size, it only moves up)
+  // the key size (px) and which table (on a tablet and a computer given by TimesSeat.tsx, which finds its place too)
   const [fit, setFit] = useState<{ s: number; mini: boolean } | null>(null);
   const [cols, setCols] = useState<number[]>(ALL);
   const [rows, setRows] = useState<number[]>(ALL);
@@ -98,72 +95,20 @@ export function TimesTable({ disabled = false, panelRef, compact = false, sizeRe
   const st = useRef({ c: 0, r: 0, first: null as Kind | null, cols: ALL, rows: ALL, timers: [] as number[], busy: false });
   const lines = useRef<{ v: HTMLDivElement[]; h: HTMLDivElement[]; tails: HTMLDivElement[] } | null>(null);
 
-  // (it. 483: made while an explanation or a tour runs — How to use opens Multiplication — it is measured once anyway)
-  const measured = useRef(false);
   const givenS = sizeRem?.s, givenMini = sizeRem?.mini;
   useLayoutEffect(() => {
     if (givenS !== undefined) {
       const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
       const next = { s: givenS * root, mini: !!givenMini };
-      setFit(p => (p && Math.abs(p.s - next.s) < 0.5 && p.mini === next.mini ? p : next));
+      setFit(p => (p && Math.abs(p.s - next.s) < 0.02 && p.mini === next.mini ? p : next));
       return;
     }
-    if (disabled && measured.current) return;
-    const wrap = wrapRef.current, panel = panelRef?.current;
-    if (!wrap || !panel) return;
-    const measure = () => {
-      const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      if (compact) { measured.current = true; // (it. 500, Julian: the keys were small on a phone) ~20% bigger: it pops up over the page, nothing else moves
-      const k = (window.innerHeight < 30 * root ? 1.25 : 1.55) * root; setFit(p => (p && Math.abs(p.s - k) < 0.5 ? p : { s: k, mini: true })); return; }
-      // (it. 478, Julian) exactly as wide as Explain to Me's band above it (its frame), when the band is there
-      const band = document.querySelector<HTMLElement>('[data-band-col]');
-      // (it. 1073: beside the numbers, not under the band: its own box's width)
-      const w = band && band.offsetWidth && Math.abs(band.getBoundingClientRect().left - wrap.getBoundingClientRect().left) < 12 ? band.getBoundingClientRect().width : wrap.clientWidth;
-      const pr = panel.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
-      const room = pr.bottom - wr.top - 0.75 * root;
-      // (it. 490, Julian: the page scrolled at 1280×900) nor past the screen's bottom, with the steps window under the
-      // board kept in view: the panel grows with the table, so its own bottom is no limit then
-      const steps = document.querySelector<HTMLElement>('[data-steps-box]')?.getBoundingClientRect();
-      const below = steps && steps.height && steps.top > wr.top ? Math.max(0, pr.bottom - steps.top) : 0;
-      const screenRoom = window.innerHeight - 0.75 * root - below - (window.scrollY + wr.top) - 0.75 * root;
-      const side = Math.min(w, room, screenRoom);
-      // (the keys may be a fraction of a pixel: the table then ends exactly where the band ends)
-      const full = (side - 12 * GAP) / 11;
-      const next = full >= MIN_FULL ? { s: Math.min(full, MAX_KEY), mini: false } : { s: Math.min((side - 7 * GAP) / (4 + 2 * DOTS), MAX_KEY), mini: true };
-      // (a change under half a pixel is not a new size: the answer shown stays)
-      measured.current = true;
-      setFit(p => (p && Math.abs(p.s - next.s) < 0.5 && p.mini === next.mini ? p : next));
-    };
+    // (it. 500, Julian: the keys were small on a phone) it pops up over the page, nothing else moves
+    const measure = () => { const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, k = (window.innerHeight < 30 * root ? 1.25 : 1.55) * root; setFit(p => (p && Math.abs(p.s - k) < 0.5 ? p : { s: k, mini: true })); };
     measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(wrap);
     window.addEventListener('resize', measure);
-    return () => { ro.disconnect(); window.removeEventListener('resize', measure); };
-  }, [disabled, panelRef, compact, givenS, givenMini]);
-
-  // (Julian) when Explain to Me's band leaves the column (an explanation starts) the table rises smoothly into its place,
-  // and comes down again at the end
-  const flipAt = useRef({ top: null as number | null, at: 0 });
-  useEffect(() => { flipAt.current.at = performance.now(); }, [disabled]);
-  useLayoutEffect(() => {
-    const el = wrapRef.current;
-    if (!el) return;
-    // (the place in the layout, not where a glide still running has it now: its own transform taken off)
-    const top = el.getBoundingClientRect().top - new DOMMatrix(getComputedStyle(el).transform).f;
-    const f = flipAt.current, from = f.top;
-    f.top = top;
-    if (from === null || Math.abs(from - top) < 4 || performance.now() - f.at > 1500) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    // (held where it was for a frame, then glides from there: the layout may still settle in the next frame)
-    el.getAnimations().forEach(a => a.cancel());
-    el.style.transform = `translateY(${from - top}px)`;
-    window.requestAnimationFrame(() => {
-      el.style.transform = '';
-      const now = el.getBoundingClientRect().top;
-      f.top = now;
-      el.animate([{ transform: `translateY(${from - now}px)` }, { transform: 'none' }], { duration: 900, easing: EASE });
-    });
-  });
+    return () => window.removeEventListener('resize', measure);
+  }, [givenS, givenMini]);
 
   const s = fit?.s ?? MIN_FULL, mini = fit?.mini ?? false;
   const n = mini ? 3 : 10;
@@ -340,7 +285,7 @@ export function TimesTable({ disabled = false, panelRef, compact = false, sizeRe
   const dotRow = (k: string, on: boolean) => [dots(k, on, '⋮'), ...[0, 1, 2, 3, 4].map(i => <div key={`${k}${i}`} />)];
 
   return (
-    <div ref={wrapRef} data-keep-clear data-times className={compact ? 'flex flex-col items-end gap-2' : 'w-full'}>
+    <div data-keep-clear data-times className={compact ? 'flex flex-col items-end gap-2' : 'w-full'}>
       <style>{CSS}</style>
       {fit && (<div className={compact ? `tt-pop ${open ? 'tt-open' : ''}` : ''} aria-hidden={compact && !open ? true : undefined}>
         <div className="tt-grid" style={{ gridTemplateColumns: tracks, gridTemplateRows: tracks, fontSize: Math.round(s * 0.58) }} role="group" aria-label="Multiplication table">
