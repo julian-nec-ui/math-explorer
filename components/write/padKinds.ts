@@ -8,7 +8,9 @@ export type Chip = { s: string; sure: boolean; key: string; /** the first of the
 export type Verdict = 'ok' | 'no' | null;
 /** what the star does now: nothing yet (something is missing), says how much it is, checks the child's answer, a new page */
 export type Star = 'wait' | 'tell' | 'check' | 'next';
-export type Ui = { chips: Chip[]; state: Sum['state']; /** its = (or the line of a column) is there */ eq: boolean; column: boolean; any: boolean; star: Star; /** the answer, once it is written */ ans: string | null; /** the wrong one is gone, the right one in its place */ swapped: boolean; quiz: string[] | null };
+export type Ui = { chips: Chip[]; state: Sum['state']; /** its = (or the line of a column) is there */ eq: boolean; column: boolean; any: boolean; star: Star; /** the answer, once it is written */ ans: string | null; /** the wrong one is gone, the right one in its place */ swapped: boolean; quiz: string[] | null; /** more is taken away than there is */ less: Less | null };
+/** (it. 1183, Julian: "no negative numbers: 2 minus 1, never 1 minus 2") `b` is taken from a smaller `a`; `at`: which of the sum's numbers and signs `b` is */
+export type Less = { a: string; b: string; at: number };
 /** a sum to be said: its numbers and signs in order; the child's answer, if there is one */
 export type Told = { says: string[]; total: string; given: string | null; right: boolean; /** two numbers up to ten: counted with balls */ small: { a: number; b: number; plus: boolean } | null; /** (it. 1175) signs put right: how many of the child's own slide into their neat form, how many are written in another way */ seen: Record<Way, number> };
 export type Pad = {
@@ -24,4 +26,4 @@ export type Pad = {
   begin: () => void; write: (what: Shown) => Promise<void>; ended: () => boolean; back: () => void;
   end: () => void;
 };
-export type Calls = { /** px per rem / 16 */ k: number; /** Subtraction */ minus: () => boolean; ui: (u: Ui) => void; /** the voice */ ask: (near: string[]) => void; told: (t: Told) => void; quiet: () => void; /** the star was pressed too early */ missing: () => void; /** the circled sign itself was pressed */ redo: () => void };
+export type Calls = { /** px per rem / 16 */ k: number; /** Subtraction */ minus: () => boolean; ui: (u: Ui) => void; /** the voice */ ask: (near: string[]) => void; told: (t: Told) => void; quiet: () => void; /** the star was pressed too early */ missing: () => void; /** … or more is taken away than there is */ less: (l: Less) => void; /** the circled sign itself was pressed */ redo: () => void };

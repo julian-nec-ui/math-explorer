@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 29 Dec 2026, after iteration 1182) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 29 Dec 2026, after iteration 1183) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -319,11 +319,12 @@ nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu 
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
 
-### R31 — ⚠ „Write it”: ADUNAREA ȘI SCĂDEREA SCRISE DE MÂNĂ, clasa 1 (`components/write/`; it. 1172–1182, 29 Dec 2026)
+### R31 — ⚠ „Write it”: ADUNAREA ȘI SCĂDEREA SCRISE DE MÂNĂ, clasa 1 (`components/write/`; it. 1172–1183, 29 Dec 2026)
 Copilul scrie cu degetul, pe un rând sau în coloană, câți digiți încap; tabla citește, spune și corectează. **Fără AI**: geometrie. Doar la clasa 1, Addition și Subtraction (`writes` în `MathExplorer.tsx`); cheia stă exact unde e „Draw it” la celelalte.
 - **Citirea**, `reader.ts`: fiecare semn e o listă de modele (drumuri SVG); `apart` = cât de departe e forma, `walk` = cum merge mâna pe linie (de unde pleacă, unde se întoarce): asta deosebește un 8 subțire de 1, un 2 colțuros de 4. `HAND` = cele 59 de cifre desenate de Julian (toate sunt și în pagina lui „Catalog de semne”). `edge`: 1 sau 7 = cât de lungă și cât de urcată e liniuța de sus; 0, 6 sau 9 = cât din semn e cercul.
 - **Foaia**, `sums.ts`: două linii care se taie = +; două linii una sub alta care NU se taie = `=`, la orice unghi, drepte sau curbate, niciodată cifre (Julian); două cercuri unul pe altul = 8. Rândurile, linia coloanei, apoi cea mai bună tăiere în semne (număr, semn, număr). Ce e după = sau sub linie e răspunsul copilului (`given`).
 - **⚠ Semnele taie suma, nu rândurile** (it. 1182, regula lui Julian): toate cifrele până la + sunt primul număr, cele dintre + și = al doilea, ce e după = e răspunsul copilului, pe orice rând ar sta (și un număr pe două rânduri). `sums.ts`: `cut` citește tot șirul o dată (`step`), în două ordini: pe rânduri și în ordinea în care s-a scris (`byHand`); a doua câștigă când mâna nu s-a întors (`forward`). Doar o coloană CU linie își păstrează regula (fiecare rând un număr). Două = într-o sumă: se citește iar cu ele despărțite. Ce nu se leagă (niciun +, un semn în plus, un număr care începe cu 0) se ÎNTREABĂ, nu se ghicește. Un + cu liniile neunite e tot +. Răspunsul tablei se scrie lângă =, la înălțimea lui (`endOf` în `pad.ts`). Se măsoară cu `claude-tools/refactor/write-bench.cjs`.
+- **⚠ Fără numere negative** (it. 1183, cerut de Julian: „2 minus 1, nu 1 minus 2”): dacă se scade mai mult decât este, tabla nu dă răspuns și nu verifică; vocea spune de ce („We cannot take 5 away from 2”, „The first number must be the bigger one: 5 minus 2”), numerele se aprind pe foaie, apoi pulsează guma. La steluță, la difuzor sau singură, când copilul așteaptă. `less` în `pad.ts`, `tooFew` în `say.ts`, `warn` în `WriteBoard.tsx`. Egale (2 − 2 = 0) e bine. La fel și dacă scrie minus la Addition. Regula e spusă și în „?” / How to use la Subtraction (partea 1).
 - **Sub 95 % sigur, ÎNTREABĂ** (`SURE`): semnul e încercuit pe foaie, vocea spune „Did you mean 7, or 1?”, 2–3 cartonașe mari, fiecare cu culoarea lui, se aprind când sunt numite, apoi creionul (niciunul: îl scrie din nou pe o foaie curată, `AgainSheet.tsx`). Ce răspunde se ține minte pe dispozitiv (`math-explorer-write-signs`). Semnele prea strâmbe se îndreaptă puțin (`neat.ts`), cel întrebat se scrie din nou.
 - **⚠ Toate semnele se îndreaptă până la capăt** (it. 1175, cerut de Julian: „fiecare cifră și semn, așa cum ar trebui să se facă”; `tidy` în `neat.ts`, `neaten` / `settled` în `pad.ts`): pe rând, albastru cât se mișcă. `better` = liniile copilului alunecă în forma corectă („Let’s draw this better”); `other` = forma nu e bună sau semnul a fost întrebat: dispare și se scrie din nou („Let’s draw this in a different way”). Abia se mișcă (sub 0,04 din înălțime) = se îndreaptă fără vorbă. Și linia coloanei.
 - **Răspunsul greșit pleacă, cel bun îi ia locul** (it. 1175, cerut de Julian; `swap`, `SWAP` în `pad.ts`): tăiat cu roz, cel bun se scrie în dreapta lui (și în coloană), apoi greșitul alunecă la stânga și se stinge, iar cel bun alunecă în locul lui; la fel și cartonașul de sus (`is-gone`).
@@ -828,6 +829,14 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1183 — Write it, Subtraction: as Addition, and never under 0
+Julian: "for subtraction what we did for addition, exactly the same, with a minus; and warn that the first number must be bigger: no negative numbers, grade 1 does not know them".
+- Subtraction already had the same window, reading, questions, correcting (it. 1172–1182); seen again with a minus: right, wrong, the answer on the next row, = under the sum, 2 − 2.
+- New: 2 − 5 gets no answer (it said "minus 3"), but a word about it (R31). First words and « ? » say it from the start: "a number, minus, a smaller number, and then equals".
+- (20:52, Julian: "the = on the next row, the answer on the next row, as at addition?") Seen in the app at 1440 and 390: = and answer both on the next row (right and wrong), each sign on a row of its own; 600 made-up ones with a minus: 98.7 %, none read wrong without asking.
+- The big board of Subtraction puts the bigger number first by itself already (`signMode` natural, it. 229): not touched.
+- At 1440, 390, 844; « ? » at 1440 and 390; How to use at 1440, 390. Addition as before (write.cjs, 1440 and 412: pictures, looks, paper identical).
+
 ### 1182 — Write it reads by the signs, not by the rows
 Julian: he wrote 3 + 1, under it = 7; it read « 3 plus 11 ». "Accept every digit until the plus, then all until the equals, then the child's answer; not on the same line. A digit or a plus you are not sure of: ask."
 - Why: the rows were made first, by height, and each was read by itself; an = or an answer close under the sum fell into its row, in the wrong place, and the = could be taken for a column's line.
@@ -914,13 +923,4 @@ Julian: how the keys are laid out, at what distances, how they slide, on a phone
 - The rules were there (the CENTRAL RULE, R2, R3, R21, R23, R29, R30), in some 15 places and without numbers. Now one sheet: the five kinds of screens, the room, the layers, the edges, the distances, the keys, the motions, the gestures, the steps for a new page (§0a). Measured on 17 sizes with Systems and Ratios: `claude-tools/measure-layout.js`.
 - Two old lines put right: the page's scroll bar (208 px until 1168), the controls column that Learning no longer has.
 - Nothing in the app was changed.
-
-### 1168 — The test's clock in digits; « Back to Testing » on every subject; a shorter page bar; Export PDF off on an empty test; one line at the right on phones (29 Dec)
-Julian, five things in one go.
-- The clock of a test under way: as where it is set (R30, `RunClock`). It was plain letters on the subjects, green to red everywhere.
-- The page's own scroll bar 40% shorter, all else as it was: `TALL`, `TALL_SHARE` in `PageScrollHint.tsx` (one bar for the whole app, the sign in page too).
-- « Back to Testing »: the level there was, every choice as at first (R30).
-- `TestPdfButton` `empty`: off when not one question was answered (Finish, Stop, the time gone); with one answer, right or wrong, on. The five operations used to hide it, the subjects left it on.
-- `useHeaderLayout.ts` `align`: on a phone the icons at the top and How to use (upright) end where the box of Explain to Me and Back end. They followed How to use, which stood beside the mode switch. Tablets: 16px left by the empty row of tabs taken away. How to use is moved by `left`, not a margin: a wider row would send the tabs to the next line. At 320px it was under the box of the keys: now « How to », in its row.
-- Checked: 17 sizes with Ratios, fewer with Multiplication and Volume; the PDF key with none and one answer; back from a test, its results and Show me how. (`placevalue` in grade 3 opens Multiplication: look at the title before saying what was tested.)
 

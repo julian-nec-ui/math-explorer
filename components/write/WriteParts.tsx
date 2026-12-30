@@ -27,10 +27,10 @@ export function WriteCards({ quiz, lit, pad, onAgain }: { quiz: string[]; lit: n
   );
 }
 
-export function WriteFoot({ any, star, sum, pad, onExplain }: { any: boolean; star: Ui['star']; sum: ReturnType<Pad['sum']>; pad: PadRef; onExplain: (op: '+' | '−', a: string, b: string) => void }): ReactElement {
+export function WriteFoot({ any, rub, star, sum, pad, onExplain }: { any: boolean; /** the rubber shows itself */ rub: boolean; star: Ui['star']; sum: ReturnType<Pad['sum']>; pad: PadRef; onExplain: (op: '+' | '−', a: string, b: string) => void }): ReactElement {
   return (
     <div className="wr-foot">
-      <div className="wr-left"><button type="button" className="wr-metal" aria-label="Undo: take away the last thing written" title="Take away the last thing written" disabled={!any} onClick={() => pad.current?.undo()}><Undo /><b className="wr-w">Undo</b></button><button type="button" className="wr-metal" aria-label="Clear" title="Clear" disabled={!any} onClick={() => pad.current?.clear()}><Rubber /></button></div>
+      <div className="wr-left"><button type="button" className="wr-metal" aria-label="Undo: take away the last thing written" title="Take away the last thing written" disabled={!any} onClick={() => pad.current?.undo()}><Undo /><b className="wr-w">Undo</b></button><button type="button" className={`wr-metal${rub ? ' is-asked' : ''}`} aria-label="Clear" title="Clear" disabled={!any} onClick={() => pad.current?.clear()}><Rubber /></button></div>
       {sum && <button type="button" className="mxk mxk-ex wr-why" onClick={() => onExplain(sum.op, sum.a, sum.b)} aria-label="Explain it" title="Explain it"><KeyIcon n="explain" /></button>}
       <button type="button" data-wr-star className={`wr-metal wr-star ${star === 'next' ? 'is-moss' : 'is-cobalt'} ${star === 'tell' || star === 'check' ? 'is-ready' : star === 'wait' ? 'is-asleep' : ''}`} aria-label={star === 'next' ? 'A new sum' : star === 'check' ? 'Is it right?' : 'How much is it?'} disabled={!any} onClick={() => pad.current?.star()}>{star === 'next' ? <KeyIcon n="next" /> : <><Star />{star === 'check' ? <KeyIcon n="check" /> : <b>= ?</b>}</>}</button>
     </div>

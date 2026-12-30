@@ -1,5 +1,14 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1168 — The test's clock in digits; « Back to Testing » on every subject; a shorter page bar; Export PDF off on an empty test; one line at the right on phones (29 Dec)
+Julian, five things in one go.
+- The clock of a test under way: as where it is set (R30, `RunClock`). It was plain letters on the subjects, green to red everywhere.
+- The page's own scroll bar 40% shorter, all else as it was: `TALL`, `TALL_SHARE` in `PageScrollHint.tsx` (one bar for the whole app, the sign in page too).
+- « Back to Testing »: the level there was, every choice as at first (R30).
+- `TestPdfButton` `empty`: off when not one question was answered (Finish, Stop, the time gone); with one answer, right or wrong, on. The five operations used to hide it, the subjects left it on.
+- `useHeaderLayout.ts` `align`: on a phone the icons at the top and How to use (upright) end where the box of Explain to Me and Back end. They followed How to use, which stood beside the mode switch. Tablets: 16px left by the empty row of tabs taken away. How to use is moved by `left`, not a margin: a wider row would send the tabs to the next line. At 320px it was under the box of the keys: now « How to », in its row.
+- Checked: 17 sizes with Ratios, fewer with Multiplication and Volume; the PDF key with none and one answer; back from a test, its results and Show me how. (`placevalue` in grade 3 opens Multiplication: look at the title before saying what was tested.)
+
 ### 1167 — Testing: the timer's digits go from grey straight to the level's colour (29 Dec)
 Julian: at No time / Timer the digits glitch, brighter or blue, then their own colour comes back.
 - The blue, measured in real time on the version before 1166: the digits were blue by nature and went yellow when the time was too short, 0.6 s from one to the other, while the grey went away in 0.35 s. 1166 had already taken the blue out.

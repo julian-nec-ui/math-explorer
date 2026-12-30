@@ -3,15 +3,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { sayParts, voiceAllowed, voiceHush, voiceResume, voiceSay, whenSaying } from '../explorer/voice';
 import type { Way } from './neat';
-import type { Told, Ui } from './pad';
+import type { Less, Told, Ui } from './pad';
 
 const WORDS: Record<string, string> = { '+': 'plus', '−': 'minus', '=': 'equals' };
 export const spoken = (s: string): string => WORDS[s] ?? s;
-export const HELLO = 'Write a sum with your finger, and then equals.', SHOWS = 'Press the question mark, and let’s see how.', AGAIN = 'Write it again, nice and big. Then press OK.', WHICH = 'Which one is it?', PRESS = 'Press the one that you meant.', OTHER = 'Or take the pencil, and write it again.';
+export const hello = (minus: boolean): string => (minus ? 'Write with your finger: a number, minus, a smaller number, and then equals.' : 'Write a sum with your finger, and then equals.');
+export const SHOWS = 'Press the question mark, and let’s see how.', AGAIN = 'Write it again, nice and big. Then press OK.', WHICH = 'Which one is it?', PRESS = 'Press the one that you meant.', OTHER = 'Or take the pencil, and write it again.';
 /** what is missing, said when the child waits, or presses the star too early */
 export const missing = (u: Ui, minus: boolean): string => {
   const sign = minus ? 'minus' : 'plus';
-  return u.state === 'empty' ? HELLO : u.state === 'one' ? `Now write ${sign}, and one more number.` : u.state === 'more' ? 'And one more number.' : u.state === 'op' ? 'Write plus or minus, between the numbers.' : u.state === 'odd' ? 'I cannot read this yet. Press the sign that is wrong, up here.' : u.column ? 'Now draw a line under the numbers.' : 'Now write equals.';
+  return u.state === 'empty' ? hello(minus) : u.state === 'one' ? `Now write ${sign}, and one more number.` : u.state === 'more' ? 'And one more number.' : u.state === 'op' ? `Write ${minus ? 'minus' : 'plus or minus'}, between the numbers.` : u.state === 'odd' ? 'I cannot read this yet. Press the sign that is wrong, up here.' : u.column ? 'Now draw a line under the numbers.' : 'Now write equals.';
 };
 export const READY = { tell: 'Press the star, and I say how much it is. Or write it yourself.', check: 'Press the star, and I see if it is right.' };
 /** "Did you mean 7, 4, or 1?" and which of its words each sign is */
@@ -46,6 +47,14 @@ export const story = (o: Told, on: On): Line[] => {
   if (o.right) return [...out, asked, { t: 'It is right. Well done!', cues: [[0, () => { on.judge(true); on.reveal(); }]] }, ...counted()]; // (and why: counted too)
   return [...out, asked, { t: 'Not yet.', cues: [[0, () => on.judge(false)]] }, ...counted(), total, ...(small ? [] : [{ t: 'Press the blue key, and let’s see why.', cues: [] }])];
 };
+
+/** (it. 1183, Julian: "warn that the first number must be bigger than the next: grade 1 knows no negative numbers") more is taken away than there is */
+export const tooFew = ({ a, b, at }: Less, on: { glow: (n: number | null) => void; rubber: () => void }): Line[] => [
+  { t: `${a} minus ${b}?`, cues: [[0, () => on.glow(at - 2)], [1, () => on.glow(at - 1)], [2, () => on.glow(at)]] },
+  { t: `We cannot take ${b} away from ${a}: ${a} is smaller.`, cues: [[3, () => on.glow(at)], [6, () => on.glow(at - 2)]] },
+  { t: at === 2 ? `The first number must be the bigger one: ${b} minus ${a}.` : 'We can only take away what we have.', cues: at === 2 ? [[1, () => on.glow(0)]] : [] },
+  { t: 'Press the rubber, and let’s write it again.', cues: [[0, () => on.glow(null)], [2, on.rubber]] },
+];
 
 const readMs = (t: string): number => 500 + t.split(/\s+/).length * 330;
 export type Teller = { /** the waves leave the speaker */ talking: boolean; /** resolved when it has been said; a voice that never comes holds nothing up. false: something else is being said now */ tell: (text: string, cues?: Cue[]) => Promise<boolean>; stop: () => void };

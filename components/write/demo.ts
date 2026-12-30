@@ -10,9 +10,11 @@ export type Part = { /** How to use's words before it */ intro: string; /** what
 const done = (c: WriteCtl): boolean => c.done(), star = (word: number): Point => ({ el: WR.star, word, tap: true, does: c => c.star() });
 export const demo = (minus: boolean): Part[] => [
   { intro: 'Write it: here you write a sum with your finger, as on paper, and the board reads it. Let us open it.', steps: [
-    { say: 'Write a sum with your finger. At the end, write equals.', at: [], act: c => c.write('sum') },
+    { say: minus ? 'Write a number, then minus, then a smaller number. At the end, write equals.' : 'Write a sum with your finger. At the end, write equals.', at: [], act: c => c.write('sum') },
     { say: 'Press the star, and I say how much it is.', at: [star(1)] },
     { say: `${minus ? '3 minus 1' : '1 plus 1'} equals 2.`, at: [], until: done },
+    // (it. 1183) what cannot be, in grade 1
+    ...(minus ? [{ say: 'But not like this: we cannot take 3 away from 1.', at: [], act: (c: WriteCtl) => c.write('less') }, { say: 'The first number must be the bigger one.', at: [{ el: WR.chip, word: 1 }] }] : []),
   ] },
   { intro: 'Write it, once more. Now you write the answer too. Let us open it.', first: c => c.write('ready'), steps: [
     { say: 'Write the answer yourself, after the equals.', at: [], act: c => c.write('answer') },
