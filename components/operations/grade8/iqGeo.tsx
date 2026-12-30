@@ -7,6 +7,7 @@
 import { type ReactElement, type ReactNode } from 'react';
 import { rngOf, type Rng } from '../../testing/model/probModel';
 import { num, par, type Iv, type IvEx } from './ivGeo';
+import { serif } from './signs';
 
 export type Sg = '≥' | '>' | '≤' | '<';
 export const SGS: Sg[] = ['≥', '>', '≤', '<'];
@@ -34,7 +35,6 @@ export const coef = (a: number): string => (a === 1 ? '' : a === -1 ? '−' : nu
 export const plus = (b: number): string => (b === 0 ? '' : ` ${b < 0 ? '−' : '+'} ${Math.abs(b)}`);
 export const iqText = (a: number, b: number, sg: Sg, c: number): string => `${coef(a)}x${plus(b)} ${sg} ${num(c)}`;
 export const tried = (e: IqEx, x: number): string => `${num(e.a)} · ${par(x)}${plus(e.b)}`;
-const serif = { fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: 'italic' as const };
 // the sentence in colour: its sign the brightest
 export const Sign = ({ children }: { children: ReactNode }): ReactElement => <>{' '}<span data-wand-op className="not-italic mx-[0.06em]" style={{ color: '#fda4af' }}>{children}</span>{' '}</>;
 export const IqT = ({ a, b = 0, sg, c }: { a: number; b?: number; sg: Sg; c: ReactNode }): ReactElement => (

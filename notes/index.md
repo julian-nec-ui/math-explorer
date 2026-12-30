@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1181 — Refactor 2: Testing's drum and Write it cut into small files, nothing changed — – — NOTES-CLAUDE.md
 - 1180 — Write it: the « ? » answers everywhere on it — write.css — NOTES-CLAUDE.md
 - 1179 — Write it: a taller paper — write.css — NOTES-CLAUDE.md
 - 1178 — Write it: its metal keys in relief, a hover one can see, « Undo » instead of « Back » — write.css, WriteBoard.tsx — NOTES-CLAUDE.md
@@ -14,7 +15,7 @@
 - 1169 — The standards of the layout, in numbers, in one permanent place: notes/layout-standards.md (29 Dec) — – — NOTES-CLAUDE.md
 - 1168 — The test's clock in digits; « Back to Testing » on every subject; a shorter page bar; Export PDF off on an empty test; one line at the right on phones (29 Dec) — PageScrollHint.tsx, useHeaderLayout.ts — NOTES-CLAUDE.md
 - 1167 — Testing: the timer's digits go from grey straight to the level's colour (29 Dec) — dock.css — NOTES-CLAUDE.md
-- 1166 — Testing: the timer in the level's colour; what is picked on a level goes back to the first values on another (29 Dec) — drum.ts — NOTES-CLAUDE.md
+- 1166 — Testing: the timer in the level's colour; what is picked on a level goes back to the first values on another (29 Dec) — drum.ts — notes/history-1054-.md
 - 1165 — Testing: the level's card turns over in eight ways, at random; the scroll bar on its back has a clean outline (29 Dec) — turnCard.ts, reel.css, edgeBar.ts — notes/history-1054-.md
 - 1164 — Testing: « More » on every grade, a back worth reading for a parent or a tutor; every scroll there is for its words; its bar a lit rod (29 Dec) — aboutTest.ts, edgeBar.ts, drum.ts, probTry.tsx, TestSetup.tsx — notes/history-1054-.md
 - 1163 — Testing: the minutes stand over their switch, off until Timer; the light on the ladder arrives with the card (28 Dec) — dock.css, drum.ts — notes/history-1054-.md

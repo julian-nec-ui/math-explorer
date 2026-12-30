@@ -1,0 +1,3 @@
+// (it. 1181, moved out of pad.ts) the strokes that the demonstration (« ? », demo.ts) writes on the paper
+// the demonstration's sums: 1 + 1 = 2 (3 − 1 = 2), its second 1 clear, or with a roof so flat that it could be a 7
+export const SHOW = { 1: ['M4 0 L0 100'], 3: ['M4 12 C24 -8 74 -4 68 24 C64 42 40 46 26 46 C54 44 82 56 74 80 C66 106 18 102 0 86'], '+': ['M2 52 C24 48 44 50 62 48', 'M32 20 C30 42 32 66 30 84'], '−': ['M4 52 C24 48 44 50 60 48'], bent: ['M6 34 L58 66', 'M47 20 L18 84'], bentMinus: ['M4 38 L60 62'], bentOne: ['M28 0 L2 100'], bentEq: ['M0 42 L56 27', 'M8 66 L50 60'], one: ['M0 28 L27 0 L25 102'], seven: ['M0 16 L46 0 L30 102'], '=': ['M0 34 C20 30 36 36 56 30', 'M4 60 C22 58 40 64 58 58'], 2: ['M4 24 C10 -6 72 -8 72 26 C72 50 30 72 0 100 L78 100'] };

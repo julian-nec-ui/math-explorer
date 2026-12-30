@@ -11,13 +11,12 @@ import { YOURS, useAsks, useYours } from '../../draw/asked';
 import { Plate, TryBar } from './bigKey';
 import { FGraph, FN_F, FN_X, FN_Y, FTable, Machine, RULES, RuleText, drawnRule, neg, putIn, type FnDrawn, type FnRule } from './fnGeo';
 import { all } from '../../explorer/wordCues';
+import { Eq, serif } from './signs';
 
 const COL = ['#38bdf8', '#f2b84b', '#f472b6', '#a78bfa'];
 const TABS = RULES.map((r, i) => [r.t, COL[i]] as const);
 const mem = shellMem();
 let last = -1;
-const Eq = () => <span data-wand-op className="text-slate-400 mx-[0.25em]">=</span>;
-const serif = { fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: 'italic' as const };
 const yText = (r: FnRule) => (r.m === 0 || r.b === 0 || (r.m === undefined && r.t !== 'x²') ? <>y<Eq /><RuleText r={r} name={false} /></> : r.m === undefined ? <>y<Eq /><i style={{ color: FN_X }}>x</i>²</>
   : <>y<Eq /><span style={{ color: '#fda4af' }}>{r.m === 1 ? '' : r.m === -1 ? '−' : neg(r.m)}</span><i style={{ color: FN_X }}>x</i> {r.b! < 0 ? '−' : '+'} <span style={{ color: FN_F }}>{Math.abs(r.b!)}</span></>);
 

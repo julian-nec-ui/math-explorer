@@ -11,12 +11,12 @@ import { BigKey } from './bigKey';
 import { Balance, EQS, EQ_N, EQ_OK, EQ_X, EqText } from './eqGeo';
 import { nw } from '../../math/nowrap';
 import { all } from '../../explorer/wordCues';
+import { Eq } from './signs';
 
 const COL = ['#a78bfa', '#38bdf8', '#f2b84b', '#f472b6'];
 const TABS = EQS.map(([a, b, c], i) => [`${a}x + ${b} = ${c}`, COL[i]] as const);
 const mem = shellMem();
 let last = -1;
-const Eq = () => <span data-wand-op className="text-slate-400 mx-[0.25em]">=</span>;
 const X = ({ k }: { k?: number }) => <><span style={{ color: EQ_N }}>{k}</span><i style={{ color: EQ_X, fontFamily: 'Georgia, serif' }}>x</i></>;
 
 export function eqLines(a: number, b: number, c: number): ShLine[] {

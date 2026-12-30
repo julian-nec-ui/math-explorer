@@ -1,8 +1,7 @@
 // (it. 1145) A slice of a circle, found in a stroke: its tip, which way it points, how wide it opens and how long its sides are
-import { boxOf, dist, even, P, rms, type Pt } from './engine';
+import { boxOf, dist, even, P, rms, segDist as seg, type Pt } from './engine';
 
 export type Slice = { tip: Pt; dir: number; half: number; R: number; off: number };
-const seg = (q: Pt, a: Pt, b: Pt) => { const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.y - a.y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(q.x - a.x - t * dx, q.y - a.y - t * dy); };
 const turn = (a: number) => { let d = a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 // how far the points are from its outline: x, y, dir, half, R
 const far = (p: Pt[], [x, y, d, h, R]: number[]): number => { const o = P(x, y), a = P(x + R * Math.cos(d - h), y + R * Math.sin(d - h)), b = P(x + R * Math.cos(d + h), y + R * Math.sin(d + h)); return rms(p.map(q => Math.min(seg(q, o, a), seg(q, o, b), Math.abs(turn(Math.atan2(q.y - y, q.x - x) - d)) <= h ? Math.abs(dist(q, o) - R) : 1e9))); };

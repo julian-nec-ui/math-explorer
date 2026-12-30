@@ -1,0 +1,27 @@
+// (it. 1181, moved out of pad.ts) Write it's paper: what it tells the window (WriteBoard.tsx) and what it can be asked to do
+import type { Shown } from './ctl';
+import type { Line } from './reader';
+import type { Way } from './neat';
+import type { Sum } from './sums';
+
+export type Chip = { s: string; sure: boolean; key: string; /** the first of the row under */ under: boolean; like: string[]; /** the child's own answer, looked at */ verdict: Verdict };
+export type Verdict = 'ok' | 'no' | null;
+/** what the star does now: nothing yet (something is missing), says how much it is, checks the child's answer, a new page */
+export type Star = 'wait' | 'tell' | 'check' | 'next';
+export type Ui = { chips: Chip[]; state: Sum['state']; /** its = (or the line of a column) is there */ eq: boolean; column: boolean; any: boolean; star: Star; /** the answer, once it is written */ ans: string | null; /** the wrong one is gone, the right one in its place */ swapped: boolean; quiz: string[] | null };
+/** a sum to be said: its numbers and signs in order; the child's answer, if there is one */
+export type Told = { says: string[]; total: string; given: string | null; right: boolean; /** two numbers up to ten: counted with balls */ small: { a: number; b: number; plus: boolean } | null; /** (it. 1175) signs put right: how many of the child's own slide into their neat form, how many are written in another way */ seen: Record<Way, number> };
+export type Pad = {
+  undo: () => void; clear: () => void; star: () => void; pick: (s: string) => void; leave: () => void;
+  /** the child says what a sign is; the sign asked about, drawn once more */
+  name: (key: string, s: string) => void; again: (ink: Line[]) => void;
+  /** while a sum is said: the n-th of its numbers and signs lights up (the = and the child's answer after them; null: none); the answer is written; the child's one is right or not */
+  glow: (n: number | null) => void; /** its signs are put right, one after the other */ neaten: (way: Way) => void; /** … and that is over */ settled: () => boolean; reveal: () => void; judge: (v: Verdict) => void;
+  /** the missing =, or line, dotted on the paper */
+  hint: () => void;
+  /** two numbers and a sign: what Explain to Me can start with */
+  sum: () => { op: '+' | '−'; a: string; b: string } | null;
+  begin: () => void; write: (what: Shown) => Promise<void>; ended: () => boolean; back: () => void;
+  end: () => void;
+};
+export type Calls = { /** px per rem / 16 */ k: number; /** Subtraction */ minus: () => boolean; ui: (u: Ui) => void; /** the voice */ ask: (near: string[]) => void; told: (t: Told) => void; quiet: () => void; /** the star was pressed too early */ missing: () => void; /** the circled sign itself was pressed */ redo: () => void };

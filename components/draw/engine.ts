@@ -64,7 +64,7 @@ export const fitOval = (p: Pt[], round: boolean): Oval | null => {
   const seen = new Set(q.map(o => Math.floor((Math.atan2((o.y - cy) / ry, (o.x - cx) / rx) + Math.PI) / (Math.PI / 18))));
   return { cx: X0 + cx * k, cy: Y0 + cy * k, rx: rx * k, ry: ry * k, off, round: seen.size * 10 };
 };
-const segDist = (q: Pt, a: Pt, b: Pt) => { const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.y - a.y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(q.x - a.x - t * dx, q.y - a.y - t * dy); };
+export const segDist = (q: Pt, a: Pt, b: Pt) => { const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.y - a.y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(q.x - a.x - t * dx, q.y - a.y - t * dy); };
 const meet = (m: LineFit, n: LineFit): Pt | null => { const d = m.ux * n.uy - m.uy * n.ux; if (Math.abs(d) < 0.05) return null; const t = ((n.cx - m.cx) * n.uy - (n.cy - m.cy) * n.ux) / d; return P(m.cx + t * m.ux, m.cy + t * m.uy); };
 const angleAt = (a: Pt, b: Pt, c: Pt) => { const u = Math.atan2(a.y - b.y, a.x - b.x) - Math.atan2(c.y - b.y, c.x - b.x), d = Math.abs(u) % (2 * Math.PI); return ((d > Math.PI ? 2 * Math.PI - d : d) * 180) / Math.PI; };
 export type Corners = { c: Pt[]; off: number; angles: number[]; sides: number[] };

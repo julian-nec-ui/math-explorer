@@ -1,5 +1,12 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1166 — Testing: the timer in the level's colour; what is picked on a level goes back to the first values on another (29 Dec)
+Julian: the timer was yellow on Pro and Advanced and blue on the others; rule: the level's colour, Advanced's and Pro's a little stronger. And every choice loses its value when the child goes to another level: otherwise it is confusing.
+- The yellow was "too little time", the blue the digits' own: now `--tc` (R30), and too little time is only said in the sentence above.
+- `drum.ts`: every card used to carry a picture of the same choices; now the one in front has the real ones, the others the untouched (`plain`), the one going out its own until it is gone. The words that depend on a choice (`words`) no longer make the drum anew: it was cut short if the level changed meanwhile.
+- To know: Whole / Decimal at addition and subtraction is the same setting as in Learning (`chooseType`): reset here, it is Whole there too.
+- Checked: seven screens with the five operations, three with Systems and Division in detail: values, colours, the card's size the same; drawn by hand and let go, there and back quickly, a test with a timer and back.
+
 ### 1165 — Testing: the level's card turns over in eight ways, at random; the scroll bar on its back has a clean outline (29 Dec)
 Julian: the bar's edges outlined, no pixels there, on all devices. And the turn: round the X axis too, then a Z plane, from several sides, 3D but all one piece, at random so that it is not boring; then: keep the one there was, round Y.
 - `turnCard.ts` (R30): `WAYS`, `pick` (never the same twice in a row), `backBy` (how far back, worked out from its corners, so that nothing is cut by the window). A flat card turned round a slanted axis does not come back on itself, so the corner ones are a turn round X with a tilt that rises and falls.

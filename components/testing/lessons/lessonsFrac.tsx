@@ -8,6 +8,7 @@ import { type LessonDef, gf, rnd } from './lessonExamples';
 import { countWords as countTo } from './lessonCount';
 import { Amplify, Bar, FactorTree, Frac, MINUS, Mixed, Multiples, Pie, PrimeChip, PrimeRows, primeFactors } from '../pics/lessonPics';
 import { gcd } from '../../math/num';
+import { FracRow as Row } from '../pics/rows';
 
 const pick = <T,>(xs: T[]): T => xs[rnd(0, xs.length - 1)];
 // a numerator for d that makes a fraction in its simplest form (no 4/6)
@@ -18,10 +19,6 @@ const f = (n: number, d: number) => `${n}/${d}`;
 // a fraction made simpler, as words: " = 1/2" (nothing if it can't be; a whole number if the denominator becomes 1)
 // (it. 390, Julian: "4/10 = 2/5 e confuzant — să arătăm simplificarea cu 2") the number it is simplified by, said
 const simpler = (n: number, d: number): string => { const k = gcd(n, d); if (k <= 1) return ''; return ` → simplified by ${k}: ${d / k === 1 ? n / k : f(n / k, d / k)}`; };
-// a row of fractions and signs, as the board writes them
-function Row({ children }: { children: ReactNode }): ReactElement {
-  return <span className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2 text-[1.5rem] font-black text-zinc-300">{children}</span>;
-}
 // one fraction over its bar
 function FB({ n, d, c, w = 11, k = 1, cCount }: { n: number; d: number; c: string; w?: number; k?: number; cCount?: number }): ReactElement {
   return <span className="flex items-center gap-3"><Frac n={n} d={d} c={c} /><Bar n={n} d={d} c={c} w={w} k={k} cCount={cCount} /></span>;

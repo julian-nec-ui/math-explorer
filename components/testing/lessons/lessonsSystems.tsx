@@ -5,13 +5,12 @@
 // Julian: 3–4 examples a lesson. Each lesson's Show me / Try it: questions of its kinds (syModel), new numbers every time
 import { type ReactNode } from 'react';
 import { type LessonDef } from './lessonExamples';
-import { SGraph, SysCard, eq2Text, eqText, type Sys } from '../../operations/grade8/sysGeo';
+import { SGraph, SysCard, SysCards as Cards, type Sys } from '../../operations/grade8/sysGeo';
 
 const one = (m1: number, b1: number, m2: number, b2: number): Sys => { const x = (b2 - b1) / (m1 - m2); return { m1, b1, m2, b2, kind: 'one', x, y: m1 * x + b1 }; };
 const A = one(2, 1, -1, 7), B = one(1, 2, -2, 8), C = one(3, -4, 1, 2), D = one(-1, 6, 2, -3);
 const PAR: Sys = { m1: 2, b1: 1, m2: 2, b2: -3, kind: 'none', x: 0, y: 0 }, SAME: Sys = { m1: 1, b1: 2, m2: 1, b2: 2, kind: 'many', x: 0, y: 0, k: 2 };
 const Gr = ({ s, label = true }: { s: Sys; label?: boolean }) => <span className="inline-block w-[270px] max-w-full"><SGraph s={s} label={label} id={`l${s.m1}${s.b1}${s.m2}${s.b2}${s.kind}`} /></span>;
-const Cards = ({ s }: { s: Sys }) => <span className="inline-flex flex-col gap-2 min-w-[9.6rem]"><SysCard label="LINE 1" c="a" small>{eqText(s.m1, s.b1)}</SysCard><SysCard label="LINE 2" c="b" small>{eq2Text(s)}</SysCard></span>;
 const W = ({ children }: { children: ReactNode }) => <span className="inline-flex flex-col items-center gap-1 text-[1.2rem] font-bold italic text-zinc-100" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>{children}</span>;
 const Pair = ({ a, b }: { a: string; b: string }) => <span className="inline-flex flex-col gap-2 min-w-[9.6rem]"><SysCard label="" c="a" small>{a}</SysCard><SysCard label="" c="b" small>{b}</SysCard></span>;
 

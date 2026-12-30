@@ -9,6 +9,7 @@ import { remK } from '../../math/remK';
 import { type ReactElement, type ReactNode } from 'react';
 import { rngOf, type Rng } from '../../testing/model/probModel';
 import { gcd, cl, ease } from '../../math/num';
+import { serif } from './signs';
 
 export const AF_TABS = ['Simplify', 'Common factor', 'Add', 'Add, other bottoms', 'Multiply', 'Divide'] as const;
 export const AF_COL = ['#60a5fa', '#a78bfa', '#4ade80', '#2dd4bf', '#f472b6', '#fb923c'];
@@ -51,7 +52,6 @@ export function afAt(e: AfEx, x: number): { qv: number | null; av: number | null
 export const fmtV = (v: number | null): string => (v === null ? '—' : Math.abs(v - Math.round(v)) < 1e-9 ? `${Math.round(v)}` : `${Math.round(v * 100) / 100}`);
 
 // a fraction in the lines: top over bottom, the colours of Like terms' words
-const serif = { fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: 'italic' as const };
 export const AfW = ({ s }: { s: string }): ReactElement => {
   const parts = s.match(/x²|\d+|x|[+−·÷=()]|\s+|./g) ?? [];
   return <>{parts.map((t, i) => /^\d+$/.test(t) ? <span key={i} style={{ color: '#f2b84b' }}>{t}</span> : t === 'x' || t === 'x²' ? <i key={i} style={{ color: '#c4b5fd', ...serif }}>{t}</i> : /[+−·÷=]/.test(t) ? <span key={i} data-wand-op className="mx-[0.12em]" style={{ color: '#94a3b8' }}>{t}</span> : <span key={i} style={{ color: '#cbd5e1' }}>{t}</span>)}</>;

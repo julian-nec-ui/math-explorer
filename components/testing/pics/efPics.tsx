@@ -5,11 +5,11 @@
 // on the board
 import { type ReactElement, type ReactNode } from 'react';
 import { G4_CUT, G4_EDGE, G4_EMPTY, G4_GUIDE, G4_PART } from '../../operations/grade4/boardSize';
+import { fadeIn } from './rows';
 
 export const PartC = ({ children }: { children: ReactNode }) => <b style={{ color: G4_PART.text }}>{children}</b>;
 export const CutC = ({ children }: { children: ReactNode }) => <b style={{ color: G4_CUT }}>{children}</b>;
 
-const fadeIn = (delay = 0) => ({ animation: `pvPicIn 0.8s ${delay}s cubic-bezier(0.22, 1, 0.36, 1) both` });
 
 // a fraction, top over bottom (inline in the words, or `big` in a picture)
 export function Fr({ n, d, big = false, color = true }: { n: ReactNode; d: ReactNode; big?: boolean; color?: boolean }): ReactElement {
@@ -46,4 +46,4 @@ export function FracBar({ n, d, cut = 1, guide = false, half = false, label, w =
 
 // pictures one under the other, or in a row (the words and signs between)
 export const EfStack = ({ children }: { children: ReactNode }): ReactElement => <span className="inline-flex flex-col items-center gap-2 max-w-full">{children}</span>;
-export const EfRow = ({ children }: { children: ReactNode }): ReactElement => <span className="inline-flex flex-wrap items-center justify-center gap-3 text-[1.6rem] font-extrabold text-zinc-300 max-w-full">{children}</span>;
+export { Row16 as EfRow } from './rows';

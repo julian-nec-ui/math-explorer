@@ -13,6 +13,7 @@ import { BigKey } from './bigKey';
 import { PY_A, PY_B, PY_C, PyFigure, Rad, TRIPLES } from './pyGeo';
 import { nw } from '../../math/nowrap';
 import { all } from '../../explorer/wordCues';
+import { Eq } from './signs';
 
 const COL = ['#f87171', '#f2b84b', '#38bdf8', '#a78bfa'];
 const TABS = TRIPLES.map(([a, b], i) => [`${a} · ${b} · ${Math.round(Math.hypot(a, b))}`, COL[i]] as const);
@@ -21,7 +22,6 @@ let last = -1;
 const A = ({ children }: { children: ReactNode }) => <span style={{ color: PY_A }}>{children}</span>;
 const B = ({ children }: { children: ReactNode }) => <span style={{ color: PY_B }}>{children}</span>;
 const C = ({ children }: { children: ReactNode }) => <span style={{ color: PY_C }}>{children}</span>;
-const Eq = () => <span data-wand-op className="text-slate-400 mx-[0.25em]">=</span>;
 
 // c, and c²: whole, or c rounded (the hand's own legs)
 const sidesOf = (a: number, b: number) => { const h = Math.hypot(a, b), whole = Number.isInteger(h); return { c: whole ? h : Math.round(h * 100) / 100, cc: a * a + b * b, whole, is: whole ? '=' : '≈' }; };

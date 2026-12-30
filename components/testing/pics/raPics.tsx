@@ -4,11 +4,11 @@
 // table and double number line, small and still; the words coloured as on the board
 import { type ReactElement, type ReactNode } from 'react';
 import { Group, RaDefs, RA_BLUE, RA_GREEN, RA_K } from '../../operations/grade6/RatiosBoard';
+import { FADE_IN as fadeIn } from './rows';
 
 export const BlueC = ({ children }: { children: ReactNode }) => <b style={{ color: RA_BLUE.text }}>{children}</b>;
 export const GreenC = ({ children }: { children: ReactNode }) => <b style={{ color: RA_GREEN.text }}>{children}</b>;
 export const KC = ({ children }: { children: ReactNode }) => <b style={{ color: RA_K }}>{children}</b>;
-const fadeIn = { animation: 'pvPicIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) both' };
 
 // `n` groups of a blue and b green
 export function Groups({ a, b, n = 1, size = 1 }: { a: number; b: number; n?: number; size?: number }): ReactElement {
@@ -62,5 +62,4 @@ export function DLine({ a, b, n = 4, w = 300 }: { a: number; b: number; n?: numb
 export const Ra = ({ a, b, big = false }: { a: ReactNode; b: ReactNode; big?: boolean }): ReactElement => (
   <span className={`font-extrabold ${big ? 'text-[1.8rem]' : ''}`}><span style={{ color: RA_BLUE.text }}>{a}</span><span className="text-zinc-300"> : </span><span style={{ color: RA_GREEN.text }}>{b}</span></span>
 );
-export const RaRow = ({ children }: { children: ReactNode }): ReactElement => <span className="inline-flex flex-wrap items-center justify-center gap-3 text-[1.6rem] font-extrabold text-zinc-300 max-w-full">{children}</span>;
-export const RaStack = ({ children }: { children: ReactNode }): ReactElement => <span className="inline-flex flex-col items-center gap-2.5 max-w-full">{children}</span>;
+export { Row16 as RaRow, Stack as RaStack } from './rows';

@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path');
 const [ROOT, OUT, NMR = ROOT] = process.argv.slice(2).map(p => path.resolve(p));
 const NM = path.join(NMR, 'node_modules'), PN = path.join(NM, '.pnpm'), ts = require(path.join(NM, 'typescript'));
-const pn = (re, sub) => path.join(PN, fs.readdirSync(PN).filter(d => re.test(d)).sort().pop(), 'node_modules', sub);
+const pn = (re, sub) => !fs.existsSync(PN) ? path.join(NM, sub) : path.join(PN, fs.readdirSync(PN).filter(d => re.test(d)).sort().pop(), 'node_modules', sub);
 const LIB = {
   'react': pn(/^react@/, 'react/cjs/react.production.js'), 'react/jsx-runtime': pn(/^react@/, 'react/cjs/react-jsx-runtime.production.js'),
   'react-dom': pn(/^react-dom@/, 'react-dom/cjs/react-dom.production.js'), 'react-dom/client': pn(/^react-dom@/, 'react-dom/cjs/react-dom-client.production.js'),

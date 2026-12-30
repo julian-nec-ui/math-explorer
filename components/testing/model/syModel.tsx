@@ -5,14 +5,13 @@
 // equations); substitution for x, then y; elimination with x + y and x − y; a story (two plans costing the same)
 import { type ReactNode } from 'react';
 import { type ProbQ, type Rng, freshRng } from './probModel';
-import { SGraph, SY_A, SY_B, SysCard, co, eq2Text, eqText, makeSys, n, tail, type Sys } from '../../operations/grade8/sysGeo';
+import { SGraph, SY_A, SY_B, SysCard, SysCards as Cards, co, makeSys, n, tail, type Sys } from '../../operations/grade8/sysGeo';
 import { Ok, hlOf } from './askUi';
 
 export type SyKind = 'read' | 'check' | 'count' | 'countEq' | 'substX' | 'substY' | 'elim' | 'story';
 const Hl = hlOf('bg-[#f472b6]/[0.2] shadow-[inset_0_-0.14em_0_rgba(244,114,182,0.8)]');
 const ONE = 'One solution', NONE = 'No solution', MANY = 'Infinitely many';
 const Gr = ({ s, label = false }: { s: Sys; label?: boolean }) => <span className="inline-block w-[270px] max-w-full"><SGraph s={s} label={label} id={`q${s.m1}${s.b1}${s.m2}${s.b2}`} /></span>;
-const Cards = ({ s }: { s: Sys }) => <span className="inline-flex flex-col gap-2 min-w-[9.6rem]"><SysCard label="LINE 1" c="a" small>{eqText(s.m1, s.b1)}</SysCard><SysCard label="LINE 2" c="b" small>{eq2Text(s)}</SysCard></span>;
 const W = ({ children }: { children: ReactNode }) => <span className="text-[1.2rem] font-bold italic text-zinc-100" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>{children}</span>;
 const L1 = ({ children }: { children: ReactNode }) => <b style={{ color: SY_A }}>{children}</b>;
 const L2 = ({ children }: { children: ReactNode }) => <b style={{ color: SY_B }}>{children}</b>;

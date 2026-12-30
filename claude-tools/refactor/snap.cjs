@@ -5,7 +5,7 @@ const J=x=>{const seen=new WeakSet();const w=v=>{if(v===null||typeof v!=='object
 const {lessonsOf}=require(root+'/components/testing/Lessons.tsx');const {OPERATIONS}=require(root+'/components/operations/registry.tsx');
 let nL=0;for(const {id} of OPERATIONS){const L=lessonsOf(id);if(!L)continue;for(const l of L){nL++;for(let s=1;s<=6;s++)put(`lesson/${id}/${l.id}/${s}`,()=>{seed(s*7919);return J(l.pages?l.pages():[])+J({t:l.title,s:l.sub,p:l.part})})}}
 const PT=require(root+'/components/testing/probTry.tsx');const mk={line:['lineModel','makeLine'],pv:['pvModel','makePlace'],mt:['mtModel','makeMt'],ef:['efModel','makeEf'],th:['thModel','makeTh'],ra:['raModel','makeRa'],pp:['ppModel','makePp'],py:['pyModel','makePy'],fn:['fnModel','makeFn'],eq:['eqModel','makeEq'],sy:['syModel','makeSy'],vo:['voModel','makeVo'],ar:['arModel','makeAr'],iv:['ivModel','makeIv'],un:['unModel','makeUn']};
-const g8=require(root+'/components/testing/model/g8Model.tsx');
+const g8=require(root+'/components/testing/model/askMakers.ts');
 for(const {id} of OPERATIONS){for(const l of lessonsOf(id)||[]){const k=Object.keys(mk).find(q=>Array.isArray(l[q]));const kinds=k?l[k]:l.g8;const m=k?require(root+'/components/testing/model/'+mk[k][0]+'.tsx')[mk[k][1]]:l.g8?g8.g8MakeById(l.id):null;if(!kinds||!m)continue;for(let s=1;s<=20;s++)put(`quest/${id}/${l.id}/${s}`,()=>{seed(s*104729);return J(PT.makeRound(kinds,3,l.plv??1,undefined,m))+J(PT.probShowPages(kinds,l.plv??1,3,m))})}}
 const glob=(d)=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?glob(d+'/'+e.name):[d+'/'+e.name]);
 const boards=glob(root+'/components/operations').filter(f=>/Board\.tsx$/.test(f));

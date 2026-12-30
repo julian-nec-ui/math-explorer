@@ -5,10 +5,10 @@
 // small and still; the words coloured as on the board
 import { type ReactElement, type ReactNode } from 'react';
 import { G4_EDGE, G4_EMPTY, G4_HUND, G4_TENTH } from '../../operations/grade4/boardSize';
+import { fadeIn } from './rows';
 
 export const TenthC = ({ children }: { children: ReactNode }) => <b style={{ color: G4_TENTH.text }}>{children}</b>;
 export const HundC = ({ children }: { children: ReactNode }) => <b style={{ color: G4_HUND.text }}>{children}</b>;
-const fadeIn = (delay = 0) => ({ animation: `pvPicIn 0.8s ${delay}s cubic-bezier(0.22, 1, 0.36, 1) both` });
 
 // a decimal 0.th, its digits in their colours
 export function Dec({ t, h, big = false, hide = false }: { t: number; h?: number; big?: boolean; hide?: boolean }): ReactElement {
@@ -75,5 +75,4 @@ export function NumLine({ v, w = 300, mark = true, label = true }: { v?: number;
   );
 }
 
-export const ThRow = ({ children }: { children: ReactNode }): ReactElement => <span className="inline-flex flex-wrap items-center justify-center gap-3 text-[1.5rem] font-extrabold text-zinc-300 max-w-full">{children}</span>;
-export const ThStack = ({ children }: { children: ReactNode }): ReactElement => <span className="inline-flex flex-col items-center gap-2.5 max-w-full">{children}</span>;
+export { Row15 as ThRow, Stack as ThStack } from './rows';

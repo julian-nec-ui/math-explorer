@@ -13,10 +13,10 @@ import { IvLine, ivText, num, type IvP } from './ivGeo';
 import { IQ_COL, IQ_TABS, IqT, JumpFig, SG_WORDS, Sign, iqExamples, leftAt, okAt, outSg, setOf, tried, viewIq, type IqEx } from './iqGeo';
 import { iqStory } from './iqStory';
 import { nw } from '../../math/nowrap';
+import { Eq } from './signs';
 
 const mem = shellMem();
 const TABS = IQ_TABS.map((t, i) => [t, IQ_COL[i][0]] as const);
-const Eq = () => <span data-wand-op className="text-slate-400 mx-[0.25em]">=</span>;
 
 export function iqLines(e: IqEx, tab: number): ShLine[] {
   const { a, b, c, sg, s } = e, o = outSg(e), neg = a < 0, right = ['≥', '>'].includes(o), iv = setOf(e);

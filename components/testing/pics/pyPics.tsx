@@ -5,11 +5,11 @@
 // grid; the words coloured as on the board
 import { type ReactElement, type ReactNode } from 'react';
 import { PY_A, PY_B, PY_C, PyFigure } from '../../operations/grade8/pyGeo';
+import { FADE_IN as fadeIn } from './rows';
 
 export const AC = ({ children }: { children: ReactNode }) => <b style={{ color: PY_A }}>{children}</b>;
 export const BC = ({ children }: { children: ReactNode }) => <b style={{ color: PY_B }}>{children}</b>;
 export const CC = ({ children }: { children: ReactNode }) => <b style={{ color: PY_C }}>{children}</b>;
-const fadeIn = { animation: 'pvPicIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) both' };
 const serif = "Georgia, 'Times New Roman', serif";
 
 export function PyFig({ a, b, stage = 7, w = 250 }: { a: number; b: number; stage?: number; w?: number }): ReactElement {

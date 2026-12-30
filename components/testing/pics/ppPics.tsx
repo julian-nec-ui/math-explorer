@@ -4,11 +4,11 @@
 // graph (points on a line through 0), small and still; the words coloured as on the board
 import { type ReactElement, type ReactNode } from 'react';
 import { PGraph, PP_K, PP_X, PP_Y } from '../../operations/grade7/ProportionsBoard';
+import { FADE_IN as fadeIn } from './rows';
 
 export const XC = ({ children }: { children: ReactNode }) => <b style={{ color: PP_X }}>{children}</b>;
 export const YC = ({ children }: { children: ReactNode }) => <b style={{ color: PP_Y }}>{children}</b>;
 export const KC = ({ children }: { children: ReactNode }) => <b style={{ color: PP_K }}>{children}</b>;
-const fadeIn = { animation: 'pvPicIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) both' };
 
 // a table: x and y rows (y may be any list: a table that is not proportional), the y ÷ x row (or not); a cell "?"
 export function PTable({ xs, ys, xName = 'x', yName = 'y', ratio = false, ask }: { xs: number[]; ys: number[]; xName?: string; yName?: string; ratio?: boolean; ask?: [0 | 1, number] }): ReactElement {
@@ -42,5 +42,4 @@ export function PGraphPic({ k, n = 4, line = true, labels = false, w = 260 }: { 
 export const PEq = ({ k }: { k: ReactNode }): ReactElement => (
   <span className="text-[1.7rem] font-extrabold"><span style={{ color: PP_Y }}>y</span><span className="text-zinc-300"> = </span><span style={{ color: PP_K }}>{k}</span><span style={{ color: PP_X }}>x</span></span>
 );
-export const PpRow = ({ children }: { children: ReactNode }): ReactElement => <span className="inline-flex flex-wrap items-center justify-center gap-3 text-[1.5rem] font-extrabold text-zinc-300 max-w-full">{children}</span>;
-export const PpStack = ({ children }: { children: ReactNode }): ReactElement => <span className="inline-flex flex-col items-center gap-2.5 max-w-full">{children}</span>;
+export { Row15 as PpRow, Stack as PpStack } from './rows';

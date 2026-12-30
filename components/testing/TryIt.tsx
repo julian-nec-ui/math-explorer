@@ -17,6 +17,7 @@ import { lessonsTour } from './lessons/lessonsTour';
 import { DivBoard, divAnswer, fracAnswer, FracBoard, fracExpr, planDiv, planFrac, type NumAsk } from './tryDivFrac';
 import { isMul2Try, Mul2Board, planMul2 } from './tryMul2';
 import { fracNodes } from '../math/inlineFrac';
+import { digitAt as digitOf } from './digitAt';
 
 const MINUS = '#ff6b9a';
 const TIMES = '#f472b6';
@@ -34,7 +35,6 @@ type Ask =
   | NumAsk;
 // (it. 339: 'num' — a whole number in its own box, for division and fractions: tryDivFrac.tsx)
 
-const digitOf = (n: number, k: number): number | null => { const s = String(n); return k < s.length ? Number(s[s.length - 1 - k]) : null; };
 
 function plan(q: Question): { asks: Ask[]; cols: number; cells: number; boxes: boolean } {
   if (q.op === 'div') return { asks: planDiv(q), cols: 0, cells: 0, boxes: false };

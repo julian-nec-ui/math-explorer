@@ -5,6 +5,7 @@
 // 24-hour time violet)
 import { useLayoutEffect, useRef, type ReactElement, type ReactNode } from 'react';
 import { AMPM_C, ClockFace, CoinShape, Digital, HOUR_C, MIL_C, MIN_C, MONEY_C, Military, MoneyDefs, layoutCoins, type Clock, type Coin } from '../../operations/moneytime/MoneyTimeBoard';
+import { fadeIn } from './rows';
 
 export const MoneyC = ({ children }: { children: ReactNode }) => <b style={{ color: MONEY_C }}>{children}</b>;
 export const HourC = ({ children }: { children: ReactNode }) => <b style={{ color: HOUR_C }}>{children}</b>;
@@ -12,7 +13,6 @@ export const MinC = ({ children }: { children: ReactNode }) => <b style={{ color
 export const ApC = ({ children }: { children: ReactNode }) => <b style={{ color: AMPM_C }}>{children}</b>;
 export const MilC = ({ children }: { children: ReactNode }) => <b style={{ color: MIL_C }}>{children}</b>;
 
-const fadeIn = (delay = 0) => ({ animation: `pvPicIn 0.8s ${delay}s cubic-bezier(0.22, 1, 0.36, 1) both` });
 
 // coins in rows (at most about 6 a row), each with its value — or its name (`face`) when the value is asked
 export function CoinRow({ coins, face = 'value', delay = 0, label }: { coins: Coin[]; face?: 'value' | 'name'; delay?: number; label?: ReactNode }): ReactElement {

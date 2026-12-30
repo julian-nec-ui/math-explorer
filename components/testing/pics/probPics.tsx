@@ -61,9 +61,7 @@ export function tint(n: ReactNode): ReactNode {
 }
 export const OK = '#4ade80', GOLD = '#efef8f';
 
-export function Row({ children }: { children: ReactNode }): ReactElement {
-  return <span className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2 text-[1.5rem] font-black text-zinc-300">{children}</span>;
-}
+export { FracRow as Row } from './rows';
 // "P(green) =" before a fraction
 export const P = ({ what, c }: { what: string; c?: Cn }) => <span className="text-[1.25rem] font-black whitespace-nowrap" style={{ color: c ? TXT[c] : '#e4e4e7' }}>P ({what})</span>;
 

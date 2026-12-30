@@ -24,6 +24,9 @@ Nothing here is part of the app. It answers one question: does the app after a s
    body or a drawn piece out of a component), range.cjs (neighbouring hooks of a component into one hook, their order kept), useShared.cjs (identical one-liners from
    one place), repoint.cjs, dropImports.cjs, calmDeps.cjs. Work in a copy (/tmp/d), put it in the project only when identical.
 - `splitcss.cjs <file.css> <folder> name:firstLine …` — a css file in parts, the same order; says no inside a rule. Then compare the css text of the two html files, and .next/static/css before / after.
+- `cssfmt.cjs <file.css>` — one css rule a line; says no if the rules are not the same afterwards.
+- `write.cjs <app.html> <out.json> w h touch font [subtraction]` (29 Dec) — Write it, which the monkey cannot press (a canvas): written, asked, answered, a wrong answer, the sheet, the four parts of « ? »,
+  Explain it; 96 moments, the page + the paper + the picture. Two files alike = identical. A lone difference in 'look' or 'picture': play both again (the net's tremble; the second play is identical).
 4. an.cjs / clone.cjs / dead.cjs: sizes, copies between files, exports nobody uses (the numbers of the analysis).
 
 Proved on 26 Dec with deliberate mistakes in a copy: one word, one pixel of an icon, a pause of 1400 → 1401 ms, a CSS transition

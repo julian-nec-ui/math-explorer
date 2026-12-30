@@ -97,3 +97,5 @@ export function SGraph({ s, st = 3, label = true, id = 'sg', W = 420, H = 380, f
     </svg>
   );
 }
+// (its two equations, one under the other: lessons and tests)
+export const SysCards = ({ s }: { s: Sys }) => <span className="inline-flex flex-col gap-2 min-w-[9.6rem]"><SysCard label="LINE 1" c="a" small>{eqText(s.m1, s.b1)}</SysCard><SysCard label="LINE 2" c="b" small>{eq2Text(s)}</SysCard></span>;

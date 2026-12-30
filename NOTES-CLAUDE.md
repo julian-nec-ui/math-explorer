@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 29 Dec 2026, after iteration 1180) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 29 Dec 2026, after iteration 1181) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -96,7 +96,7 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 | the numbers of an exercise, New Numbers | explorer/useProblem.ts, problem.ts, useGradeNumbers.ts; math/numbers.ts |
 | **Explain to Me**: steps, pause, Back / Next | explorer/useExplanation.ts; math/explain.ts (what a board says), math/timing.ts (pauses); PauseNav.tsx, PlayerBar.tsx, ResumeHold.tsx |
 | the balloon | explorer/ExplainBalloon.tsx (what is drawn); its hooks: useBalloonGlide.ts (it moves), useBalloonFit.ts (width, place), useBalloonVoice.ts, useBalloonMenu.ts; balloonPlace.ts, balloonHold.ts, AddStrip.tsx |
-| **Write it**, a sum written by hand (R31) | write/: WriteBoard.tsx (the window), pad.ts (the paper), reader.ts + sums.ts (what is read), neat.ts, say.ts (all its words), demo.ts (« ? » and How to use); its stop: explorer/tours/writeStop.ts |
+| **Write it**, a sum written by hand (R31) | write/: WriteBoard.tsx (the window; its pieces WriteParts.tsx, its place useWritePlace.ts, « ? » useWriteShow.ts), pad.ts (the paper: its state, the hand; padKinds.ts its types, paintPaper.ts its drawing, ownSigns.ts the child's own signs, showStrokes.ts), reader.ts + sums.ts (what is read), neat.ts, say.ts (all its words), demo.ts (« ? » and How to use); its stop: explorer/tours/writeStop.ts |
 | **Draw it**, the drawing board | draw/ (R28): DrawBoard.tsx, pad.ts, subjects.ts, one file a subject; its stop in How to use: explorer/tours/drawStop.ts |
 | the explanation's window on a computer, its size (R29) | operations/grade8/fullWindow.ts, boardShell.tsx; explorer/css/volume.css, app/css/keys-rows.css (`--k-solids-*`) |
 | a graph's points, how thick its lines are | operations/grade8/graphPoint.tsx (`GraphPoint`, `MEET`), fnGeo.tsx (`thin`); the drawing board: draw/pad.ts (`dot`, `THIN`) |
@@ -119,7 +119,7 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 | **Lessons**: the list, a lesson, its words | testing/Lessons.tsx, LearnPages.tsx, LessonDock.tsx, lessonHold.ts, useLessons.tsx; a subject's lessons: testing/lessons/lessons<Subject>.tsx (the five of Algebra: lessonsG8.tsx); pictures: testing/pics/, picFit.ts |
 | Try it | testing/TryIt.tsx, tryDivFrac.tsx, tryMul2.tsx; question subjects: probTry.tsx |
 | Show me how | testing/TestDemo.tsx, demoSteps.tsx; demo/: a subject's steps, useDemoPlay.tsx (it plays), useDemoHint.ts (Press Play), demoMoves.ts, demoParts.tsx, demoControls.tsx |
-| **Tests: the levels on the drum** (what comes before a test, every subject) | testing/reel/: LevelReel.tsx (the page's part, with the real numbers and keys, `.dk`), drum.ts (the engine: layout, drawing, gestures), useCountSlide.ts (10 / 15 / 20 by a swipe), onePush.ts (a trackpad push = one step), reel.css, dock.css (the foot of the card: choices, questions, timer, keys), useSwitch.ts, timeBits.tsx (also RunClock, the clock of a test under way), clockOf.ts, turnCard.ts, aboutTest.ts (the words on the card's back), edgeBar.ts (its scroll bar), reelWords.ts (each subject's shields), basicWords.ts (the five operations'), reelIcons.ts, ReelOption.tsx; from one window of Testing to another (a start, a stop, the results): explorer/windowSwap.ts; who may have 15 / 20 questions: roadmap/grades.ts `manyQuestions` |
+| **Tests: the levels on the drum** (what comes before a test, every subject) | testing/reel/: LevelReel.tsx (the page's part, with the real numbers and keys, `.dk`), drum.ts (the engine: the state, the motion, the gestures), drumMeasure.ts (the room, the size of the letters), drumFace.ts (a card's html), drumShape.ts (the bend, the light), drumKinds.ts, drumParts.ts, useCountSlide.ts (10 / 15 / 20 by a swipe), onePush.ts (a trackpad push = one step), reel.css, dock.css (the foot of the card: choices, questions, timer, keys), useSwitch.ts, timeBits.tsx (also RunClock, the clock of a test under way), clockOf.ts, turnCard.ts, aboutTest.ts (the words on the card's back), edgeBar.ts (its scroll bar), reelWords.ts (each subject's shields), basicWords.ts (the five operations'), reelIcons.ts, ReelOption.tsx; from one window of Testing to another (a start, a stop, the results): explorer/windowSwap.ts; who may have 15 / 20 questions: roadmap/grades.ts `manyQuestions` |
 | **Tests**: set-up, running, results | testing/TestSetup.tsx, TestRunning.tsx + runningBoxes.tsx (the boxes of the answer), TestDone.tsx, ProbDone.tsx, DoneParts.tsx, ResultChart.tsx, testEnding.ts, testing/ui/dialogs.tsx, useAdditionTest.ts; question subjects: probTry.tsx |
 | the questions | testing/model/: columns additionModel, make, choices, tests; a subject <xx>Model.tsx (ar ef eq fn iq iv line mt pp prob pv py ra sy th un vo; Algebra's g8Model) |
 | **Exported PDF** | testing/pdf/: the windows ExportPdf (lessons), TestPdf (tests); what they do and show alike: useExportRun, ExportParts; the pages: LessonPages, TestPages, pdfPage (A4, tools); PdfContents, PdfIcon, PdfHead, PdfStamp, PdfCount + PdfProgress (the waiting), Fixed, pdfName; lib/pdfWrite.ts, lib/exportStamp.ts |
@@ -246,6 +246,22 @@ Good places to stop: after any letter. B, C and D are the low risk part; E gives
 - **Never compared: 844×390, 820×1180, a real phone, the real voice.** Asked of Julian: Home (Learn / Explain / Explore) and the Roadmap on his phone.
 - **Time (Julian, 27 Dec, 04:20: "ai zis că durează 30 de minute, ești la 90"):** both versions new, everything = ~95 minutes (site ×3 12, lessons ×5 10, testing ×5 5, play ×28 40, phone 6, pdf 2, tour 3; what differs is played again).
   Say that number, or offer the short one (~25 minutes: the subjects touched + one of each kind); late = tell him at once.
+
+## >>> REFACTOR 2 (Julian, 29 Dec 2026, 17:08) — FINISHED (it. 1181): only what was written after 27 Dec <<<
+"Totul identic: cum arată, logica, comportamentul, proporțiile pe toate dispozitivele." The rules of the plan above hold, word for word. Before = commit 4219c0a.
+Measured (516 files, 4.9 MB): what was cut on 27 Dec is still in order; VolumeBoard, LinesBoard, MathExplorer, roadmapScript stay whole on purpose (cut then as far
+as it was safe; their hooks hang on one another). Heavy now, and new: `testing/reel/drum.ts` (one function of 33 KB), `write/pad.ts` (one of 21 KB), `write/WriteBoard.tsx` (35 hooks),
+`write/write.css` (many rules on a line). Draw it is already in 15 files: left alone.
+- [x] **H1. write/pad.ts** → padKinds.ts (its types), ownSigns.ts (the child's own signs, kept), showStrokes.ts (the demonstration's strokes), paintPaper.ts (the drawing). pad.ts keeps the state and re-exports the types.
+- [x] **H2. write/WriteBoard.tsx** → useWritePlace.ts, useWriteShow.ts (« ? »), WriteParts.tsx (the signs read, the cards, the keys, the choice of a sign). Hooks in the same order, no new wrapper.
+- [x] **H3. testing/reel/drum.ts** → drumKinds.ts, drumParts.ts (small pieces, icons), drumFace.ts (a card's html, its back), drumMeasure.ts (the room, the size of the letters), drumShape.ts (the bend, the light).
+- [x] **H4. write.css** one rule a line, nothing else changed (compared after minifying).
+- [x] **H5. Small twins**, the same letter by letter, in one place: testing/pics/rows.tsx (rows, `fadeIn`), testing/digitAt.ts, grade8/signs.tsx (`Eq`, `serif`), `SysCards` in sysGeo, `segDist` in draw/engine.
+Sizes: drum.ts 393 lines / 38 KB → 281 / 25; pad.ts 234 / 27 → 156 / 17; WriteBoard.tsx 197 / 19 → 137 / 13; write.css 97 → 253 lines, one rule each.
+Compared with 4219c0a, all identical: snap 6058 prints; Testing at 1440 (5 subjects), 412, 844, 820, 2056 / 22px (2 each); lessons ×6; play ×8 at 1440, ×3 at 412; How to use; Write it (new: refactor/write.cjs, 96 moments with the
+paper's own drawing) at 1440, 2056, 412, 844, 820, 1180, 320 and Subtraction at 412, 1440. Not seen by the net: a real phone, the real voice. About 2 hours, most of it the machine's.
+**Left whole on purpose, don't offer again:** VolumeBoard, LinesBoard, MathExplorer, roadmapScript (their hooks hang on one another: more risk than ease), Draw it (15 small files already).
+The net repaired: snap.cjs (g8MakeById is in askMakers.ts now), build.cjs (also with npm's flat node_modules).
 
 ## >>> CENTRAL RULE (its numbers, screen by screen: notes/layout-standards.md) — HOW THE KEYS ARE LAID OUT (Julian, 24 Dec 2026, 04:57–05:27) <<<
 The keys drive the app: they are its input. Their place on the page is a central piece, not a detail. Colours and shapes stay as agreed (it. 1070–1072).
@@ -811,6 +827,10 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1181 — Refactor 2: Testing's drum and Write it cut into small files, nothing changed
+Julian: look what is too much, what can be a file of its own; the app must stay identical, atom by atom, on every device.
+- What, why and how it was compared: the section REFACTOR 2. The map of §2 has the new files.
+
 ### 1180 — Write it: the « ? » answers everywhere on it
 Julian: over the ? the pointer is sometimes a hand, sometimes not; its hover must come at once.
 - Why: the line of the signs (`.wr-read`, pulled up on the title's line on a tablet / a computer since it. 1172, its empty part too) lay over the ?: only 6% of it took the mouse, 0% on a tablet upright (it could not be tapped). `write.css`: the ? stands over that line (`z-index`), the line begins after it (18rem; a tablet upright 17.5).
@@ -899,11 +919,4 @@ Julian: at No time / Timer the digits glitch, brighter or blue, then their own c
 - The blue, measured in real time on the version before 1166: the digits were blue by nature and went yellow when the time was too short, 0.6 s from one to the other, while the grey went away in 0.35 s. 1166 had already taken the blue out.
 - What was left: a grey filter, an opacity and a glow, all moving at once. "Brighter" was not seen here; the likely cause is that a browser may draw a moving filter in other colours than a still one. Now `--dig` alone (`dock.css`), the glow is a soft light behind the digits.
 - A trap: with the tests' own clock the first frames after a press are not to be believed, and a first reading of them was wrong; colours in motion are measured in real time.
-
-### 1166 — Testing: the timer in the level's colour; what is picked on a level goes back to the first values on another (29 Dec)
-Julian: the timer was yellow on Pro and Advanced and blue on the others; rule: the level's colour, Advanced's and Pro's a little stronger. And every choice loses its value when the child goes to another level: otherwise it is confusing.
-- The yellow was "too little time", the blue the digits' own: now `--tc` (R30), and too little time is only said in the sentence above.
-- `drum.ts`: every card used to carry a picture of the same choices; now the one in front has the real ones, the others the untouched (`plain`), the one going out its own until it is gone. The words that depend on a choice (`words`) no longer make the drum anew: it was cut short if the level changed meanwhile.
-- To know: Whole / Decimal at addition and subtraction is the same setting as in Learning (`chooseType`): reset here, it is Whole there too.
-- Checked: seven screens with the five operations, three with Systems and Division in detail: values, colours, the card's size the same; drawn by hand and let go, there and back quickly, a test with a timer and back.
 

@@ -11,7 +11,7 @@ export const DECIMALS = ['tenths', 'hundredths', 'thousandths', 'ten-thousandths
 export const placeName = (q: Question, k: number): string => { const p = k - decOf(q); return p >= 0 ? (PLACES[p] ?? 'next column') : (DECIMALS[-p - 1] ?? 'next column'); };
 // the digit of a number of the question in column k (on the question's footing: a missing decimal is a 0 there), or
 // null past its first digit
-export const digitAt = (n: number, k: number): number | null => { const s = String(n); return k < s.length ? Number(s[s.length - 1 - k]) : null; };
+export { digitAt } from '../digitAt';
 // what the demo says the first time only, and where it shows a mistake (Julian): the first example with carry of the
 // whole numbers and the first of the decimals — written without the carry, checked, wrong, why, then done right
 export type DemoCtx = { first: boolean; firstCarry: boolean; firstFloat: boolean; firstGaps: boolean; mistake: boolean };

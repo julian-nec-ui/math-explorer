@@ -7,10 +7,10 @@
 import { type ReactElement, type ReactNode } from 'react';
 import { type Question } from './model/additionModel';
 import { NumBox, type BoardState, type NumAsk } from './tryDivFrac';
+import { digitAt as digitOf } from './digitAt';
 
 const TIMES = '#f472b6', CARRY = '#6be83f';
 const PLACES = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands'];
-const digitOf = (n: number, k: number): number | null => { const s = String(n); return k < s.length ? Number(s[s.length - 1 - k]) : null; };
 const X = () => <b style={{ color: TIMES }}>×</b>;
 const K = ({ children }: { children: ReactNode }) => <b style={{ color: CARRY }}>{children}</b>;
 

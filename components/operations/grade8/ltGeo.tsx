@@ -9,6 +9,7 @@ import { type ReactElement, type ReactNode } from 'react';
 import { rngOf, type Rng } from '../../testing/model/probModel';
 import { Rad } from './pyGeo';
 import { cl, ease } from '../../math/num';
+import { serif } from './signs';
 
 export type Kind = 'x' | 'y' | '1' | 'x2';
 export const LT_TABS = ['Add', 'Take away', 'x and numbers', 'Two letters', 'Times', 'x times x', 'Brackets'] as const;
@@ -58,7 +59,6 @@ export function ltAt(e: LtEx, x: number, y = 3): { q: string; qv: number; ans: s
 }
 
 // the words in colour: numbers gold, letters in their tiles' colours, the signs grey
-const serif = { fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: 'italic' as const };
 export function LtT({ s }: { s: string }): ReactElement {
   // (it. 1065: a root's bar over all that is under it — a bracket, Δ, a number, x²)
   const m = s.match(/√(\([^()]*\)|Δ|[0-9.]+|x²|[a-zΔ]+)/);
