@@ -41,6 +41,8 @@
 .wr-chip.is-op { color: #45d0ff; }
 .wr-chip.is-unsure { border-color: #ffc24d; color: #ffc24d; }
 .wr-chip.is-under { margin-left: 0.625rem; }
+.wr-chip.is-comma { position: relative; }
+.wr-chip.is-comma::after { content: ','; position: absolute; right: -0.24em; bottom: -0.02em; font-size: 1.15em; pointer-events: none; }
 .wr-chip.is-ans { flex: none; min-width: 2.875rem; padding: 0 0.625rem; }
 .wr-chip.is-ans, .wr-chip.is-ok { border-color: #46e08a; color: #46e08a; }
 .wr-chip.is-no { border-color: #ff86ac; color: #ff86ac; opacity: 0.75; }
@@ -194,6 +196,7 @@
   .wr-head h2 { font-size: 1.1875rem; }
   .wr-help { width: 1.9rem; height: 1.9rem; }
   .wr-top { grid-area: head; margin-left: 13.4rem; padding: 0.25rem 0 0; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; gap: 0.5rem; }
+  .wr-top:has(.is-many):not(:has(.wr-say > *)) { grid-template-columns: minmax(0, 1fr); padding-right: 3rem; > .wr-say { position: absolute; height: 0; } } /* (a long sum: the counting balls' room is its) */
   .wr-read { min-height: 2.5rem; }
   .wr-chip { height: 2.375rem; font-size: 1.375rem; }
   .wr-say { height: 2.5rem; }
@@ -233,6 +236,7 @@
   .wr-top > * { pointer-events: auto; }
   .wr-read { min-height: 3.125rem; }
   .wr-chip { flex-basis: 3.25rem; height: 3rem; font-size: 1.8rem; }
+  .wr-chip.is-ans { flex-basis: auto; min-width: 3.25rem; }
   .wr-say { height: 1.4375rem; }
   .wr-cv { width: calc(100% - 1.75rem); }
   .wr-star { min-width: 7.5rem; }
@@ -255,3 +259,28 @@
 }
 /* (it. 1184) a phone's « × Table » key hangs over the page: not over this window */
 body:has([data-write-board]:not(.is-out)) > [data-mode-out]:has([data-times]) { visibility: hidden; }
+/* (it. 1185) a paper longer than its window: the rod on its edge, the same as on the back of a level's card (testing/reel/reel.css), in the subject's colour. Placed by
+   paperBar.ts */
+.wr .ebar { --bw: 10px; position: absolute; translate: -50% 0; z-index: 2; width: var(--bw); visibility: hidden; touch-action: none; }
+.wr .ebar.has { visibility: visible; }
+.wr .ebar::after { content: ''; position: absolute; inset: 0 -8px; }
+.wr .ebar span { position: absolute; z-index: 1; left: 0; top: 0; width: 100%; height: 3.8rem; border-radius: 99px; cursor: grab;
+  background: linear-gradient(180deg,color-mix(in srgb,var(--sc) 52%,#fff),color-mix(in srgb,var(--sc) 86%,#fff) 30%,color-mix(in srgb,var(--sc) 86%,#fff) 70%,color-mix(in srgb,var(--sc) 94%,#fff));
+  box-shadow: 0 0 3px 1px rgba(8,11,15,.75),0 2px 5px rgba(0,0,0,.55); transition: filter .2s; }
+/* (its outline is a whole ring, the same all round, with only soft shadows past it: a hard 1px line, or a light on the top alone, broke into steps at the round ends) */
+.wr .ebar span::before,.wr .ebar span::after { content: ''; position: absolute; inset: 1px; border-radius: inherit; pointer-events: none; }
+.wr .ebar span::before { background: linear-gradient(90deg,color-mix(in srgb,var(--sc) 44%,#0b0e13),color-mix(in srgb,var(--sc) 80%,#27272a) 40%,color-mix(in srgb,var(--sc) 74%,#1b1f26) 60%,color-mix(in srgb,var(--sc) 36%,#0b0e13)); }
+/* (a white stripe down the rod, melting to its sides and to its ends: the light on a round rod) */
+.wr .ebar span::after {
+  background: linear-gradient(90deg,transparent 2%,rgba(255,255,255,.12) 16%,rgba(255,255,255,.42) 32%,rgba(255,255,255,.92) 45%,rgba(255,255,255,.92) 55%,rgba(255,255,255,.42) 68%,rgba(255,255,255,.12) 84%,transparent 98%);
+  -webkit-mask: linear-gradient(transparent 3%,rgba(0,0,0,.55) 18%,#000 38%,#000 62%,rgba(0,0,0,.55) 82%,transparent 97%); mask: linear-gradient(transparent 3%,rgba(0,0,0,.55) 18%,#000 38%,#000 62%,rgba(0,0,0,.55) 82%,transparent 97%); }
+@media (hover: hover) { .wr .ebar span:hover { filter: brightness(1.12); } }
+.wr .ebar span:active { cursor: grabbing; }
+.wr-why.is-step { padding: 0 0.8rem; gap: 0.45rem; font-size: 0.9rem; animation: wr-step 0.55s ease-in-out 6 alternate; }
+@keyframes wr-step { to { filter: brightness(1.4); } }
+@media (width < 23.4rem) { .wr-why.is-step { padding: 0 0.55rem; font-size: 0.8rem; } .wr-why.is-step svg { display: none; } }
+/* (it. 1185) many signs read (1784 × 5234 =): closer and narrower, so that the answer is seen beside them */
+.wr-read.is-many { gap: 0.1875rem; }
+.wr-read.is-many .wr-chip { flex-basis: 2rem; min-width: 1.0625rem; padding: 0 0.125rem; border-radius: 0.5rem; font-size: min(1.35rem, 5.2vw); }
+.wr-read.is-many .wr-chip.is-ans { flex-basis: auto; padding: 0 0.25rem; font-size: min(1.35rem, 4.5vw); }
+@media (width < 23.4rem) { .wr-read.is-many { gap: 0.125rem; } .wr-read.is-many .wr-chip.is-ans { font-size: 0.85rem; padding: 0 0.1875rem; } }

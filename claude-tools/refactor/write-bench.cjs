@@ -10,6 +10,7 @@ const pool = {};
 for (const m of src.matchAll(/\['([0-9+−=×])',\s*((?:'[^']+'(?:,\s*)?)+)\]/g)) {
   (pool[m[1]] ??= []).push([...m[2].matchAll(/'([^']+)'/g)].map((x) => line(x[1])));
 }
+if (process.env.DET) { const A=(s,...d)=>{for(let q=0;q<8;q++)pool[s].push(d.map(x=>line(x)))}; for(const g of [8,16,24]){A('2','M4 24 C10 -6 72 -8 72 26 C72 50 40 66 34 86','M'+(4+g)+' '+(90+g)+' L'+(80+g)+' '+(96+g/2)); A('3','M2 2 L'+(56-g/2)+' 0','M58 4 L28 40 C62 38 80 60 66 82 C54 104 14 102 0 88'); A('3','M'+(-4)+' 4 L'+(50-g/2)+' 2','M54 0 C52 18 44 32 26 44 C62 42 74 60 62 82 C50 102 16 102 2 92'); A('5','M12 '+g/2+' L6 44 C40 30 74 44 68 74 C62 104 18 104 0 88','M'+(12+g)+' 0 L74 -2');} }
 let seed = 1;
 const R = () => {
   seed = seed + 1831565813 | 0;
@@ -117,6 +118,7 @@ const make = (lay, big) => {
       const dy = y + U(-0.09, 0.09) * S;
       cells.push({ s: q.s, ls: q.ls.map((l) => l.map((p) => [p[0] + x, p[1] + dy])) });
       x += q.w + S * U(0.18, 0.42);
+      if (process.env.COM && /\d/.test(q.s)) { let n = 0; for (let i = r.indexOf(q) + 1; i < r.length && /\d/.test(r[i].s); i++) n++; if (n && n % 3 === 0) { const L = S * U(0.14, 0.3), a = U(-0.5, 0.15) * L, y0 = dy + S * U(0.38, 0.5), x0 = x - S * U(0.02, 0.14); cells[cells.length - 1].com = Array.from({ length: 8 }, (_, i) => [x0 + a * (i / 7) ** 2 + S * 0.03 * Math.sin(i / 7 * 3), y0 + L * i / 7]); x += S * U(0.1, 0.25); } }
     }
   });
   let ord = cells.map((_, i) => i);
@@ -136,6 +138,7 @@ const make = (lay, big) => {
       ids.push(id++);
     }
     signs.push({ s: cells[i].s, ids });
+    if (cells[i].com) strokes.push({ id: id++, p: cells[i].com });
   }
   return { strokes, signs, want: `${+a}${op}${+b}`, given, lay };
 };

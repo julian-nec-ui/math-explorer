@@ -4,7 +4,7 @@ import type { Line } from './reader';
 import type { Way } from './neat';
 import type { Sum } from './sums';
 
-export type Chip = { s: string; sure: boolean; key: string; /** the first of the row under */ under: boolean; like: string[]; /** the child's own answer, looked at */ verdict: Verdict };
+export type Chip = { s: string; sure: boolean; key: string; /** the first of the row under */ under: boolean; /** (it. 1186) a comma after it */ comma: boolean; like: string[]; /** the child's own answer, looked at */ verdict: Verdict };
 export type Verdict = 'ok' | 'no' | null;
 /** what the star does now: nothing yet (something is missing), says how much it is, checks the child's answer, a new page */
 export type Star = 'wait' | 'tell' | 'check' | 'next';
@@ -12,7 +12,7 @@ export type Ui = { chips: Chip[]; state: Sum['state']; /** its = (or the line of
 /** (it. 1183, Julian: "no negative numbers: 2 minus 1, never 1 minus 2") `b` is taken from a smaller `a`; `at`: which of the sum's numbers and signs `b` is */
 export type Less = { why: 'less'; a: string; b: string; at: number };
 /** (it. 1184, Julian: "at most 4 digits for each number") Multiplication: a number too long, or a third one; `at`: it */
-export type Halt = Less | { why: 'long' | 'many'; at: number };
+export type Halt = Less | { why: 'long' | 'many'; at: number } | /** (it. 1185, Julian: "more than 2 signs you do not know: say, please write it again") */ { why: 'unread'; at: number };
 /** a digit on its way to the big board: where its lines are on the page (px) */
 export type Flying = { s: string; of: 0 | 1; lines: Line[]; thick: number };
 /** a sum to be said: its numbers and signs in order; the child's answer, if there is one */
@@ -29,7 +29,11 @@ export type Pad = {
   sum: () => { op: WriteOp; a: string; b: string } | null;
   /** the digits of its two numbers, as they stand on the page now */
   digits: () => Flying[];
+  /** the paper is drawn up or down, to this many px from its top */
+  scroll: (to: number) => void;
   begin: () => void; write: (what: Shown) => Promise<void>; ended: () => boolean; back: () => void;
   end: () => void;
 };
-export type Calls = { /** px per rem / 16 */ k: number; /** the subject's sign */ op: () => WriteOp; ui: (u: Ui) => void; /** the voice */ ask: (near: string[]) => void; told: (t: Told) => void; quiet: () => void; /** the star was pressed too early */ missing: () => void; /** … or this grade does not do it */ halt: (h: Halt) => void; /** the circled sign itself was pressed */ redo: () => void };
+/** how long the paper is, how much of it is seen, how far down that begins (px) */
+export type Page = { long: number; seen: number; top: number };
+export type Calls = { /** px per rem / 16 */ k: number; /** the subject's sign */ op: () => WriteOp; /** (it. 1185) the paper is longer than its window: the bar on its edge */ page: (p: Page) => void; ui: (u: Ui) => void; /** the voice */ ask: (near: string[]) => void; told: (t: Told) => void; quiet: () => void; /** the star was pressed too early */ missing: () => void; /** … or this grade does not do it */ halt: (h: Halt) => void; /** the circled sign itself was pressed */ redo: () => void };

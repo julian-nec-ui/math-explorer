@@ -13,10 +13,8 @@ export const SHOWS = 'Press the question mark, and let’s see how.', AGAIN = 'W
 /** what is missing, said when the child waits, or presses the star too early */
 export const missing = (u: Ui, op: WriteOp): string => {
   const sign = WORDS[op];
-  return u.state === 'empty' ? hello(op) : u.state === 'one' ? `Now write ${sign}, and one more number.` : u.state === 'more' ? 'And one more number.' : u.state === 'op' ? `Write ${op === '+' ? 'plus or minus' : sign}, between the numbers.` : u.state === 'odd' ? 'I cannot read this yet. Press the sign that is wrong, up here.' : u.column ? 'Now draw a line under the numbers.' : 'Now write equals.';
+  return u.state === 'empty' ? hello(op) : u.state === 'one' ? `Now write ${sign}, and one more number.` : u.state === 'more' ? 'And one more number.' : u.state === 'op' ? `Write ${op === '+' ? 'plus or minus' : sign}, between the numbers.` : u.state === 'odd' ? 'I cannot read this yet.' : u.column ? 'Now draw a line under the numbers.' : 'Now write equals.';
 };
-/** (Multiplication: the answer is worked out on the big board) */
-export const READY_TIMES = 'Press the star, and let’s multiply, step by step. Or write the answer yourself.';
 export const READY = { tell: 'Press the star, and I say how much it is. Or write it yourself.', check: 'Press the star, and I see if it is right.' };
 /** "Did you mean 7, 4, or 1?" and which of its words each sign is */
 export const question = (near: string[]): { t: string; at: number[] } => {
@@ -45,27 +43,20 @@ export const story = (o: Told, on: On): Line[] => {
     if (plus) return [{ t: `We have ${a}, and ${b} more: ${upTo(a + 1, a + b).join(', ')}.`, cues: [[0, on.balls], [2, () => on.count(a)], [4, on.move], ...upTo(1, b).map((k): Cue => [5 + k, () => on.count(a + k)])] }];
     return [{ t: `We have ${a}.`, cues: [[0, on.balls]] }, { t: `Take away ${b}.`, cues: [[1, on.move]] }, a === b ? { t: 'Nothing is left.', cues: [] } : { t: `Left: ${upTo(1, a - b).join(', ')}.`, cues: upTo(1, a - b).map((k): Cue => [k, () => on.count(k)]) }];
   };
-  if (o.given === null) return [...out, total, ...counted()];
+  // (it. 1185, Julian: "not straight into the explanation: the result first, and a key, step by step") Multiplication: its digits fly to the big board at that key
+  const steps: Line[] = o.says.includes('times') ? [{ t: 'Press the blue key, and let’s see it step by step.', cues: [] }] : [];
+  if (o.given === null) return [...out, total, ...counted(), ...steps];
   const asked: Line = { t: `${words} equals ${o.given}${o.right ? '.' : '?'}`, cues: [...lights, [n + 1, () => on.glow(n + 1)]] };
   if (o.right) return [...out, asked, { t: 'It is right. Well done!', cues: [[0, () => { on.judge(true); on.reveal(); }]] }, ...counted()]; // (and why: counted too)
-  return [...out, asked, { t: 'Not yet.', cues: [[0, () => on.judge(false)]] }, ...counted(), total, ...(small ? [] : [{ t: 'Press the blue key, and let’s see why.', cues: [] }])];
+  return [...out, asked, { t: 'Not yet.', cues: [[0, () => on.judge(false)]] }, ...counted(), total, ...(small ? [] : steps.length ? steps : [{ t: 'Press the blue key, and let’s see why.', cues: [] }])];
 };
 
-/** (it. 1184) a multiplication, said: a right answer is praised; else the numbers go to the big board and are multiplied there (`WriteBoard.tsx` sends them once this is said) */
-export const product = (o: Told, on: Pick<On, 'neaten' | 'glow' | 'judge' | 'reveal'>): Line[] => {
-  const n = o.says.length, words = o.says.join(' '), lights: Cue[] = upTo(0, n - 1).map((i): Cue => [i, () => on.glow(i)]), out: Line[] = [];
-  if (o.seen.other) out.push({ t: OTHERWISE[o.seen.other > 1 ? 'many' : 'one'], cues: [[1, () => on.neaten('other')]] });
-  if (o.seen.better) out.push({ t: BETTER[o.seen.better > 1 ? 'many' : 'one'], cues: [[1, () => on.neaten('better')]] });
-  if (o.given === null) return [...out, { t: `${words}. Let’s multiply, step by step.`, cues: [...lights, [n, () => on.glow(null)]] }];
-  const asked: Line = { t: `${words} equals ${o.given}${o.right ? '.' : '?'}`, cues: [...lights, [n, () => on.glow(n)], [n + 1, () => on.glow(n + 1)]] };
-  if (o.right) return [...out, asked, { t: 'It is right. Well done!', cues: [[0, () => { on.judge(true); on.reveal(); }]] }];
-  return [...out, asked, { t: 'Not yet. Let’s multiply together, step by step.', cues: [[0, () => on.judge(false)]] }];
-};
 const AGAIN_FROM = 'Press the rubber, and let’s write it again.';
 /** (it. 1183, Julian: "warn that the first number must be bigger than the next: grade 1 knows no negative numbers") more is taken away than there is.
  *  (it. 1184) Multiplication: "at most 4 digits for each number", and only two numbers */
 export const halted = (h: Halt, on: { glow: (n: number | null) => void; rubber: () => void }): Line[] => {
   const last: Line = { t: AGAIN_FROM, cues: [[0, () => on.glow(null)], [2, on.rubber]] }, { at } = h;
+  if (h.why === 'unread') return [{ t: 'I cannot read this.', cues: [] }, { t: 'Can you please write it again?', cues: [] }, { t: 'Press the rubber first.', cues: [[2, on.rubber]] }];
   if (h.why !== 'less') return [...(h.why === 'long' ? [{ t: 'This number is too long.', cues: [[1, () => on.glow(at)] as Cue] }, { t: 'Let’s use numbers with up to 4 digits.', cues: [] }]
     : [{ t: 'That is one number too many.', cues: [[1, () => on.glow(at)] as Cue] }, { t: 'Let’s multiply just two numbers.', cues: [] }]), last];
   const { a, b } = h;

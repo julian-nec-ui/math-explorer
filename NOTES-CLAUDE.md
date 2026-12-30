@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 29 Dec 2026, after iteration 1184) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 30 Dec 2026, after iteration 1186) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -96,7 +96,7 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 | the numbers of an exercise, New Numbers | explorer/useProblem.ts, problem.ts, useGradeNumbers.ts; math/numbers.ts |
 | **Explain to Me**: steps, pause, Back / Next | explorer/useExplanation.ts; math/explain.ts (what a board says), math/timing.ts (pauses); PauseNav.tsx, PlayerBar.tsx, ResumeHold.tsx |
 | the balloon | explorer/ExplainBalloon.tsx (what is drawn); its hooks: useBalloonGlide.ts (it moves), useBalloonFit.ts (width, place), useBalloonVoice.ts, useBalloonMenu.ts; balloonPlace.ts, balloonHold.ts, AddStrip.tsx |
-| **Write it**, a sum written by hand (R31) | write/: WriteBoard.tsx (the window; its pieces WriteParts.tsx, its place useWritePlace.ts, « ? » useWriteShow.ts), pad.ts (the paper: its state, the hand; padKinds.ts its types, paintPaper.ts its drawing, ownSigns.ts the child's own signs, showStrokes.ts), reader.ts + sums.ts (what is read), neat.ts, say.ts (all its words), demo.ts (« ? » and How to use); its stop: explorer/tours/writeStop.ts |
+| **Write it**, a sum written by hand (R31) | write/: WriteBoard.tsx (the window; its pieces WriteParts.tsx, its place useWritePlace.ts, « ? » useWriteShow.ts), pad.ts (the paper: its state, the hand; padKinds.ts its types, paintPaper.ts its drawing, paperBar.ts the rod on its edge, ownSigns.ts the child's own signs, showStrokes.ts), reader.ts + sums.ts (what is read), neat.ts, say.ts (all its words), demo.ts (« ? » and How to use); its stop: explorer/tours/writeStop.ts |
 | **Draw it**, the drawing board | draw/ (R28): DrawBoard.tsx, pad.ts, subjects.ts, one file a subject; its stop in How to use: explorer/tours/drawStop.ts |
 | the explanation's window on a computer, its size (R29) | operations/grade8/fullWindow.ts, boardShell.tsx; explorer/css/volume.css, app/css/keys-rows.css (`--k-solids-*`) |
 | a graph's points, how thick its lines are | operations/grade8/graphPoint.tsx (`GraphPoint`, `MEET`), fnGeo.tsx (`thin`); the drawing board: draw/pad.ts (`dot`, `THIN`) |
@@ -319,13 +319,18 @@ nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu 
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
 
-### R31 — ⚠ „Write it”: ADUNAREA ȘI SCĂDEREA SCRISE DE MÂNĂ, clasa 1 (`components/write/`; it. 1172–1184, 29 Dec 2026)
+### R31 — ⚠ „Write it”: ADUNAREA ȘI SCĂDEREA SCRISE DE MÂNĂ, clasa 1 (`components/write/`; it. 1172–1186, 29–30 Dec 2026)
 Copilul scrie cu degetul, pe un rând sau în coloană, câți digiți încap; tabla citește, spune și corectează. **Fără AI**: geometrie. Doar la clasa 1, Addition și Subtraction (`writes` în `MathExplorer.tsx`); cheia stă exact unde e „Draw it” la celelalte.
 - **Citirea**, `reader.ts`: fiecare semn e o listă de modele (drumuri SVG); `apart` = cât de departe e forma, `walk` = cum merge mâna pe linie (de unde pleacă, unde se întoarce): asta deosebește un 8 subțire de 1, un 2 colțuros de 4. `HAND` = cele 59 de cifre desenate de Julian (toate sunt și în pagina lui „Catalog de semne”). `edge`: 1 sau 7 = cât de lungă și cât de urcată e liniuța de sus; 0, 6 sau 9 = cât din semn e cercul.
 - **Foaia**, `sums.ts`: două linii care se taie = +; două linii una sub alta care NU se taie = `=`, la orice unghi, drepte sau curbate, niciodată cifre (Julian); două cercuri unul pe altul = 8. Rândurile, linia coloanei, apoi cea mai bună tăiere în semne (număr, semn, număr). Ce e după = sau sub linie e răspunsul copilului (`given`).
 - **⚠ Semnele taie suma, nu rândurile** (it. 1182, regula lui Julian): toate cifrele până la + sunt primul număr, cele dintre + și = al doilea, ce e după = e răspunsul copilului, pe orice rând ar sta (și un număr pe două rânduri). `sums.ts`: `cut` citește tot șirul o dată (`step`), în două ordini: pe rânduri și în ordinea în care s-a scris (`byHand`); a doua câștigă când mâna nu s-a întors (`forward`). Doar o coloană CU linie își păstrează regula (fiecare rând un număr). Două = într-o sumă: se citește iar cu ele despărțite. Ce nu se leagă (niciun +, un semn în plus, un număr care începe cu 0) se ÎNTREABĂ, nu se ghicește. Un + cu liniile neunite e tot +. Răspunsul tablei se scrie lângă =, la înălțimea lui (`endOf` în `pad.ts`). Se măsoară cu `claude-tools/refactor/write-bench.cjs`.
 - **⚠ Și la MULTIPLICATION, clasele 3 și 4** (it. 1184, cerut de Julian; `WRITES` în `ctl.ts` spune ce clase scriu): aceeași fereastră, `op: '+' | '−' | '×'`. Două linii care se taie = × acolo, la orice unghi, și un + (`CROSS` în `sums.ts`); un singur ×, două numere de cel mult 4 cifre (`MOST` în `pad.ts`), doar pozitive; ce trece de atât = `Halt` (`halted` în `say.ts`), ca la 1 − 2. O înmulțire lucrată în coloană, cu rândurile ei și a doua linie: se citește doar răspunsul (`finished`).
-- **⚠ Animația înmulțirii e chiar a tablei mari** (it. 1184): fără răspuns sau cu unul greșit, cifrele zboară de pe foaie la locul lor pe tablă (`fly.ts`; locurile: `[data-operand]` în `MultiplicationBoard.tsx`), fereastra se stinge și pornește Explain to Me cu numerele copilului (`toBoard` în `WriteBoard.tsx`, `onExplain` în `MathExplorer.tsx`). Un răspuns corect e lăudat și rămâne pe foaie; cheia albastră duce și ea acolo. În « ? » și How to use răspunsul se scrie pe foaie, fără zbor.
+- **⚠ La înmulțire întâi REZULTATUL, apoi, la cerere, animația** (it. 1185, cerut de Julian; schimbă regula din it. 1184): semnele se îndreaptă, tabla scrie rezultatul și îl spune; cheia albastră spune « Step by step » (`is-step`, pulsează) și abia ea trimite cifrele în zbor la locul lor pe tablă (`fly.ts`; locurile: `[data-operand]` în `MultiplicationBoard.tsx`), fereastra se stinge și pornește Explain to Me cu numerele copilului (`toBoard` în `WriteBoard.tsx`, `onExplain` în `MathExplorer.tsx`). La fel după un răspuns greșit sau corect. Nimic nu pornește singur.
+- **⚠ Virgula miilor în rezultat** (it. 1186, cerut de Julian): tabla scrie 9,337,456, pe foaie și sus (`withCommas`, `comma` în `neat.ts`), de la 1,000 în sus, la toate trei operațiile. Copilul nu e obligat s-o pună: răspunsul lui bun fără virgulă primește una de la noi (cifrele se depărtează puțin, apoi virgula, apoi ✓), iar una pusă greșit trece la locul ei. Numerele din sumă rămân cum le-a scris. O virgulă scrisă de copil NU e semn: `commas` în `sums.ts` o desprinde înainte de citit (mică, la piciorul unei cifre, puțin la dreapta) și o ține pe cifra ei (`Sign.commas`). În coloană cifrele nu se mișcă de la locul lor. Vocea spune numărul întreg, ca înainte.
+- **⚠ Mai mult de două semne nesigure = nu ghicim** (it. 1185, cerut de Julian: „noi nu suntem o aplicație de corect writing”; `dim` și `halt` în `pad.ts`, `unread`): „I cannot read this. Can you please write it again?”, apoi pulsează guma. Unul sau două = cartonașele, ca înainte. La fel un șir din care nu iese o sumă, deși fiecare semn pare clar. La toate cele trei operații.
+- **Cifrele cu coada ruptă** (it. 1185): 2 cu liniuța de jos separată, 3 cu cel de sus separat au modelele lor (`reader.ts`); la × un minus nu există, deci o linie culcată lipită de o cifră e a cifrei (`loose` în `sums.ts`).
+- **⚠ Foaia se micșorează treptat, apoi se derulează** (it. 1185, cerut de Julian; `roomy`, `fit` în `pad.ts`): când scrisul ajunge aproape de marginea dreaptă, tot ce e scris se face lin puțin mai mic (cel mult până la `LEAST` = 0,28); pe înălțime până la 0,62, apoi foaia urcă și apare o tijă pe marginea ei (`paperBar.ts`, `.wr .ebar`): aceeași cu a cardurilor din Testing (R30), în culoarea materiei; tijă, rotiță, trackpad. **Cât e loc, nimic nu se mișcă sub mână.** Pentru toate cele trei operații.
+- **Un rând lung cu semne inegale se scrie drept și egal** (it. 1185; `level` în `neat.ts`, doar la peste 4 semne și diferență peste 1,3): înălțimea de mijloc, distanțe egale. Rezultatul, dacă nu încape lângă =, se scrie pe rândul următor.
 - **⚠ Fără numere negative** (it. 1183, cerut de Julian: „2 minus 1, nu 1 minus 2”): dacă se scade mai mult decât este, tabla nu dă răspuns și nu verifică; vocea spune de ce („We cannot take 5 away from 2”, „The first number must be the bigger one: 5 minus 2”), numerele se aprind pe foaie, apoi pulsează guma. La steluță, la difuzor sau singură, când copilul așteaptă. `less` în `pad.ts`, `tooFew` în `say.ts`, `warn` în `WriteBoard.tsx`. Egale (2 − 2 = 0) e bine. La fel și dacă scrie minus la Addition. Regula e spusă și în „?” / How to use la Subtraction (partea 1).
 - **Sub 95 % sigur, ÎNTREABĂ** (`SURE`): semnul e încercuit pe foaie, vocea spune „Did you mean 7, or 1?”, 2–3 cartonașe mari, fiecare cu culoarea lui, se aprind când sunt numite, apoi creionul (niciunul: îl scrie din nou pe o foaie curată, `AgainSheet.tsx`). Ce răspunde se ține minte pe dispozitiv (`math-explorer-write-signs`). Semnele prea strâmbe se îndreaptă puțin (`neat.ts`), cel întrebat se scrie din nou.
 - **⚠ Toate semnele se îndreaptă până la capăt** (it. 1175, cerut de Julian: „fiecare cifră și semn, așa cum ar trebui să se facă”; `tidy` în `neat.ts`, `neaten` / `settled` în `pad.ts`): pe rând, albastru cât se mișcă. `better` = liniile copilului alunecă în forma corectă („Let’s draw this better”); `other` = forma nu e bună sau semnul a fost întrebat: dispare și se scrie din nou („Let’s draw this in a different way”). Abia se mișcă (sub 0,04 din înălțime) = se îndreaptă fără vorbă. Și linia coloanei.
@@ -831,6 +836,21 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1186 — Write it: the answer with its comma for the thousands; the child's own comma is read
+Julian: "show the answer with the comma, when the child asks for it; and when the child writes the answer, do it again and put the comma".
+- The rules: R31. New: `withCommas`, `comma`, `rowOf` in `neat.ts`; `commas`, `thousands`, `inkOf` in `sums.ts`.
+- Found on the way: a comma written by the child was taken for a 1, so 1,784 × 5,234 was almost never read right (4 % of made-up sums; now 94 %; `COM=1` in write-bench.cjs). Without commas as before: × 98 %, + and − 99 %.
+- The answer in the row of the signs was cut on a small phone, on a phone on its side and on a tablet: whole now. A right answer on the same row is made even with the sum. In Multiplication a line under a column is a line even when the answer is longer.
+- Seen at 390, 320, 844, 820, 1440: asked for, right without a comma, with one, with one in the wrong place, wrong, in a column. Addition (1440) and Subtraction (412) as before: write.cjs identical.
+
+### 1185 — Write it, Multiplication: the answer first, « Step by step » when asked; the paper makes room; more than two unread signs = write it again
+Julian: 23 × 45 was read "7 − 9 7 0 1 × 45"; find the × and the =, split the digits; more than two not known: ask to write it again; the writing smaller little by little, animated; a scroll as on the tests' cards; not straight to the steps: the answer, then a key for them.
+- The rules: R31 (five new points; the one about the animation is changed).
+- His 2 and 3 have a tail apart. Made-up handwriting with such tails (`DET=1` in write-bench.cjs): × 49 → 96 %, + and − 49 → 93 %. Without: as before (98–99 %).
+- Found on the way: my first version moved the writing a few pixels after each sign even with room enough; now nothing moves until it must.
+- Seen at 1440, 820, 390, 844, 320: 1784 × 5234, 9876 × 5432 = 51, 23 × 45, a column, scribbles; the rod by mouse, finger and wheel; « ? » and How to use at 390.
+- Addition (1440) as before: write.cjs identical. Subtraction (412): identical too, but for a row that comes to the right edge, which gets smaller. Not tried yet by a real hand on a phone.
+
 ### 1184 — Write it for Multiplication, 3rd and 4th grade: its digits fly to the big board
 Julian: "for multiplication what we did for addition and subtraction; positive numbers; at most 4 digits for each number; and once we know the numbers, the animation exactly as Multiplication has it".
 - New: `fly.ts`; the ×; `product` and `halted` in `say.ts`; the sum's rules in R31. The grades are my choice: where Multiplication is learnt (the 5th–7th have it too, with decimals and signs: more keys on that row).
@@ -915,16 +935,3 @@ Julian: a child of grade 1 writes 1 + 1 = with a finger, presses something cheer
 - His words behind the choices: two lines one under the other are never digits, whatever their angle; under 95 % sure one asks; the child writes the whole row, with =, to learn what it means.
 - `KeyIcon` `write`: a pencil and a wavy line under it. `VoiceControls` `menuOnly`. How to use: one more stop in grade 1 (`skip` elsewhere).
 - Checked with a made-up voice: nine screens from 320 × 568 to his; without =, asked for, right, wrong, in a column; turned while it asks; « ? » and How to use upright, sideways and on his screen; the other grades and Draw it as they were. NOT yet: a real finger, a real voice.
-
-### 1171 — The test's clock in the level's colour, with a timer or without, to the end (29 Dec)
-Julian: the time left or the time gone by in the test's own colour, as where the timer is set; it was white.
-- `RunClock` (`reel/timeBits.tsx`): the grey without a timer and the red of the last minute (both mine, it. 1168) are gone; the bubbles say when the time is nearly up.
-- Checked: the four levels with Systems, Division and Addition, on a computer and a phone; Pro with 12 seconds left.
-
-### 1170 — Volume: a turned shape hardly comes under keys and words; the cylinder's letters off the lines; short phones; the home title read right (29 Dec)
-Julian: solve the two open points; turned, the shapes come under keys and texts: a little is fine, much less than now, the phone above all, the upright tablet too.
-- The shapes: R27. Before, up to 38 px past their place on a phone and 80 on an upright tablet (« Ex. 1 of 8 » covered, the tabs reached); now 12 at most.
-- Found on the way, worse: on a SHORT phone held upright (375 × 553, an iPhone SE in Safari; 320 × 568, 360 × 560) the boards took the arrangement of a phone on its side, because `isTall` (grade4/boardSize.ts) judged by the height left for the board. Volume and Areas had words out of their keys. Now a phone held upright is upright, whatever its height: every board that asks `isUpright`.
-- The home title: its h1 was read "MathExplorerhhhhhhpppppp", the drawn « h » and « p » counted in. The h1 is now the inner block (`.site-title-in`), the drawings beside it in `.site-title` (a div), its name given (`aria-label`), or the two hidden letters were missing. Compared on three screens: not one pixel different.
-- Checked: seven shapes turned 120 steps each on a phone; the cylinder and the cone on a phone on its side and an upright tablet; 13 subjects on three short phones. A long (full page) screenshot changes the window's height and shows false overlaps: scroll and take the screen.
-

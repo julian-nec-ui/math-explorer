@@ -1,5 +1,17 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1171 — The test's clock in the level's colour, with a timer or without, to the end (29 Dec)
+Julian: the time left or the time gone by in the test's own colour, as where the timer is set; it was white.
+- `RunClock` (`reel/timeBits.tsx`): the grey without a timer and the red of the last minute (both mine, it. 1168) are gone; the bubbles say when the time is nearly up.
+- Checked: the four levels with Systems, Division and Addition, on a computer and a phone; Pro with 12 seconds left.
+
+### 1170 — Volume: a turned shape hardly comes under keys and words; the cylinder's letters off the lines; short phones; the home title read right (29 Dec)
+Julian: solve the two open points; turned, the shapes come under keys and texts: a little is fine, much less than now, the phone above all, the upright tablet too.
+- The shapes: R27. Before, up to 38 px past their place on a phone and 80 on an upright tablet (« Ex. 1 of 8 » covered, the tabs reached); now 12 at most.
+- Found on the way, worse: on a SHORT phone held upright (375 × 553, an iPhone SE in Safari; 320 × 568, 360 × 560) the boards took the arrangement of a phone on its side, because `isTall` (grade4/boardSize.ts) judged by the height left for the board. Volume and Areas had words out of their keys. Now a phone held upright is upright, whatever its height: every board that asks `isUpright`.
+- The home title: its h1 was read "MathExplorerhhhhhhpppppp", the drawn « h » and « p » counted in. The h1 is now the inner block (`.site-title-in`), the drawings beside it in `.site-title` (a div), its name given (`aria-label`), or the two hidden letters were missing. Compared on three screens: not one pixel different.
+- Checked: seven shapes turned 120 steps each on a phone; the cylinder and the cone on a phone on its side and an upright tablet; 13 subjects on three short phones. A long (full page) screenshot changes the window's height and shows false overlaps: scroll and take the screen.
+
 ### 1169 — The standards of the layout, in numbers, in one permanent place: notes/layout-standards.md (29 Dec)
 Julian: how the keys are laid out, at what distances, how they slide, on a phone, a tablet and a laptop: written down as guidance, never deleted, so that a new page starts from what is known and not from new calculations; for better work, not only quicker.
 - The rules were there (the CENTRAL RULE, R2, R3, R21, R23, R29, R30), in some 15 places and without numbers. Now one sheet: the five kinds of screens, the room, the layers, the edges, the distances, the keys, the motions, the gestures, the steps for a new page (§0a). Measured on 17 sizes with Systems and Ratios: `claude-tools/measure-layout.js`.

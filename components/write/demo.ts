@@ -11,7 +11,7 @@ const done = (c: WriteCtl): boolean => c.done(), star = (word: number): Point =>
 export const demo = (op: WriteOp): Part[] => { const minus = op === '−', times = op === '×', what = times ? 'multiplication' : 'sum'; return [
   { intro: `Write it: here you write a ${what} with your finger, as on paper, and the board reads it. Let us open it.`, steps: [
     { say: times ? 'Write a number, then times, then one more number. At the end, write equals.' : minus ? 'Write a number, then minus, then a smaller number. At the end, write equals.' : 'Write a sum with your finger. At the end, write equals.', at: [], act: c => c.write('sum') },
-    { say: times ? 'Press the star. The numbers fly to the big board, and we multiply there, step by step.' : 'Press the star, and I say how much it is.', at: [star(1)] },
+    { say: 'Press the star, and I say how much it is.', at: [star(1)] },
     { say: times ? '3 times 1 equals 3.' : `${minus ? '3 minus 1' : '1 plus 1'} equals 2.`, at: [], until: done },
     ...(times ? [{ say: 'Each number can have up to 4 digits.', at: [] }] : []),
     // (it. 1183) what cannot be, in grade 1
@@ -22,7 +22,7 @@ export const demo = (op: WriteOp): Part[] => { const minus = op === '−', times
     { say: 'Now the star looks if it is right.', at: [star(1)] },
     { say: 'It is right. Well done!', at: [], until: done },
     { say: 'And if it is not right?', at: [], act: c => c.write('wrong') },
-    { say: times ? 'Press the star. I say: not yet. And we multiply together, on the big board.' : 'Press the star. I say: not yet. We count together, and the right one takes its place.', at: [star(1)], until: done },
+    { say: `Press the star. I say: not yet. ${times ? 'And' : 'We count together, and'} the right one takes its place.`, at: [star(1)], until: done },
   ] },
   { intro: 'Write it: and when a sign is not clear? Let us open it.', steps: [
     { say: 'Is a sign not drawn right? Let’s draw it better, together.', at: [], act: c => c.write('bent') },
@@ -42,7 +42,7 @@ export const demo = (op: WriteOp): Part[] => { const minus = op === '−', times
     { say: 'The rubber cleans everything.', at: [{ el: WR.rubber, word: 0, tap: true, does: c => c.clear() }], act: c => c.write('ready') },
     { say: 'Up here you see what I read.', at: [{ el: WR.read, word: 1 }] },
     { say: 'Is one of them wrong? Press it, and choose the right sign.', at: [{ el: WR.chip, word: 5, tap: true, does: c => c.signs(true) }, { el: WR.signs, word: 8 }], act: c => { c.signs(false); c.star(); }, until: done },
-    { say: `The blue key explains the ${what} on the big board, step by step.`, at: [{ el: WR.why, word: 1 }] },
+    { say: times ? 'The blue key: your numbers fly to the big board, and we multiply there, step by step.' : 'The blue key explains the sum on the big board, step by step.', at: [{ el: WR.why, word: 1 }] },
     { say: 'The green arrows give you a new page.', at: [{ ...star(1) }] },
     { say: 'The speaker says it again.', at: [{ el: WR.horn, word: 0 }] },
     { say: 'And with the little arrow you choose the voice that you like.', at: [{ el: WR.voice, word: 3, tap: true, does: c => c.voices(true) }], act: c => c.voices(false) },

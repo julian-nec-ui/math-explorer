@@ -16,7 +16,7 @@ const TONES = [['#5b95e6', '#2a63b8', '#183f7d'], ['#f2ab45', '#d57f18', '#9c540
 
 export function WriteRead({ ui, op, wants, onPick }: { ui: Ui; op: WriteOp; /** its = is missing */ wants: boolean; onPick: (c: Chip) => void }): ReactElement {
   const { ans, chips, star } = ui;
-  return <div className="wr-read" aria-label="What I read">{chips.length ? chips.map(c => <button key={c.key} type="button" className={`wr-chip ${/\d/.test(c.s) ? '' : 'is-op'} ${c.sure ? '' : 'is-unsure'} ${c.under ? 'is-under' : ''} ${c.verdict ? `is-${c.verdict}` : ''} ${ui.swapped && c.verdict === 'no' ? 'is-gone' : ''}`} aria-label={`I read ${spoken(c.s)}. Change it`} disabled={star === 'next'} onClick={() => onPick(c)}>{c.s}</button>) : ['', op, '', '='].map((s, i) => <span key={i} className={`wr-chip is-empty ${s ? 'is-op' : ''}`} aria-hidden="true">{s}</span>)}{wants && !ui.column && <span className="wr-chip is-empty is-op is-wanted" aria-hidden="true">=</span>}{ans && <span className="wr-chip is-ans">{ans}</span>}</div>;
+  return <div className={`wr-read${chips.length > 6 ? ' is-many' : ''}`} aria-label="What I read">{chips.length ? chips.map(c => <button key={c.key} type="button" className={`wr-chip ${/\d/.test(c.s) ? '' : 'is-op'} ${c.sure ? '' : 'is-unsure'} ${c.under ? 'is-under' : ''}${c.comma ? ' is-comma' : ''} ${c.verdict ? `is-${c.verdict}` : ''} ${ui.swapped && c.verdict === 'no' ? 'is-gone' : ''}`} aria-label={`I read ${spoken(c.s)}. Change it`} disabled={star === 'next'} onClick={() => onPick(c)}>{c.s}</button>) : ['', op, '', '='].map((s, i) => <span key={i} className={`wr-chip is-empty ${s ? 'is-op' : ''}`} aria-hidden="true">{s}</span>)}{wants && !ui.column && <span className="wr-chip is-empty is-op is-wanted" aria-hidden="true">=</span>}{ans && <span className="wr-chip is-ans">{ans}</span>}</div>;
 }
 
 export function WriteCards({ quiz, lit, pad, onAgain }: { quiz: string[]; lit: number | null; pad: PadRef; onAgain: () => void }): ReactElement {
@@ -32,7 +32,7 @@ export function WriteFoot({ any, rub, star, sum, pad, onExplain }: { any: boolea
   return (
     <div className="wr-foot">
       <div className="wr-left"><button type="button" className="wr-metal" aria-label="Undo: take away the last thing written" title="Take away the last thing written" disabled={!any} onClick={() => pad.current?.undo()}><Undo /><b className="wr-w">Undo</b></button><button type="button" className={`wr-metal${rub ? ' is-asked' : ''}`} aria-label="Clear" title="Clear" disabled={!any} onClick={() => pad.current?.clear()}><Rubber /></button></div>
-      {sum && <button type="button" className="mxk mxk-ex wr-why" onClick={onExplain} aria-label="Explain it" title="Explain it"><KeyIcon n="explain" /></button>}
+      {sum && <button type="button" className={`mxk mxk-ex wr-why${sum.op === '×' ? ' is-step' : ''}`} onClick={onExplain} aria-label="Explain it" title="Explain it"><KeyIcon n="explain" />{sum.op === '×' && 'Step by step'}</button>}
       <button type="button" data-wr-star className={`wr-metal wr-star ${star === 'next' ? 'is-moss' : 'is-cobalt'} ${star === 'tell' || star === 'check' ? 'is-ready' : star === 'wait' ? 'is-asleep' : ''}`} aria-label={star === 'next' ? 'A new sum' : star === 'check' ? 'Is it right?' : 'How much is it?'} disabled={!any} onClick={() => pad.current?.star()}>{star === 'next' ? <KeyIcon n="next" /> : <><Star />{star === 'check' ? <KeyIcon n="check" /> : <b>= ?</b>}</>}</button>
     </div>
   );

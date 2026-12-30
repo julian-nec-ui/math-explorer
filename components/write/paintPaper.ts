@@ -1,7 +1,7 @@
 // (it. 1181, moved out of pad.ts) one picture of Write it's paper: the lines, the child's strokes on their way to their neat form, the circle round a sign,
 // the answer that writes itself, the confetti. It only draws what it is given: the state is pad.ts's
 import { boxOf, type Line } from './reader';
-import type { readSum, Sign, Stroke } from './sums';
+import { inkOf, type readSum, type Sign, type Stroke } from './sums';
 import { SLIDE, type Drawn, type Tidy, type Way } from './neat';
 import type { Verdict } from './padKinds';
 
@@ -17,15 +17,15 @@ export type Answer = Tidy & { lines: Drawn[]; txt: string; pause: number; shown:
 export type Asked = { t: Sign; near: string[]; t0: number };
 export type Bit = { t: number; life: number; x: number; y: number; vx: number; vy: number; a: number; w: number; s: number; c: string };
 export type Paper = {
-  W: number; H: number; /** px per rem / 16 */ rem: number; calm: MediaQueryList; view: View; /** the paper as it was before it became smaller: it gets there softly */ from: (View & { t: number }) | null;
+  W: number; H: number; /** px per rem / 16 */ rem: number; /** how far down the paper is drawn up (px) */ scroll: number; calm: MediaQueryList; view: View; /** the paper as it was before it became smaller: it gets there softly */ from: (View & { t: number }) | null;
   strokes: Stroke[]; pen: Stroke | null; res: ReturnType<typeof readSum>; ans: Answer | null; quiz: Asked | null; lit: Set<number>; dots: Line[]; bits: Bit[];
 };
 
 /** how thick a line is on a paper this big */
 export const thickOf = (W: number, H: number): number => Math.max(5, Math.min(9, Math.min(W, H) / 62));
 /** `more`: something still moves; `from`, `bits`: what is left of them */
-export function paintPaper(g: CanvasRenderingContext2D, { W, H, rem, calm, view, from, strokes, pen, res, ans, quiz, lit, dots, bits }: Paper): { more: boolean; from: Paper['from']; bits: Bit[] } {
-  const thick = (): number => thickOf(W, H);
+export function paintPaper(g: CanvasRenderingContext2D, { W, H, rem, scroll, calm, view, from, strokes, pen, res, ans, quiz, lit, dots, bits }: Paper): { more: boolean; from: Paper['from']; bits: Bit[] } {
+  const thick = (): number => Math.max(thickOf(W, H), 4 / view.k); // (never thinner than 4px, however small the writing has become)
   const path = (p: Line, part = 1): void => {
     const n = Math.max(1, Math.ceil(p.length * part)); g.beginPath(); g.moveTo(p[0][0], p[0][1]);
     if (n < 3) { for (let i = 1; i < n; i++) g.lineTo(p[i][0], p[i][1]); if (n === 1) g.lineTo(p[0][0] + 0.1, p[0][1]); }
@@ -33,10 +33,10 @@ export function paintPaper(g: CanvasRenderingContext2D, { W, H, rem, calm, view,
     g.stroke();
   };
   const now = performance.now(), since = (at: number, long: number) => (calm.matches ? 1 : Math.max(0, Math.min(1, (now - at) / long))); let more = false; g.clearRect(0, 0, W, H);
-  const row = Math.max(64, Math.min(110 * rem, H / 4)); g.strokeStyle = RULE; g.lineWidth = 2; for (let y = row; y < H - 12; y += row) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  const row = Math.max(64, Math.min(110 * rem, H / 4)); g.strokeStyle = RULE; g.lineWidth = 2; for (let y = row - (scroll % row); y < H - 12; y += row) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
   const tv = from ? since(from.t, 650) : 1, m = (a: number, b: number) => a + (b - a) * glide(tv), v = from && tv < 1 ? { k: m(from.k, view.k), x: m(from.x, view.x), y: m(from.y, view.y) } : view; if (tv < 1) more = true; else from = null;
   g.save(); g.translate(v.x, v.y); g.scale(v.k, v.k); g.lineCap = g.lineJoin = 'round'; g.lineWidth = thick(); g.strokeStyle = INK;
-  const a = ans, mine = new Set(a ? res.mine.flatMap(t => t.ids) : []), paint = (id: number) => (lit.has(id) ? LIT : a?.verdict && mine.has(id) ? (a.verdict === 'ok' ? OK : NO) : INK);
+  const a = ans, mine = new Set(a ? res.mine.flatMap(inkOf) : []), paint = (id: number) => (lit.has(id) ? LIT : a?.verdict && mine.has(id) ? (a.verdict === 'ok' ? OK : NO) : INK);
   // (it. 1175, Julian) the wrong answer: once the right one is written, it slides away to the left and is gone, the right one slides into its place
   const sw = a?.swap && a.shown !== null ? since(a.shown + a.pause, SWAP) : 0, gone = a?.swap && sw > 0 ? { x: a.swap.off * glide(sw), alpha: Math.max(0, 1 - sw * 1.75) } : null; if (a?.swap && a.shown !== null && sw < 1) more = true;
   for (const s of strokes) {
