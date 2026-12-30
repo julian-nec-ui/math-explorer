@@ -18,6 +18,10 @@ export function printWay(t: VolT, r: number, h: number, a: number, pb: PyrBase |
   const yb = t === 2 ? -R : t === 3 ? -A : -H / 2, yt = t === 2 ? R : t === 3 ? A : H / 2, dy = (yt - yb) / N, sky = yt + dy * 1.2;
   const bp: number[][] = t === 3 ? CORN.map(([i, j]) => [i * A, j * A]) : t === 4 || t === 6 ? pyrPts(pb, a, A) : [];
   // (it. 1058) the frustums: the cone's coins round, from R down to r; the pyramid's square, from a down to b
+  // (it. 1189, Julian: "a coin is round; a base that is not needs its own word: the first pentagon, the second …") what a layer is called: on it (`one`), in the
+  // voice (`One`, `many`; a slice of it, for it is thick). A parallelogram is too long a word for its edge
+  const one = t <= 2 || t === 5 ? 'coin' : t === 3 ? 'square' : { square: 'square', rect: 'rectangle', rhombus: 'rhombus', para: 'slice', tri: 'triangle', penta: 'pentagon', hexa: 'hexagon' }[pb?.id ?? 'square'] ?? 'slice';
+  const many = one === 'rhombus' ? 'rhombuses' : `${one}s`, first = one === 'coin' ? 'Coins' : one === 'slice' ? 'Slices' : `${one[0].toUpperCase()}${one.slice(1)} slices`;
   const round = t <= 2 || t === 5, ref = round ? R : 1, lowest = 0.08;
   // (how wide the shape is at height y: a radius, or the base's size times a factor; above it, as at its top — never less than a
   // little coin)
@@ -65,7 +69,7 @@ export function printWay(t: VolT, r: number, h: number, a: number, pb: PyrBase |
   const sideFront = round ? null : bp.map((q, i) => { const w = bp[(i + 1) % bp.length]; return [(q[0] + w[0]) / 2, (q[1] + w[1]) / 2]; }).reduce((m, c) => (tr([c[0], 0, c[1]])[2] > tr([m[0], 0, m[1]])[2] ? c : m));
   const count = (k: number, o = 1, y0 = slot(k), m0 = real(slot(k)), m1 = real(slot(k) + dy), num = false) => {
     // (it. 1055: a landed coin keeps only its number — narrower words, the same rule)
-    const m = (m0 + m1) / 2, reach = round ? m : m * Math.hypot(sideFront![0], sideFront![1]), s2 = num ? `${k + 1}` : `coin ${k + 1} of ${N}`, w = num ? big * 0.06 : textW;
+    const m = (m0 + m1) / 2, reach = round ? m : m * Math.hypot(sideFront![0], sideFront![1]), s2 = num ? `${k + 1}` : `${one} ${k + 1} of ${N}`, w = num ? big * 0.06 : textW * Math.max(1, s2.length / 12);
     let p: V3;
     if (dy >= textH * 1.15 && 2 * reach * 0.85 >= w) p = round ? [m * Math.cos(qFront), y0 + dy / 2, m * Math.sin(qFront)] : [sideFront![0] * m, y0 + dy / 2, sideFront![1] * m];
     else if (reach + w * 1.05 <= wide * 1.15) { const d = reach + w * 0.55; p = [d * Math.cos(qRight), y0 + dy / 2, d * Math.sin(qRight)]; }
@@ -75,12 +79,13 @@ export function printWay(t: VolT, r: number, h: number, a: number, pb: PyrBase |
   // (it. 1055, Julian: "leave each landed coin with its number — 1, then 2 … — and when all melts into one, the numbers go") the
   // numbers of the coins already down
   const nums = (k: number, o = 1) => [...Array(k)].map((_, i) => count(i, o, slot(i), real(slot(i)), real(slot(i) + dy), true));
-  const how = t === 5 || t === 6 ? 'each coin shrinks a little as it falls, until it fits its place' : t === 0 ? 'every coin is the same circle all the way down' : t === 1 ? 'each coin grows as it falls, until it reaches its place' : t === 2 ? 'each coin grows to the middle of the ball, then shrinks again before it lands' : t === 3 ? 'every coin is the same square all the way down' : 'each coin grows as it falls, until it reaches its place';
-  const end = t === 5 ? 'Done: a cone frustum. Its coins shrink from the big circle to the small one, and stop there: no tip.' : t === 6 ? 'Done: a pyramid frustum. Its coins shrink to the small top, and stop there: no point at the top.' : t === 0 ? `${N} equal coins, h = ${h} high: base area times height.` : t === 1 ? 'Done: a cone. Its coins get smaller and smaller: it holds a third of the cylinder.' : t === 2 ? 'Done: a ball, small coins, then big ones in the middle, then small ones again.' : t === 3 ? `Done: a cube, ${N} equal square coins: a · a · a.` : 'Done: a pyramid. Its coins shrink to a point: it holds a third of the box.';
+  const how = t === 5 || t === 6 ? 'it shrinks a little as it falls, until it fits its place' : t === 0 ? 'it is the same circle all the way down' : t === 2 ? 'it grows to the middle of the ball, then shrinks again before it lands' : t === 3 ? 'it is the same square all the way down' : 'it grows as it falls, until it reaches its place';
+  const box = pb === undefined || pb.id === 'square' || pb.id === 'rect' ? 'box' : 'prism'; // (what holds three of the pyramid)
+  const end = t === 5 ? 'Done: a cone frustum. Its coins shrink from the big circle to the small one, and stop there: no tip.' : t === 6 ? `Done: a pyramid frustum. Its ${many} shrink to the small top, and stop there: no point at the top.` : t === 0 ? `${N} equal coins, h = ${h} high: base area times height.` : t === 1 ? 'Done: a cone. Its coins get smaller and smaller: it holds a third of the cylinder.' : t === 2 ? 'Done: a ball, small coins, then big ones in the middle, then small ones again.' : t === 3 ? `Done: a cube, ${N} equal squares: a · a · a.` : `Done: a pyramid. Its ${many} shrink to a point: it holds a third of the ${box}.`;
   return [
-    [5, `Coins of the same thickness fall from above. Watch the first one: ${how}.`, x => { const F = falling(0, x); return { faces: [...ghost, ...F.faces], lines: [...outline, ...F.lines], labels: [count(0, 1, F.y, F.m0, F.m1)] }; }],
+    [5, `${first} of the same thickness fall from above. Watch the first ${one}: ${how}.`, x => { const F = falling(0, x); return { faces: [...ghost, ...F.faces], lines: [...outline, ...F.lines], labels: [count(0, 1, F.y, F.m0, F.m1)] }; }],
     // (it. 1040, Julian: "slower, and not faster and faster towards the end") the same time for every coin
-    [1.3 * (N - 1), 'Then the next one, and the next, each one landing on the one before.', x => {
+    [1.3 * (N - 1), `Then the next ${one}, and the next, each one landing on the one before.`, x => {
       const f = 1 + (N - 1) * Math.min(0.9999, x), k = Math.floor(f), L = landed(k), F = falling(k, f - k);
       return { faces: [...ghost, ...L.faces, ...F.faces], lines: [...outline, ...L.lines, ...F.lines], labels: [...nums(k), ...(k < N ? [count(k, 1, F.y, F.m0, F.m1)] : [])] };
     }],

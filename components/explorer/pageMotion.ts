@@ -88,13 +88,14 @@ export function useBoardNudge(viewRef: RefObject<HTMLDivElement | null>, boardRu
     if (!x.boardRun || framed) { setNudge(0); if (home?.style.translate) home.style.translate = '0 0'; return; }
     const check = (first = false) => {
       const view = viewRef.current, colEl = document.querySelector('[data-controls]');
-      if (!view || !colEl || !window.matchMedia('(min-width: 48rem)').matches) return;
+      if (!view || !colEl) return;
       // (it. 1073: the keys in rows over the board: nothing beside it to keep clear of; it. 1187: but the area's own edge, which cut 62,632,415 to ,632,415)
       if (colEl.hasAttribute('data-rows')) {
-        if (!window.matchMedia(DESK_QUERY).matches) return; // (a phone: as it was)
+        if (!window.matchMedia(`${DESK_QUERY}, (orientation: landscape)`).matches) return; // (a phone held upright draws it smaller instead)
         const r = boardReach(view), to = r?.need ? `${(r.need / r.scale).toFixed(1)}px 0` : ''; if (!r || !to || r.board.style.translate === to) return;
         r.board.style.transition = `translate ${SLIDE_MS}ms cubic-bezier(0.45, 0, 0.25, 1)`; r.board.style.translate = to; if (first) explainHold(SLIDE_MS + 500); return;
       }
+      if (!window.matchMedia('(min-width: 48rem)').matches) return;
       const c = colEl.getBoundingClientRect();
       // (where the slide is now — mid-transition too — so a move under way isn't counted twice)
       const now = parseFloat(getComputedStyle(view).translate) || 0;

@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 30 Dec 2026, after iteration 1187) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 30 Dec 2026, after iteration 1189) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -325,7 +325,7 @@ Cerut de Julian; calculator, laptop, tabletă culcată și în picioare (`desk`)
 - **Alături** (de la Explain to Me până se șterge tabla: și după ce s-a terminat, și la încă un Explain to Me): pătrat 11 × 11, de la marginea lui Step delay până la marginea din dreapta a lui Back, sus la nivelul numerelor. Unde nu încape pe înălțime (tableta culcată) rămâne pătrat, din stânga. Se măsoară pe `[data-step-delay]` și `[data-back-slot]`.
 - **Nu alunecă dintr-un loc în altul**: se întoarce până e cu muchia spre noi, iar dincolo aceeași întoarcere continuă până la capăt (0,82 s + 1,28 s; 0,48 + 0,76 era prea repede: Julian). Primele cuvinte ale explicației așteaptă până pleacă (`explainHold`). Pe rând în jurul axei Y și în jurul lui X; înapoi, aceeași axă în sens invers.
 - `--tt-room` (pe panou) = locul pe care îl ia la dreapta, ACELAȘI în ambele stări, ca numerele să nu sară. Bula explicației nu trece peste ea (`tableRoom` în `balloonPlace.ts`).
-- **⚠ Numerele lungi** (`boardReach` în `pageMotion.ts`): la 4 × 4 cifre rândurile se scriu mai la stânga decât numerele și ieșeau din zonă (62,632,415 se vedea ,632,415, din it. 1073). Acum tabla alunecă la dreapta exact cât trebuie, la începutul explicației, iar pe o tabletă îngustă rândurile de sub linie se micșorează cât să încapă (`widest` în `MultiplicationBoard.tsx`).
+- **⚠ Numerele lungi** (`boardReach` în `pageMotion.ts`): la 4 × 4 cifre rândurile se scriu mai la stânga decât numerele și ieșeau din zonă (62,632,415 se vedea ,632,415, din it. 1073). Acum tabla alunecă la dreapta exact cât trebuie, la începutul explicației, iar pe o tabletă îngustă rândurile de sub linie se micșorează cât să încapă (`widest` în `MultiplicationBoard.tsx`). Și pe telefonul culcat (it. 1188: + dintre rânduri ieșea în stânga); telefonul în picioare o desenează mai mică, acolo nu e nevoie. Pe un telefon scund ținut în picioare, după un rezultat lung, tasta « × Table » stă în stânga (`LONG_ANSWER` în `MathExplorer.tsx`): în dreapta acoperea ultima cifră.
 
 ### R31 — ⚠ „Write it”: ADUNAREA ȘI SCĂDEREA SCRISE DE MÂNĂ, clasa 1 (`components/write/`; it. 1172–1186, 29–30 Dec 2026)
 Copilul scrie cu degetul, pe un rând sau în coloană, câți digiți încap; tabla citește, spune și corectează. **Fără AI**: geometrie. Doar la clasa 1, Addition și Subtraction (`writes` în `MathExplorer.tsx`); cheia stă exact unde e „Draw it” la celelalte.
@@ -407,6 +407,7 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 - **CULORILE** — un singur loc, `colOf(cuvânt)` în `VolSpin.tsx`; linia, litera ei, triunghiul scos și rândul din text au aceeași culoare, pe orice corp:
   h (și linia lăsată drept în jos, cât h) mov `#c4a5ff` · R, R′ portocaliu `#ff9a3d` · r, r′, a/2 verde `#4ff07f` · s, g albastru `#38d6ff` · e (muchia) și d al cubului galben
   `#ffe14d` · l, D roz `#ff86d3` · laturile a, b alb. O linie nouă: întâi în `LINE_C`. Punctatele: 1,9 px, 6–4; muchiile ascunse 0,88.
+- **„3D Print” (era „Print”) numește felia după BAZĂ** (it. 1189, cerut de Julian; `one`, `many`, `first` în `volPrint.ts`): *coin* doar la ce e rotund (cilindru, con, trunchi de con, sferă); *square* la cub; la piramidă și trunchiul ei *square, rectangle, rhombus, triangle, pentagon, hexagon*, după bază; la paralelogram *slice* (cuvântul nu încape pe felie). Vocea începe cu „Hexagon slices…”. Piramida e o treime din *box* doar la pătrat și dreptunghi, altfel din *prism*. O bază nouă în `pyrBases.ts` intră și aici.
 - **ROTITĂ, FIGURA IESE CEL MULT 12 PX din locul ei** (it. 1170, cerut de Julian: „puțin e în regulă, mult mai puțin ca acum”; telefon în ambele feluri, tabletă în picioare; Volume și Areas): `VolSpin.tsx` `OVER`, `tame`, `back`, `keep`. La început umple locul ca înainte; rotită, se trage înapoi doar cât trebuie și revine. Pe calculator neschimbat. La măsurat, umbra (`fill="#000"`) nu se pune la socoteală.
 - **LITERELE** — `put` + `boxTo`: litera stă lângă linia ei, nu pe altă linie și nu mai aproape de alta decât de a ei; liniile gri ale bazei (`faint`) contează mai puțin decât o muchie. Cilindrul (it. 1170): linia albă de sus și cele două cercuri se ocolesc și ele; pe unul foarte îngust „D” stă în afară.
 - **POZIȚIILE DE START** (X, Y în grade; fi = latura spre care merge r, vi = colțul spre care merge R) — `pyrBases.ts`: `view` piramida, `fr` trunchiul (`frView`):
@@ -844,6 +845,15 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1189 — Volume: « 3D Print », and its layers called after the base: hexagon 1 of 10, not coin
+Julian: a coin is right for the cylinder and the cone, not for a cube or a pyramid; the key « 3D Print » instead of « Print », on every screen.
+- The rule: R27. The label beside a layer keeps its place for a longer word (`textW`).
+- Seen at 390, 320, 844, 667, 820, 1024, 1440: the keys whole on every one; cube, hexagon pyramid, rectangle frustum being printed.
+
+### 1188 — Multiplication on a phone: the + between the rows seen on its side; « × Table » off a long answer
+Julian: is the long result cut on a phone too? It is not (4 × 4 digits to the end at 390, 360 × 640, 844 on its side). Two small things found there and put right: R32.
+- Seen: 844 and 667 on their side (the board slides), 360 × 640 and 320 × 568 (the key's place). To look at a phone's end quickly: 1 × 1 digit; a 4 × 4 explanation takes some 10 minutes on the bench.
+
 ### 1187 — Multiplication: the times table under the drums, and beside the numbers while it is explained
 Julian: "too far to the right"; under the drums, 30 px under the grey line, in line with Learning; at Explain to Me it goes, turning, and comes as a square from Step delay to Back, its cells bigger; it stays there until New Numbers or Stop; the phone not touched.
 - The rules: R32. New: `TimesSeat.tsx`. `TimesTable.tsx` no longer measures its room on a computer; `ControlsColumn`'s `under` is gone (nothing used it).
@@ -932,14 +942,3 @@ Julian: no words over the voice in this chapter (How to use stays); every digit 
 - « ? » and How to use tell both (`demo.ts`, `bent`): "Is a sign not drawn right? Let's draw it better, together." Julian: never "crooked" to a child, and WE do it together ("let's"), not "I show you".
 - Checked with a made-up voice: a phone upright and on its side, an upright tablet, a computer; a row and a column, right, wrong, asked; « ? » whole; How to use and grade 2 still have their words. NOT yet: a real finger, a real voice; How to use was not played again to its end after the new sentences (the same `demo.ts` was, from « ? »).
 - To know: deleting is blocked in the folder, so `tar x` over old files fails: unpack in a temporary folder and write with `cat new > old`.
-
-### 1174 — Write it: the star matt, a little metallic, with its shadow; no light round it (29 Dec)
-Julian: the round light behind the star, cut into quarters at the edges, is to go; the key's own brushed metal behind it; matt, a fine shadow, more metallic than it was.
-- `Star` in `write/icons.tsx`: each arm a lit face and one in the shade, the middle smooth under the smile, a thin edge. A sample first, large and at its real size (a phone upright and on its side), awake and asleep.
-
-### 1173 — Write it explains every key, step by step; the voices' list whole on the screen; the star whiter (29 Dec)
-Julian: is the whole use of it told, button by button, in the question mark and in How to use? It was not: the wrong answer, the writing again, undo, the rubber, the blue key, the new page, a sign put right, the speaker and the voices were missing.
-- The four parts of `demo.ts` (R31), about a minute and a half in all; any of them can be started by its number. How to use: a stop for each.
-- Found on the way: two parts started quickly one after the other wrote on the same paper, and it stayed there (`writing` in `pad.ts`: an older hand stops). The voices' menu opened half outside the screen when its key stands at the left (`VoiceControls`: its own width is counted, not the drawn one, which grows as it opens).
-- The star: white, its edge a little yellow.
-- Checked with a made-up voice: « ? » on two phones upright and one on its side, all the four parts, Addition and Subtraction; How to use, its last two stops for Write it, on a phone upright and on its side.

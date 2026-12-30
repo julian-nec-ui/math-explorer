@@ -1,5 +1,16 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1174 — Write it: the star matt, a little metallic, with its shadow; no light round it (29 Dec)
+Julian: the round light behind the star, cut into quarters at the edges, is to go; the key's own brushed metal behind it; matt, a fine shadow, more metallic than it was.
+- `Star` in `write/icons.tsx`: each arm a lit face and one in the shade, the middle smooth under the smile, a thin edge. A sample first, large and at its real size (a phone upright and on its side), awake and asleep.
+
+### 1173 — Write it explains every key, step by step; the voices' list whole on the screen; the star whiter (29 Dec)
+Julian: is the whole use of it told, button by button, in the question mark and in How to use? It was not: the wrong answer, the writing again, undo, the rubber, the blue key, the new page, a sign put right, the speaker and the voices were missing.
+- The four parts of `demo.ts` (R31), about a minute and a half in all; any of them can be started by its number. How to use: a stop for each.
+- Found on the way: two parts started quickly one after the other wrote on the same paper, and it stayed there (`writing` in `pad.ts`: an older hand stops). The voices' menu opened half outside the screen when its key stands at the left (`VoiceControls`: its own width is counted, not the drawn one, which grows as it opens).
+- The star: white, its edge a little yellow.
+- Checked with a made-up voice: « ? » on two phones upright and one on its side, all the four parts, Addition and Subtraction; How to use, its last two stops for Write it, on a phone upright and on its side.
+
 ### 1172 — Write it: a sum written by hand in grade 1, read, said, checked and corrected; no words, only the voice (29 Dec)
 Julian: a child of grade 1 writes 1 + 1 = with a finger, presses something cheerful and gets the answer, without any AI; what is not clear is asked; the crooked sign is corrected; it speaks and shows no writing; the child may write the answer too, and hears if it is right, and why.
 - The whole of it: R31. It began as a trial page (his 78 drawings taught it the way of the hand), then a mock-up over the real page, then here.

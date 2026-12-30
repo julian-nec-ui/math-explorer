@@ -14,8 +14,8 @@ import { drawWay, frDraw } from './volDraw';
 // first way of every shape: its base drawn line by line, then its sides growing from the base together until they meet (a
 // point, the top's outline), the hidden edges dotted (VolSpin, from their faces' normals), and only then the glass filling in
 export function waysOf(t: VolT, r: number, h: number, a: number, pb?: PyrBase, view: Turn = { ax: 0.35, ay: 0.35, az: 0 }, b = 0): Record<string, Step[]> {
-  if (t === 5 || t === 6) return { Draw: frDraw(t, r, h, a, b, view, pb), Print: printWay(t, r, h, a, pb, view, b), ...frOwnWays(t, r, h, a, b, pb) };
-  return { Draw: drawWay(t, r, h, a, pb, view), Print: printWay(t, r, h, a, pb, view), ...ownWays(t, r, h, a, pb, view) };
+  if (t === 5 || t === 6) return { Draw: frDraw(t, r, h, a, b, view, pb), '3D Print': printWay(t, r, h, a, pb, view, b), ...frOwnWays(t, r, h, a, b, pb) };
+  return { Draw: drawWay(t, r, h, a, pb, view), '3D Print': printWay(t, r, h, a, pb, view), ...ownWays(t, r, h, a, pb, view) };
 }
 function frOwnWays(t: 5 | 6, r: number, h: number, a: number, b: number, pb?: PyrBase): Record<string, Step[]> {
   const { R, H, A, B: RB } = dims(t, r, h, a, t === 6 ? pb : undefined, b), lo = -H / 2, top = H / 2, cone = t === 5;

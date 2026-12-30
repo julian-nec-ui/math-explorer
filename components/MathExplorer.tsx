@@ -83,6 +83,9 @@ const preload = () => { void loadTests(); void loadLessons(); void loadTour(); v
 // is left under the controls, so nothing scrolls and its closed "Ready to test..." strip stays on the screen
 const PHONE_TEST_FIT = (testing: boolean, cls: string): string => (testing ? cls : '');
 
+// (it. 1188) a short phone, a long answer (4 × 4 digits): the « × Table » key lay over its last digit; at the left there is room
+const LONG_ANSWER = '[@media(max-height:44rem)_and_(orientation:portrait)]:right-auto [@media(max-height:44rem)_and_(orientation:portrait)]:left-3 [&>[data-times]]:portrait:items-start';
+
 // (it. 480) the `desk` layout (globals.css): the times table sits under the band there; otherwise (phone, and tablets at
 // Julian's big font) the small one in the screen's bottom-right corner, over the steps strip
 const subscribeDesk = onMedia(DESK_QUERY);
@@ -470,7 +473,7 @@ export default function MathExplorer(): ReactElement {
                 over the tour's bar (it. 483); over Pause / Back / Next on an upright phone, which it covered (it. 1077) */}
             {!framed && activeOp === 'multiplication' && !desk && (
               // (in <body>: the panel's backdrop blur would make `fixed` mean "in the panel", which runs past a low screen)
-              createPortal(<div data-mode-out className={`fixed right-3 ${tour ? 'bottom-[4.5rem]' : !isAnimating && (x.canPrev || x.canNext) ? 'bottom-[4rem]' : 'bottom-[3.25rem]'} z-[42] transition-[bottom] duration-500`}><TimesTable compact disabled={isAnimating || tour} /></div>, document.body)
+              createPortal(<div data-mode-out className={`fixed right-3 ${tour ? 'bottom-[4.5rem]' : !isAnimating && (x.canPrev || x.canNext) ? `bottom-[4rem] ${num1.digits.length + num2.digits.length > 5 ? LONG_ANSWER : ''}` : 'bottom-[3.25rem]'} z-[42] transition-[bottom] duration-500`}><TimesTable compact disabled={isAnimating || tour} /></div>, document.body)
             )}
             {!framed && <PlayerBar left={cardAside && !viewRef.current?.querySelector('[data-say-wand]')} top={activeOp === 'lines'} show={!tour && !isAnimating && (x.canPrev || x.canNext)} lift={tour} isAnimating={isAnimating} seeking={x.seeking} paused={x.paused} onTogglePause={x.togglePause} canPrev={x.canPrev} canNext={x.canNext} onPrev={x.prevStep} onNext={x.nextStep} />}
             {/* (it. 986, Julian) Learning's explanation window ("Ready to explain…", opened by All steps) is gone: the balloon,
