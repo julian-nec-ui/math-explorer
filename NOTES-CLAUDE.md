@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 29 Dec 2026, after iteration 1183) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 29 Dec 2026, after iteration 1184) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -13,7 +13,7 @@ where). The newest entries are in the Journal at the very bottom.
 4. To know that nothing changed: `claude-tools/refactor/README.md` (made again in a new session: the cloud workspace is LOST between sessions, the project's folder is not).
 5. Git: `-c user.name=julian-nec-ui -c user.email=julian.neacsu@gmail.com`; Julian pushes. Deleting is blocked in the folder: a lock left by git (.git/*.lock) is moved aside (`mv`), a file is deleted only after device_request_delete_permission. Never committed: `public/mock-*.html`, `package.json` (his).
 6. The next request = the last iteration + 1 (line 5).
-7. Subjects all built, up to Square Roots (R26), Flat Shapes (grade 6) and Sine & Cosine (grade 11, R28); Volume and Areas = R27; Draw it on nine subjects = R28; the window and the proportions of the boards = R29; Testing's levels on a drum = R30; Write it (a sum by hand, grade 1) = R31. To try on a real phone / tablet: Draw it with a finger and with the real voice (it. 1144–1149), the strip beside the figure (it. 1114), Testing's drum and the swipe for the questions under a finger and the keys on its card (it. 1151–1153), Write it with a child's finger and the real voice (it. 1172, 1175: is "Let's draw this better" said too often? the limit is 0.04 in `tidy`, `neat.ts`), the voice on "r′", "B′".
+7. Subjects all built, up to Square Roots (R26), Flat Shapes (grade 6) and Sine & Cosine (grade 11, R28); Volume and Areas = R27; Draw it on nine subjects = R28; the window and the proportions of the boards = R29; Testing's levels on a drum = R30; Write it (a sum by hand, grade 1; a multiplication, grades 3 and 4) = R31. To try on a real phone / tablet: Draw it with a finger and with the real voice (it. 1144–1149), the strip beside the figure (it. 1114), Testing's drum and the swipe for the questions under a finger and the keys on its card (it. 1151–1153), Write it with a child's finger and the real voice (it. 1172, 1175: is "Let's draw this better" said too often? the limit is 0.04 in `tidy`, `neat.ts`), the voice on "r′", "B′".
 
 ### 0a. ⚠ STANDARDELE AȘEZĂRII (Julian, 29 Dec 2026) — permanente
 **`notes/layout-standards.md`**: ce loc rămâne pe fiecare ecran, unde stau straturile de butoane, marginile, distanțele, mărimile, formele, mișcările, gesturile, pașii pentru o pagină nouă. Nucleul aplicației: NU se șterge, NU se mută în history. Orice pagină, fereastră sau buton nou PORNEȘTE de acolo, nu de la calcule noi; apoi se verifică doar ce e nou. O regulă de așezare nouă sau o cifră schimbată în cod se scrie acolo în același commit. Se măsoară din nou cu `claude-tools/measure-layout.js`.
@@ -319,11 +319,13 @@ nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu 
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
 
-### R31 — ⚠ „Write it”: ADUNAREA ȘI SCĂDEREA SCRISE DE MÂNĂ, clasa 1 (`components/write/`; it. 1172–1183, 29 Dec 2026)
+### R31 — ⚠ „Write it”: ADUNAREA ȘI SCĂDEREA SCRISE DE MÂNĂ, clasa 1 (`components/write/`; it. 1172–1184, 29 Dec 2026)
 Copilul scrie cu degetul, pe un rând sau în coloană, câți digiți încap; tabla citește, spune și corectează. **Fără AI**: geometrie. Doar la clasa 1, Addition și Subtraction (`writes` în `MathExplorer.tsx`); cheia stă exact unde e „Draw it” la celelalte.
 - **Citirea**, `reader.ts`: fiecare semn e o listă de modele (drumuri SVG); `apart` = cât de departe e forma, `walk` = cum merge mâna pe linie (de unde pleacă, unde se întoarce): asta deosebește un 8 subțire de 1, un 2 colțuros de 4. `HAND` = cele 59 de cifre desenate de Julian (toate sunt și în pagina lui „Catalog de semne”). `edge`: 1 sau 7 = cât de lungă și cât de urcată e liniuța de sus; 0, 6 sau 9 = cât din semn e cercul.
 - **Foaia**, `sums.ts`: două linii care se taie = +; două linii una sub alta care NU se taie = `=`, la orice unghi, drepte sau curbate, niciodată cifre (Julian); două cercuri unul pe altul = 8. Rândurile, linia coloanei, apoi cea mai bună tăiere în semne (număr, semn, număr). Ce e după = sau sub linie e răspunsul copilului (`given`).
 - **⚠ Semnele taie suma, nu rândurile** (it. 1182, regula lui Julian): toate cifrele până la + sunt primul număr, cele dintre + și = al doilea, ce e după = e răspunsul copilului, pe orice rând ar sta (și un număr pe două rânduri). `sums.ts`: `cut` citește tot șirul o dată (`step`), în două ordini: pe rânduri și în ordinea în care s-a scris (`byHand`); a doua câștigă când mâna nu s-a întors (`forward`). Doar o coloană CU linie își păstrează regula (fiecare rând un număr). Două = într-o sumă: se citește iar cu ele despărțite. Ce nu se leagă (niciun +, un semn în plus, un număr care începe cu 0) se ÎNTREABĂ, nu se ghicește. Un + cu liniile neunite e tot +. Răspunsul tablei se scrie lângă =, la înălțimea lui (`endOf` în `pad.ts`). Se măsoară cu `claude-tools/refactor/write-bench.cjs`.
+- **⚠ Și la MULTIPLICATION, clasele 3 și 4** (it. 1184, cerut de Julian; `WRITES` în `ctl.ts` spune ce clase scriu): aceeași fereastră, `op: '+' | '−' | '×'`. Două linii care se taie = × acolo, la orice unghi, și un + (`CROSS` în `sums.ts`); un singur ×, două numere de cel mult 4 cifre (`MOST` în `pad.ts`), doar pozitive; ce trece de atât = `Halt` (`halted` în `say.ts`), ca la 1 − 2. O înmulțire lucrată în coloană, cu rândurile ei și a doua linie: se citește doar răspunsul (`finished`).
+- **⚠ Animația înmulțirii e chiar a tablei mari** (it. 1184): fără răspuns sau cu unul greșit, cifrele zboară de pe foaie la locul lor pe tablă (`fly.ts`; locurile: `[data-operand]` în `MultiplicationBoard.tsx`), fereastra se stinge și pornește Explain to Me cu numerele copilului (`toBoard` în `WriteBoard.tsx`, `onExplain` în `MathExplorer.tsx`). Un răspuns corect e lăudat și rămâne pe foaie; cheia albastră duce și ea acolo. În « ? » și How to use răspunsul se scrie pe foaie, fără zbor.
 - **⚠ Fără numere negative** (it. 1183, cerut de Julian: „2 minus 1, nu 1 minus 2”): dacă se scade mai mult decât este, tabla nu dă răspuns și nu verifică; vocea spune de ce („We cannot take 5 away from 2”, „The first number must be the bigger one: 5 minus 2”), numerele se aprind pe foaie, apoi pulsează guma. La steluță, la difuzor sau singură, când copilul așteaptă. `less` în `pad.ts`, `tooFew` în `say.ts`, `warn` în `WriteBoard.tsx`. Egale (2 − 2 = 0) e bine. La fel și dacă scrie minus la Addition. Regula e spusă și în „?” / How to use la Subtraction (partea 1).
 - **Sub 95 % sigur, ÎNTREABĂ** (`SURE`): semnul e încercuit pe foaie, vocea spune „Did you mean 7, or 1?”, 2–3 cartonașe mari, fiecare cu culoarea lui, se aprind când sunt numite, apoi creionul (niciunul: îl scrie din nou pe o foaie curată, `AgainSheet.tsx`). Ce răspunde se ține minte pe dispozitiv (`math-explorer-write-signs`). Semnele prea strâmbe se îndreaptă puțin (`neat.ts`), cel întrebat se scrie din nou.
 - **⚠ Toate semnele se îndreaptă până la capăt** (it. 1175, cerut de Julian: „fiecare cifră și semn, așa cum ar trebui să se facă”; `tidy` în `neat.ts`, `neaten` / `settled` în `pad.ts`): pe rând, albastru cât se mișcă. `better` = liniile copilului alunecă în forma corectă („Let’s draw this better”); `other` = forma nu e bună sau semnul a fost întrebat: dispare și se scrie din nou („Let’s draw this in a different way”). Abia se mișcă (sub 0,04 din înălțime) = se îndreaptă fără vorbă. Și linia coloanei.
@@ -829,6 +831,14 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1184 — Write it for Multiplication, 3rd and 4th grade: its digits fly to the big board
+Julian: "for multiplication what we did for addition and subtraction; positive numbers; at most 4 digits for each number; and once we know the numbers, the animation exactly as Multiplication has it".
+- New: `fly.ts`; the ×; `product` and `halted` in `say.ts`; the sum's rules in R31. The grades are my choice: where Multiplication is learnt (the 5th–7th have it too, with decimals and signs: more keys on that row).
+- A phone's « × Table » key hung over the window (over Undo on a phone on its side): hidden while it is open (`write.css`).
+- Found on the way: a second = or a sign after the = could still be added up; now it is asked about.
+- Made-up handwriting (`OP=×` in write-bench.cjs): one or two digits 99 %, up to four 97.6 %, read wrong without asking about 1 in 150 (a 4 taken for a ×, a digit for another).
+- Seen at 1440, 390, 844, 820, 320; 1784 × 5234 at 1440 and 390; « ? » at 390, 1440; How to use at 390. Addition (1440) and Subtraction (412) as before: write.cjs identical.
+
 ### 1183 — Write it, Subtraction: as Addition, and never under 0
 Julian: "for subtraction what we did for addition, exactly the same, with a minus; and warn that the first number must be bigger: no negative numbers, grade 1 does not know them".
 - Subtraction already had the same window, reading, questions, correcting (it. 1172–1182); seen again with a minus: right, wrong, the answer on the next row, = under the sum, 2 − 2.
@@ -917,10 +927,4 @@ Julian: solve the two open points; turned, the shapes come under keys and texts:
 - Found on the way, worse: on a SHORT phone held upright (375 × 553, an iPhone SE in Safari; 320 × 568, 360 × 560) the boards took the arrangement of a phone on its side, because `isTall` (grade4/boardSize.ts) judged by the height left for the board. Volume and Areas had words out of their keys. Now a phone held upright is upright, whatever its height: every board that asks `isUpright`.
 - The home title: its h1 was read "MathExplorerhhhhhhpppppp", the drawn « h » and « p » counted in. The h1 is now the inner block (`.site-title-in`), the drawings beside it in `.site-title` (a div), its name given (`aria-label`), or the two hidden letters were missing. Compared on three screens: not one pixel different.
 - Checked: seven shapes turned 120 steps each on a phone; the cylinder and the cone on a phone on its side and an upright tablet; 13 subjects on three short phones. A long (full page) screenshot changes the window's height and shows false overlaps: scroll and take the screen.
-
-### 1169 — The standards of the layout, in numbers, in one permanent place: notes/layout-standards.md (29 Dec)
-Julian: how the keys are laid out, at what distances, how they slide, on a phone, a tablet and a laptop: written down as guidance, never deleted, so that a new page starts from what is known and not from new calculations; for better work, not only quicker.
-- The rules were there (the CENTRAL RULE, R2, R3, R21, R23, R29, R30), in some 15 places and without numbers. Now one sheet: the five kinds of screens, the room, the layers, the edges, the distances, the keys, the motions, the gestures, the steps for a new page (§0a). Measured on 17 sizes with Systems and Ratios: `claude-tools/measure-layout.js`.
-- Two old lines put right: the page's scroll bar (208 px until 1168), the controls column that Learning no longer has.
-- Nothing in the app was changed.
 

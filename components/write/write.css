@@ -253,3 +253,5 @@
 @media (prefers-reduced-motion: reduce) {
   .wr, .wr * { animation: none !important; transition: none !important; }
 }
+/* (it. 1184) a phone's « × Table » key hangs over the page: not over this window */
+body:has([data-write-board]:not(.is-out)) > [data-mode-out]:has([data-times]) { visibility: hidden; }

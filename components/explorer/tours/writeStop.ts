@@ -2,7 +2,7 @@
 // of its parts, told by the tour: the window itself is quiet
 import { one, els, type Stop } from '../tourHelpers';
 import { savedChoice } from '../../roadmap/grades';
-import { writeCtl } from '../../write/ctl';
+import { WRITES, writeCtl, type WriteOp } from '../../write/ctl';
 import { demo, WR } from '../../write/demo';
 import { press } from './voStops';
 
@@ -16,9 +16,9 @@ const lift = (): void => {
   const way = one('[data-write-board]')?.dataset.way, keys = way === 'side' ? null : (way === 'desk' ? null : one(WR.ok)) ?? one('.wr-cards') ?? (way === 'up' ? one('.wr-foot') : null);
   liftTo(keys ? window.innerHeight - keys.getBoundingClientRect().top - 6 : 0);
 };
-export const writeStops = (minus: boolean): Stop[] => demo(minus).map(part => ({
+export const writeStops = (op: WriteOp): Stop[] => demo(op).map(part => ({
   find: () => els(key()),
-  skip: () => savedChoice().grade !== 1,
+  skip: () => !WRITES[op].includes(savedChoice().grade ?? 0),
   kid: part.intro,
   act: async a => {
     let follow = 0; const over = () => { window.clearInterval(follow); liftTo(0); writeCtl.now?.end(); writeCtl.now?.close(); };

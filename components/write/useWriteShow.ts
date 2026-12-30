@@ -1,16 +1,16 @@
 // (it. 1181, moved out of WriteBoard.tsx) « ? »: Write it shows itself (what it does and says: demo.ts), the child's page put aside meanwhile
 import { useCallback, type Dispatch, type RefObject, type SetStateAction } from 'react';
-import { writeCtl } from './ctl';
+import { writeCtl, type WriteOp } from './ctl';
 import { demo } from './demo';
 import type { useTeller } from './say';
 
 /** the part, where the hand is, whether it presses */
 export type Show = { part: number; hand: [number, number] | null; down: boolean };
-type With = { playing: RefObject<number>; setShow: Dispatch<SetStateAction<Show | null>>; setLit: (n: number | null) => void; root: RefObject<HTMLElement | null>; minus: boolean } & Pick<ReturnType<typeof useTeller>, 'tell' | 'stop'>;
-export function useWriteShow({ playing, setShow, setLit, root, minus, tell, stop }: With): { endShow: () => void; play: (part?: number) => Promise<void> } {
+type With = { playing: RefObject<number>; setShow: Dispatch<SetStateAction<Show | null>>; setLit: (n: number | null) => void; root: RefObject<HTMLElement | null>; op: WriteOp } & Pick<ReturnType<typeof useTeller>, 'tell' | 'stop'>;
+export function useWriteShow({ playing, setShow, setLit, root, op, tell, stop }: With): { endShow: () => void; play: (part?: number) => Promise<void> } {
   const endShow = useCallback(() => { if (!playing.current) return; playing.current = 0; setShow(null); setLit(null); stop(); writeCtl.now?.end(); }, [playing, setShow, setLit, stop]);
   const play = async (part = 0) => {
-    endShow(); const c = writeCtl.now, el = root.current, all = demo(minus); if (!c || !el || !all[part]) return;
+    endShow(); const c = writeCtl.now, el = root.current, all = demo(op); if (!c || !el || !all[part]) return;
     const me = Date.now(), on = () => playing.current === me; playing.current = me; stop(); setLit(null); c.begin();
     const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
     for (let n = part; n < all.length; n++) {

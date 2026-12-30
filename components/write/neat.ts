@@ -14,7 +14,7 @@ const FORMS: Record<string, string[]> = {
   7: ['M0 0 L68 0 L24 100', 'M0 0 L68 0 L26 100|M16 50 L62 50'],
   8: ['M60 12 C44 -8 6 0 10 24 C14 48 62 50 62 76 C62 106 0 106 2 76 C6 50 62 44 60 12', 'M32 0 C4 0 4 44 32 44 C60 44 60 0 32 0|M32 44 C-4 44 -4 100 32 100 C68 100 68 44 32 44'],
   9: ['M62 14 C50 -8 2 -2 2 28 C4 56 56 54 62 18 L58 100', 'M30 0 C-6 0 -8 50 26 50 C62 50 62 0 30 0|M58 12 L54 100'],
-  '+': ['M40 0 L40 80|M0 40 L80 40'], '−': ['M0 0 L100 0'], '=': ['M0 0 L90 0|M0 38 L90 38'],
+  '+': ['M40 0 L40 80|M0 40 L80 40'], '×': ['M0 0 L70 76|M70 0 L0 76'], '−': ['M0 0 L100 0'], '=': ['M0 0 L90 0|M0 38 L90 38'],
 };
 const NEAT: Record<string, Line[][]> = Object.fromEntries(Object.entries(FORMS).map(([s, l]) => [s, l.map(d => d.split('|').map(line))]));
 
@@ -46,6 +46,7 @@ const crook = (t: Sign): boolean => {
   const l = t.strokes.map(lineOf);
   if (t.s === '−') return l[0] && Math.abs(l[0].t) < 11 ? false : true;
   if (t.s === '=') { const [a, b] = l; return l.length === 2 && a && b && !a.arc && !b.arc && Math.abs(a.t) < 11 && Math.abs(b.t) < 11 && Math.abs(a.t - b.t) < 11 && Math.max(a.L, b.L) < 1.5 * Math.min(a.L, b.L) ? false : true; }
+  if (t.s === '×') { const [a, b] = l; if (l.length !== 2 || !a || !b) return true; const at = meet(a, b); return [a, b].every(z => Math.abs(z.t) > 30 && Math.abs(z.t) < 64) && at && at.every(u => u > 0.24 && u < 0.76) ? false : true; }
   if (t.s === '+') { const [a, b] = l; if (l.length !== 2 || !a || !b) return true; const at = meet(a, b); return [a, b].every(z => Math.abs(z.t) < 14 || Math.abs(z.t) > 76) && at && at.every(u => u > 0.24 && u < 0.76) ? false : true; }
   return far(t.s, t.strokes) > 0.095;
 };
@@ -58,7 +59,7 @@ export const tidy = (r: Sum, asked: (t: Sign) => boolean): Tidy => {
   const neat: Tidy['neat'] = {}, fresh: Tidy['fresh'] = [], seen = { better: 0, other: 0 }, long = { better: 0, other: 0 }; let turn = 0;
   for (const t of r.items) {
     const n = t.strokes.length, b = t.b, own = t.strokes.map(even), S = Math.max(r.S, 1);
-    const put = (ls: Line[]): Line[] => { const m = boxOf(ls), k = /[−=]/.test(t.s) ? Math.min(b.w, r.S * 0.75) / m.w : t.s === '+' ? Math.min(Math.max(b.w, b.h), r.S * 0.8) / m.w : Math.max(r.S * 0.85, Math.min(Math.max(b.h, b.w * 0.8), r.S * 1.15)) / m.h; return ls.map(l => l.map(q => [b.cx + (q[0] - m.cx) * k, b.cy + (q[1] - m.cy) * k])); };
+    const put = (ls: Line[]): Line[] => { const m = boxOf(ls), k = /[−=]/.test(t.s) ? Math.min(b.w, r.S * 0.75) / m.w : /[+×]/.test(t.s) ? Math.min(Math.max(b.w, b.h), r.S * 0.8) / m.w : Math.max(r.S * 0.85, Math.min(Math.max(b.h, b.w * 0.8), r.S * 1.15)) / m.h; return ls.map(l => l.map(q => [b.cx + (q[0] - m.cx) * k, b.cy + (q[1] - m.cy) * k])); };
     const roof = n === 1 && t.s === '1' && !lineOf(t.strokes[0]), forms = NEAT[t.s].filter(ls => ls.length === n && (t.s !== '1' || n > 1 || roof === ls[0].length > 2)).map(put);
     let best = null as { d: number; to: Line[] } | null;
     // (its strokes in either order, each drawn either way)

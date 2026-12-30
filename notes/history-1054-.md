@@ -1,5 +1,11 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1169 — The standards of the layout, in numbers, in one permanent place: notes/layout-standards.md (29 Dec)
+Julian: how the keys are laid out, at what distances, how they slide, on a phone, a tablet and a laptop: written down as guidance, never deleted, so that a new page starts from what is known and not from new calculations; for better work, not only quicker.
+- The rules were there (the CENTRAL RULE, R2, R3, R21, R23, R29, R30), in some 15 places and without numbers. Now one sheet: the five kinds of screens, the room, the layers, the edges, the distances, the keys, the motions, the gestures, the steps for a new page (§0a). Measured on 17 sizes with Systems and Ratios: `claude-tools/measure-layout.js`.
+- Two old lines put right: the page's scroll bar (208 px until 1168), the controls column that Learning no longer has.
+- Nothing in the app was changed.
+
 ### 1168 — The test's clock in digits; « Back to Testing » on every subject; a shorter page bar; Export PDF off on an empty test; one line at the right on phones (29 Dec)
 Julian, five things in one go.
 - The clock of a test under way: as where it is set (R30, `RunClock`). It was plain letters on the subjects, green to red everywhere.

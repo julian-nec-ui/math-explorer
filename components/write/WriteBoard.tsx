@@ -13,11 +13,11 @@ import { CloseX } from '../ui/CloseX';
 import { KeyIcon } from '../ui/KeyIcon';
 import { AgainSheet, type SheetCtl } from './AgainSheet';
 import { Balls, type Count } from './Balls';
-import { writeCtl } from './ctl';
+import { writeCtl, type WriteOp } from './ctl';
 import { demo } from './demo';
 import { Horn } from './icons';
-import { createWritePad, type Chip, type Less, type Pad, type Told, type Ui } from './pad';
-import { AGAIN, hello, missing, OTHER, PRESS, SHOWS, question, READY, story, tooFew, useTeller, WHICH, type Cue } from './say';
+import { createWritePad, type Chip, type Flying, type Halt, type Pad, type Told, type Ui } from './pad';
+import { AGAIN, hello, missing, OTHER, PRESS, SHOWS, halted, product, question, READY, READY_TIMES, story, useTeller, WHICH, type Cue } from './say';
 import type { Line } from './reader';
 import { useWritePlace } from './useWritePlace';
 import { useWriteShow, type Show } from './useWriteShow';
@@ -25,17 +25,17 @@ import { WriteCards, WriteFoot, WritePick, WriteRead } from './WriteParts';
 
 // (« ? » is spoken of once, the first time the window opens)
 let greeted = false;
-const NONE: Ui = { chips: [], state: 'empty', eq: false, column: false, any: false, star: 'wait', ans: null, swapped: false, quiz: null, less: null };
+const NONE: Ui = { chips: [], state: 'empty', eq: false, column: false, any: false, star: 'wait', ans: null, swapped: false, quiz: null, halt: null };
 const onDesk = onMedia(DESK_QUERY), FINGER = '(pointer: coarse)', onFinger = onMedia(FINGER);
 
-type Props = { panelRef: RefObject<HTMLDivElement | null>; viewRef: RefObject<HTMLDivElement | null>; /** the subject's colour */ color: string; /** Subtraction's */ minus: boolean; /** How to use speaks: the board is quiet */ silent: boolean; onExplain: (op: '+' | '−', a: string, b: string) => void; onClose: () => void };
-export function WriteBoard({ panelRef, viewRef, color, minus, silent, onExplain, onClose }: Props): ReactElement | null {
+type Props = { panelRef: RefObject<HTMLDivElement | null>; viewRef: RefObject<HTMLDivElement | null>; /** the subject's colour */ color: string; /** the subject's sign */ op: WriteOp; /** How to use speaks: the board is quiet */ silent: boolean; /** `from`: (Multiplication) its digits fly to the big board; the page closes the window as they land */ onExplain: (op: WriteOp, a: string, b: string, from?: Flying[]) => void; onClose: () => void };
+export function WriteBoard({ panelRef, viewRef, color, op, silent, onExplain, onClose }: Props): ReactElement | null {
   const desk = useSyncExternalStore(onDesk, () => window.matchMedia(DESK_QUERY).matches, () => true), finger = useSyncExternalStore(onFinger, () => window.matchMedia(FINGER).matches, () => false);
   const cv = useRef<HTMLCanvasElement>(null), pad = useRef<Pad | null>(null), root = useRef<HTMLElement>(null);
   const [ui, setUi] = useState<Ui>(NONE), [lit, setLit] = useState<number | null>(null), [sheet, setSheet] = useState(false), [pick, setPick] = useState<Chip | null>(null), [out, setOut] = useState(false);
   const [show, setShow] = useState<Show | null>(null), [balls, setBalls] = useState<Count | null>(null), playing = useRef(0), swallow = useRef(false), sheetCtl = useRef<SheetCtl | null>(null);
-  const teller = useTeller(silent), { talking, tell, stop } = teller, live = useRef({ silent, teller, ui, minus });
-  live.current = { silent, teller, ui, minus };
+  const teller = useTeller(silent), { talking, tell, stop } = teller, live = useRef({ silent, teller, ui, op });
+  live.current = { silent, teller, ui, op };
   const close = useCallback(() => { setOut(true); stop(); window.setTimeout(onClose, 200); }, [onClose, stop]);
 
   const at = useWritePlace(panelRef, viewRef, desk, finger);
@@ -48,6 +48,10 @@ export function WriteBoard({ panelRef, viewRef, color, minus, silent, onExplain,
     const long = `${t} ${PRESS}`.split(' ').length;
     void live.current.teller.tell(`${t} ${PRESS} ${OTHER}`, [...words.map((w, i): Cue => [w, () => setLit(i)]), [long - 7, () => setLit(null)], [long + 3, () => setLit(near.length)]]).then(ok => { if (ok) setLit(null); });
   }, []);
+  // its numbers go to the big board, to be explained there; Multiplication's digits fly to it
+  const toBoard = () => { const s = pad.current?.sum(); if (!s) return; if (s.op !== '×') { onExplain(s.op, s.a, s.b); return; } const from = pad.current?.digits() ?? []; stop(); setOut(true); onExplain(s.op, s.a, s.b, from); };
+  const board = useRef(toBoard);
+  board.current = toBoard;
   // a sum is said, and shown at its words. In the demonstration, and while How to use speaks, only shown
   const turn = useRef(0);
   const told = useRef<Told | null>(null);
@@ -60,21 +64,21 @@ export function WriteBoard({ panelRef, viewRef, color, minus, silent, onExplain,
       pad.current?.neaten('other'); await still(); if (!on()) return; pad.current?.neaten('better'); await still(); await wait(300); if (!on()) return; if (o.given !== null) pad.current?.judge(o.right ? 'ok' : 'no'); pad.current?.reveal(); return;
     }
     if (!o.seen.better) pad.current?.neaten('better'); // (almost right already: without a word)
-    const lines = story(o, { neaten: w => pad.current?.neaten(w), glow: n => pad.current?.glow(n), judge: ok => pad.current?.judge(ok ? 'ok' : 'no'), reveal: () => pad.current?.reveal(), balls: () => { if (small) setBalls({ ...small, moved: false, n: 0 }); }, move: () => put(c => ({ ...c, moved: true })), count: n => put(c => ({ ...c, n })) });
+    const times = o.says.includes('times'), lines = (times ? product : story)(o, { neaten: w => pad.current?.neaten(w), glow: n => pad.current?.glow(n), judge: ok => pad.current?.judge(ok ? 'ok' : 'no'), reveal: () => pad.current?.reveal(), balls: () => { if (small) setBalls({ ...small, moved: false, n: 0 }); }, move: () => put(c => ({ ...c, moved: true })), count: n => put(c => ({ ...c, n })) });
     for (const l of lines) { if (!(await live.current.teller.tell(l.t, l.cues)) || !on()) return; await still(); if (!on()) return; await wait(l === lines[lines.length - 1] ? 0 : 260); if (!on()) return; }
-    pad.current?.glow(null);
+    pad.current?.glow(null); if (times && !o.right) board.current();
   }, []);
   // (it. 1183) 1 − 2: no answer, a word about it; the rubber shows itself
   const [rub, setRub] = useState(false), warned = useRef(0);
-  const warn = useCallback(async (l: Less) => {
+  const warn = useCallback(async (h: Halt) => {
     if (playing.current || live.current.silent) return; const me = ++turn.current, on = () => me === turn.current; warned.current = me; setRub(false);
-    for (const z of tooFew(l, { glow: n => pad.current?.glow(n), rubber: () => setRub(true) })) { if (!(await live.current.teller.tell(z.t, z.cues)) || !on()) return; await new Promise(r => setTimeout(r, 200)); if (!on()) return; }
+    for (const z of halted(h, { glow: n => pad.current?.glow(n), rubber: () => setRub(true) })) { if (!(await live.current.teller.tell(z.t, z.cues)) || !on()) return; await new Promise(r => setTimeout(r, 200)); if (!on()) return; }
     window.setTimeout(() => { if (on()) setRub(false); }, 2600);
   }, []);
   useEffect(() => {
     if (!ready || !cv.current) return;
     const quiet = () => { turn.current++; setRub(false); setLit(null); setBalls(null); if (!playing.current) live.current.teller.stop(); };
-    const p = createWritePad(cv.current, { k: remK(), minus: () => live.current.minus, ui: setUi, ask: near => { if (!playing.current && !live.current.silent) ask(near); }, told: o => void say(o), quiet, missing: () => { p.hint(); void live.current.teller.tell(missing(live.current.ui, live.current.minus)); }, less: l => void warn(l), redo: () => setSheet(true) });
+    const p = createWritePad(cv.current, { k: remK(), op: () => live.current.op, ui: setUi, ask: near => { if (!playing.current && !live.current.silent) ask(near); }, told: o => void say(o), quiet, missing: () => { p.hint(); void live.current.teller.tell(missing(live.current.ui, live.current.op)); }, halt: h => void warn(h), redo: () => setSheet(true) });
     pad.current = p;
     const voices = (open: boolean) => { const b = root.current?.querySelector<HTMLButtonElement>('.wr-voice button'); if (b && (b.getAttribute('aria-expanded') === 'true') !== open) b.click(); };
     writeCtl.now = {
@@ -85,24 +89,24 @@ export function WriteBoard({ panelRef, viewRef, color, minus, silent, onExplain,
   }, [ready, ask, say, warn, close]);
   // (the first time: that « ? » shows it all)
   const [asks, setAsks] = useState(false);
-  useEffect(() => { if (live.current.silent) return; const h = hello(live.current.minus), n = h.split(' ').length; void live.current.teller.tell(greeted ? h : `${h} ${SHOWS}`, greeted ? [] : [[n + 2, () => setAsks(true)]]).then(() => setAsks(false)); greeted = true; }, []);
+  useEffect(() => { if (live.current.silent) return; const h = hello(live.current.op), n = h.split(' ').length; void live.current.teller.tell(greeted ? h : `${h} ${SHOWS}`, greeted ? [] : [[n + 2, () => setAsks(true)]]).then(() => setAsks(false)); greeted = true; }, []);
   // ——— the child waits: what comes next is said, the missing = dotted on the paper ———
   const heard = useRef<Record<string, number>>({}), wrote = ui.chips.map(c => c.s).join(''), idle = !show && !silent && !sheet && !pick && !ui.quiz && ui.star !== 'next' && ui.state !== 'empty';
   useEffect(() => {
     if (!idle) return;
-    const few = ui.less, t = few ? `${few.a}−${few.b}` : ui.star === 'tell' ? READY.tell : ui.star === 'check' ? READY.check : missing(ui, minus), equals = !few && ui.state === 'ok' && !ui.eq;
+    const no = ui.halt, t = no ? `${no.why} ${no.at} ${wrote}` : ui.star === 'tell' ? (op === '×' ? READY_TIMES : READY.tell) : ui.star === 'check' ? READY.check : missing(ui, op), equals = !no && ui.state === 'ok' && !ui.eq;
     // (each is said twice at most in a window, so it never nags; the = as often as it is missing)
     if (!equals && (heard.current[t] ?? 0) > 1) return;
-    const id = window.setTimeout(() => { heard.current[t] = (heard.current[t] ?? 0) + 1; if (few) { if (warned.current !== turn.current) void warn(few); return; } // (not while the star has it said)
+    const id = window.setTimeout(() => { heard.current[t] = (heard.current[t] ?? 0) + 1; if (no) { if (warned.current !== turn.current) void warn(no); return; } // (not while the star has it said)
       if (equals) pad.current?.hint(); void live.current.teller.tell(t); }, equals ? 1300 : ui.state === 'ok' ? 1500 : 3500);
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- what was written decides
-  }, [idle, wrote, ui.star, ui.eq, ui.state, minus, warn]);
+  }, [idle, wrote, ui.star, ui.eq, ui.state, op, warn]);
   const leaveSheet = (ink?: Line[]) => { setSheet(false); if (ink) pad.current?.again(ink); else if (ui.quiz) ask(ui.quiz); };
   useEffect(() => { if (sheet && !playing.current) void live.current.teller.tell(AGAIN); }, [sheet]);
   useEffect(() => { if (pick && !playing.current) void live.current.teller.tell(WHICH); }, [pick]);
 
-  const { endShow, play } = useWriteShow({ playing, setShow, setLit, root, minus, tell, stop });
+  const { endShow, play } = useWriteShow({ playing, setShow, setLit, root, op, tell, stop });
 
   const go = useRef({ endShow, close, leaveSheet, sheet, pick, ui });
   go.current = { endShow, close, leaveSheet, sheet, pick, ui };
@@ -119,27 +123,27 @@ export function WriteBoard({ panelRef, viewRef, color, minus, silent, onExplain,
   }, []);
 
   const host = panelRef.current; if (!at || !host) return null;
-  const { ans, quiz, chips, star } = ui, busy = !!show, sum = ans || chips.some(c => c.verdict) ? pad.current?.sum() ?? null : null, wants = ui.state === 'ok' && !ui.eq && !ui.less;
+  const { ans, quiz, chips, star } = ui, busy = !!show, sum = ans || chips.some(c => c.verdict) ? pad.current?.sum() ?? null : null, wants = ui.state === 'ok' && !ui.eq && !ui.halt;
   // (the speaker: what was said last, once more)
-  const horn = () => { if (busy) return; if (quiz) ask(quiz); else if (ui.less) void warn(ui.less); else if (star === 'next') { const o = told.current; if (o) void say(ui.swapped ? { ...o, given: null } : o); } else void tell(star === 'tell' ? READY.tell : star === 'check' ? READY.check : missing(ui, minus)); };
+  const horn = () => { if (busy) return; if (quiz) ask(quiz); else if (ui.halt) void warn(ui.halt); else if (star === 'next') { const o = told.current; if (o) void say(ui.swapped ? { ...o, given: null } : o); } else void tell(star === 'tell' ? (op === '×' ? READY_TIMES : READY.tell) : star === 'check' ? READY.check : missing(ui, op)); };
   return createPortal(
     <section ref={root} data-write-board data-way={at.way} aria-label="Write it" className={`wr ${out ? 'is-out' : ''} ${quiz ? 'asks' : ''} ${show ? 'shows' : ''}`} style={{ left: at.l, top: at.t, width: at.w, height: at.h, '--sc': color } as CSSProperties} onPointerDownCapture={e => { swallow.current = false; if (busy && !(e.target as Element).closest('[data-wr-help], [data-wr-nav]')) { swallow.current = true; e.preventDefault(); e.stopPropagation(); endShow(); } }} onClickCapture={e => { if (swallow.current) { swallow.current = false; e.preventDefault(); e.stopPropagation(); } }}>
       <div className="wr-win">
         <div className="wr-head">{!quiz && <Horn talking={talking} onClick={horn} />}<VoiceControls on menuOnly onPicked={horn} className="wr-voice" />{!show && <h2>Write it</h2>}
-          <button type="button" data-wr-help className={`wr-help ${busy ? 'is-on' : ''} ${asks ? 'is-asked' : ''}`} aria-label={busy ? 'Stop showing' : 'Show me how to use it'} title={busy ? 'Stop' : 'How to use it'} onClick={() => (busy ? endShow() : void play())}>{busy ? <KeyIcon n="stop" /> : '?'}</button>{show && <span className="wr-nav" data-wr-nav role="group" aria-label="The parts of the explanation">{demo(minus).map((_, i) => <button key={i} type="button" aria-label={`Part ${i + 1}`} aria-current={i === show.part} onClick={() => void play(i)}>{i + 1}</button>)}</span>}</div>
+          <button type="button" data-wr-help className={`wr-help ${busy ? 'is-on' : ''} ${asks ? 'is-asked' : ''}`} aria-label={busy ? 'Stop showing' : 'Show me how to use it'} title={busy ? 'Stop' : 'How to use it'} onClick={() => (busy ? endShow() : void play())}>{busy ? <KeyIcon n="stop" /> : '?'}</button>{show && <span className="wr-nav" data-wr-nav role="group" aria-label="The parts of the explanation">{demo(op).map((_, i) => <button key={i} type="button" aria-label={`Part ${i + 1}`} aria-current={i === show.part} onClick={() => void play(i)}>{i + 1}</button>)}</span>}</div>
         <div className="wr-top">{quiz ? <Horn big talking={talking || busy} onClick={horn} /> : <>
           {/* (nothing written yet: the places of a sum, empty) */}
-          <WriteRead ui={ui} minus={minus} wants={wants} onPick={setPick} />
+          <WriteRead ui={ui} op={op} wants={wants} onPick={setPick} />
           <div className="wr-say" role="status" aria-label={ans ?? ''}>{balls && <Balls {...balls} />}</div>
         </>}</div>
         <canvas ref={cv} className="wr-cv" role="img" aria-label="The paper: write a sum here with a finger, a pen or the mouse" />
-        {quiz ? <WriteCards quiz={quiz} lit={lit} pad={pad} onAgain={() => setSheet(true)} /> : <WriteFoot any={ui.any} rub={rub} star={star} sum={sum} pad={pad} onExplain={onExplain} />}
+        {quiz ? <WriteCards quiz={quiz} lit={lit} pad={pad} onAgain={() => setSheet(true)} /> : <WriteFoot any={ui.any} rub={rub} star={star} sum={sum} pad={pad} onExplain={toBoard} />}
         <CloseX corner radius="var(--r)" onClick={close} label="Close" className="wr-x" />
       </div>
       {/* (How to use's words stand under this) */}
       <i data-wr-mid className="wr-mid" />
       {sheet && <AgainSheet ctl={sheetCtl} talking={talking} onSay={() => void tell(AGAIN)} onOk={leaveSheet} onClose={() => leaveSheet()} />}
       {show?.hand && <span className={`wr-hand ${show.down ? 'is-down' : ''}`} aria-hidden="true" style={{ left: show.hand[0], top: show.hand[1] }}>👆</span>}
-      {pick && <WritePick pick={pick} pad={pad} onDone={() => setPick(null)} />}
+      {pick && <WritePick pick={pick} op={op} pad={pad} onDone={() => setPick(null)} />}
     </section>, host);
 }

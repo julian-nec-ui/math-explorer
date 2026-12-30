@@ -7,7 +7,7 @@ const { readSum } = req(DIR + "/sums.ts");
 const { line, boxOf } = req(DIR + "/reader.ts");
 const src = fs.readFileSync(DIR + "/reader.ts", "utf8");
 const pool = {};
-for (const m of src.matchAll(/\['([0-9+−=])',\s*((?:'[^']+'(?:,\s*)?)+)\]/g)) {
+for (const m of src.matchAll(/\['([0-9+−=×])',\s*((?:'[^']+'(?:,\s*)?)+)\]/g)) {
   (pool[m[1]] ??= []).push([...m[2].matchAll(/'([^']+)'/g)].map((x) => line(x[1])));
 }
 let seed = 1;
@@ -22,7 +22,7 @@ const WOB = +(process.env.WOB ?? 1);
 const sign = (s, S) => {
   let ls = pick(pool[s]);
   const a = U(-0.13, 0.13) * WOB, sh = U(-0.18, 0.18) * WOB, sx = U(0.85, 1.15), f = [U(0, 6), U(0, 6), U(0, 6), U(0, 6)], am = U(0, 0.035) * WOB;
-  const b = boxOf(ls), k = s === "+" ? U(0.5, 0.75) * S / Math.max(b.w, b.h) : s === "=" || s === "\u2212" ? U(0.45, 0.8) * S / b.w : U(0.85, 1.12) * S / b.h;
+  const b = boxOf(ls), k = s === "+" || s === "×" ? U(0.5, 0.75) * S / Math.max(b.w, b.h) : s === "=" || s === "\u2212" ? U(0.45, 0.8) * S / b.w : U(0.85, 1.12) * S / b.h;
   ls = ls.map((l) => l.map((q) => {
     let x = (q[0] - b.cx) * k * sx, y = (q[1] - b.cy) * k;
     x += S * am * Math.sin(y / S * 5 + f[0]) + S * am * 0.5 * Math.sin(y / S * 11 + f[1]);
@@ -37,7 +37,7 @@ let id = 1;
 const make = (lay, big) => {
   const S = U(70, 120);
   let a = String(I(0, 9) + (R() < big ? 10 * I(1, 9) : 0)), b = String(I(0, 9) + (R() < big ? 10 * I(1, 9) : 0)), op = process.env.OP ?? pick(["+", "+", "\u2212"]);
-  const t = op === "+" ? +a + +b : +a - +b;
+  if (op === "×" && process.env.BIG) { a = String(I(10, 9999)); b = String(I(2, 9999)); } const t = op === "×" ? +a * +b : op === "+" ? +a + +b : +a - +b;
   const c = t < 0 || R() < 0.35 ? String(I(0, 18)) : String(t);
   let rows = [];
   let given = null;
@@ -121,7 +121,7 @@ const make = (lay, big) => {
   });
   let ord = cells.map((_, i) => i);
   if (lay === "late op") {
-    const i = cells.findIndex((q) => /[+−]/.test(q.s));
+    const i = cells.findIndex((q) => /[+−×]/.test(q.s));
     ord.splice(i, 1);
     ord.push(i);
   }
@@ -143,7 +143,7 @@ const play = (m) => {
   const fixed = {};
   let asks = 0;
   for (let n = 0; n < 12; n++) {
-    const r = readSum(m.strokes, fixed);
+    const r = readSum(m.strokes, fixed, process.env.OP === "×");
     const u = r.items.length > 2 && r.eq ? r.items.find((t2) => !t2.sure) : void 0;
     if (!u) {
       if (r.state !== "ok" || !r.eq) return { k: "stuck", asks, r };

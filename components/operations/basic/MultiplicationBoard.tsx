@@ -166,7 +166,7 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
       {num1.digits.map((v: number, idx: number) => {
         const col = m - 1 - idx;
         return (
-          <div key={`a${idx}`} className={`absolute ${col < slide1.n ? slide1.cls : ''}`} style={toRem({ left: x(col), top: yN1 })}>
+          <div key={`a${idx}`} data-operand="n1" className={`absolute ${col < slide1.n ? slide1.cls : ''}`} style={toRem({ left: x(col), top: yN1 })}>
             <Digit
               digit={v}
               variant={pickVariant({ highlighted: hl1 === col || sweep1.has(col), computed: done1.has(col), ghost: false })}
@@ -188,7 +188,7 @@ export default function MultiplicationBoard({ num1, num2, run, onStatus, onDone,
       {num2.digits.map((v: number, idx: number) => {
         const col = n - 1 - idx;
         return (
-          <div key={`b${idx}`} className={`absolute ${col < slide2.n ? slide2.cls : ''}`} style={toRem({ left: x(col), top: yN2 })}>
+          <div key={`b${idx}`} data-operand="n2" className={`absolute ${col < slide2.n ? slide2.cls : ''}`} style={toRem({ left: x(col), top: yN2 })}>
             <Digit
               digit={v}
               variant={pickVariant({ highlighted: hl2 === col || sweep2.has(col), computed: done2.has(col), ghost: false })}

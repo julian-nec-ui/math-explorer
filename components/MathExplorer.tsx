@@ -56,6 +56,8 @@ import { usePageTour } from './explorer/usePageTour';
 import { usePageBoard } from './explorer/usePageBoard';
 import { swapWindow } from './explorer/windowSwap';
 import { useModeChange } from './explorer/useModeChange';
+import { flyDigits } from './write/fly';
+import { WRITES, type WriteOp } from './write/ctl';
 import { DrawKey, WriteKey } from './draw/DrawKey';
 import { DRAWN, useAsked, giveDrawn } from './draw/asked';
 
@@ -213,7 +215,9 @@ export default function MathExplorer(): ReactElement {
   const closeDrawing = useCallback(() => setDrawing(false), []);
   const drawn = drawing && !framed && !isAnimating && DRAWN.has(activeOp) && (activeOp === 'lines' || askedNow?.op === activeOp);
   // (it. 1172) Write it (write/): grade 1's Addition and Subtraction. « Explain it »: its numbers go to the page, and once they are there Explain to Me starts
-  const writes = useGrade() === 1 && (activeOp === 'addition' || activeOp === 'subtraction'), [wrote, setWrote] = useState<string | null>(null);
+  // (it. 1184) Multiplication too, in the 3rd and the 4th grade: its digits fly to the board, and its explanation starts
+  const grade = useGrade(), sign: WriteOp | null = activeOp === 'addition' ? '+' : activeOp === 'subtraction' ? '−' : activeOp === 'multiplication' ? '×' : null;
+  const writes = sign !== null && grade !== null && WRITES[sign].includes(grade), [wrote, setWrote] = useState<string | null>(null);
   const start = useRef(startAnimation);
   start.current = startAnimation;
   useEffect(() => { if (wrote && !drawing && wrote === `${activeOp} ${num1.digits.join('')} ${num2.digits.join('')}`) { setWrote(null); start.current(); } }, [wrote, drawing, activeOp, num1, num2]);
@@ -284,9 +288,11 @@ export default function MathExplorer(): ReactElement {
               }} />}
             {drawn && <Suspense fallback={null}><DrawBoard key={activeOp} panelRef={panelRef} viewRef={viewRef} op={activeOp} problem={problem} asked={askedNow} silent={!!tour} onClose={closeDrawing} onExplain={() => { giveDrawn(activeOp); setDrawing(false); startAnimation(); }}
               onNew={() => problem.regenerate(problem.digitCounts[activeOp].n1, problem.digitCounts[activeOp].n2, problem.numberTypes[activeOp])} /></Suspense>}
-            {drawing && writes && !framed && !isAnimating && <Suspense fallback={null}><WriteBoard panelRef={panelRef} viewRef={viewRef} color={activeConfig.color} minus={activeOp === 'subtraction'} silent={!!tour} onClose={closeDrawing} onExplain={(sign, a, b) => {
-              const op = sign === '+' ? 'addition' : 'subtraction', d = (n: string) => [...n.replace(/^0+(?=\d)/, '')].map(Number), x1 = d(a), x2 = d(b);
-              setDrawing(false); problem.setExample(op, x1, x2); setWrote(`${op} ${x1.join('')} ${x2.join('')}`);
+            {drawing && writes && !framed && !isAnimating && <Suspense fallback={null}><WriteBoard panelRef={panelRef} viewRef={viewRef} color={activeConfig.color} op={sign!} silent={!!tour} onClose={closeDrawing} onExplain={(s, a, b, from) => {
+              const op = s === '+' ? 'addition' : s === '−' ? 'subtraction' : 'multiplication', d = (n: string) => [...n.replace(/^0+(?=\d)/, '')].map(Number), x1 = d(a), x2 = d(b);
+              const there = () => { setDrawing(false); setWrote(`${op} ${x1.join('')} ${x2.join('')}`); }; problem.setExample(op, x1, x2); if (!from) { there(); return; }
+              // (a 0 written before a number stays behind)
+              void flyDigits([...from.filter(f => !f.of).slice(-x1.length), ...from.filter(f => f.of).slice(-x2.length)], () => [...(viewRef.current?.querySelectorAll<HTMLElement>('[data-operand]') ?? [])]).then(there);
             }} /></Suspense>}
             <RoadmapBack />
             {lessonAsk && <LeaveLessonDialog onStay={() => setLessonAsk(false)} onLeave={() => { setLessonAsk(false); ls.close(); }} />}
@@ -421,7 +427,7 @@ export default function MathExplorer(): ReactElement {
             <StepBack view={viewRef} on={!rows && !framed && !isAnimating && !tour && !general} />
             <div ref={viewRef} data-enter="f" style={{ ...(rows ? { marginTop: exTop } : {}), translate: nudge ? `${nudge}px 0` : undefined, transition: `translate ${SLIDE_MS}ms cubic-bezier(0.45, 0, 0.25, 1)` }} className={`steps-scroll relative flex-1 min-w-0 min-h-0 overflow-auto flex ${rows ? `md:-ml-[0.875rem] lg:-ml-[1.375rem] ${TAGGED.has(activeOp) ? 'md:pl-[4.125rem]!' : ''} ${activeOp === 'multiplication' ? 'desk:pr-[14.625rem]' : ''} ${wideCard ? 'desk:pb-4' : ''} phone:-mr-[0.1875rem] phone:-ml-[0.3125rem] phone:pl-[0.3125rem] phone:pb-[3.5rem] land:-ml-[0.875rem]! side:max-md:-ml-[0.625rem]! ${cardAside ? '' : 'side:max-md:pl-[0.625rem]!'} ${TAGGED.has(activeOp) ? '' : cardAside ? 'side:pl-[20rem]! side:max-md:pl-[18.5rem]! side:has-[[data-say-wand]]:pl-0! side:has-[[data-say-wand]]:pr-[20rem]! side:max-md:has-[[data-say-wand]]:pl-[0.625rem]! side:max-md:has-[[data-say-wand]]:pr-[20.75rem]!' /* (it. 1074) the balloon's room, beside the card; (it. 1142) the voice's box: on the right, the window at the left */ : 'land:pl-0!'} max-md:landscape:min-h-fit max-md:landscape:overflow-visible` : `${wideCard ? `desk:pb-[4.6rem]! desk:pl-[5.75rem]! ${bandInline ? '' : 'desk:mt-0!'}` : ''} md:pl-60 ${activeOp === 'probability' ? 'md:-mt-[0.5625rem]' : activeOp === 'fractions' ? 'md:-mt-[0.8125rem]' : 'md:-mt-[1.4375rem]'} land:pl-[23.5rem]! max-md:-ml-[0.125rem] max-md:pl-[0.125rem] phone:portrait:-ml-[0.3125rem]! phone:portrait:pl-[0.3125rem]! sm:max-md:-ml-[0.625rem] sm:max-md:pl-[0.625rem] max-md:landscape:min-h-fit max-md:landscape:pb-5 max-md:landscape:overflow-visible ${framed ? 'max-md:landscape:pb-0! overflow-hidden! max-md:-mr-3 sm:max-md:-mr-5' : 'phone:pb-[3.5rem]!'}`}`}>
               {/* (Julian) the explanation balloon: what each step does, in a few easy words, under the digits */}
-              {(!framed || (tour && lessonsOn)) && <ExplainBalloon viewRef={viewRef} steps={tour ? undefined : x.steps} heard={writes && !tour && !framed} />}
+              {(!framed || (tour && lessonsOn)) && <ExplainBalloon viewRef={viewRef} steps={tour ? undefined : x.steps} heard={writes && grade === 1 && !tour && !framed} />}
               {tour && (!framed || lessonsOn) && <Suspense fallback={null}><HowToUseTour key={lessonsOn ? 'tour-lessons' : general ? 'tour-general' : 'tour-learning'} lessons={lessonsOn} general={general && !lessonsOn} panelRef={panelRef} problemRef={problemRef} stepDelay={stepDelay} setStepDelay={setStepDelay} explain={{ start: startAnimation, stop: () => x.resetResult() }} onEnd={endTour} /></Suspense>}
               {/* The active operation's board (see operations/registry). Multiplication and division sit in a padded frame and
                   start near the top of the panel, just below the title, at the same height for every operation */}

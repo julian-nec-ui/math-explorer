@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1184 — Write it for Multiplication, 3rd and 4th grade: its digits fly to the big board — fly.ts, say.ts, write.css — NOTES-CLAUDE.md
 - 1183 — Write it, Subtraction: as Addition, and never under 0 — – — NOTES-CLAUDE.md
 - 1182 — Write it reads by the signs, not by the rows — sums.ts, pad.ts — NOTES-CLAUDE.md
 - 1181 — Refactor 2: Testing's drum and Write it cut into small files, nothing changed — – — NOTES-CLAUDE.md
@@ -14,7 +15,7 @@
 - 1172 — Write it: a sum written by hand in grade 1, read, said, checked and corrected; no words, only the voice (29 Dec) — – — NOTES-CLAUDE.md
 - 1171 — The test's clock in the level's colour, with a timer or without, to the end (29 Dec) — timeBits.tsx — NOTES-CLAUDE.md
 - 1170 — Volume: a turned shape hardly comes under keys and words; the cylinder's letters off the lines; short phones; the home title read right (29 Dec) — boardSize.ts — NOTES-CLAUDE.md
-- 1169 — The standards of the layout, in numbers, in one permanent place: notes/layout-standards.md (29 Dec) — – — NOTES-CLAUDE.md
+- 1169 — The standards of the layout, in numbers, in one permanent place: notes/layout-standards.md (29 Dec) — – — notes/history-1054-.md
 - 1168 — The test's clock in digits; « Back to Testing » on every subject; a shorter page bar; Export PDF off on an empty test; one line at the right on phones (29 Dec) — PageScrollHint.tsx, useHeaderLayout.ts — notes/history-1054-.md
 - 1167 — Testing: the timer's digits go from grey straight to the level's colour (29 Dec) — dock.css — notes/history-1054-.md
 - 1166 — Testing: the timer in the level's colour; what is picked on a level goes back to the first values on another (29 Dec) — drum.ts — notes/history-1054-.md

@@ -1,5 +1,5 @@
 // (it. 1181, moved out of pad.ts) Write it's paper: what it tells the window (WriteBoard.tsx) and what it can be asked to do
-import type { Shown } from './ctl';
+import type { Shown, WriteOp } from './ctl';
 import type { Line } from './reader';
 import type { Way } from './neat';
 import type { Sum } from './sums';
@@ -8,9 +8,13 @@ export type Chip = { s: string; sure: boolean; key: string; /** the first of the
 export type Verdict = 'ok' | 'no' | null;
 /** what the star does now: nothing yet (something is missing), says how much it is, checks the child's answer, a new page */
 export type Star = 'wait' | 'tell' | 'check' | 'next';
-export type Ui = { chips: Chip[]; state: Sum['state']; /** its = (or the line of a column) is there */ eq: boolean; column: boolean; any: boolean; star: Star; /** the answer, once it is written */ ans: string | null; /** the wrong one is gone, the right one in its place */ swapped: boolean; quiz: string[] | null; /** more is taken away than there is */ less: Less | null };
+export type Ui = { chips: Chip[]; state: Sum['state']; /** its = (or the line of a column) is there */ eq: boolean; column: boolean; any: boolean; star: Star; /** the answer, once it is written */ ans: string | null; /** the wrong one is gone, the right one in its place */ swapped: boolean; quiz: string[] | null; /** what this grade does not do: no answer, a word about it */ halt: Halt | null };
 /** (it. 1183, Julian: "no negative numbers: 2 minus 1, never 1 minus 2") `b` is taken from a smaller `a`; `at`: which of the sum's numbers and signs `b` is */
-export type Less = { a: string; b: string; at: number };
+export type Less = { why: 'less'; a: string; b: string; at: number };
+/** (it. 1184, Julian: "at most 4 digits for each number") Multiplication: a number too long, or a third one; `at`: it */
+export type Halt = Less | { why: 'long' | 'many'; at: number };
+/** a digit on its way to the big board: where its lines are on the page (px) */
+export type Flying = { s: string; of: 0 | 1; lines: Line[]; thick: number };
 /** a sum to be said: its numbers and signs in order; the child's answer, if there is one */
 export type Told = { says: string[]; total: string; given: string | null; right: boolean; /** two numbers up to ten: counted with balls */ small: { a: number; b: number; plus: boolean } | null; /** (it. 1175) signs put right: how many of the child's own slide into their neat form, how many are written in another way */ seen: Record<Way, number> };
 export type Pad = {
@@ -22,8 +26,10 @@ export type Pad = {
   /** the missing =, or line, dotted on the paper */
   hint: () => void;
   /** two numbers and a sign: what Explain to Me can start with */
-  sum: () => { op: '+' | '−'; a: string; b: string } | null;
+  sum: () => { op: WriteOp; a: string; b: string } | null;
+  /** the digits of its two numbers, as they stand on the page now */
+  digits: () => Flying[];
   begin: () => void; write: (what: Shown) => Promise<void>; ended: () => boolean; back: () => void;
   end: () => void;
 };
-export type Calls = { /** px per rem / 16 */ k: number; /** Subtraction */ minus: () => boolean; ui: (u: Ui) => void; /** the voice */ ask: (near: string[]) => void; told: (t: Told) => void; quiet: () => void; /** the star was pressed too early */ missing: () => void; /** … or more is taken away than there is */ less: (l: Less) => void; /** the circled sign itself was pressed */ redo: () => void };
+export type Calls = { /** px per rem / 16 */ k: number; /** the subject's sign */ op: () => WriteOp; ui: (u: Ui) => void; /** the voice */ ask: (near: string[]) => void; told: (t: Told) => void; quiet: () => void; /** the star was pressed too early */ missing: () => void; /** … or this grade does not do it */ halt: (h: Halt) => void; /** the circled sign itself was pressed */ redo: () => void };

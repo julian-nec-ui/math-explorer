@@ -21,9 +21,11 @@ export type Paper = {
   strokes: Stroke[]; pen: Stroke | null; res: ReturnType<typeof readSum>; ans: Answer | null; quiz: Asked | null; lit: Set<number>; dots: Line[]; bits: Bit[];
 };
 
+/** how thick a line is on a paper this big */
+export const thickOf = (W: number, H: number): number => Math.max(5, Math.min(9, Math.min(W, H) / 62));
 /** `more`: something still moves; `from`, `bits`: what is left of them */
 export function paintPaper(g: CanvasRenderingContext2D, { W, H, rem, calm, view, from, strokes, pen, res, ans, quiz, lit, dots, bits }: Paper): { more: boolean; from: Paper['from']; bits: Bit[] } {
-  const thick = (): number => Math.max(5, Math.min(9, Math.min(W, H) / 62));
+  const thick = (): number => thickOf(W, H);
   const path = (p: Line, part = 1): void => {
     const n = Math.max(1, Math.ceil(p.length * part)); g.beginPath(); g.moveTo(p[0][0], p[0][1]);
     if (n < 3) { for (let i = 1; i < n; i++) g.lineTo(p[i][0], p[i][1]); if (n === 1) g.lineTo(p[0][0] + 0.1, p[0][1]); }
