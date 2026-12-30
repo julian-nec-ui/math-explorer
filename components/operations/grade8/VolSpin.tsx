@@ -68,7 +68,7 @@ export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTu
   const SEC30 = 0.35 - Math.PI / 6;
   const { R, H, A, B: RB } = dims(t, r, h, a, t === 4 || t === 6 ? pb : undefined, b);
   // (it. 1036) the angle of a circle's rightmost point at height y, as it is seen now
-  const level = (y: number): number => { let best = 0, bx = -Infinity; for (let i = 0; i < 360; i++) { const q = (i / 360) * 2 * Math.PI, x = pr([R * Math.cos(q), y, R * Math.sin(q)])[0]; if (x > bx) { bx = x; best = q; } } return best; };
+  const level = (y: number): number => { let best = 0, bx = -Infinity; for (let i = 0; i < 360; i++) { const q = (i / 360) * 2 * Math.PI, x = pr([R * Math.cos(q), y, R * Math.sin(q)])[0]; if (x > bx) { bx = x; best = q; } } let w = Math.PI / 180; for (let i = 0; i < 9; i++) { w /= 2; for (const q of [best - w, best + w]) { const x = pr([R * Math.cos(q), y, R * Math.sin(q)])[0]; if (x > bx) { bx = x; best = q; } } } return best; }; // (it. 1191: to a hundredth of a degree — by whole degrees its line trembled while it turned)
   // (the words keep the same size on the screen whatever the shape's size)
   // (the box: the shape turned any way fits in a circle of its half-diagonal, plus ~20px of room for the words)
   // (it. 964) a build frame that reaches further (sides lying flat): the box made bigger to hold it
@@ -192,7 +192,13 @@ export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTu
   const right = (c: V3, u: V3, w: V3) => { const at = (i: number, j: number) => [0, 1, 2].map(n => c[n] + u[n] * i + w[n] * j) as V3; out.push(<polygon key={pen.key++} points={pts([c, at(1, 0), at(1, 1), at(0, 1)])} fill={RIGHT} fillOpacity={0.22} />, <polyline key={pen.key++} points={pts([at(1, 0), at(1, 1), at(0, 1)])} fill="none" stroke={RIGHT} strokeWidth={1.7 * k} strokeLinejoin="miter" />); };
   // (it. 1036: along the radius, which is not on x any more)
   const corner = (c: V3, s: number, d: V3 = [1, 0, 0]) => right(c, [0, s, 0], [s * d[0], s * d[1], s * d[2]]);
-  const circ = (y: number, rr: number): V3[] => [...Array(N)].map((_, i) => { const a = (i / N) * 2 * Math.PI; return [rr * Math.cos(a), y, rr * Math.sin(a)]; });
+  // (it. 1191, Julian: "the cylinder's left and right edges flicker while it turns") a round side is drawn in N flat strips; its outline used to be the nearest
+  // strip's edge, so it jumped from one to the next. `limb`: where the outline really is now, seen from the eye (none: seen from above or below only);
+  // `A0`: the strips begin there, so while it turns they stand still, and nothing on them jumps
+  const eye = [rot([1, 0, 0])[2], rot([0, 1, 0])[2], rot([0, 0, 1])[2]].map(v => v * DIST), flat = Math.hypot(eye[0], eye[2]) || 1e-6, az0 = Math.atan2(eye[2], eye[0]);
+  const lean = t === 0 || t === 2 ? 0 : (R - (t === 5 ? RB : 0)) / H, cosL = (R - lean * (eye[1] + H / 2)) / flat;
+  const limb = t === 2 || Math.abs(cosL) >= 1 ? [] : [az0 - Math.acos(cosL), az0 + Math.acos(cosL)], A0 = limb[0] ?? az0;
+  const circ = (y: number, rr: number): V3[] => [...Array(N)].map((_, i) => { const a = A0 + (i / N) * 2 * Math.PI; return [rr * Math.cos(a), y, rr * Math.sin(a)]; });
 
   // (it. 1003) the two ends of each line, lit before it is drawn (see marksOf)
   const ends: Record<string, Mark[]> = {};
@@ -203,7 +209,7 @@ export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTu
     const op = (f.cap ? 0.16 : front ? 0.12 + lit * 0.22 : 0.06 + (f.two ?? 0) * (0.06 + 0.22 * Math.max(0, -(rn[0] * Lt[0] + rn[1] * Lt[1] + rn[2] * Lt[2])))) * (f.cap ? 1 : 0.35 + 0.65 * edge) * (f.o ?? 1);
     out.push(<polygon key={pen.key++} points={pts(f.p)} fill={f.c ?? c0} fillOpacity={op} stroke="none" />);
   });
-  drawSolid({ frame, glass, curve, seen, c1, out, pen, pts, k, pr, fs, vals, t, R, RB, H, circ, level, SEC30, secStart, segs, ends, end, show, sv, tri, mix, corner, away, hl, h, r, rl, b, nv, putAll, pb, a, A, right, al, pyK, rotAt, st, seg, faint, wait, placed, put, beside, water, disk, dia, dl, DIST, rot });
+  drawSolid({ frame, glass, curve, seen, c1, out, pen, pts, k, pr, fs, vals, t, R, RB, H, circ, level, SEC30, secStart, segs, ends, end, show, sv, tri, mix, corner, away, hl, h, r, rl, b, nv, putAll, pb, a, A, right, al, pyK, rotAt, st, seg, faint, wait, placed, put, beside, water, disk, dia, dl, DIST, rot, limb, A0 });
   if (!frame && secAt >= 0 && appear < 1) out.splice(secAt, out.length - secAt, <g key="sec" opacity={appear}>{out.slice(secAt)}</g>);
 
   // dragging; inertia after letting go

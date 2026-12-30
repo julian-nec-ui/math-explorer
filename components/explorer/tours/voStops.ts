@@ -2,7 +2,7 @@
 // Explain to Me to the end (it. 959: the shape on the board only), New Numbers
 // (it. 996, Julian: "very little is shown — go into it and explain what every button does, how it moves") the whole board,
 // control by control, each one really used as the voice names it: the five shape tabs, the pyramid's bases, turning the
-// shape (drag, the X / Y / Z sliders), Back to the start, Spin slowly, From the top / the side, Spin around, the formula
+// shape (drag, the X / Y / Z sliders), Back to the start, Spin slowly, Top view / Side view, Spin around, the formula
 // lines and their right triangles, How it is built (Build it, start to end), then the step delay, Explain to Me, New Numbers
 import { one, all, els, drum, byText, type Act, type Stop, TOUR_SPOKEN_MS } from '../tourHelpers';
 import { explainHold, explainSpoken, type MathOp } from '../../math/shared';
@@ -132,13 +132,15 @@ export const voStops = (op: MathOp = 'volume'): Stop[] => [
       a.press(false);
       return a.heard();
     } },
-  { find: () => els(ctrlBtn(/Back to the start/), ctrlBtn(/Spin slowly/), ctrlBtn(/From the top/), ctrlBtn(/From the side/)),
-    kid: 'From the top shows it as seen from above. From the side shows it at eye level. Back to the start brings it back to where it began. Spin slowly turns it by itself; press it again, and it stops. And Spin around chooses what it spins about: the Y axis, the X axis, or the Z axis.',
+  { find: () => els(ctrlBtn(/Back to the start/), ctrlBtn(/Spin slowly/), ctrlBtn(/Top view/), ctrlBtn(/Side view/)),
+    kid: 'Top view shows it as seen from above. Side view shows it at eye level. Press it again, and it goes back. Back to the start does that too, whatever way it is turned. Spin slowly turns it by itself; press it again, and it stops. And Spin around chooses what it spins about: the Y axis, the X axis, or the Z axis.',
     act: async a => {
-      if (!(await a.at(/From the top/))) return false;
-      if (!(await press(a, ctrlBtn(/From the top/)))) return false;
-      if (!(await a.at(/From the side/))) return false;
-      if (!(await press(a, ctrlBtn(/From the side/)))) return false;
+      if (!(await a.at(/Top view/))) return false;
+      if (!(await press(a, ctrlBtn(/Top view/)))) return false;
+      if (!(await a.at(/Side view/))) return false;
+      if (!(await press(a, ctrlBtn(/Side view/)))) return false;
+      if (!(await a.at(/Press it again/))) return false;
+      if (!(await press(a, ctrlBtn(/Side view/)))) return false;
       if (!(await a.at(/Back to the start/))) return false;
       if (!(await press(a, ctrlBtn(/Back to the start/)))) return false;
       if (!(await a.at(/Spin slowly/))) return false;

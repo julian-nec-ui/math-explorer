@@ -1,5 +1,18 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1177 — The ✕ carved into the corner on every device: the whole-screen windows go to the screen's edge
+Julian: on the computer the ✕ is set into the corner; on the phone and the tablet it is not.
+- Why: Write it (phone, tablet) and Draw it (phone) stood 3 px inside the screen, with the page's own frame showing around: two lines, two curves. Now 1 px, the page's curve (`--r` 15px, the ✕ takes it: `radius="var(--r)"`), the page's line dark, near-black outside the curve. `write.css`, `draw.css`.
+- `tour.css`: How it works on a phone has no line of its own, so its ✕ was cut 1–1.5 px by the screen: now 0, 0.
+- Every other window measured at 1440, 390, 844 on its side, 820 (Log out, Upload, Export lessons, How it works, Learn's panel, Sign up, Privacy, Forgot): already flush, the same curve.
+
+### 1176 — Write it: its keys as big as the app's, the window under the page's keys, « Back »
+Julian: on a computer the star, undo, the rubber and the green arrows were enormous, the digits' cards too, and the window covered the keys above: unacceptable. The same shape, the same hover; undo smaller, with "Back".
+- `write.css` (`--foot`, the star, the cards, OK and the rubber of the clean page), `WriteBoard.tsx` `place` (`[data-rows]`). On his screen: 105 px → 55, the cards 275 × 215 → 143 × 127, the window from y 144 to 196 (the keys end at 185). The signs read stand on the line of the window's name.
+- The question's speaker is smaller on a big screen: its waves went over the page's keys.
+- Draw it measured on four subjects: already 11 px under the keys.
+- Checked: 2056 at 22 px, 1440, 820 upright, 390, 320, 844 on its side; the question, the answer, the clean page.
+
 ### 1175 — Grade 1: Explain to Me only heard; Write it puts every sign right; a wrong answer slides away and the right one takes its place (29 Dec)
 Julian: no words over the voice in this chapter (How to use stays); every digit and sign corrected as it should be made, "let's draw this better" / "in a different way"; 3 + 4 = 1: the 1 slides to the left and is gone, the 7 slides into its place.
 - R31 has the rules. `ExplainBalloon` `heard`, `useBalloonVoice` `heard`, `VoiceOnly` `icons`; `neat.ts` `tidy` (ways, turns), `pad.ts` (`neaten`, `settled`, `swap`), `say.ts` (the two sentences).

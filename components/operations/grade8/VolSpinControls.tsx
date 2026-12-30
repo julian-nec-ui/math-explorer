@@ -1,6 +1,6 @@
 "use client";
 
-// (refactor step E2, moved from VolSpin.tsx as it was) Under a solid: spin / stop, seen from the top / the side, and the degrees with their bars
+// (refactor step E2, moved from VolSpin.tsx as it was) Under a solid: spin / stop, Top view / Side view, and the degrees with their bars
 import { KeyIcon } from '../../ui/KeyIcon';
 import { calm, keyC } from './bigKey';
 import { useEffect, useRef, useState, type ReactElement } from 'react';
@@ -28,8 +28,23 @@ export function VolSpinControls({ turn, onTurn, small = false, wide = false, tou
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
   }, [spin]);
+  // (it. 1192, Julian: "Top view, Side view: a child knows what a view is; pressed once more, back to where it began, without going to Back to the start") the two
+  // views stay lit while the shape is seen so; it glides there and back. Turned in any other way (a finger, a slider, Spin slowly), no view is lit
+  const [view, setView] = useState<'top' | 'side' | null>(null), mine = useRef(new WeakSet<Turn>()), glide = useRef(0);
+  useEffect(() => { if (!mine.current.has(turn)) { cancelAnimationFrame(glide.current); setView(null); } }, [turn]);
+  useEffect(() => () => cancelAnimationFrame(glide.current), []);
+  const goTo = (to: Turn, v: 'top' | 'side' | null = null): void => {
+    setSpin(null); void bringFigure().then(() => {
+      cancelAnimationFrame(glide.current); const from = live.current.turn, near = (k: 'ax' | 'ay' | 'az') => { const d = to[k] - from[k]; return from[k] + d - 2 * Math.PI * Math.round(d / (2 * Math.PI)); }, end = { ax: near('ax'), ay: near('ay'), az: near('az') };
+      const far = Math.hypot(end.ax - from.ax, end.ay - from.ay, end.az - from.az), ms = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : Math.min(750, 350 + far * 260), t0 = performance.now(); setView(v);
+      const step = () => { const x = ms && far > 0.001 ? Math.min(1, (performance.now() - t0) / ms) : 1, k = 1 - (1 - x) ** 3, now = x < 1 ? { ax: from.ax + (end.ax - from.ax) * k, ay: from.ay + (end.ay - from.ay) * k, az: from.az + (end.az - from.az) * k } : { ...to }; mine.current.add(now); live.current.onTurn(now); if (x < 1) glide.current = requestAnimationFrame(step); };
+      step();
+    });
+  };
+  const see = (v: 'top' | 'side'): void => (view === v ? goTo(start) : goTo({ ...live.current.turn, ax: v === 'top' ? Math.PI / 2 - 0.05 : 0, az: 0 }, v));
   const ic = 21;
-  // (it. 1072) what turns it once: bevelled; what it goes round until stopped: round, lit while it goes
+  // (it. 1072) what does something: bevelled — Spin slowly / Stop too (it. 1191, Julian: "it runs and stops, as a play key: like the ones beside it"); what is
+  // chosen, the axis it goes round: round, lit while it goes
   const btn = 'mxk mxh', pick = (x: boolean) => `mxq is-row ${x ? 'is-on' : ''}`;
   // (it. 1140, Julian: "too small to work with") a phone: the degrees over the middle of their slider, the slider longer by their room and
   // a little lower (1.5px, held sideways 2.5) so they fit; sideways the first slider starts in line with Back to the start (`low`)
@@ -61,14 +76,14 @@ export function VolSpinControls({ turn, onTurn, small = false, wide = false, tou
       {/* (Julian) a phone: the four in two equal columns, a little bigger; "Spin around:" on its own line, its three buttons
           below in three equal columns, the same width as the rows above */}
       <div className={wide ? 'flex flex-wrap justify-center gap-(--k-gap)' : 'mx-cols grid w-full max-w-[22rem] grid-cols-2 gap-(--k-gap)'}>
-        <button type="button" className={btn} onClick={() => { setSpin(null); void bringFigure().then(() => onTurn(start)); }}><KeyIcon n="again" />Back to the start</button>
-        <button type="button" className={pick(!!spin)} onClick={() => { if (spin) setSpin(null); else void bringFigure().then(() => setSpin('y')); }}>{/* (it. 1041, Julian: "Spin slowly / Stop keep the same width — no other key moves") both words stacked in one cell, the one
+        <button type="button" className={btn} onClick={() => goTo(start)}><KeyIcon n="again" />Back to the start</button>
+        <button type="button" className={btn} onClick={() => { if (spin) setSpin(null); else void bringFigure().then(() => setSpin('y')); }}>{/* (it. 1041, Julian: "Spin slowly / Stop keep the same width — no other key moves") both words stacked in one cell, the one
           not in use hidden: the key is as wide as the longer one */}<span className="inline-grid items-center justify-items-center">
           <span aria-hidden={!!spin} className={`inline-flex items-center gap-1.5 ${spin ? 'invisible' : ''}`} style={{ gridArea: '1/1' }}><IcSpin s={ic} />Spin slowly</span>
           <span aria-hidden={!spin} className={`inline-flex items-center gap-1.5 ${spin ? '' : 'invisible'}`} style={{ gridArea: '1/1' }}><IcStop s={ic} />Stop</span>
         </span></button>
-        <button type="button" className={btn} onClick={() => { setSpin(null); void bringFigure().then(() => onTurn({ ...turn, ax: Math.PI / 2 - 0.05, az: 0 })); }}><span className="inline-flex items-center gap-1.5"><IcTop s={ic} />From the top</span></button>
-        <button type="button" className={btn} onClick={() => { setSpin(null); void bringFigure().then(() => onTurn({ ...turn, ax: 0, az: 0 })); }}><span className="inline-flex items-center gap-1.5"><IcSide s={ic} />From the side</span></button>
+        <button type="button" aria-pressed={view === 'top'} className={pick(view === 'top')} onClick={() => see('top')}><span className="inline-flex items-center gap-1.5"><IcTop s={ic} />Top view</span></button>
+        <button type="button" aria-pressed={view === 'side'} className={pick(view === 'side')} onClick={() => see('side')}><span className="inline-flex items-center gap-1.5"><IcSide s={ic} />Side view</span></button>
       </div>
       {wide && <span className="h-5 w-px bg-slate-600" aria-hidden="true" />}
       <div className={wide ? 'flex flex-wrap items-center justify-center gap-(--k-gap)' : `mx-cols grid w-full max-w-[22rem] ${touch ? 'grid-cols-[auto_1fr_1fr_1fr] items-center' : 'grid-cols-3'} gap-(--k-gap)`}>

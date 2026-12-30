@@ -64,9 +64,12 @@ export type DrawSolidIn = {
   dl: string | undefined;
   DIST: 1000000 | 1400;
   rot: (p: V3) => V3;
+  /** a round side's outline as it is seen now: at which angles of its circles; where its strips begin */
+  limb: number[];
+  A0: number;
 };
 
-export function drawSolid({ frame, glass, curve, seen, c1, out, pen, pts, k, pr, fs, vals, t, R, RB, H, circ, level, SEC30, secStart, segs, ends, end, show, sv, tri, mix, corner, away, hl, h, r, rl, b, nv, putAll, pb, a, A, right, al, pyK, rotAt, st, seg, faint, wait, placed, put, beside, water, disk, dia, dl, DIST, rot }: DrawSolidIn) {
+export function drawSolid({ frame, glass, curve, seen, c1, out, pen, pts, k, pr, fs, vals, t, R, RB, H, circ, level, SEC30, secStart, segs, ends, end, show, sv, tri, mix, corner, away, hl, h, r, rl, b, nv, putAll, pb, a, A, right, al, pyK, rotAt, st, seg, faint, wait, placed, put, beside, water, disk, dia, dl, DIST, rot, limb, A0 }: DrawSolidIn) {
   if (frame) {
     // ——— a frame of "How it is built" ———
     glass(frame.faces ?? []);
@@ -86,15 +89,15 @@ export function drawSolid({ frame, glass, curve, seen, c1, out, pen, pts, k, pr,
     // and the slant g on the side; or the drop from the top edge on the far side, R + r across the floor and the diagonal D
     // inside. All fixed in the shape at SEC30, like the cylinder's (they turn with it) ———
     const sl = Math.atan2(R - RB, H);
-    const sideN = (i: number): V3 => { const m = ((i + 0.5) / N) * 2 * Math.PI; return [Math.cos(m) * Math.cos(sl), Math.sin(sl), Math.sin(m) * Math.cos(sl)]; };
+    const sideN = (i: number): V3 => { const m = A0 + ((i + 0.5) / N) * 2 * Math.PI; return [Math.cos(m) * Math.cos(sl), Math.sin(sl), Math.sin(m) * Math.cos(sl)]; };
     const F: { p: V3[]; n: V3; cap?: boolean }[] = [];
-    for (let i = 0; i < N; i++) { const a0 = (i / N) * 2 * Math.PI, b0 = ((i + 1) / N) * 2 * Math.PI; F.push({ p: [[R * Math.cos(a0), -H / 2, R * Math.sin(a0)], [R * Math.cos(b0), -H / 2, R * Math.sin(b0)], [RB * Math.cos(b0), H / 2, RB * Math.sin(b0)], [RB * Math.cos(a0), H / 2, RB * Math.sin(a0)]], n: sideN(i) }); }
+    for (let i = 0; i < N; i++) { const a0 = A0 + (i / N) * 2 * Math.PI, b0 = A0 + ((i + 1) / N) * 2 * Math.PI; F.push({ p: [[R * Math.cos(a0), -H / 2, R * Math.sin(a0)], [R * Math.cos(b0), -H / 2, R * Math.sin(b0)], [RB * Math.cos(b0), H / 2, RB * Math.sin(b0)], [RB * Math.cos(a0), H / 2, RB * Math.sin(a0)]], n: sideN(i) }); }
     F.push({ p: circ(H / 2, RB), n: [0, 1, 0], cap: true }, { p: circ(-H / 2, R), n: [0, -1, 0], cap: true });
     glass(F);
     curve(circ(-H / 2, R), i => seen(sideN(i)) || seen([0, -1, 0]), c1, 2.2);
     curve(circ(H / 2, RB), i => seen(sideN(i)) || seen([0, 1, 0]), c1, 2.2);
     const sides2: number[][][] = [];
-    for (let i = 0; i < N; i++) { if (seen(sideN(i)) !== seen(sideN((i + 1) % N))) { const q = ((i + 1) / N) * 2 * Math.PI, sd: V3[] = [[R * Math.cos(q), -H / 2, R * Math.sin(q)], [RB * Math.cos(q), H / 2, RB * Math.sin(q)]]; curve(sd, () => true, c1, 2.2, false); sides2.push(sd.map(p => pr(p))); } }
+    for (const q of limb) { const sd: V3[] = [[R * Math.cos(q), -H / 2, R * Math.sin(q)], [RB * Math.cos(q), H / 2, RB * Math.sin(q)]]; curve(sd, () => true, c1, 2.2, false); sides2.push(sd.map(p => pr(p))); }
     const lv = level(-H / 2), ec = Math.cos(SEC30), es = Math.sin(SEC30);
     secStart();
     curve([[0, -H / 2, 0], [R * Math.cos(lv), -H / 2, R * Math.sin(lv)]], () => false, '#fff', 1.6, false);
@@ -327,31 +330,31 @@ export function drawSolid({ frame, glass, curve, seen, c1, out, pen, pts, k, pr,
   type F = { p: V3[]; n: V3; cap?: boolean };
   const F: F[] = [];
   if (t === 0) {
-    for (let i = 0; i < N; i++) { const a = (i / N) * 2 * Math.PI, b = ((i + 1) / N) * 2 * Math.PI; F.push({ p: [[R * Math.cos(a), -H / 2, R * Math.sin(a)], [R * Math.cos(b), -H / 2, R * Math.sin(b)], [R * Math.cos(b), H / 2, R * Math.sin(b)], [R * Math.cos(a), H / 2, R * Math.sin(a)]], n: [Math.cos((a + b) / 2), 0, Math.sin((a + b) / 2)] }); }
+    for (let i = 0; i < N; i++) { const a = A0 + (i / N) * 2 * Math.PI, b = A0 + ((i + 1) / N) * 2 * Math.PI; F.push({ p: [[R * Math.cos(a), -H / 2, R * Math.sin(a)], [R * Math.cos(b), -H / 2, R * Math.sin(b)], [R * Math.cos(b), H / 2, R * Math.sin(b)], [R * Math.cos(a), H / 2, R * Math.sin(a)]], n: [Math.cos((a + b) / 2), 0, Math.sin((a + b) / 2)] }); }
     F.push({ p: circ(H / 2, R), n: [0, 1, 0], cap: true }, { p: circ(-H / 2, R), n: [0, -1, 0], cap: true });
   } else if (t === 1) {
     const sl = Math.atan2(R, H);
-    for (let i = 0; i < N; i++) { const a = (i / N) * 2 * Math.PI, b = ((i + 1) / N) * 2 * Math.PI, m = (a + b) / 2; F.push({ p: [[R * Math.cos(a), -H / 2, R * Math.sin(a)], [R * Math.cos(b), -H / 2, R * Math.sin(b)], [0, H / 2, 0]], n: [Math.cos(m) * Math.cos(sl), Math.sin(sl), Math.sin(m) * Math.cos(sl)] }); }
+    for (let i = 0; i < N; i++) { const a = A0 + (i / N) * 2 * Math.PI, b = A0 + ((i + 1) / N) * 2 * Math.PI, m = (a + b) / 2; F.push({ p: [[R * Math.cos(a), -H / 2, R * Math.sin(a)], [R * Math.cos(b), -H / 2, R * Math.sin(b)], [0, H / 2, 0]], n: [Math.cos(m) * Math.cos(sl), Math.sin(sl), Math.sin(m) * Math.cos(sl)] }); }
     F.push({ p: circ(-H / 2, R), n: [0, -1, 0], cap: true });
   } else {
     const M = 18, P = (th: number, f: number): V3 => [R * Math.cos(th) * Math.cos(f), R * Math.sin(th), R * Math.cos(th) * Math.sin(f)];
-    for (let j = 0; j < M; j++) for (let i = 0; i < N / 2; i++) { const t1 = -Math.PI / 2 + (j / M) * Math.PI, t2 = -Math.PI / 2 + ((j + 1) / M) * Math.PI, a = (i / (N / 2)) * 2 * Math.PI, b = ((i + 1) / (N / 2)) * 2 * Math.PI, tm = (t1 + t2) / 2, fm = (a + b) / 2; F.push({ p: [P(t1, a), P(t1, b), P(t2, b), P(t2, a)], n: [Math.cos(tm) * Math.cos(fm), Math.sin(tm), Math.cos(tm) * Math.sin(fm)] }); }
+    for (let j = 0; j < M; j++) for (let i = 0; i < N / 2; i++) { const t1 = -Math.PI / 2 + (j / M) * Math.PI, t2 = -Math.PI / 2 + ((j + 1) / M) * Math.PI, a = A0 + (i / (N / 2)) * 2 * Math.PI, b = A0 + ((i + 1) / (N / 2)) * 2 * Math.PI, tm = (t1 + t2) / 2, fm = (a + b) / 2; F.push({ p: [P(t1, a), P(t1, b), P(t2, b), P(t2, a)], n: [Math.cos(tm) * Math.cos(fm), Math.sin(tm), Math.cos(tm) * Math.sin(fm)] }); }
   }
   glass(F);
   // (it. 1025, lessons: as in the flat picture) the water in it; the base lit
   if (t === 0 && water > 0) {
     const top = -H / 2 + H * Math.min(1, water), q = (rr: number, y: number) => circ(y, rr), lo = q(R * 0.985, -H / 2), up = q(R * 0.985, top);
-    glass([...lo.map((p, i) => { const j = (i + 1) % N, m = ((i + 0.5) / N) * 2 * Math.PI; return { p: [p, lo[j], up[j], up[i]], n: [Math.cos(m), 0, Math.sin(m)] as V3, c: '#38bdf8', o: 1.1 }; }), { p: up, n: [0, 1, 0] as V3, cap: true, c: '#bae6fd', o: 2 }]);
+    glass([...lo.map((p, i) => { const j = (i + 1) % N, m = A0 + ((i + 0.5) / N) * 2 * Math.PI; return { p: [p, lo[j], up[j], up[i]], n: [Math.cos(m), 0, Math.sin(m)] as V3, c: '#38bdf8', o: 1.1 }; }), { p: up, n: [0, 1, 0] as V3, cap: true, c: '#bae6fd', o: 2 }]);
   }
   if (disk && t !== 2) out.push(<polygon key={pen.key++} points={pts(circ(-H / 2, R))} fill="#38bdf8" fillOpacity={0.5} stroke="#e0f2fe" strokeWidth={2 * k} />);
 
   if (t !== 2) {
     const sl = Math.atan2(R, H);
-    const sideN = (i: number): V3 => { const m = ((i + 0.5) / N) * 2 * Math.PI; return t === 0 ? [Math.cos(m), 0, Math.sin(m)] : [Math.cos(m) * Math.cos(sl), Math.sin(sl), Math.sin(m) * Math.cos(sl)]; };
+    const sideN = (i: number): V3 => { const m = A0 + ((i + 0.5) / N) * 2 * Math.PI; return t === 0 ? [Math.cos(m), 0, Math.sin(m)] : [Math.cos(m) * Math.cos(sl), Math.sin(sl), Math.sin(m) * Math.cos(sl)]; };
     curve(circ(-H / 2, R), i => seen(sideN(i)) || seen([0, -1, 0]), c1, 2.2);
     if (t === 0) curve(circ(H / 2, R), i => seen(sideN(i)) || seen([0, 1, 0]), c1, 2.2);
     const sides2: number[][][] = [];
-    for (let i = 0; i < N; i++) { if (seen(sideN(i)) !== seen(sideN((i + 1) % N))) { const a = ((i + 1) / N) * 2 * Math.PI, sd: V3[] = [[R * Math.cos(a), -H / 2, R * Math.sin(a)], t === 0 ? [R * Math.cos(a), H / 2, R * Math.sin(a)] : [0, H / 2, 0]]; curve(sd, () => true, c1, 2.2, false); sides2.push(sd.map(p => pr(p))); } }
+    for (const a of limb) { const sd: V3[] = [[R * Math.cos(a), -H / 2, R * Math.sin(a)], t === 0 ? [R * Math.cos(a), H / 2, R * Math.sin(a)] : [0, H / 2, 0]]; curve(sd, () => true, c1, 2.2, false); sides2.push(sd.map(p => pr(p))); }
     // the diameters (on a face: solid when that face is seen), the white one only up to the centre
     // (it. 1036, Julian: "the radius from one side across, square to the sides, not slanting") the radius out to the circle's
     // rightmost point as it is seen — level on the screen, where the side starts up; the white half the other way
@@ -379,7 +382,7 @@ export function drawSolid({ frame, glass, curve, seen, c1, out, pen, pts, k, pr,
     if (sv('h') > 0) tri(T, mix(T, B, sv('h')), false, PY_H);
     Object.assign(ends, { h: [t === 0 ? end(T, ...cross(H / 2)) : end(T), end(B, ...cross(-H / 2))], r: [end(B, ...cross(-H / 2)), end(E)] });
     if (sv('r') > 0) tri(dia ? [-R * ec, -H / 2, -R * es] : B, mix(B, E, sv('r')), false, PY_S);
-    if (sv('D') > 0) tri(T, mix(T, E, sv('D')), t === 1 && (seen(sideN(0)) || seen(sideN(N - 1))), colOf(dl ?? 'D'));
+    if (sv('D') > 0) tri(T, mix(T, E, sv('D')), t === 1 && seen([ec * Math.cos(sl), Math.sin(sl), es * Math.cos(sl)]), colOf(dl ?? 'D'));
     if (sv('h') >= 1 && sv('r') >= 1) corner(B, Math.min(R, H) * 0.17, [ec, 0, es]);
     away(B, T, E, hl ?? `h = ${h}`, sv('h') >= 1);
     // (it. 1025, lessons: the diameter instead of the radius)

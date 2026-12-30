@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 30 Dec 2026, after iteration 1190) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 30 Dec 2026, after iteration 1192) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -409,6 +409,9 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 - **CULORILE** — un singur loc, `colOf(cuvânt)` în `VolSpin.tsx`; linia, litera ei, triunghiul scos și rândul din text au aceeași culoare, pe orice corp:
   h (și linia lăsată drept în jos, cât h) mov `#c4a5ff` · R, R′ portocaliu `#ff9a3d` · r, r′, a/2 verde `#4ff07f` · s, g albastru `#38d6ff` · e (muchia) și d al cubului galben
   `#ffe14d` · l, D roz `#ff86d3` · laturile a, b alb. O linie nouă: întâi în `LINE_C`. Punctatele: 1,9 px, 6–4; muchiile ascunse 0,88.
+- **„Top view” și „Side view”** (it. 1192, cerut de Julian; erau „From the top / side”, neclare pentru un copil; `goTo`, `see` în `VolSpinControls.tsx`): se aleg, deci rotunde, aprinse cât figura e văzută așa; apăsate încă o dată, figura se întoarce la început, ca la „Back to the start”. De la una la alta direct. Orice altă rotire (deget, cursor, Spin slowly) le stinge. Figura alunecă acolo și înapoi (0,35–0,75 s), nu sare.
+- **Conturul unui corp rotund se calculează, nu se ia de la cea mai apropiată fâșie** (it. 1191; `limb`, `A0` în `VolSpin.tsx`): cilindrul, conul și trunchiul au 56 de fâșii plate; conturul sărea de la o muchie la alta cât se rotea (Julian: marginile clipeau). Acum fâșiile încep chiar la contur, deci stau pe loc cât se rotește corpul. Raza albă punctată (`level`) la fel, fin, nu din grad în grad.
+- **„Spin slowly / Stop” e teșit, ca vecinii lui** (it. 1191, cerut de Julian): pornește și oprește, ca o tastă Play; rotunde rămân doar cele care se aleg (axele, felurile de construit). Axa după care se rotește se aprinde singură. Un singur loc, la Volume și Areas: `VolSpinControls.tsx`.
 - **„3D Print” (era „Print”) numește felia după BAZĂ** (it. 1189, cerut de Julian; `one`, `many`, `first` în `volPrint.ts`): *coin* doar la ce e rotund (cilindru, con, trunchi de con, sferă); *square* la cub; la piramidă și trunchiul ei *square, rectangle, rhombus, triangle, pentagon, hexagon*, după bază; la paralelogram *slice* (cuvântul nu încape pe felie). Vocea începe cu „Hexagon slices…”. Piramida e o treime din *box* doar la pătrat și dreptunghi, altfel din *prism*. O bază nouă în `pyrBases.ts` intră și aici.
 - **ROTITĂ, FIGURA IESE CEL MULT 12 PX din locul ei** (it. 1170, cerut de Julian: „puțin e în regulă, mult mai puțin ca acum”; telefon în ambele feluri, tabletă în picioare; Volume și Areas): `VolSpin.tsx` `OVER`, `tame`, `back`, `keep`. La început umple locul ca înainte; rotită, se trage înapoi doar cât trebuie și revine. Pe calculator neschimbat. La măsurat, umbra (`fill="#000"`) nu se pune la socoteală.
 - **LITERELE** — `put` + `boxTo`: litera stă lângă linia ei, nu pe altă linie și nu mai aproape de alta decât de a ei; liniile gri ale bazei (`faint`) contează mai puțin decât o muchie. Cilindrul (it. 1170): linia albă de sus și cele două cercuri se ocolesc și ele; pe unul foarte îngust „D” stă în afară.
@@ -847,6 +850,14 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1192 — Volume, Areas: « Top view », « Side view »: lit while on, once more = back to where it began
+Julian: a child knows what a view is; the second press as Back to the start. The rule: R27. How to use says and does it too (`voStops.ts`; not played to its end).
+- Seen at 1440, 390, 844, 820: top, off, side, top, side, spinning, stopped, back to the start.
+
+### 1191 — Volume, Areas: « Spin slowly » bevelled; a round solid's edges no longer tremble while it turns
+Julian: it does something (start, stop), it is not a choice. Icons, words, width and what it does unchanged. Seen at 390, 844, 820, 1440 (Volume), 390, 1440 (Areas).
+The edges: R27 (`limb`). Measured frame by frame while turning: the cylinder's, the cone's, the cut cone's and the ball's outline stand still (0.00 px); the cube and the pyramids move evenly, as before.
+
 ### 1190 — Multiplication explained in fewer words from its second row; four small things on a phone and a tablet
 Julian asked what was still to be put right, and wanted all of it done.
 - The rules: R32 (the explanation, the bar). A phone on its side: Volume's floating Stop stands at the picture's corner, not over the sliders (`FloatStop`); the explanation's balloon counts Step delay as a thing not to cover (`balloonPlace.ts`).
@@ -930,16 +941,3 @@ Julian: the star, Back and the rubber have no 3D and no hover: so, or a glitch? 
 - So: the relief was a 2 px shadow on a nearly black key, the hover 13% darker on it: neither could be seen. `write.css` `.wr-metal`: lighter metal, a 4 px lip inside, pressed = 2 px down, hover 0.76. The same on OK and the clean page's rubber.
 - The word and the label are "Undo" (`WriteBoard.tsx`).
 - The bench's Chrome has no mouse (`hover: none`): to see a hover, `--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4`.
-
-### 1177 — The ✕ carved into the corner on every device: the whole-screen windows go to the screen's edge
-Julian: on the computer the ✕ is set into the corner; on the phone and the tablet it is not.
-- Why: Write it (phone, tablet) and Draw it (phone) stood 3 px inside the screen, with the page's own frame showing around: two lines, two curves. Now 1 px, the page's curve (`--r` 15px, the ✕ takes it: `radius="var(--r)"`), the page's line dark, near-black outside the curve. `write.css`, `draw.css`.
-- `tour.css`: How it works on a phone has no line of its own, so its ✕ was cut 1–1.5 px by the screen: now 0, 0.
-- Every other window measured at 1440, 390, 844 on its side, 820 (Log out, Upload, Export lessons, How it works, Learn's panel, Sign up, Privacy, Forgot): already flush, the same curve.
-
-### 1176 — Write it: its keys as big as the app's, the window under the page's keys, « Back »
-Julian: on a computer the star, undo, the rubber and the green arrows were enormous, the digits' cards too, and the window covered the keys above: unacceptable. The same shape, the same hover; undo smaller, with "Back".
-- `write.css` (`--foot`, the star, the cards, OK and the rubber of the clean page), `WriteBoard.tsx` `place` (`[data-rows]`). On his screen: 105 px → 55, the cards 275 × 215 → 143 × 127, the window from y 144 to 196 (the keys end at 185). The signs read stand on the line of the window's name.
-- The question's speaker is smaller on a big screen: its waves went over the page's keys.
-- Draw it measured on four subjects: already 11 px under the keys.
-- Checked: 2056 at 22 px, 1440, 820 upright, 390, 320, 844 on its side; the question, the answer, the clean page.
