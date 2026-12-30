@@ -1,5 +1,18 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1182 — Write it reads by the signs, not by the rows
+Julian: he wrote 3 + 1, under it = 7; it read « 3 plus 11 ». "Accept every digit until the plus, then all until the equals, then the child's answer; not on the same line. A digit or a plus you are not sure of: ask."
+- Why: the rows were made first, by height, and each was read by itself; an = or an answer close under the sum fell into its row, in the wrong place, and the = could be taken for a column's line.
+- `sums.ts`, `pad.ts` (R31 has the rule). `column` is now said by the reader: "draw a line under the numbers" only when they stand as a column.
+- Measured on made-up handwriting, 17 ways to lay a sum out, 100–300 each: = and answer close under the sum 64 % → 98 %, = alone under it 62 → 99, a number on two rows 0 → 98–100, on a row 100 → 100. Very crooked: 78 → 97.5. Read wrong without asking: about 1 in 500.
+- In the app: his sum and five other layouts at 1440, 390, 844, 820. On a row all as before (write.cjs), but the right answer now stands at the height of the child's own.
+- (Julian, 20:03: "the answer may be on the next row, after the equals") Measured and seen in the app: 3 + 1 = and the answer under it, anywhere (under the 3, under the =, past its end, two digits, far down, its two digits one under the other): 98–100 %.
+- Left: a sum in a column with its line, 94–97 % (as before).
+
+### 1181 — Refactor 2: Testing's drum and Write it cut into small files, nothing changed
+Julian: look what is too much, what can be a file of its own; the app must stay identical, atom by atom, on every device.
+- What, why and how it was compared: the section REFACTOR 2. The map of §2 has the new files.
+
 ### 1180 — Write it: the « ? » answers everywhere on it
 Julian: over the ? the pointer is sometimes a hand, sometimes not; its hover must come at once.
 - Why: the line of the signs (`.wr-read`, pulled up on the title's line on a tablet / a computer since it. 1172, its empty part too) lay over the ?: only 6% of it took the mouse, 0% on a tablet upright (it could not be tapped). `write.css`: the ? stands over that line (`z-index`), the line begins after it (18rem; a tablet upright 17.5).

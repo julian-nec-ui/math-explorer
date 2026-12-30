@@ -21,8 +21,14 @@ export const markFromRoadmap = (on: boolean): void => { try { if (on) sessionSto
 const takeFromRoadmap = (): boolean => { try { const v = sessionStorage.getItem(FROM) === '1'; sessionStorage.removeItem(FROM); return v; } catch { return false; } };
 
 // the Roadmap button asks the same way (RoadmapButton)
-const EVT = 'mx-roadmap-ask';
-export const askRoadmap = (): void => { window.dispatchEvent(new Event(EVT)); };
+// (it. 1196, Julian) where on it: the grade we came from, already open (the grade in the path, the Back key, the browser's Back),
+// or its first page, the three schools (Roadmap in the path)
+export type RoadTo = 'grade' | 'road';
+const EVT = 'mx-roadmap-ask', TO = 'mx-road-to';
+export const askRoadmap = (to: RoadTo = 'grade'): void => { window.dispatchEvent(new CustomEvent(EVT, { detail: to })); };
+const setRoadTo = (to: RoadTo): void => { try { sessionStorage.setItem(TO, to); } catch { /* no storage */ } };
+/** (read, not taken: React's strict mode mounts the Roadmap twice) */
+export const roadTo = (): RoadTo => { try { return sessionStorage.getItem(TO) === 'road' ? 'road' : 'grade'; } catch { return 'grade'; } };
 
 const guarded = (): boolean => !!(window.history.state as { mxGuard?: boolean } | null)?.mxGuard;
 
@@ -35,10 +41,11 @@ export function RoadmapBack(): ReactElement | null {
   const onGuard = useRef(false);
   const leaving = useRef(false);
   const from = useRef(false);
+  const to = useRef<RoadTo>('grade');
   const routerRef = useRef(router);
   routerRef.current = router;
   const go = () => {
-    busy.current = true;
+    busy.current = true; setRoadTo(to.current);
     const app = document.querySelector<HTMLElement>('.explorer-in');
     const a = app?.animate([{ opacity: 1, filter: 'none' }, { opacity: 0, filter: 'blur(3px)' }], { duration: 450, easing: 'ease-in', fill: 'forwards' });
     window.setTimeout(() => {
@@ -50,8 +57,9 @@ export function RoadmapBack(): ReactElement | null {
   };
   const goRef = useRef(go);
   goRef.current = go;
-  const request = () => {
+  const request = (where: RoadTo = 'grade') => {
     if (busy.current || askRef.current) return;
+    to.current = where;
     const c = logoutCtx();
     if (!c) { goRef.current(); return; }
     hold(true); voicePause(); setAsk(c);
@@ -75,7 +83,7 @@ export function RoadmapBack(): ReactElement | null {
       if (logoutCtx()) { window.history.pushState({ mxGuard: true, mxFrom: from.current }, ''); onGuard.current = true; }
       requestRef.current();
     };
-    const onAsk = () => requestRef.current();
+    const onAsk = (e: Event) => requestRef.current((e as CustomEvent<RoadTo>).detail);
     window.addEventListener('popstate', onPop);
     window.addEventListener(EVT, onAsk);
     return () => { window.removeEventListener('popstate', onPop); window.removeEventListener(EVT, onAsk); };

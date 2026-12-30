@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 30 Dec 2026, after iteration 1195) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 30 Dec 2026, after iteration 1197) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -668,6 +668,8 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ### R6 — Roadmap (it. 701–741, 884, 909, 925–940)
 - `components/roadmap/roadmapScript.ts` (DOM imperativ, nu React) + roadmap.css. Școli → clase → subiecte; breadcrumb sticky (.rm overflow-x: clip, NU hidden — hidden strică sticky). Back = pasul anterior din breadcrumb; pe pagina operației întreabă doar dacă rulează ceva (707).
+- **⚠ Întors din aplicație: totul e deja acolo, fără nicio mișcare** (it. 1196, cerut de Julian; schimbă it. 734–735): clasa din breadcrumb, tasta Back și Back-ul browserului deschid Roadmap direct pe școala și clasa de unde ai plecat (la clasa a 8-a, pe capitol), derulat unde era (`mx-road-y`, `landOn`; `atOnce` în `roadmapScript.ts`). „Roadmap” din breadcrumb deschide pagina de început, cele trei școli (`askRoadmap('road')`, `mx-road-to`). Animațiile rămân doar când alegi pe Roadmap.
+- **⚠ Nimic nu dispare și nu sare brusc** (it. 1197, cerut de Julian: „totul smooth”): ce e pe ecran pleacă întâi (`leave`, 0,3 s), apoi vine ce urmează; pagina își ține înălțimea și alunecă la locul ei (`glide`, 0,75 s, o atingere o oprește). Orice schimbare nouă pe Roadmap trece prin `leave`, nu prin `innerHTML = ''`. Pagina intră și iese doar prin opacitate, fără blur (blur-ul lega formulele din fundal de înălțimea paginii și săreau). Drumul urmează cardurile până se opresc de tot (`moveSchools`), nu după ceas.
 - Bug strict mode (731): în development React montează Roadmap de 2 ori → ascultătorii breadcrumb-ului se dublau, un clic făcea 2 pași înapoi și ieșea din pagină. Soluția: ascultători numiți, scoși la curățare, `alive`.
 - Bug de timp (734): la întoarcere pickGrade rula înainte să existe clasele (pe telefon vin după 860 ms) → acum clasa aleasă e dată lui showGrades(s, gv, chosen).
 - Bug (884): pe telefon, pagina mai scurtă decât derularea → browserul o urca forțat; body.minHeight ținut cât se strâng școlile.
@@ -853,6 +855,16 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1197 — Roadmap: what is there goes out softly before the next comes in
+Julian: 12th Grade open, High School pressed in the path: the grades came in nicely, the rest vanished at once. The rule: R6.
+- The same for a grade → another, a school → another, a chapter, back to the three schools; the formulas behind stay still.
+- Found on the way: on a busy computer the road stopped before the cards and the chosen school stood over its grades (−42 px at 1180, before; now 127, as on a free one).
+- Seen at 1440, 1180, 820, 390, 844: scroll and opacity measured frame by frame.
+
+### 1196 — Back from a lesson: straight to the grade, no motion; Roadmap = its first page
+Julian: the three schools, then the school chosen again, "a step too many", most of all on a phone. The rule: R6.
+- Seen: 2nd Grade at 390 and 1440, 5th (Decimals) at 390, 8th (Geometry's chapter) at 390 and 820; the grade in the path, the browser's Back, Roadmap: the same places and scroll as when the lesson was opened.
+
 ### 1195 — Write it: whiter, sharper signs on the metal keys
 Julian: he likes the keys' colour; Undo's and the rubber's sign and text whiter, crisper. Chosen from a before / after. The numbers: R31.
 - Seen at 1440 (Subtraction), 390 (Addition), 844 (Multiplication).
@@ -926,16 +938,3 @@ Julian: "for subtraction what we did for addition, exactly the same, with a minu
 - (20:52, Julian: "the = on the next row, the answer on the next row, as at addition?") Seen in the app at 1440 and 390: = and answer both on the next row (right and wrong), each sign on a row of its own; 600 made-up ones with a minus: 98.7 %, none read wrong without asking.
 - The big board of Subtraction puts the bigger number first by itself already (`signMode` natural, it. 229): not touched.
 - At 1440, 390, 844; « ? » at 1440 and 390; How to use at 1440, 390. Addition as before (write.cjs, 1440 and 412: pictures, looks, paper identical).
-
-### 1182 — Write it reads by the signs, not by the rows
-Julian: he wrote 3 + 1, under it = 7; it read « 3 plus 11 ». "Accept every digit until the plus, then all until the equals, then the child's answer; not on the same line. A digit or a plus you are not sure of: ask."
-- Why: the rows were made first, by height, and each was read by itself; an = or an answer close under the sum fell into its row, in the wrong place, and the = could be taken for a column's line.
-- `sums.ts`, `pad.ts` (R31 has the rule). `column` is now said by the reader: "draw a line under the numbers" only when they stand as a column.
-- Measured on made-up handwriting, 17 ways to lay a sum out, 100–300 each: = and answer close under the sum 64 % → 98 %, = alone under it 62 → 99, a number on two rows 0 → 98–100, on a row 100 → 100. Very crooked: 78 → 97.5. Read wrong without asking: about 1 in 500.
-- In the app: his sum and five other layouts at 1440, 390, 844, 820. On a row all as before (write.cjs), but the right answer now stands at the height of the child's own.
-- (Julian, 20:03: "the answer may be on the next row, after the equals") Measured and seen in the app: 3 + 1 = and the answer under it, anywhere (under the 3, under the =, past its end, two digits, far down, its two digits one under the other): 98–100 %.
-- Left: a sum in a column with its line, 94–97 % (as before).
-
-### 1181 — Refactor 2: Testing's drum and Write it cut into small files, nothing changed
-Julian: look what is too much, what can be a file of its own; the app must stay identical, atom by atom, on every device.
-- What, why and how it was compared: the section REFACTOR 2. The map of §2 has the new files.

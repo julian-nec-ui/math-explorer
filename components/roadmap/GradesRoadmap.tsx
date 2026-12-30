@@ -7,7 +7,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, type ReactElement } from 'react';
 import { LogoutButton } from '../explorer/LogoutButton';
-import { markFromRoadmap } from '../explorer/roadmapBack';
+import { markFromRoadmap, roadTo } from '../explorer/roadmapBack';
 import { UserBadge } from '../explorer/UserBadge';
 import { WelcomeGlide } from '../explorer/WelcomeGlide';
 import { savedChoice, setGrade, setTopic } from './grades';
@@ -28,13 +28,13 @@ export function GradesRoadmap(): ReactElement {
     return mountRoadmap(root, (op, grade, topic, replace) => {
       // (the grade chosen, for the app; the page fades out, then the app fades in)
       setGrade(grade, topic ?? op); setTopic(topic);
-      root.style.transition = 'opacity 0.5s ease, filter 0.5s ease';
-      root.style.opacity = '0'; root.style.filter = 'blur(3px)';
+      root.style.transition = 'opacity 0.5s ease';
+      root.style.opacity = '0';
       // (it. 707) the app's entry right over the Roadmap's own (its Back extra entry, if there is one, becomes the app)
       markFromRoadmap(true);
       const url = `/explorer?op=${op}&grade=${grade}${topic ? `&topic=${topic}` : ''}`;
       window.setTimeout(() => { if (replace) router.replace(url); else router.push(url); }, 500);
-    }, was.grade, was.op);
+    }, was.grade, was.op, roadTo() === 'road');
   }, [router]);
   return (
     <div ref={ref} className="rm">
