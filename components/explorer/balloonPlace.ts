@@ -216,7 +216,7 @@ export function placeBalloon(say: Say, view: HTMLElement, box: HTMLElement, pane
   // points at what it speaks of
   let cost: ((l: number, t: number) => number) | undefined;
   if (!free && window.matchMedia('(max-height: 37.49rem)').matches && window.innerWidth > window.innerHeight) {
-    const all = [...obstacles, ...rs, ...shown([...view.querySelectorAll('.rounded-md.border-2, [data-variant]')].filter(e => !box.contains(e))), ...shown([...document.querySelectorAll('[data-rows] button, .tt-pop')])];
+    const all = [...obstacles, ...rs, ...shown([...view.querySelectorAll('.rounded-md.border-2, [data-variant]')].filter(e => !box.contains(e))), ...shown([...document.querySelectorAll('[data-rows] button, [data-step-delay], .tt-pop')])];
     cost = (l, tt) => all.reduce((s, o) => {
       // (12px more at its left and top: the round fold button stands out of that corner)
       const ox = Math.min(pr.left + l + w, o.right) - Math.max(pr.left + l - 12, o.left), oy = Math.min(pr.top + tt + bh, o.bottom) - Math.max(pr.top + tt - 12, o.top);

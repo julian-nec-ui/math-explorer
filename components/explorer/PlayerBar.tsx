@@ -62,6 +62,23 @@ function useUnderCard(on: boolean, ref: RefObject<HTMLDivElement | null>): numbe
   return on ? b : null;
 }
 
+// (it. 1190) a tablet, a computer: a long answer whose last digits reach under the bar (4 × 4 digits on a tablet on its side): the bar stands past them
+function useAside(on: boolean, ref: RefObject<HTMLDivElement | null>): number {
+  const [dx, setDx] = useState(0), now = useRef(0);
+  now.current = dx;
+  useEffect(() => {
+    if (!on) { setDx(0); return; }
+    const look = () => {
+      const r = ref.current?.getBoundingClientRect(); if (!r?.width || !window.matchMedia('(min-width: 48rem)').matches) return;
+      const l = r.left - now.current, under = [...document.querySelectorAll('.steps-scroll .rounded-md.border-2')].map(e => e.getBoundingClientRect()).filter(c => c.width && c.bottom > r.top - 4 && c.top < r.bottom && c.right > l - 12 && c.left < l + r.width);
+      const want = under.length ? Math.round(Math.min(Math.max(...under.map(c => c.right)) + 16 - l, window.innerWidth - r.width - 16 - l)) : 0;
+      if (Math.abs(want - now.current) > 1) setDx(want);
+    };
+    const id = window.setInterval(look, 300); look(); return () => window.clearInterval(id);
+  }, [on, ref]);
+  return dx;
+}
+
 // (it. 1077) a phone on its side: the page is higher than the screen, and `fixed` in the panel (its backdrop blur) means "from the
 // panel's end" — the bar was cut by the screen's edge, or under it. There it goes in <body>, as the times table does, and at the right: the boards start at the left (`left`: a wide card,
 // which stands at the right, its balloon beside it)
@@ -72,7 +89,7 @@ export function PlayerBar({ show, lift, top = false, left = false, ...nav }: { t
   const barRef = useRef<HTMLDivElement>(null);
   const side = useSyncExternalStore(subscribeSide, () => window.matchMedia(SIDE_MQ).matches, () => false);
   const at = useTopPlace(top, barRef);
-  const under = useUnderCard(show && !lift, barRef);
+  const under = useUnderCard(show && !lift, barRef), aside = useAside(show && !lift && !at && !side, barRef);
   // (it. 1078) a phone, the explanation over: the choices come back over the exercise and pushed the answer under the screen's foot, or
   // under the last balloon — once they are back the page goes up: on its side just enough to show the answer (never past the first
   // number), upright, a card with its last line covered, to its end, where the line, the balloon and this bar stand one under the other
@@ -97,7 +114,7 @@ export function PlayerBar({ show, lift, top = false, left = false, ...nav }: { t
   }, [show, side, lift]);
   const bar = (
     <div ref={barRef} data-mode-out role="group" aria-label="Step controls" aria-hidden={!show || undefined} inert={!show}
-      style={at ? { left: at.left, top: at.top, bottom: 'auto', translate: '0 -50%' } : under !== null ? { bottom: under } : undefined}
+      style={at ? { left: at.left, top: at.top, bottom: 'auto', translate: '0 -50%' } : { ...(under !== null ? { bottom: under } : {}), ...(aside ? { marginLeft: aside } : {}) }}
       className={`fixed z-[60] ${side && !at ? (left ? 'left-3' : 'right-3') : 'left-1/2 -translate-x-1/2'} ${at ? '' : lift ? 'bottom-[4.75rem] phone:bottom-[6.5rem]' : 'bottom-4 phone:bottom-3'} ${GROUP_BOX} bg-[#15181f]/95 rounded-2xl px-2 py-1.5 flex items-center gap-2 transition-[opacity,translate,bottom] duration-300 ease-out ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'}`}>
       <PauseNav header {...nav} />
     </div>

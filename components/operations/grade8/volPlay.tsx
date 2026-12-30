@@ -160,6 +160,8 @@ function FloatStop({ on, onStop }: { on: boolean; onStop: () => void }): ReactEl
         const bw = ref.current?.offsetWidth || 64, bh = ref.current?.offsetHeight || 26;
         // (a phone: right under the right arrow, its right edge on the arrow's; the page scrolled past it: at the screen's top)
         let next: { r?: number; l?: number; t: number } = { r: Math.round(window.innerWidth - aR.right), t: Math.round(Math.max(aR.bottom + 8, 8)) };
+        // (it. 1190) a phone on its side: the picture is at the left, the sliders and the keys at the right: over the picture's corner
+        if (window.matchMedia('(orientation: landscape) and (max-height: 37.49rem)').matches) next = { l: Math.round(card.left + 10), t: Math.round(Math.max(aL.bottom + 8, 8)) };
         // (it. 1055, Julian: "on a computer, a laptop, a tablet — upright and sideways — in the corner left of Cylinder, in the way of
         // nothing") a tablet or wider: the card's left corner, on the row of the tabs, if it fits before the left arrow
         if (window.matchMedia('(min-width: 48rem) and (min-height: 37.5rem)').matches && card.left + 10 + bw <= aL.left - 10)

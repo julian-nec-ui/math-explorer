@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 30 Dec 2026, after iteration 1189) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 30 Dec 2026, after iteration 1190) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -326,6 +326,8 @@ Cerut de Julian; calculator, laptop, tabletă culcată și în picioare (`desk`)
 - **Nu alunecă dintr-un loc în altul**: se întoarce până e cu muchia spre noi, iar dincolo aceeași întoarcere continuă până la capăt (0,82 s + 1,28 s; 0,48 + 0,76 era prea repede: Julian). Primele cuvinte ale explicației așteaptă până pleacă (`explainHold`). Pe rând în jurul axei Y și în jurul lui X; înapoi, aceeași axă în sens invers.
 - `--tt-room` (pe panou) = locul pe care îl ia la dreapta, ACELAȘI în ambele stări, ca numerele să nu sară. Bula explicației nu trece peste ea (`tableRoom` în `balloonPlace.ts`).
 - **⚠ Numerele lungi** (`boardReach` în `pageMotion.ts`): la 4 × 4 cifre rândurile se scriu mai la stânga decât numerele și ieșeau din zonă (62,632,415 se vedea ,632,415, din it. 1073). Acum tabla alunecă la dreapta exact cât trebuie, la începutul explicației, iar pe o tabletă îngustă rândurile de sub linie se micșorează cât să încapă (`widest` în `MultiplicationBoard.tsx`). Și pe telefonul culcat (it. 1188: + dintre rânduri ieșea în stânga); telefonul în picioare o desenează mai mică, acolo nu e nevoie. Pe un telefon scund ținut în picioare, după un rezultat lung, tasta « × Table » stă în stânga (`LONG_ANSWER` în `MathExplorer.tsx`): în dreapta acoperea ultima cifră.
+- **⚠ Explicația înmulțirii: primul rând pe larg, restul pe scurt** (it. 1190, cerut de Julian; `brief`, `hurry` în `multiplication/script.ts`): de la al doilea rând aceiași pași în puține cuvinte („7 × 5 = 35. + 3 = 38. Write 8. Keep 3.”), fără „Let's look in the table”, iar liniile tablei alunecă de la un produs la altul (`look`), fără să se șteargă. La adunare, la fel de la a treia coloană. Numărul pașilor (Back / Next) e același.
+- Pe calculator și tabletă, după explicație, bara Pause · Back · Next se dă la dreapta dacă rezultatul ajunge sub ea (`useAside` în `PlayerBar.tsx`).
 
 ### R31 — ⚠ „Write it”: ADUNAREA ȘI SCĂDEREA SCRISE DE MÂNĂ, clasa 1 (`components/write/`; it. 1172–1186, 29–30 Dec 2026)
 Copilul scrie cu degetul, pe un rând sau în coloană, câți digiți încap; tabla citește, spune și corectează. **Fără AI**: geometrie. Doar la clasa 1, Addition și Subtraction (`writes` în `MathExplorer.tsx`); cheia stă exact unde e „Draw it” la celelalte.
@@ -845,6 +847,13 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1190 — Multiplication explained in fewer words from its second row; four small things on a phone and a tablet
+Julian asked what was still to be put right, and wanted all of it done.
+- The rules: R32 (the explanation, the bar). A phone on its side: Volume's floating Stop stands at the picture's corner, not over the sliders (`FloatStop`); the explanation's balloon counts Step delay as a thing not to cover (`balloonPlace.ts`).
+- 4 × 4 digits on the bench: 196 s, over 330 before (a voice made much faster: a real one takes longer).
+- Volume's base cards seemed cut at the top: only the test's own scrolling (`scrollIntoView`), nothing to put right.
+- Seen: 4 × 4 at 1024 to the end; 3 × 3 at 1024, 390, 667 to the end; 3D Print at 844, 667, 1440.
+
 ### 1189 — Volume: « 3D Print », and its layers called after the base: hexagon 1 of 10, not coin
 Julian: a coin is right for the cylinder and the cone, not for a cube or a pyramid; the key « 3D Print » instead of « Print », on every screen.
 - The rule: R27. The label beside a layer keeps its place for a longer word (`textW`).
@@ -934,11 +943,3 @@ Julian: on a computer the star, undo, the rubber and the green arrows were enorm
 - The question's speaker is smaller on a big screen: its waves went over the page's keys.
 - Draw it measured on four subjects: already 11 px under the keys.
 - Checked: 2056 at 22 px, 1440, 820 upright, 390, 320, 844 on its side; the question, the answer, the clean page.
-
-### 1175 — Grade 1: Explain to Me only heard; Write it puts every sign right; a wrong answer slides away and the right one takes its place (29 Dec)
-Julian: no words over the voice in this chapter (How to use stays); every digit and sign corrected as it should be made, "let's draw this better" / "in a different way"; 3 + 4 = 1: the 1 slides to the left and is gone, the 7 slides into its place.
-- R31 has the rules. `ExplainBalloon` `heard`, `useBalloonVoice` `heard`, `VoiceOnly` `icons`; `neat.ts` `tidy` (ways, turns), `pad.ts` (`neaten`, `settled`, `swap`), `say.ts` (the two sentences).
-- On the way: a full page became smaller with a jump when the answer needed room: now softly (`from` in `pad.ts`).
-- « ? » and How to use tell both (`demo.ts`, `bent`): "Is a sign not drawn right? Let's draw it better, together." Julian: never "crooked" to a child, and WE do it together ("let's"), not "I show you".
-- Checked with a made-up voice: a phone upright and on its side, an upright tablet, a computer; a row and a column, right, wrong, asked; « ? » whole; How to use and grade 2 still have their words. NOT yet: a real finger, a real voice; How to use was not played again to its end after the new sentences (the same `demo.ts` was, from « ? »).
-- To know: deleting is blocked in the folder, so `tar x` over old files fails: unpack in a temporary folder and write with `cat new > old`.

@@ -1,5 +1,13 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1175 — Grade 1: Explain to Me only heard; Write it puts every sign right; a wrong answer slides away and the right one takes its place (29 Dec)
+Julian: no words over the voice in this chapter (How to use stays); every digit and sign corrected as it should be made, "let's draw this better" / "in a different way"; 3 + 4 = 1: the 1 slides to the left and is gone, the 7 slides into its place.
+- R31 has the rules. `ExplainBalloon` `heard`, `useBalloonVoice` `heard`, `VoiceOnly` `icons`; `neat.ts` `tidy` (ways, turns), `pad.ts` (`neaten`, `settled`, `swap`), `say.ts` (the two sentences).
+- On the way: a full page became smaller with a jump when the answer needed room: now softly (`from` in `pad.ts`).
+- « ? » and How to use tell both (`demo.ts`, `bent`): "Is a sign not drawn right? Let's draw it better, together." Julian: never "crooked" to a child, and WE do it together ("let's"), not "I show you".
+- Checked with a made-up voice: a phone upright and on its side, an upright tablet, a computer; a row and a column, right, wrong, asked; « ? » whole; How to use and grade 2 still have their words. NOT yet: a real finger, a real voice; How to use was not played again to its end after the new sentences (the same `demo.ts` was, from « ? »).
+- To know: deleting is blocked in the folder, so `tar x` over old files fails: unpack in a temporary folder and write with `cat new > old`.
+
 ### 1174 — Write it: the star matt, a little metallic, with its shadow; no light round it (29 Dec)
 Julian: the round light behind the star, cut into quarters at the edges, is to go; the key's own brushed metal behind it; matt, a fine shadow, more metallic than it was.
 - `Star` in `write/icons.tsx`: each arm a lit face and one in the shade, the middle smooth under the smile, a thin edge. A sample first, large and at its real size (a phone upright and on its side), awake and asleep.
