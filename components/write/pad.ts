@@ -42,7 +42,7 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
   const now = (): Star => (ans ? 'next' : res.state !== 'ok' || !res.eq ? (doubt() && res.eq ? 'tell' : 'wait') : res.given !== null ? 'check' : 'tell');
   const tell = (): void => {
     const mine = new Set(ans?.verdict ? res.mine : []);
-    call.ui({ chips: res.rows.flatMap((l, r) => l.map((t, i) => ({ s: t.s, sure: t.sure, key: keyOf(t), under: r > 0 && !i, like: t.alts.slice(0, 3), verdict: mine.has(t) ? ans!.verdict : null }))), state: res.state, eq: res.eq, column: res.rows.length > 1, any: strokes.length > 0, star: now(), swapped: !!ans?.swapped, ans: ans && ans.shown !== null && !ans.right ? ans.txt : null, quiz: quiz && quiz.near });
+    call.ui({ chips: res.rows.flatMap((l, r) => l.map((t, i) => ({ s: t.s, sure: t.sure, key: keyOf(t), under: r > 0 && !i, like: t.alts.slice(0, 3), verdict: mine.has(t) ? ans!.verdict : null }))), state: res.state, eq: res.eq, column: res.column, any: strokes.length > 0, star: now(), swapped: !!ans?.swapped, ans: ans && ans.shown !== null && !ans.right ? ans.txt : null, quiz: quiz && quiz.near });
   };
   const look = (): void => {
     window.clearTimeout(timer); res = readSum(strokes, fixed); dots = [];
@@ -63,6 +63,8 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
   const digits = (l: Sign[]): Box => boxOf(l.filter(t => /\d/.test(t.s)).flatMap(t => t.strokes));
   // (a column: what is under its line is the child's answer)
   const above = (): Sign[][] => { const { rule } = res; return rule ? res.rows.filter(l => l.some(t => t.b.cy < rule.cy)) : res.rows; };
+  // (it. 1182) where the line that a sign stands on ends: right of everything at that height, wherever on the paper the = was written
+  const endOf = (y: number, S: number): number => Math.max(...res.items.filter(t => t.b.y < y + S / 2 && t.b.b > y - S / 2).map(t => t.b.r));
   // everything is read: the answer is made ready, and the board (WriteBoard.tsx) says the sum: `glow`, `judge`, `reveal` at its words
   function answer(): void {
     if (res.sum === null) return;
@@ -76,7 +78,9 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
     } else if (res.rule && !res.mine.length) { // in a column: its last digit under the last ones
       w = written(txt, Math.max(...above().map(digits).map(b => b.r)), res.rule.b + S * 0.26, S, true, 100);
     } else {
-      const b = res.rule ? digits(res.mine) : digits(res.rows[res.rows.length - 1]); w = written(txt, Math.max(...(res.rule ? res.mine : res.items).map(i => i.b.r)) + S * (given === null ? 0.32 : 0.55), b.cy - S / 2, S, false, 100);
+      // (at the height of the child's answer; else of the numbers beside the =, or of the = itself when it stands alone under them)
+      const e = res.same.length ? boxOf(res.same.flatMap(t => t.strokes)) : null, by = res.mine.length ? digits(res.mine) : digits(res.items.filter(t => !e || Math.abs(t.b.cy - e.cy) < 0.36 * t.b.h)), y = by.h > 0 ? by.cy : e ? e.cy : digits(res.items).cy;
+      w = written(txt, (res.rule ? Math.max(...res.mine.map(i => i.b.r)) : endOf(y, S)) + S * (given === null ? 0.32 : 0.55), y - S / 2, S, false, 100);
     }
     let swap = null as { dx: number; dy: number; off: number } | null;
     if (given !== null && !right && w.lines.length) { const m = boxOf(res.mine.flatMap(t => t.strokes)), n = boxOf(w.lines.map(l => l.p)); swap = { dx: res.rule ? Math.max(...above().map(digits).map(b => b.r)) - n.r : m.x - n.x, dy: 0, off: S * 0.85 + m.w * 0.4 }; }
@@ -117,9 +121,9 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
     },
     judge: v => { if (!ans) return; ans.verdict = v; lit = new Set(); tell(); redraw(); },
     hint: () => {
-      if (ans || quiz || pen || !res.items.length || res.eq) return; const S = Math.max(38, res.S), b = digits(res.rows[res.rows.length - 1]);
-      if (res.rows.length > 1) { const all = boxOf(res.items.flatMap(t => t.strokes)); dots = [cloud([[[all.x - 4, all.b + S * 0.24], [all.r + 8, all.b + S * 0.24]]], 60)]; }
-      else dots = written('=', Math.max(...res.items.map(t => t.b.r)) + S * 0.32, b.cy - S / 2, S, false, 0).lines.map(l => l.p);
+      if (ans || quiz || pen || !res.items.length || res.eq) return; const S = Math.max(38, res.S), last = res.rows[res.rows.length - 1], b = boxOf((last.some(t => /\d/.test(t.s)) ? last.filter(t => /\d/.test(t.s)) : last).flatMap(t => t.strokes));
+      if (res.column) { const all = boxOf(res.items.flatMap(t => t.strokes)); dots = [cloud([[[all.x - 4, all.b + S * 0.24], [all.r + 8, all.b + S * 0.24]]], 60)]; }
+      else dots = written('=', endOf(b.cy, S) + S * 0.32, b.cy - S / 2, S, false, 0).lines.map(l => l.p);
       const m = boxOf(dots); if (m.r * view.k + view.x > W - 6) dots = []; redraw();
     },
     name: (key, s) => { const t = res.items.find(x => keyOf(x) === key); if (!t) return; fixed[key] = s; teach(s, t.strokes); look(); },

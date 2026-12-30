@@ -7,7 +7,7 @@ export type Stroke = { id: number; p: Line };
 export type Said = Record<string, string>;
 export type Sign = { s: string; near: string[]; alts: string[]; d: number; sure: boolean; ids: number[]; strokes: Line[]; b: Box };
 export type Tok = { n?: string; o?: string; /** the signs it is written with */ by: Sign[] };
-export type Sum = { rows: Sign[][]; items: Sign[]; /** how tall its digits are */ S: number; rule: Box | null; eq: boolean; state: 'empty' | 'one' | 'more' | 'op' | 'odd' | 'ok'; toks: Tok[]; sum: bigint | null; /** the answer the child wrote itself */ given: bigint | null; mine: Sign[]; /** its = */ same: Sign[] };
+export type Sum = { rows: Sign[][]; items: Sign[]; /** how tall its digits are */ S: number; rule: Box | null; eq: boolean; /** one number under the other: its line is waited for, not an = */ column: boolean; state: 'empty' | 'one' | 'more' | 'op' | 'odd' | 'ok'; toks: Tok[]; sum: bigint | null; /** the answer the child wrote itself */ given: bigint | null; mine: Sign[]; /** its = */ same: Sign[] };
 export type Straight = { a: number[]; b: number[]; L: number; t: number; k: 'bar' | 'stem' | 'slant'; arc?: boolean };
 type Ink = Stroke & { b: Box; l: Straight | null };
 type Unit = { s: string | null; foot?: boolean; g: Ink[]; b: Box };
@@ -43,8 +43,8 @@ const bond = (a: Ink, b: Ink, S: number): { s: string; q: number; foot?: boolean
   if (!m && !n) { const ring = (s: Ink) => { const p = s.p, z = p[p.length - 1]; return Math.hypot(p[0][0] - z[0], p[0][1] - z[1]) < 0.2 * lenOf(p) && s.b.w > 0.45 * s.b.h; }; if (ring(a) && ring(b) && over(a.b, b.b) > 0.55 * Math.min(a.b.w, b.b.w)) { const [u, d] = a.b.cy < b.b.cy ? [a.b, b.b] : [b.b, a.b]; if (d.y - u.b < 0.24 * u.h && d.y > u.cy && u.h < 0.8 * S + 1 && near(a.p, b.p) < 0.28 * u.h && Math.max(u.h, d.h) < 1.8 * Math.min(u.h, d.h)) return { s: '8', q: 0.3 }; } }
   return null;
 };
-const units = (all: Ink[], S: number): Unit[] => {
-  const l: { s: string; q: number; foot?: boolean; g: Ink[] }[] = []; for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const b = bond(all[i], all[j], S); if (b) l.push({ ...b, g: [all[i], all[j]] }); }
+const units = (all: Ink[], S: number, not: string): Unit[] => {
+  const l: { s: string; q: number; foot?: boolean; g: Ink[] }[] = []; for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const b = bond(all[i], all[j], S); if (b && `${all[i].id}.${all[j].id}` !== not) l.push({ ...b, g: [all[i], all[j]] }); }
   l.sort((a, b) => a.q - b.q); const used = new Set<Ink>(), out: Unit[] = []; for (const b of l) if (!b.g.some(s => used.has(s))) { b.g.forEach(s => used.add(s)); out.push({ s: b.s, foot: b.foot, g: b.g, b: boxOf(b.g.map(s => s.p)) }); }
   for (const s of all) if (!used.has(s)) out.push({ s: s.l?.k === 'bar' && !s.l.arc ? '−' : null, g: [s], b: s.b }); return out;
 };
@@ -57,51 +57,77 @@ const group = (us: Unit[], S: number): Guess[] | null => {
   else if (g.length === 1 && l[0]) { const k = l[0].k, m = by('0123456789').filter(x => x.s !== '1').slice(0, 2).map(x => ({ s: x.s, d: Math.max(x.d, 0.075) })); out = k === 'bar' ? [{ s: '−', d: 0.02 }] : k === 'stem' ? [{ s: '1', d: 0.02 }, ...m] : l[0].t > 0 ? [{ s: '−', d: 0.04 }, { s: '1', d: 0.07 }, ...m] : [{ s: '1', d: 0.045 }, { s: '−', d: 0.07 }, ...m]; }
   else if (l.every(Boolean)) { // straight lines that do not cross: only a 1 with a foot or a 7 in two lines
     const bar = g.find(s => s.l?.k === 'bar'), leg = g.find(s => s.l?.k !== 'bar'); out = null;
-    if (g.length === 2 && bar && leg && near(bar.p, leg.p) < 0.16 * S) { const up = (bar.b.cy - leg.b.y) / Math.max(leg.b.h, 1); if (up > 0.86 && bar.b.x < leg.b.cx && bar.b.r > leg.b.cx) out = [{ s: '1', d: 0.05 }]; else if (up < 0.2 && bar.b.cx < leg.b.r - 0.2 * bar.b.w) out = [{ s: '7', d: 0.05 }]; else { const at = meet(bar.l!, leg.l!); if (at && at[0] > 0.2 && at[0] < 0.8 && at[1] > -0.15 && at[1] < 1.15) out = [{ s: '+', d: 0.045 }]; } }
+    if (g.length === 2 && bar && leg && near(bar.p, leg.p) < 0.16 * S) { const up = (bar.b.cy - leg.b.y) / Math.max(leg.b.h, 1); if (up > 0.86 && bar.b.x < leg.b.cx && bar.b.r > leg.b.cx) out = [{ s: '1', d: 0.05 }]; else if (up < 0.2 && bar.b.cx < leg.b.r - 0.2 * bar.b.w) out = [{ s: '7', d: 0.05 }]; else { const at = meet(bar.l!, leg.l!); if (at && at[0] > 0.2 && at[0] < 0.8 && at[1] > -0.15 && at[1] < 1.15) out = [{ s: '+', d: 0.045 }];
+      // (it. 1182) a + whose lines do not quite meet: a short leg is no 1; as tall as a digit, and touching, it is asked about
+      else if (at && at[0] > 0.2 && at[0] < 0.8 && leg.b.h < 0.65 * S) out = [{ s: '+', d: 0.05 }];
+      else if (at && at[0] > -0.5 && at[0] < 1.5 && at[1] > 0.2 && at[1] < 0.8) { if (leg.b.h < 0.8 * S) out = [{ s: '+', d: 0.05 }]; else if (near(bar.p, leg.p) < 0.06 * S) out = [{ s: '+', d: 0.07 }, { s: '1', d: 0.075 }]; } } }
     if (g.length === 3) out = by('47', 0.01);
   } else if (g.length === 2 && l.some(Boolean)) { // a bent line and a straight one: the stem of a 4 or 9 stands at the right, a lying line is the top of a 5, the bar of a 7 or the foot of a 1
     const s = g[l[0] ? 0 : 1], t = g[l[0] ? 1 : 0], k = s.l!.k, right = s.b.cx > t.b.x + 0.3 * t.b.w; out = by(k === 'bar' ? '157' : k === 'stem' ? (right ? '49' : '') || '~' : right ? '4579' : '57'); if (!out.length) out = null;
   } else out = by(g.length === 1 ? '0123456789+=' : '0123456789').filter(x => x.s === '=' ? b.h > 0.28 * b.w && lenOf(p[0]) > 2.2 * b.w : x.s !== '+' || lenOf(p[0]) > 1.7 * Math.max(b.w, b.h));
   if (out) out.sort((x, y) => x.d - y.d); if (memo.size > 4000) memo.clear(); memo.set(key, out); return out;
 };
-// what may follow what: a number, then a sign, then a number (0 = usual, more = strange)
+// what may follow what (0 = usual, more = strange). (it. 1182, Julian: "accept every digit until the plus; then all until the equals; then the child's answer; not on the same line") the
+// signs cut the sum, not the rows: a digit in the next row goes on with its number
 const kind = (s: string): string => (/\d/.test(s) ? 'D' : s === '=' ? 'E' : 'O');
-type Way = { c: number; k: string; eq: boolean; n: number; last: string; l: { g: Ink[]; k: Guess[]; s: string; d: number; said?: string }[] };
-const step = (z: Way, s: string, row: number): number => { const k = kind(s); if (k === 'O') return z.k === 'D' && !z.eq ? 0 : z.k === '' ? (row ? 0 : 0.05) : z.k === 'E' && s === '−' ? 0.03 : 0.09; if (k === 'E') return z.eq ? 0.12 : z.k === 'D' ? 0 : 0.1; return z.last === '0' && z.n === 1 ? 0.012 : 0; };
-// a row: the best way to cut it, from left to right, into signs of one, two or three strokes
-const cut = (row: Unit[], S: number, no: number, rows: number, fixed: Said): Sign[] => {
-  const q = [...row].sort((a, b) => a.b.cx - b.b.cx), best: Way[][] = [[{ c: 0, l: [], k: '', eq: false, n: 0, last: '' }]];
+type Way = { c: number; k: string; eq: boolean; op: boolean; n: number; last: string; l: { g: Ink[]; k: Guess[]; s: string; d: number; said?: string; row: number }[] };
+const step = (z: Way, s: string): number => { const k = kind(s); if (k === 'O') return z.k === 'D' && !z.eq ? 0 : z.k === '' ? 0.05 : z.k === 'E' && s === '−' ? 0.03 : 0.09; if (k === 'E') return z.eq ? 0.12 : z.k !== 'D' ? 0.1 : z.op ? 0 : 0.05; return z.last === '0' && z.n === 1 ? 0.012 : 0; };
+type Cell = { u: Unit; row: number };
+// the best way to cut what is written, taken in this order, into signs of one, two or three strokes. `fresh`: a row begins its own number (a column)
+const cut = (q: Cell[], S: number, fixed: Said, fresh: (row: number) => boolean, under: (row: number) => boolean): { c: number; l: (Sign & { row: number })[] } => {
+  const best: Way[][] = [[{ c: 0, l: [], k: '', eq: false, op: false, n: 0, last: '' }]];
   for (let i = 1; i <= q.length; i++) { const here: Record<string, Way> = {};
-    for (let n = 1; n <= Math.min(3, i); n++) { const u = q.slice(i - n, i), from = best[i - n], g = u.flatMap(x => x.g); if (!from?.length || g.length > 3) continue;
-      if (n > 1) { if (u.some(x => x.s && x.s !== '−')) continue; const w = boxOf(g.map(s => s.p)); if (w.w > 1.5 * S || w.h > 1.9 * S || !g.every((s, a) => g.some((t, c) => c !== a && near(s.p, t.p) < 0.17 * S))) continue; }
+    for (let n = 1; n <= Math.min(3, i); n++) { const part = q.slice(i - n, i), u = part.map(x => x.u), from = best[i - n], g = u.flatMap(x => x.g), row = part[0].row; if (!from?.length || g.length > 3) continue;
+      if (n > 1) { if (part.some(x => x.row !== row) || u.some(x => x.s && x.s !== '−')) continue; const w = boxOf(g.map(s => s.p)); if (w.w > 1.5 * S || w.h > 1.9 * S || !g.every((s, a) => g.some((t, c) => c !== a && near(s.p, t.p) < 0.17 * S))) continue; }
       const said = fixed[g.map(s => s.id).join('.')], k = said ? [{ s: said, d: 0 }] : group(u, S); if (!k) continue;
-      for (const z of from) for (const x of k.slice(0, 4)) { const c = z.c + x.d + 0.035 + step(z, x.s, no), kk = kind(x.s), eq = z.eq || kk === 'E', key = kk + eq + (kk === 'D' && x.s === '0' && z.k !== 'D' ? 0 : ''); if (!here[key] || c < here[key].c) here[key] = { c, k: kk, eq, n: kk === 'D' ? (z.k === 'D' ? z.n + 1 : 1) : 0, last: x.s, l: [...z.l, { g, k, s: x.s, d: x.d, said }] }; } }
+      for (const z0 of from) { const last = z0.l[z0.l.length - 1], turn = last && last.row !== row, z = turn && under(row) && !under(last.row) ? { ...z0, k: 'E', eq: true, n: 0, last: '' } : turn && fresh(row) ? { ...z0, k: '', n: 0, last: '' } : z0;
+        for (const x of k.slice(0, 4)) { const c = z.c + x.d + 0.035 + (z !== z0 && z.k === '' && kind(x.s) === 'O' ? 0 : step(z, x.s)), kk = kind(x.s), eq = z.eq || kk === 'E', op = z.op || kk === 'O', key = kk + eq + op + (kk === 'D' && x.s === '0' && z.k !== 'D' ? 0 : ''); if (!here[key] || c < here[key].c) here[key] = { c, k: kk, eq, op, n: kk === 'D' ? (z.k === 'D' ? z.n + 1 : 1) : 0, last: x.s, l: [...z.l, { g, k, s: x.s, d: x.d, said, row }] }; } } }
     best[i] = Object.values(here); }
-  const end = (best[q.length] ?? []).map(z => ({ ...z, c: z.c + (z.k === 'O' && no === rows - 1 ? 0.02 : 0) })).sort((a, b) => a.c - b.c)[0];
-  return (end?.l ?? []).map(({ g, k, s, d, said }) => { const o = k.filter(x => x.s !== s)[0]; const close = [s, ...k.filter(x => x.s !== s && x.d < d + 0.035).map(x => x.s)].slice(0, 3); return { s, near: close.length > 1 ? close : [s, ...k.filter(x => x.s !== s).map(x => x.s)].slice(0, 2), alts: [s, ...k.map(x => x.s).filter(x => x !== s)], d, sure: !!said || (d < 0.115 && (!o || o.d - d >= SURE)), ids: g.map(x => x.id), strokes: g.map(x => x.p), b: boxOf(g.map(x => x.p)) }; });
+  const end = (best[q.length] ?? []).map(z => ({ ...z, c: z.c + (z.k === 'O' ? 0.02 : 0) })).sort((a, b) => a.c - b.c)[0];
+  return { c: end?.c ?? 1e9, l: (end?.l ?? []).map(({ g, k, s, d, said, row }) => { const o = k.filter(x => x.s !== s)[0]; const close = [s, ...k.filter(x => x.s !== s && x.d < d + 0.035).map(x => x.s)].slice(0, 3); return { s, near: close.length > 1 ? close : [s, ...k.filter(x => x.s !== s).map(x => x.s)].slice(0, 2), alts: [s, ...k.map(x => x.s).filter(x => x !== s)], d, sure: !!said || (d < 0.115 && (!o || o.d - d >= SURE)), ids: g.map(x => x.id), strokes: g.map(x => x.p), b: boxOf(g.map(x => x.p)), row }; }) };
 };
+// the order of the hand can be trusted when it never goes back: each sign to the right of the one before, or under it
+const forward = (l: Sign[], S: number): boolean => l.every((t, i) => { const p = l[i - 1]; return !p || t.b.cy > p.b.cy + 0.4 * S || (t.b.cx > p.b.cx && t.b.b > p.b.y - 0.1 * S); });
 // `fixed`: what the child said a sign is (by the ids of its strokes)
-export const readSum = (strokes: Stroke[], fixed: Said = {}): Sum => {
-  const all = strokes.filter(s => s.p.length > 1 && lenOf(s.p) > 6).map(s => ({ ...s, b: boxOf([s.p]), l: lineOf(s.p) })); if (!all.length) return { rows: [], items: [], S: 0, rule: null, eq: false, state: 'empty', toks: [], sum: null, given: null, mine: [], same: [] };
+const read = (strokes: Stroke[], fixed: Said, not: string): Sum => {
+  const all = strokes.filter(s => s.p.length > 1 && lenOf(s.p) > 6).map(s => ({ ...s, b: boxOf([s.p]), l: lineOf(s.p) })); if (!all.length) return { rows: [], items: [], S: 0, rule: null, eq: false, column: false, state: 'empty', toks: [], sum: null, given: null, mine: [], same: [] };
   const flat = (s: Ink) => s.l?.k === 'bar', high = (l: Ink[]) => l.map(s => Math.max(s.b.h, s.b.w * 0.7)), S0 = most(high(all.filter(s => !flat(s)))) || mid(all.map(s => s.b.w)); let rule = null as Ink | null;
   // the line under a column: long, and nothing below it but the answer
-  { const f = all.filter(flat).sort((a, b) => b.b.w - a.b.w)[0]; if (f) { const up = all.filter(s => s !== f && !flat(s) && s.b.cy < f.b.cy && over(s.b, f.b) > -0.3 * S0), two = up.some(a => up.some(b => b.b.h > 0.4 * S0 && a.b.b < b.b.y + 0.3 * Math.min(a.b.h, b.b.h) && a.b.cy < b.b.y)); if (two && f.b.w > 0.8 * S0 && f.b.cy > Math.max(...up.map(s => s.b.b)) - 0.2 * S0 && !all.some(s => s !== f && !flat(s) && s.b.b > f.b.b + 0.7 * S0 && s.b.x > f.b.r)) { const twin = all.some(s => s !== f && flat(s) && bond(s, f, S0)); if (!twin || f.b.w > 1.6 * S0) rule = f; } } }
-  const us = units(all.filter(s => s !== rule), S0), dig = us.filter(u => u.s === null || u.s === '8'), tall = dig.length ? dig : us.filter(u => u.s === '+'), S = most(tall.map(u => Math.max(u.b.h, u.b.w * 0.7))) || S0, rows: { y: number; b: number; l: Unit[]; more?: Unit[] }[] = [];
+  { const f = all.filter(flat).sort((a, b) => b.b.w - a.b.w)[0]; if (f) { const up = all.filter(s => s !== f && !flat(s) && s.b.cy < f.b.cy && over(s.b, f.b) > -0.3 * S0), two = up.some(a => up.some(b => b.b.h > 0.4 * S0 && a.b.b < b.b.y + 0.3 * Math.min(a.b.h, b.b.h) && a.b.cy < b.b.y)); if (two && f.b.w > 0.8 * S0 && f.b.cy > Math.max(...up.map(s => s.b.b)) - 0.2 * S0 && !all.some(s => s !== f && !flat(s) && s.b.b > f.b.b + 0.7 * S0 && s.b.x > f.b.r)) { const twin = all.find(s => s !== f && flat(s) && bond(s, f, S0)), alike = twin && f.b.w < 1.9 * twin.b.w && !all.some(s => !flat(s) && s.b.x > twin.b.r - 0.2 * S0 && s.b.y < twin.b.cy && s.b.b > twin.b.cy && s.b.b < f.b.cy + 0.2 * S0); if (!twin || (f.b.w > 1.6 * S0 && !alike)) rule = f; } } }
+  const us = units(all.filter(s => s !== rule), S0, not), dig = us.filter(u => u.s === null || u.s === '8'), tall = dig.length ? dig : us.filter(u => u.s === '+'), S = most(tall.map(u => Math.max(u.b.h, u.b.w * 0.7))) || S0, rows: { y: number; b: number; l: Unit[]; more?: Unit[] }[] = [];
   // the rows, by the digits; what stands clearly beside a row, and not under it, is in it
   [...tall].sort((a, b) => b.b.h - a.b.h).forEach(u => { const c = rows.map(r => { const o = Math.min(r.b, u.b.b) - Math.max(r.y, u.b.y), side = r.l.every(v => over(v.b, u.b) < 0.25 * Math.min(v.b.w, u.b.w) + 2); return { r, o: o / Math.min(u.b.h, r.b - r.y), side }; }).filter(x => x.o > 0.4 || (x.side && x.o > 0.12)).sort((a, b) => b.o - a.o)[0]; if (c) { const r = c.r; r.l.push(u); r.y = mid(r.l.map(v => v.b.y)); r.b = mid(r.l.map(v => v.b.b)); } else rows.push({ y: u.b.y, b: u.b.b, l: [u] }); });
   // a small piece that touches a sign of another row belongs there (the stem of a 4)
   for (let i = rows.length - 1; i >= 0; i--) { const r = rows[i]; if (rows.length < 2 || r.l.length > 1 || r.l[0].s) continue; const o = rows.find(o => o !== r && o.l.some(v => v.g.some(s => near(s.p, r.l[0].g[0].p) < 0.14 * S) && Math.max(v.b.b, r.l[0].b.b) - Math.min(v.b.y, r.l[0].b.y) < 1.5 * S)); if (o) { o.l.push(r.l[0]); rows.splice(i, 1); } }
   us.filter(u => !tall.includes(u)).forEach(u => { const c = rows.map(r => ({ r, d: u.b.cy < r.y ? r.y - u.b.cy : u.b.cy > r.b ? u.b.cy - r.b : Math.abs(u.b.cy - (r.y + r.b) / 2) * 0.01 })).sort((a, b) => a.d - b.d)[0]; if (c && (c.d < 0.5 * S || rows.length === 1)) (c.r.more ??= []).push(u); else rows.push({ y: u.b.cy - S / 2, b: u.b.cy + S / 2, l: [u] }); });
-  rows.sort((a, b) => a.y - b.y); const lines = rows.map((r, i) => cut([...r.l, ...(r.more ?? [])], S, i, rows.length, fixed)).filter(l => l.length);
+  rows.sort((a, b) => a.y - b.y);
+  const line = rule ? rule.b.cy : 1e9, cells = rows.flatMap((r, row) => [...r.l, ...(r.more ?? [])].sort((a, b) => a.b.cx - b.b.cx).map((u): Cell => ({ u, row }))), fresh = (row: number) => !!rule && rows[row].l.every(u => u.b.cy < line), below = (row: number) => !!rule && rows[row].l.every(u => u.b.cy > line);
+  // read row by row, and in the order it was written: when the hand never went back, that order knows better what follows what
+  const byRow = cut(cells, S, fixed, fresh, below), when = new Map(strokes.map((s, i) => [s.id, i])), first = (c: Cell) => Math.min(...c.u.g.map(s => when.get(s.id)!)), byHand = rule ? null : cut([...cells].sort((a, b) => first(a) - first(b)).map(c => ({ ...c, row: 0 })), S, fixed, () => false, () => false);
+  let all1 = byRow.l; if (byHand && byHand.l.length && byHand.c < byRow.c + 0.12 && forward(byHand.l, S)) { let row = 0; all1 = byHand.l.map((t, i, l) => { const p = l[i - 1]; if (p && (t.b.cx < p.b.cx || t.b.y > p.b.b)) row++; return { ...t, row }; }); }
+  const lines: Sign[][] = []; all1.forEach((t, i) => { if (!i || t.row !== all1[i - 1].row) lines.push([]); lines[lines.length - 1].push(t); });
   // a + written before the first of two numbers in a column is the sum's
   const isOp = (t: Sign) => t.s === '+' || t.s === '−'; if (lines.length === 2 && lines[0].length > 1 && isOp(lines[0][0]) && !isOp(lines[1][0])) lines[1].unshift(lines[0].shift()!);
   const items = lines.flat(), toks: Tok[] = []; let state: Sum['state'] = 'ok', why = false;
   // (under the line of a column: the answer)
-  const line = rule ? rule.b.cy : 1e9, under = (l: Sign[]) => l.every(t => t.b.cy > line);
-  lines.forEach((l, i) => { if (under(l) && !under(lines[i - 1] ?? l)) toks.push({ o: '=', by: [] }); l.forEach((t, j) => { if (/\d/.test(t.s)) { const p = toks[toks.length - 1]; if (p?.n !== undefined && (j > 0 || !i)) { p.n += t.s; p.by.push(t); } else { if (p?.n !== undefined) why = true; toks.push({ n: t.s, by: [t] }); } } else toks.push({ o: t.s, by: [t] }); }); });
+  const under = (l: Sign[]) => l.every(t => t.b.cy > line);
+  lines.forEach((l, i) => { if (under(l) && !under(lines[i - 1] ?? l)) toks.push({ o: '=', by: [] }); l.forEach((t, j) => { if (/\d/.test(t.s)) { const p = toks[toks.length - 1]; if (p?.n !== undefined && (j > 0 || !i || !rule || under(l))) { p.n += t.s; p.by.push(t); } else { if (p?.n !== undefined) why = true; toks.push({ n: t.s, by: [t] }); } } else toks.push({ o: t.s, by: [t] }); }); });
   let given: bigint | null = null, mine: Sign[] = []; const at = toks.findIndex(t => t.o === '='); if (at > 0 && at < toks.length - 1) { const z = toks.slice(at + 1); if (z.length === 1 && z[0].n !== undefined) given = BigInt(z[0].n!); else if (z.length === 2 && z[0].o === '−' && z[1].n !== undefined) given = -BigInt(z[1].n!); if (given !== null) { mine = z.flatMap(t => t.by); toks.length = at + 1; } }
-  let same: Sign[] = []; while (toks.length && toks[toks.length - 1].o === '=') same = toks.pop()!.by; const eq = items.some(t => t.s === '=') || !!rule;
+  let same: Sign[] = []; while (toks.length && toks[toks.length - 1].o === '=') same = toks.pop()!.by; const eq = items.some(t => t.s === '=') || !!rule, column = !!rule || (lines.length > 1 && lines.every((l, i) => (i ? isOp(l[0]) && l.length > 1 : !l.some(isOp)) && !l.some(t => t.s === '=')));
   for (let i = 0; i < toks.length; i++) if ((i % 2 === 0) !== (toks[i].n !== undefined)) state = 'odd'; if (why) state = 'op'; else if (state === 'ok' && toks.length % 2 === 0) state = 'more'; else if (state === 'ok' && toks.length < 3) state = 'one';
+  // what does not hold together is asked about, never guessed: no + between the numbers (the sign that may be one), a sign too many, a number that begins with 0
+  if (eq) {
+    const ask = (t: Sign | undefined, first?: string) => { if (!t || fixed[t.ids.join('.')]) return; t.sure = false; if (first) t.near = [first, t.s]; }, end = items.findIndex(t => t.s === '=');
+    if (!items.some(isOp)) { const t = items.slice(1, (end < 0 ? items.length : end) - 1).find(t => t.alts.includes('+') || t.alts.includes('−')); if (t) ask(t, t.alts.includes('+') ? '+' : '−'); }
+    else if (state === 'odd') { const i = toks.findIndex((t, i) => (i % 2 === 0) !== (t.n !== undefined)); ask([...toks[i].by, ...(toks[i - 1]?.by ?? [])].filter(t => !/\d/.test(t.s)).sort((a, b) => b.d - a.d)[0]); }
+    else if (state === 'more') { const t = toks[toks.length - 1]?.by[0]; if (t && t.d > 0.03) ask(t); }
+    toks.forEach(t => { if (t.n && t.n.length > 1 && t.n[0] === '0') ask(t.by[0]); });
+  }
   let sum: bigint | null = null; if (state === 'ok') { sum = BigInt(toks[0].n!); for (let i = 1; i < toks.length; i += 2) sum += BigInt(toks[i].o === '+' ? 1 : -1) * BigInt(toks[i + 1].n!); }
-  return { rows: lines, items, S, rule: rule && rule.b, eq, state, toks, sum, given, mine, same };
+  return { rows: lines, items, S, rule: rule && rule.b, eq, column, state, toks, sum, given, mine, same };
+};
+/** what is written. Two = in a sum: one of them is a − and a line of the sign beside it; read again with those two apart */
+export const readSum = (strokes: Stroke[], fixed: Said = {}): Sum => {
+  const r = read(strokes, fixed, ''), same = r.items.filter(t => t.s === '=' && t.ids.length === 2 && !fixed[t.ids.join('.')]); if (r.items.filter(t => t.s === '=').length < 2) return r;
+  for (const t of same) { const z = read(strokes, fixed, t.ids.join('.')), y = z.state === 'ok' ? z : read(strokes, fixed, [...t.ids].reverse().join('.')); if (y.state === 'ok' && y.eq) return y; } return r;
 };

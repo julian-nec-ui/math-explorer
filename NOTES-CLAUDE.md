@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 29 Dec 2026, after iteration 1181) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 29 Dec 2026, after iteration 1182) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -319,10 +319,11 @@ nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu 
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
 
-### R31 — ⚠ „Write it”: ADUNAREA ȘI SCĂDEREA SCRISE DE MÂNĂ, clasa 1 (`components/write/`; it. 1172–1180, 29 Dec 2026)
+### R31 — ⚠ „Write it”: ADUNAREA ȘI SCĂDEREA SCRISE DE MÂNĂ, clasa 1 (`components/write/`; it. 1172–1182, 29 Dec 2026)
 Copilul scrie cu degetul, pe un rând sau în coloană, câți digiți încap; tabla citește, spune și corectează. **Fără AI**: geometrie. Doar la clasa 1, Addition și Subtraction (`writes` în `MathExplorer.tsx`); cheia stă exact unde e „Draw it” la celelalte.
 - **Citirea**, `reader.ts`: fiecare semn e o listă de modele (drumuri SVG); `apart` = cât de departe e forma, `walk` = cum merge mâna pe linie (de unde pleacă, unde se întoarce): asta deosebește un 8 subțire de 1, un 2 colțuros de 4. `HAND` = cele 59 de cifre desenate de Julian (toate sunt și în pagina lui „Catalog de semne”). `edge`: 1 sau 7 = cât de lungă și cât de urcată e liniuța de sus; 0, 6 sau 9 = cât din semn e cercul.
 - **Foaia**, `sums.ts`: două linii care se taie = +; două linii una sub alta care NU se taie = `=`, la orice unghi, drepte sau curbate, niciodată cifre (Julian); două cercuri unul pe altul = 8. Rândurile, linia coloanei, apoi cea mai bună tăiere în semne (număr, semn, număr). Ce e după = sau sub linie e răspunsul copilului (`given`).
+- **⚠ Semnele taie suma, nu rândurile** (it. 1182, regula lui Julian): toate cifrele până la + sunt primul număr, cele dintre + și = al doilea, ce e după = e răspunsul copilului, pe orice rând ar sta (și un număr pe două rânduri). `sums.ts`: `cut` citește tot șirul o dată (`step`), în două ordini: pe rânduri și în ordinea în care s-a scris (`byHand`); a doua câștigă când mâna nu s-a întors (`forward`). Doar o coloană CU linie își păstrează regula (fiecare rând un număr). Două = într-o sumă: se citește iar cu ele despărțite. Ce nu se leagă (niciun +, un semn în plus, un număr care începe cu 0) se ÎNTREABĂ, nu se ghicește. Un + cu liniile neunite e tot +. Răspunsul tablei se scrie lângă =, la înălțimea lui (`endOf` în `pad.ts`). Se măsoară cu `claude-tools/refactor/write-bench.cjs`.
 - **Sub 95 % sigur, ÎNTREABĂ** (`SURE`): semnul e încercuit pe foaie, vocea spune „Did you mean 7, or 1?”, 2–3 cartonașe mari, fiecare cu culoarea lui, se aprind când sunt numite, apoi creionul (niciunul: îl scrie din nou pe o foaie curată, `AgainSheet.tsx`). Ce răspunde se ține minte pe dispozitiv (`math-explorer-write-signs`). Semnele prea strâmbe se îndreaptă puțin (`neat.ts`), cel întrebat se scrie din nou.
 - **⚠ Toate semnele se îndreaptă până la capăt** (it. 1175, cerut de Julian: „fiecare cifră și semn, așa cum ar trebui să se facă”; `tidy` în `neat.ts`, `neaten` / `settled` în `pad.ts`): pe rând, albastru cât se mișcă. `better` = liniile copilului alunecă în forma corectă („Let’s draw this better”); `other` = forma nu e bună sau semnul a fost întrebat: dispare și se scrie din nou („Let’s draw this in a different way”). Abia se mișcă (sub 0,04 din înălțime) = se îndreaptă fără vorbă. Și linia coloanei.
 - **Răspunsul greșit pleacă, cel bun îi ia locul** (it. 1175, cerut de Julian; `swap`, `SWAP` în `pad.ts`): tăiat cu roz, cel bun se scrie în dreapta lui (și în coloană), apoi greșitul alunecă la stânga și se stinge, iar cel bun alunecă în locul lui; la fel și cartonașul de sus (`is-gone`).
@@ -827,6 +828,15 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1182 — Write it reads by the signs, not by the rows
+Julian: he wrote 3 + 1, under it = 7; it read « 3 plus 11 ». "Accept every digit until the plus, then all until the equals, then the child's answer; not on the same line. A digit or a plus you are not sure of: ask."
+- Why: the rows were made first, by height, and each was read by itself; an = or an answer close under the sum fell into its row, in the wrong place, and the = could be taken for a column's line.
+- `sums.ts`, `pad.ts` (R31 has the rule). `column` is now said by the reader: "draw a line under the numbers" only when they stand as a column.
+- Measured on made-up handwriting, 17 ways to lay a sum out, 100–300 each: = and answer close under the sum 64 % → 98 %, = alone under it 62 → 99, a number on two rows 0 → 98–100, on a row 100 → 100. Very crooked: 78 → 97.5. Read wrong without asking: about 1 in 500.
+- In the app: his sum and five other layouts at 1440, 390, 844, 820. On a row all as before (write.cjs), but the right answer now stands at the height of the child's own.
+- (Julian, 20:03: "the answer may be on the next row, after the equals") Measured and seen in the app: 3 + 1 = and the answer under it, anywhere (under the 3, under the =, past its end, two digits, far down, its two digits one under the other): 98–100 %.
+- Left: a sum in a column with its line, 94–97 % (as before).
+
 ### 1181 — Refactor 2: Testing's drum and Write it cut into small files, nothing changed
 Julian: look what is too much, what can be a file of its own; the app must stay identical, atom by atom, on every device.
 - What, why and how it was compared: the section REFACTOR 2. The map of §2 has the new files.
@@ -913,10 +923,4 @@ Julian, five things in one go.
 - `TestPdfButton` `empty`: off when not one question was answered (Finish, Stop, the time gone); with one answer, right or wrong, on. The five operations used to hide it, the subjects left it on.
 - `useHeaderLayout.ts` `align`: on a phone the icons at the top and How to use (upright) end where the box of Explain to Me and Back end. They followed How to use, which stood beside the mode switch. Tablets: 16px left by the empty row of tabs taken away. How to use is moved by `left`, not a margin: a wider row would send the tabs to the next line. At 320px it was under the box of the keys: now « How to », in its row.
 - Checked: 17 sizes with Ratios, fewer with Multiplication and Volume; the PDF key with none and one answer; back from a test, its results and Show me how. (`placevalue` in grade 3 opens Multiplication: look at the title before saying what was tested.)
-
-### 1167 — Testing: the timer's digits go from grey straight to the level's colour (29 Dec)
-Julian: at No time / Timer the digits glitch, brighter or blue, then their own colour comes back.
-- The blue, measured in real time on the version before 1166: the digits were blue by nature and went yellow when the time was too short, 0.6 s from one to the other, while the grey went away in 0.35 s. 1166 had already taken the blue out.
-- What was left: a grey filter, an opacity and a glow, all moving at once. "Brighter" was not seen here; the likely cause is that a browser may draw a moving filter in other colours than a still one. Now `--dig` alone (`dock.css`), the glow is a soft light behind the digits.
-- A trap: with the tests' own clock the first frames after a press are not to be believed, and a first reading of them was wrong; colours in motion are measured in real time.
 

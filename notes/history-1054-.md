@@ -1,5 +1,11 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1167 — Testing: the timer's digits go from grey straight to the level's colour (29 Dec)
+Julian: at No time / Timer the digits glitch, brighter or blue, then their own colour comes back.
+- The blue, measured in real time on the version before 1166: the digits were blue by nature and went yellow when the time was too short, 0.6 s from one to the other, while the grey went away in 0.35 s. 1166 had already taken the blue out.
+- What was left: a grey filter, an opacity and a glow, all moving at once. "Brighter" was not seen here; the likely cause is that a browser may draw a moving filter in other colours than a still one. Now `--dig` alone (`dock.css`), the glow is a soft light behind the digits.
+- A trap: with the tests' own clock the first frames after a press are not to be believed, and a first reading of them was wrong; colours in motion are measured in real time.
+
 ### 1166 — Testing: the timer in the level's colour; what is picked on a level goes back to the first values on another (29 Dec)
 Julian: the timer was yellow on Pro and Advanced and blue on the others; rule: the level's colour, Advanced's and Pro's a little stronger. And every choice loses its value when the child goes to another level: otherwise it is confusing.
 - The yellow was "too little time", the blue the digits' own: now `--tc` (R30), and too little time is only said in the sentence above.
