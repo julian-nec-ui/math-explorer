@@ -33,6 +33,12 @@ export const REEL_WORDS: Record<string, readonly ReelShield[]> = {
     s('Now the whole is missing. And scores, and what is left.', 'back|Back to the whole|first 10%, then 100%|18 is 30% of 60', 'check|Scores|out of 100|18 of 25: 72%', 'pencil|Find the mistake|which line is wrong?|7% = 0.7?'),
     s('Always ask: a percent of what? Then nothing can happen.', 'steps|One after the other|the part is the new whole|20% of 50% of 200 = 20', 'compare|Which is more?|look at the wholes|20% of 80, or 30% of 40?', 'pencil|Find the mistake|which line is wrong?|0.3 · 18 = 5.4?'),
   ],
+  pchange: [
+    s('Something goes away, or comes on top. How many dollars?', 'coin|A sale|take the discount off|$40, 25% off: $30', 'bill|Tips|a part of the bill|20% of $50 = $10', 'high|Prices go up|the old one, and more|$60 + 50% = $90'),
+    s('How many percent more is it? And how does money grow?', 'compare|More or less|the change over the old one|40 → 50: 25% more', 'bill|Tip and tax|both of the food|$60 + 20% + 5% = $75', 'coins|Interest|every year the same|$200, 5%, 3 years: $30'),
+    s('Now you go back to the price before. And guesses!', 'back|Before the sale|the old price is 100%|$32 after 20% off: $40', 'target|How far off?|over the real number|60, really 80: 25% off', 'pencil|Find the mistake|which line is wrong?|10 ÷ 50 = 20%?'),
+    s('One after the other: every percent has its own whole.', 'steps|Two sales|the second of the new price|$100, −20%, −10%: $72', 'scale|The better deal|dollars, or percents?|20% off, or $10 off?', 'pencil|Find the mistake|which line is wrong?|+50%, then −50%: the same?'),
+  ],
   boxes: [
     s('How many cubes fit in a box? Count a layer, then the layers.', 'cube|Little cubes|rows, layers, all of it|3 layers of 12: 36', 'product|The volume|long times wide times high|V = 5 · 3 · 2 = 30', 'square|One face|how big is the top?|5 by 3: 15'),
     s('Now you open the box, and you pour water into tanks.', 'net|Nets|six faces, two and two alike|2 · 15 + 2 · 10 + 2 · 6', 'height|How high?|divide by the bottom|60 ÷ 15 = 4', 'story|Volume or surface?|fill it, or cover it?|sand, or paper?'),

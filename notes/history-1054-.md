@@ -1,5 +1,14 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1208 — Equations, grade 8: fractions and decimals before x; the voice reads the equations in lessons and tests
+Julian: "let's add them, and be sure they work well on a tablet, a desktop and a phone". The rules: R23.
+- Found: in Equations' lessons and questions, the old ones too, the voice went past an equation without a word.
+- Seen: both tabs, every step, at 1440, 1280, 1180, 844, 820, 390, 360; Explain to Me to its end at 1280, 820, 390; both lessons at 1280 and 390; the test's four cards; How to use to its end at 1280; 600 questions of each kind worked back to their answer.
+
+### 1207 — Equations, grade 8: x on both sides, parentheses, no solution, every x
+Julian: "let's put right what you said about grade 8, the equation 2x + 3, before anything else". The rules: R23; the plan for grades 6–8: Open items.
+- Seen: every tab and every step at rest at 1440, 1280, 1180, 844, 820, 390; Explain to Me to its end on Both sides (1280), Parentheses (390), No solution (844); the two new lessons; the test's drum; 400 questions of each kind worked back to their answer.
+
 ### 1206 — Write it: while it explains only Stop works, where the star was; then the first line begins a new sum
 Julian: "while it explains, only close and the voice; a Stop; after it, a hand on the paper = what was there goes, the line stays". The rules: R31.
 - His question, is there room for Stop on a phone: the star itself becomes Stop, then the green arrows.
