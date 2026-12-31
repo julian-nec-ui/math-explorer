@@ -33,6 +33,7 @@ import { qdStops } from './tours/qdStops';
 import { shStops } from './tours/shStops';
 import { wvStops } from './tours/wvStops';
 import { tsStops } from './tours/tsStops';
+import { tiStops } from './tours/tiStops';
 import { osStops } from './tours/osStops';
 import { drawStop } from './tours/drawStop';
 import { writeStops } from './tours/writeStop';
@@ -76,6 +77,7 @@ export const TOURS: Partial<Record<MathOp, Stop[]>> = {
   shapes: shStops(),
   waves: wvStops(),
   twostep: tsStops(),
+  twoineq: tiStops(),
   onestep: osStops(),
   // (it. 1061) Short formulas' own tour
   formulas: fmStops(),

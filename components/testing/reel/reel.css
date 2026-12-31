@@ -51,6 +51,8 @@
 .mxdr .qn.roll { animation: mxdr-roll .5s cubic-bezier(.3,.7,.3,1); }
 @keyframes mxdr-roll { from{transform:translateY(-.75em);opacity:0} }
 .mxdr .eg { display: none; }
+.mxdr .eg .fr { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: -.3em .1em; font-size: .78em; line-height: 1.05; }
+.mxdr .eg .fr > span + span { border-top: 1.5px solid currentColor; padding: 0 .12em; }
 .mxdr .wide .card { padding: 1.25rem 1.5rem 1.05rem; gap: .95rem; }
 .mxdr .wide .skills { gap: .9rem; }
 .mxdr .wide .sk { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: .1rem .7rem; padding: .95rem .9rem 1rem; }

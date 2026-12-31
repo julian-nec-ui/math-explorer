@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1217 — Two-Step Inequalities, grade 7: a board, 12 lessons, tests — – — NOTES-CLAUDE.md
 - 1216 — Write it: two equations with x and y, grade 8; Write it on Systems too — – — NOTES-CLAUDE.md
 - 1215 — Write it: ÷, x ÷ 3 = 4 — – — NOTES-CLAUDE.md
 - 1214 — Write it with decimals: 0.5x + 3 = 7, the answer in the way the child writes — – — NOTES-CLAUDE.md
@@ -14,7 +15,7 @@
 - 1205 — Write it: everything on one line, large, in the middle — – — NOTES-CLAUDE.md
 - 1204 — « Put it back together » away from the ✕, in line with the first piece — – — NOTES-CLAUDE.md
 - 1203 — « Take it apart »: a piece comes in its own ways, three or four, at random — – — NOTES-CLAUDE.md
-- 1202 — « Take it apart »: a key that is seen, and everything slower, nothing all at once — – — NOTES-CLAUDE.md
+- 1202 — « Take it apart »: a key that is seen, and everything slower, nothing all at once — – — notes/history-1054-.md
 - 1201 — Volume: « Take it apart »: a solid splits, like a tree, into its pieces — volBuild.tsx — notes/history-1054-.md
 - 1200 — Volume: a frustum always shows its slant, worked out; no line on another; one circle's radii in one colour — – — notes/history-1054-.md
 - 1199 — The speaker pulses only while a sound is heard — – — notes/history-1054-.md

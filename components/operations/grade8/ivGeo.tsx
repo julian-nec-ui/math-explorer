@@ -49,7 +49,7 @@ export type Marble = { x: number; d: number; v: number };
 const back = (x: number) => { const t = cl(x), c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 const drop = (x: number) => { const t = cl(x); return t < 0.62 ? (t / 0.62) ** 2 : 1 - 0.13 * Math.sin(((t - 0.62) / 0.38) * Math.PI); };
 
-export function IvLine({ ex, c, cc, p = IV_ALL, w, h, marbles = [], ints = 0, onSet, still = true, hide, flat = false }: { ex: IvEx; c: string; cc: string; p?: IvP; w: number; h: number; marbles?: Marble[]; ints?: number; onSet?: (k: 'a' | 'b' | 'x', v: number) => void; still?: boolean; hide?: boolean;
+export function IvLine({ ex, c, cc, p = IV_ALL, w, h, marbles = [], ints = 0, onSet, still = true, hide, flat = false, dots = false }: { /** (it. 1217) the whole numbers as big dots of their own: nothing between them */ dots?: boolean; ex: IvEx; c: string; cc: string; p?: IvP; w: number; h: number; marbles?: Marble[]; ints?: number; onSet?: (k: 'a' | 'b' | 'x', v: number) => void; still?: boolean; hide?: boolean;
   /** (it. 1031) under another picture, in a low room: bigger numbers, no place kept for its length */
   flat?: boolean }): ReactElement {
   const id = useId().replace(/[^a-zA-Z0-9]/g, ''), svg = useRef<SVGSVGElement>(null);
@@ -66,7 +66,7 @@ export function IvLine({ ex, c, cc, p = IV_ALL, w, h, marbles = [], ints = 0, on
   const t0 = iv.a === null ? x1 - (x1 - x0) * f : x0, t1 = iv.a === null ? x1 : x0 + (x1 - x0) * f;
   const all = wholes(iv), nLit = Math.round(cl(ints) * all.length);
   // (two numbers never touch: the ends' first, then the others, from zero, each if there is room)
-  const lw = (v: number) => num(v).length * fs * 0.6 * (v === iv.a || v === iv.b ? 1.22 : 1), shown = new Set<number>([iv.a, iv.b].filter((v): v is number => v !== null));
+  const lw = (v: number) => num(v).length * fs * 0.6 * (v === iv.a || v === iv.b ? 1.22 : 1), shown = new Set<number>([iv.a, iv.b].filter((v): v is number => v !== null && Number.isInteger(v)));
   [...Array(hi - lo + 1)].map((_, i) => lo + i).sort((m, n) => Math.abs(m % 2) - Math.abs(n % 2) || m - n).forEach(v => { if ([...shown].every(s => s === v || Math.abs(X(s) - X(v)) > (lw(s) + lw(v)) / 2 + 2.5)) shown.add(v); });
   const inside = (v: number) => has(iv, v) && X(v) >= t0 - 0.5 && X(v) <= t1 + 0.5 && f > 0;
   const mono = { fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 800 } as const, halo = { paintOrder: 'stroke', stroke: '#0b0f14', strokeLinejoin: 'round' } as const;
@@ -140,10 +140,12 @@ export function IvLine({ ex, c, cc, p = IV_ALL, w, h, marbles = [], ints = 0, on
         const pop = isEnd ? at(v === iv.a ? 'eL' : 'eR') : 0;
         return <g key={v}>
           <line x1={X(v)} x2={X(v)} y1={yR + (on ? tr + 1 : 4)} y2={yR + gapN - 2} stroke={on ? `color-mix(in srgb, ${c} 60%, white)` : '#94a3b8'} strokeWidth={v === 0 ? 2.6 : 1.7} />
-          {lit && <circle cx={X(v)} cy={yR} r={tr * 0.42} fill="#fff" stroke={`color-mix(in srgb, ${c} 45%, black)`} strokeWidth={1.4} />}
+          {lit && <circle cx={X(v)} cy={yR} r={tr * (dots ? 1.05 : 0.42)} fill={dots ? cc : '#fff'} stroke={`color-mix(in srgb, ${c} 45%, black)`} strokeWidth={1.4} />}
           {shown.has(v) && <text data-iv-num={v} x={X(v)} y={yR + gapN + fs * 0.95} textAnchor="middle" fontSize={fs * (isEnd ? 1 + 0.22 * cl(pop) : lit ? 1.12 : 1)} fill={isEnd && pop > 0 ? cc : lit ? '#fff' : on ? `color-mix(in srgb, ${c} 45%, white)` : v === 0 ? '#e2e8f0' : '#94a3b8'} style={{ ...mono, ...halo, strokeWidth: 3 }}>{num(v)}</text>}
         </g>;
       })}
+      {/* (it. 1217) an end between two whole numbers, 3.5: its number over it */}
+      {[[iv.a, x0, at('eL')], [iv.b, x1, at('eR')]].map(([v, x, o], i) => (v !== null && x !== null && o && !marbles.length && !Number.isInteger(v) ? <text key={i} x={x} y={yR - br - 7} textAnchor="middle" fontSize={fs * 1.15} fill={cc} opacity={o} style={{ ...mono, ...halo, strokeWidth: 3 }}>{num(v)}</text> : null))}
       {/* no end on this side */}
       {(iv.a === null || iv.b === null) && at('inf') + (p.chip ?? 0) > 0 && <text x={iv.b === null ? w - 5 : 5} y={yR - tr * 1.15 - 6} textAnchor={iv.b === null ? 'end' : 'start'} fontSize={fs * 1.9} fill={cc} opacity={Math.max(at('inf'), at('chip'))} style={{ ...mono, ...halo, strokeWidth: 4 }}>{iv.b === null ? '∞' : '−∞'}</text>}
       {iv.a !== null && end(x0, iv.li, at('eL'), at('kL'), 'a')}
@@ -155,7 +157,7 @@ export function IvLine({ ex, c, cc, p = IV_ALL, w, h, marbles = [], ints = 0, on
       {/* the numbers tried */}
       {marbles.map((m, i) => {
         if (m.d <= 0) return null;
-        const ok = has(iv, m.x), rm = tr * 0.95, on = ok && m.x !== iv.a && m.x !== iv.b, onEnd = m.x === iv.a || m.x === iv.b, rest = yR - (onEnd ? br : on ? tr : 4) - rm, y = tagY + tagF * 0.6 + (rest - tagY - tagF * 0.6) * drop(m.d), last = i === marbles.length - 1;
+        const ok = has(iv, m.x), rm = tr * 0.95, on = ok && m.x !== iv.a && m.x !== iv.b, onEnd = m.x === iv.a || m.x === iv.b, rest = yR - (onEnd ? br : on ? 4 + (tr - 4) * f : 4) - rm, y = tagY + tagF * 0.6 + (rest - tagY - tagF * 0.6) * drop(m.d), last = i === marbles.length - 1;
         const v = cl(m.v), col = v > 0 ? (ok ? '#4ade80' : '#f87171') : '#e2e8f0', t = `x = ${num(m.x)}`, tw = (t.length + (v > 0 ? 1.6 : 0)) * tagF * 0.58, tx = Math.max(tw / 2 + 3, Math.min(w - tw / 2 - 3, X(m.x)));
         return <g key={`${i}-${still}`} data-iv-x opacity={last ? 1 : 0.35}>
           {last && <line x1={X(m.x)} x2={X(m.x)} y1={tagY + tagF * 0.35} y2={y - rm} stroke={col} strokeOpacity={0.55} strokeWidth={1.6} strokeDasharray="3 4" />}

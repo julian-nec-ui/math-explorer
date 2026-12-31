@@ -1,5 +1,11 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1202 — « Take it apart »: a key that is seen, and everything slower, nothing all at once
+Julian: "the key lies under the arrow; on a computer I can't see it; the animation is a little too fast, together too; another piece, or closing, comes all at once". The rules: R27.
+- Julian saw "Maximum update depth exceeded": « Spin slowly » asked at every frame for a view to be put out that was not lit (`VolSpinControls`); now only when one is lit. Not there any more at 1440, 1280, 820, 390: spun, dragged, slid, built, taken apart, explained.
+- Found: on a computer it was there, small, between the figure and the text, and half under the « Square » card for the pyramids.
+- Seen: the key on every tab at 1440, 1280, 1180, 1024, 820, 768, 844, 390, 320: nothing over it, it over nothing; the motion filmed at 1440 and 390; every piece again at 844, 820, 390; pieces pressed quickly one after another, closed early, Escape, Explain to Me, New Numbers; the simulated voice on a cone.
+
 ### 1201 — Volume: « Take it apart »: a solid splits, like a tree, into its pieces
 Julian: "from the full, complicated figure the child presses it and it splits into all its pieces; I press one and see its working; put it back together: divide and conquer"; the slant = the edge already drawn; the height underlined, its ends in another colour; sharper edges, smaller yellow points. The rules: R27.
 - Found on the way: in lesson 10 the little « How it is built » pictures were cut at the bottom: whole now (`volBuild.tsx`).

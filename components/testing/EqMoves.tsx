@@ -13,6 +13,8 @@ import { EqPans, type EqEx, type EqState } from '../operations/grade8/eqBoth';
 import { PartPans, type PartEx, type PartState } from '../operations/grade8/eqPart';
 import { RoadFig, type RoadEx, type RoadState } from '../operations/grade7/chain';
 import { LineFig, lineRoom, type LineEx, type LineState } from '../operations/grade6/oneGeo';
+import { CashFig, LeapFig, PanLineFig, TiLine, tiRoom, type Cash, type CashState, type Leap, type OnLine, type PanLine, type TiEx, type TiLineState } from '../operations/grade7/tiGeo';
+import { Words } from './model/tiModel';
 import { Sheet } from './model/twoModel';
 
 export type Cue<S> = readonly [word: string, then: S];
@@ -55,3 +57,9 @@ export function LineMove({ e, from = {}, cues = [], tries = [] }: Moves<LineEx, 
   }, [aim]);
   return <LineFig e={e} s={now.current} tries={tries} {...lineRoom()} />;
 }
+/** (it. 1217) the inequalities of grade 7: the balance that leans and gives way to the line, the line, two numbers that jump over zero, and money */
+export function LeanMove({ e, from = {}, cues = [], tries = [] }: Moves<TiEx, PanLine> & { tries?: number[] }): ReactElement { const n = useReached(cues.map(c => c[0])); return <span className="inline-block max-w-full"><PanLineFig e={e} s={stand(from, cues, n)} k={BIG() ? 0.74 : 0.72} near={!BIG()} tries={tries} /></span>; }
+export function RayMove({ e, from = {}, cues = [], tries = [] }: Moves<OnLine, TiLineState> & { tries?: number[] }): ReactElement { const n = useReached(cues.map(c => c[0])); return <TiLine e={e} s={stand(from, cues, n)} tries={tries} low={!tries.length} glide={900} {...tiRoom()} />; }
+export function LeapMove({ e, from = {}, cues = [] }: Moves<Leap, { t?: number }>): ReactElement { const n = useReached(cues.map(c => c[0])); return <LeapFig m={e} t={stand(from, cues, n).t ?? 0} {...tiRoom()} />; }
+export function CashMove({ e, from = {}, cues = [], what }: Moves<Cash, CashState> & { what?: readonly [string, string] }): ReactElement { const n = useReached(cues.map(c => c[0])); return <CashFig m={e} s={stand(from, cues, n)} what={what} {...tiRoom()} />; }
+export function WordsMove({ rows, cues }: { rows: [string, string][]; cues: string[] }): ReactElement { return <Words rows={rows} shown={useReached(cues)} />; }

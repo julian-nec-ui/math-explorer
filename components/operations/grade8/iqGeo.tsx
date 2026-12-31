@@ -34,7 +34,7 @@ export const viewIq = (e: IqEx): IvEx => ({ iv: setOf(e), lo: e.lo, hi: e.hi, x:
 export const coef = (a: number): string => (a === 1 ? '' : a === -1 ? '−' : num(a));
 export const plus = (b: number): string => (b === 0 ? '' : ` ${b < 0 ? '−' : '+'} ${Math.abs(b)}`);
 export const iqText = (a: number, b: number, sg: Sg, c: number): string => `${coef(a)}x${plus(b)} ${sg} ${num(c)}`;
-export const tried = (e: IqEx, x: number): string => `${num(e.a)} · ${par(x)}${plus(e.b)}`;
+export const tried = (e: { a: number; b: number }, x: number): string => `${num(e.a)} · ${par(x)}${plus(e.b)}`;
 // the sentence in colour: its sign the brightest
 export const Sign = ({ children }: { children: ReactNode }): ReactElement => <>{' '}<span data-wand-op className="not-italic mx-[0.06em]" style={{ color: '#fda4af' }}>{children}</span>{' '}</>;
 export const IqT = ({ a, b = 0, sg, c }: { a: number; b?: number; sg: Sg; c: ReactNode }): ReactElement => (
@@ -42,7 +42,8 @@ export const IqT = ({ a, b = 0, sg, c }: { a: number; b?: number; sg: Sg; c: Rea
 );
 
 // why the sign turns: two numbers, the small one and the big one, jump over zero (`t` 0 … 1) — and now the other one is bigger
-export function JumpFig({ p = 2, q = 5, t, w, h }: { p?: number; q?: number; t: number; w: number; h: number }): ReactElement {
+/** `bare`: what it says stands above it already */
+export function JumpFig({ p = 2, q = 5, t, w, h, bare = false }: { bare?: boolean; p?: number; q?: number; t: number; w: number; h: number }): ReactElement {
   const m = q + 1, pad = Math.max(18, w * 0.05), u = (w - 2 * pad) / (2 * m), X = (v: number) => w / 2 + v * u, fs = Math.max(11, Math.min(22, h * 0.12)), y = h * 0.72, r = Math.max(9, Math.min(20, h * 0.095, u * 0.46));
   const mono = { fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 800 } as const, top = Math.max(1.35 * r + fs * 1.6, h * 0.22), rise = Math.min(q * u, y - top) ;
   const ball = (v: number, c: string, k: string) => { const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, an = Math.PI * e, x = w / 2 + Math.cos(an) * v * u, by = y - Math.sin(an) * rise * (v / q) - r * 0.2;
@@ -58,7 +59,7 @@ export function JumpFig({ p = 2, q = 5, t, w, h }: { p?: number; q?: number; t: 
       {Array.from({ length: 2 * m - 1 }, (_, i) => i - m + 1).map(v => { const on = [p, q, -p, -q].includes(v); return <g key={v}><line x1={X(v)} x2={X(v)} y1={y} y2={y + r + 4} stroke="#94a3b8" strokeWidth={v ? 1.6 : 3} />
         {(on || !v || u > fs * 1.7) && <text x={X(v)} y={y + r + 6 + fs} textAnchor="middle" fontSize={fs * (on ? 1.1 : 0.95)} fill={Math.abs(v) === p ? '#7dd3fc' : Math.abs(v) === q ? '#fbbf24' : '#94a3b8'} style={mono}>{num(v)}</text>}</g>; })}
       {ball(q, '#fbbf24', 'q')}{ball(p, '#38bdf8', 'p')}
-      <text x={w / 2} y={fs * 1.55} textAnchor="middle" fontSize={fs * 1.65} fill={t < 0.5 ? '#e2e8f0' : '#fda4af'} opacity={0.15 + 0.85 * o} style={mono}>{word}</text>
+      {!bare && <text x={w / 2} y={fs * 1.55} textAnchor="middle" fontSize={fs * 1.65} fill={t < 0.5 ? '#e2e8f0' : '#fda4af'} opacity={0.15 + 0.85 * o} style={mono}>{word}</text>}
     </svg>
   );
 }

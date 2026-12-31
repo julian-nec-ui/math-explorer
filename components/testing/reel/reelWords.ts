@@ -27,6 +27,12 @@ export const REEL_WORDS: Record<string, readonly ReelShield[]> = {
     s('Longer ones: put them in order first. And somebody made a mistake!', 'steps|Three steps|from the outside in|2(x − 3) + 5 = 17', 'frac|A fraction of x|make the x whole|2/3 x + 1 = 5', 'pencil|Find the mistake|which line is wrong?|3(x + 2) = 3x + 2?'),
     s('Now you find the equation yourself, and then you solve it.', 'taxi|Taxis and bills|paid once, or for each?|$4, then $2.50 a mile: $19', 'around|Rectangles|one x for all the sides|3 inches longer, 26 around', 'pencil|Find the mistake|three traps to look for|−3x = 12, so x = 4?'),
   ],
+  twoineq: [
+    s('Many numbers work, not only one. Which ones?', 'check|Does it work?|put it in, and see|2x + 3 > 9: is x = 4 in?', 'line|On the line|empty ring or full ring?|x ≥ 3', 'back|One step|the same moves as before|x + 3 > 7'),
+    s('Now a minus in front of x. What happens to the sign?', 'minus|The sign turns|÷ by a negative number|−2x > 6 → x < −3', 'steps|Two steps|undo the last one first|3x − 4 ≥ 8', 'pencil|A small story|paid once, or for each?|$6, then $4 a ride: $30 at most'),
+    s('Parentheses, fractions, and words like at least.', 'brackets|Parentheses|share first, or open them|3(x + 2) ≤ 12', 'frac|A fraction of x|make the x whole|1/2 x + 3 > 7', 'pencil|Find the mistake|which line is wrong?|−3x > 12, so x > −4?'),
+    s('You find the inequality yourself. And then: round up, or down?', 'taxi|At least, at most|what does the number mean?|7.3 boxes? Then 8', 'minus|A minus before parentheses|it belongs to everything inside|20 − 3(x + 2) < 5', 'pencil|Find the mistake|three traps to look for|−3x > 12, so x > −4?'),
+  ],
   pythagoras: [
     s('Squares and roots first: the theorem is made of them.', 'square|Squares|how many little squares?|6 × 6 = 36', 'root|Square roots|which number times itself?|√36 = 6', 'plus|a² + b²|add the two squares|36 + 64 = 100'),
     s('Now you find the longest side, from the two legs.', 'tri|The hypotenuse|the side across the corner|√(576 + 100) = 26', 'plus|a² + b²|with longer legs|24² + 10² = 676', 'root|Square roots|of bigger squares|√169 = 13'),
