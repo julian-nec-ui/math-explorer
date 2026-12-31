@@ -1,5 +1,15 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1206 — Write it: while it explains only Stop works, where the star was; then the first line begins a new sum
+Julian: "while it explains, only close and the voice; a Stop; after it, a hand on the paper = what was there goes, the line stays". The rules: R31.
+- His question, is there room for Stop on a phone: the star itself becomes Stop, then the green arrows.
+- Seen: explained to the end, stopped, pressed twice, touched, written on, Undo at 390, 844, 820, 1180, 1280 (+, −, ×, a wrong answer); « ? » at 390.
+
+### 1205 — Write it: everything on one line, large, in the middle
+Julian: numbers, sign and equals written on several rows come onto one line, else the next line too; balanced, on every screen. The rules: R31.
+- Found: 23, a + lower, 45, an = lower still was read as 23 + 4 = 5; « 68 » cut at the top on a phone on its side (six signs and the answer: now narrow at once, `is-many`).
+- Seen: +, −, ×, one to four digits, three numbers, a right and a wrong answer at 390, 844, 820, 1180, 1280, 1440; Undo, « Step by step », a column with its line, « ? » at 390 and 844.
+
 ### 1204 — « Put it back together » away from the ✕, in line with the first piece
 Julian: "too near the ✕; its end where One circle begins, at the top, out of the way of the turning". The rules: R27.
 - Found: turned by hand, a solid came up to 69 px under it on a laptop; now it keeps to its own room.

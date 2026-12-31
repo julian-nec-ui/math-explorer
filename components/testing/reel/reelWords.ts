@@ -33,6 +33,12 @@ export const REEL_WORDS: Record<string, readonly ReelShield[]> = {
     s('Sides with a fraction, tents, and pyramids.', 'half|Halves|multiply just the same|2 1/2 · 2 = 5', 'pyramid|Tents, pyramids|a triangle is half|36 + 4 · 15 = 96', 'pencil|Find the mistake|which line is wrong?|only three faces?'),
     s('Look twice: which faces are there, and what fits in?', 'net|No lid|only five faces|52 − 12 = 40', 'cube|Boxes in a box|along every side|12 ÷ 3 = 4 in a row', 'height|Pools|only the water counts|8 · 5 · 3 = 120'),
   ],
+  prisms: [
+    s('Find the base first. Then it is the base times the height.', 'tri|The base|two faces, just the same|a tent: the triangle', 'product|Base times height|layers, up to the top|V = 12 · 5 = 60', 'cross|A cut|flat or upright?|a pyramid: a triangle'),
+    s('Other bases, all the sides, and back to the height.', 'trap|Trapezoids|add, times, and half|(7 + 4) · 4 ÷ 2', 'around|All the sides|one long rectangle|P · h = 12 · 5', 'back|Back to h|divide by the base|60 ÷ 12 = 5'),
+    s('Two parts, all the faces, and somebody’s mistake.', 'steps|Two parts|a box, and a roof|192 + 72 = 264', 'net|Surface area|the sides and two bases|SA = P · h + 2 · B', 'pencil|Find the mistake|which line is wrong?|B = 6 · 4 = 24?'),
+    s('Pools, steps and tents: where is the base now?', 'height|Pools|deeper at one end|(3 + 7) · 12 ÷ 2', 'steps|Steps and tents|count only what is there|a tent without a floor', 'scale|Twice as long|how much more fits in?|2 · 2 · 2 = 8 times'),
+  ],
   circles: [
     s('The radius, the diameter, and a number called pi.', 'check|Radius and diameter|one is twice the other|r = 5, d = 10', 'around|Around it|pi times the diameter|C = 3.14 · 10', 'taxi|Around, or inside?|a fence, or paint?|a ribbon around a cake'),
     s('Around a circle, and inside it. Look: is it r or d?', 'around|Around it|also from the radius|C = 2 · π · r', 'check|Inside it|pi times r times r|A = 3.14 · 5 · 5', 'pencil|With pi|the number in front of it|A = 25π'),
