@@ -45,6 +45,7 @@ Nu încape? Se schimbă AȘEZAREA, niciodată distanța: întâi pleacă iconiț
 - Tabla înmulțirii (Multiplication; calculator, tabletă; it. 1187, R32): acasă la 30 px sub linia de sub numere, pe marginea stângă, lată cât comutatorul + 13 %; la Explain to Me un pătrat de la marginea lui Step delay la marginea lui Back, la nivelul numerelor.
 - „Draw it” / „Write it” (clasa 1): același loc, pe rândul lui Step delay, înaintea lui Back.
 - „Take it apart” (Volume, it. 1202): albastră, prima pe rândul cu „Back to the start”; pe telefon și pe tableta culcată singură pe rândul ei, chiar sub figură. Nu stă peste figură, taburi sau baze.
+- „Put it back together” (it. 1204): nu lângă ✕; marginea lui dreaptă = marginea stângă a primului cartonaș; pe telefon în picioare jos la mijloc (0,65rem de la margine).
 Deci rămân pentru exercițiu, fără derulare: ~345–365 px din 568 la cel mai mic telefon, ~460–475 din 664 la 390, ~580–590 din 780 la 412; culcat ~270–280 din 390; tabletă în picioare 750–815 (768) și 950–970 (820); tabletă culcată 530–660; laptop 1280×720 ~565; la Julian ~990–1015.
 Lățimi care încap la limită: rama cu cei trei cere 298 px doar cu cuvinte și ~340 cu iconițe; la 320 px How to use scrie doar „How to”.
 

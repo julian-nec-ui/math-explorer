@@ -135,7 +135,7 @@ export function SolidTree({ panelRef, viewRef, t, e, pb, spin: spin0, onClose }:
       <div className="sv-win">
         <header className="sv-head">
           <div><h2>{name}</h2><span className="sv-nums">{nums}</span></div>
-          <button type="button" className="mxk mxk-sm" onClick={() => (one ? pick(null) : apart ? together() : split())}><KeyIcon n={one ? 'back' : 'box'} />{one ? 'All pieces' : apart ? 'Put it back together' : 'Take it apart'}</button>
+          <button type="button" className="sv-key mxk mxk-sm" onClick={() => (one ? pick(null) : apart ? together() : split())}><KeyIcon n={one ? 'back' : 'box'} />{one ? 'All pieces' : apart ? 'Put it back together' : 'Take it apart'}</button>
         </header>
         <CloseX corner radius="var(--r)" onClick={leave} label="Close" />
         <div className="sv-body">

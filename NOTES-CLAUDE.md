@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 30 Dec 2026, after iteration 1203) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 30 Dec 2026, after iteration 1204) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -419,6 +419,7 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   - Vocea aplicației, pornită / oprită ca peste tot; rândul vine când începe propoziția lui (`whenSaying`), fără voce la 0,45 s. Explain to Me, New Numbers și Draw it închid fereastra.
   - **⚠ Locul tastei** (it. 1202, cerut de Julian: „e sub săgeată, pe calculator nu se vede”): albastră, prima dintre tastele care rotesc corpul (`lead` în `VolSpinControls`); unde nu sunt pe un singur rând (telefon, tabletă culcată): pe rândul ei, chiar sub figură. NICIODATĂ peste figură, peste taburi sau lângă baze. Cât se explică stă la locul ei, stinsă.
   - **⚠ Nimic nu apare brusc** (it. 1202, cerut de Julian; `FLY`, `STEP`, `HOME` în SolidTree): corpul alunecă la locul lui (1,1 s) și bucățile ies din el pe rând (1,1 s, la 130 ms); înapoi întâi se strâng (0,85 s), apoi corpul vine la mijloc; de la o bucată la alta (`swap`) cea veche se stinge 0,28 s, cea nouă vine 0,56 s, din partea lui « sau »; fereastra se deschide 0,5 s și se închide 0,34 s.
+  - **⚠ „Put it back together” / „All pieces”** (it. 1204, cerut de Julian: „prea aproape de ✕”; `.sv-key`, `--tx` în `solidTree.css`): cu bucățile la dreapta (calculator, tabletă și telefon culcate) se termină exact unde începe primul cartonaș, sus; tableta în picioare: sus la mijloc; telefonul în picioare: jos la mijloc, sub deget. Corpul nu ajunge niciodată sub el: în fereastra asta, rotit, rămâne în cadrul lui pe orice ecran (`edge` în VolSpin, `OVER` −6 px).
   - **⚠ O bucată vine în 3–4 feluri, la întâmplare** (it. 1203, cerut de Julian; `WAYS` în `usePieceWay.ts`), toate despre bucata însăși: o lungime = triunghiul iese din corp și se așază plat (`out`), liniile pe rând (`draw`), corpul se rotește (`spin`), zboară din cartonaș (`card`); aria laterală = se desfășoară (`unroll`), se colorează de jur împrejur (`paint`), `spin`, `card`; o bază = văzută de sus (`look`), `paint`, `card`, `flip`; tot = `paint`, `spin`, `card`, `flip`; volumul = se umple de jos în sus (`fill`), `spin`, `card`, `flip`. Fiecare o dată până se repetă vreuna. « Once more » = încă un fel. Rotit cu mâna în timpul unei rotiri, aceasta se oprește. Un corp rotund se dă peste cap (în jurul axei lui nu s-ar vedea).
   - Așezarea: `data-way` (up, side, tab, desk) și `data-lay` (cols = corpul la stânga; rows = sus). Pe telefon bucata ia locul celorlalte (‹ ›, All pieces). Figurile mici își țin doar literele (`mini`).
 - **Muchiile corpurilor +14 %, capetele galbene mai mici (0,45), capetele lui h mov** (it. 1201, cerut de Julian; `CRISP` în VolSpin, `END_S`, `H_END` în volGeo): peste tot unde e VolSpin.
@@ -871,6 +872,11 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1204 — « Put it back together » away from the ✕, in line with the first piece
+Julian: "too near the ✕; its end where One circle begins, at the top, out of the way of the turning". The rules: R27.
+- Found: turned by hand, a solid came up to 69 px under it on a laptop; now it keeps to its own room.
+- Seen: whole, apart, a piece, at 1440, 1280, 1180, 844, 820, 390: the key ends where the first card begins, to the pixel; turned by hand at 1440, 1280, 1024, 844, 390: nothing under it (the box of a cube's letter at 844, 1 px).
+
 ### 1203 — « Take it apart »: a piece comes in its own ways, three or four, at random
 Julian: "when a piece is pressed, a nicer animation, 3–4 for each, at random; phone, tablet". The rules: R27.
 - Seen: every way, filmed or picture by picture: a cut cone and a cone (1280), a cylinder and a sphere (390), a cube (844), a pyramid (820), a cut pyramid (1280); quick presses, « Once more », Escape; the simulated voice on a cone. No "Maximum update depth" at 1440 and 390.
@@ -935,8 +941,3 @@ Julian asked what was still to be put right, and wanted all of it done.
 - 4 × 4 digits on the bench: 196 s, over 330 before (a voice made much faster: a real one takes longer).
 - Volume's base cards seemed cut at the top: only the test's own scrolling (`scrollIntoView`), nothing to put right.
 - Seen: 4 × 4 at 1024 to the end; 3 × 3 at 1024, 390, 667 to the end; 3D Print at 844, 667, 1440.
-
-### 1189 — Volume: « 3D Print », and its layers called after the base: hexagon 1 of 10, not coin
-Julian: a coin is right for the cylinder and the cone, not for a cube or a pyramid; the key « 3D Print » instead of « Print », on every screen.
-- The rule: R27. The label beside a layer keeps its place for a longer word (`textW`).
-- Seen at 390, 320, 844, 667, 820, 1024, 1440: the keys whole on every one; cube, hexagon pyramid, rectangle frustum being printed.

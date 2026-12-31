@@ -1,5 +1,10 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1189 — Volume: « 3D Print », and its layers called after the base: hexagon 1 of 10, not coin
+Julian: a coin is right for the cylinder and the cone, not for a cube or a pyramid; the key « 3D Print » instead of « Print », on every screen.
+- The rule: R27. The label beside a layer keeps its place for a longer word (`textW`).
+- Seen at 390, 320, 844, 667, 820, 1024, 1440: the keys whole on every one; cube, hexagon pyramid, rectangle frustum being printed.
+
 ### 1188 — Multiplication on a phone: the + between the rows seen on its side; « × Table » off a long answer
 Julian: is the long result cut on a phone too? It is not (4 × 4 digits to the end at 390, 360 × 640, 844 on its side). Two small things found there and put right: R32.
 - Seen: 844 and 667 on their side (the board slides), 360 × 640 and 320 × 568 (the key's place). To look at a phone's end quickly: 1 × 1 digit; a 4 × 4 explanation takes some 10 minutes on the bench.

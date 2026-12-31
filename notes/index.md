@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1204 — « Put it back together » away from the ✕, in line with the first piece — – — NOTES-CLAUDE.md
 - 1203 — « Take it apart »: a piece comes in its own ways, three or four, at random — – — NOTES-CLAUDE.md
 - 1202 — « Take it apart »: a key that is seen, and everything slower, nothing all at once — – — NOTES-CLAUDE.md
 - 1201 — Volume: « Take it apart »: a solid splits, like a tree, into its pieces — volBuild.tsx — NOTES-CLAUDE.md
@@ -14,7 +15,7 @@
 - 1192 — Volume, Areas: « Top view », « Side view »: lit while on, once more = back to where it began — voStops.ts — NOTES-CLAUDE.md
 - 1191 — Volume, Areas: « Spin slowly » bevelled; a round solid's edges no longer tremble while it turns — – — NOTES-CLAUDE.md
 - 1190 — Multiplication explained in fewer words from its second row; four small things on a phone and a tablet — balloonPlace.ts — NOTES-CLAUDE.md
-- 1189 — Volume: « 3D Print », and its layers called after the base: hexagon 1 of 10, not coin — – — NOTES-CLAUDE.md
+- 1189 — Volume: « 3D Print », and its layers called after the base: hexagon 1 of 10, not coin — – — notes/history-1054-.md
 - 1188 — Multiplication on a phone: the + between the rows seen on its side; « × Table » off a long answer — – — notes/history-1054-.md
 - 1187 — Multiplication: the times table under the drums, and beside the numbers while it is explained — TimesSeat.tsx, TimesTable.tsx — notes/history-1054-.md
 - 1186 — Write it: the answer with its comma for the thousands; the child's own comma is read — neat.ts, sums.ts — notes/history-1054-.md

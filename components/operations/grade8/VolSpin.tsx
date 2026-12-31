@@ -116,7 +116,8 @@ export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTu
   const nb = lk ? (frame?.faces ?? []).reduce((o, f) => { for (const p of f.p) { const q = pr(p); o[0] = Math.min(o[0], q[0]); o[1] = Math.max(o[1], q[0]); o[2] = Math.min(o[2], q[1]); o[3] = Math.max(o[3], q[1]); } return o; }, [1e9, -1e9, 1e9, -1e9]) : null;
   // (it. 1170, Julian: "turned, the shapes come under keys and words; a little is fine, much less than now; the phone above all") it fills its frame as it stands
   // at first; turned, it reaches further: there it draws back, just enough to pass the frame by no more than OVER px (a phone, a tablet held upright)
-  const OVER = 12 * remK(), tame = !still && !!onTurn && typeof window !== 'undefined' && window.matchMedia(SMALL).matches;
+  // (it. 1204: in « Take it apart » on every screen, and a little inside its room, its letters too: a key stands right above it)
+  const OVER = (edge ? -6 : 12) * remK(), tame = !still && !!onTurn && (edge || (typeof window !== 'undefined' && window.matchMedia(SMALL).matches));
   const now = tame ? shapePts.reduce((o, p) => { const q = pr(p); return [Math.min(o[0], q[0]), Math.max(o[1], q[0]), Math.min(o[2], q[1]), Math.max(o[3], q[1])]; }, [1e9, -1e9, 1e9, -1e9]) : null;
   const back = now ? Math.min(1, (bw + 2 * OVER) / ((now[1] - now[0]) * fitS), (bh + 2 * OVER) / ((now[3] - now[2]) * fitS)) : 1;
   const sc0 = lk && nb ? Math.min(1 / ((1 - lk.k) / fitS + lk.k / netS), (0.93 * bw) / Math.max(1, nb[1] - nb[0]), (0.93 * bh) / Math.max(1, nb[3] - nb[2])) : frame?.reach ? fitS * Math.min(1, norm / frame.reach) : fitS, sc = sc0 * (lk ? 1 - (1 - back) * (1 - lk.k) : back);
