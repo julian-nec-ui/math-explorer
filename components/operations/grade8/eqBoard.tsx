@@ -25,7 +25,8 @@ export type EqStep = { s: EqLook; at: number; key: string; icon: KeyIconName; c:
 export type EqCase = {
   name: string; c: string; lines: ShLine[]; steps: EqStep[]; story: (k: StoryKit) => Promise<boolean | void>;
   /** the sentence, `at` that step */ said: (at: number) => ReactNode;
-  /** a balance: 640 × 296 (460 on a phone), `k` times */ fig: (s: EqLook, k: number, near: boolean) => ReactNode;
+  /** a balance: 640 × 296 (460 on a phone), `k` times */ fig: (s: EqLook, k: number, near: boolean, /** (it. 1225) the child moves something in the picture itself: how it stands then (not while it is explained) */ set?: (s: EqLook) => void) => ReactNode;
+  /** … and what is said of it: the sentence, the words under the key */ free?: { said: (s: EqLook) => ReactNode; note: (s: EqLook) => string };
   /** how it stands before anything */ from?: EqLook;
   /** any x tried: what both sides make (or `plate`: what is said of it, and whether it is right); `back`: the step where the boxes are all there; `look` (it. 1210): how the picture stands with it; `start`: the first one, there from the beginning */
   tries?: { sides: (x: number) => [number, number]; back?: number; note: string | ((x: number) => string); plate?: (x: number) => [boolean, string]; look?: (x: number) => EqLook; lo?: number; hi?: number; step?: number; start?: number; /** (it. 1218) what the slider is called at that place, if it is not x */ name?: (x: number) => string };
@@ -34,18 +35,18 @@ export type EqCase = {
 export function EqBoard({ cases, mem, run, onStatus, onDone, availableWidth, availableHeight }: BoardProps & { cases: EqCase[]; mem: ShellMem }): ReactElement {
   const run2 = !!run, { tab, enter, pick: pickCase } = useCases(mem, run), e = cases[tab], { lines, steps, tries } = e, numRef = useRef<HTMLDivElement>(null);
   const { p, f } = useStory(run, { onStatus, onDone, numRef, lines, story: e.story });
-  const [st, setSt] = useState(0), [xv, setXv] = useState<number | null>(null), wait = useRef(0), me = steps[Math.min(st, steps.length - 1)];
+  const [st, setSt] = useState(0), [xv, setXv] = useState<number | null>(null), [own, setOwn] = useState<EqLook | null>(null), wait = useRef(0), me = steps[Math.min(st, steps.length - 1)];
   useEffect(() => () => window.clearTimeout(wait.current), []);
-  const go = () => { window.clearTimeout(wait.current); const to = st + 1 < steps.length ? st + 1 : 0; setXv(null); setSt(to); if (steps[to].then) wait.current = window.setTimeout(() => setSt(to + 1), 1100); };
-  const pick = (t: number) => pickCase(t, () => { window.clearTimeout(wait.current); setSt(0); setXv(null); });
-  const tryX = (v: number) => { window.clearTimeout(wait.current); setXv(v); if (tries?.back !== undefined && (me.s.bx || tries.look)) setSt(tries.back); };
-  const S: EqLook = run2 ? { ...e.from, ...p }   : xv === null ? { ...me.s, ...(tries?.start !== undefined && me.s.xv === undefined ? { xv: tries.start } : {}) } : { ...me.s, xv, ...tries?.look?.(xv) }, at = run2 ? p.eq ?? 0 : me.at;
+  const go = () => { window.clearTimeout(wait.current); const to = st + 1 < steps.length ? st + 1 : 0; setXv(null); setOwn(null); setSt(to); if (steps[to].then) wait.current = window.setTimeout(() => setSt(to + 1), 1100); };
+  const pick = (t: number) => pickCase(t, () => { window.clearTimeout(wait.current); setSt(0); setXv(null); setOwn(null); });
+  const tryX = (v: number) => { window.clearTimeout(wait.current); setXv(v); setOwn(null); if (tries?.back !== undefined && (me.s.bx || tries.look)) setSt(tries.back); };
+  const S: EqLook = run2 ? { ...e.from, ...p }   : xv === null ? { ...me.s, ...(tries?.start !== undefined && me.s.xv === undefined ? { xv: tries.start } : {}) } : { ...me.s, xv, ...tries?.look?.(xv) }, mine = !run2 && own && e.free ? own : null, at = run2 ? p.eq ?? 0 : me.at;
   const figure = (w: number, h: number, { low, phone, r: rk }: ShellLook) => {
     const near = w < 480 * rk, eh = low ? 30 : phone ? 44 : 60 * rk, k = Math.min(w / (near ? 460 : 640), (h - eh) / 296);
     return (
       <div className="w-full h-full flex flex-col items-center justify-center overflow-clip">
-        <div className="shrink-0 flex items-center justify-center gap-[0.6em] [text-shadow:0_2px_0_rgba(0,0,0,0.6)]" style={{ height: eh, fontSize: low ? '1.2rem' : phone ? '1.75rem' : '2.5rem', lineHeight: 1 }}>{e.said(at)}</div>
-        {e.fig(S, k, near)}
+        <div className="shrink-0 flex items-center justify-center gap-[0.6em] [text-shadow:0_2px_0_rgba(0,0,0,0.6)]" style={{ height: eh, fontSize: low ? '1.2rem' : phone ? '1.75rem' : '2.5rem', lineHeight: 1 }}>{mine ? e.free?.said(mine) : e.said(at)}</div>
+        {e.fig(mine ? { ...S, ...mine } : S, k, near, run2 ? undefined : setOwn)}
       </div>
     );
   };
@@ -53,7 +54,7 @@ export function EqBoard({ cases, mem, run, onStatus, onDone, availableWidth, ava
     <div className={`w-full flex flex-col items-center pt-1 ${small ? 'gap-3' : 'gap-2'}`} style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
       {tries && <TryBar x={v} lo={tries.lo ?? 1} hi={tries.hi ?? 9} step={tries.step ?? 1} c={ok ? '#4ade80' : '#f87171'} small={small} label={tries.name ? 'what is tried' : 'the x tried'} name={tries.name?.(v)} onX={tryX}><Plate ok={ok} w="6.2em">{said}</Plate></TryBar>}
       <div className="w-full flex justify-center"><BigKey c={me.c} icon={me.icon} small={small} onClick={go}>{me.key}</BigKey></div>
-      <p className={`text-center text-slate-400 font-semibold ${small ? 'text-[0.74rem]' : 'text-[0.85rem]'}`}>{xv !== null && tries ? (typeof tries.note === 'string' ? tries.note : tries.note(xv)) : me.note}</p>
+      <p className={`text-center text-slate-400 font-semibold ${small ? 'text-[0.74rem]' : 'text-[0.85rem]'}`}>{mine ? e.free?.note(mine) : xv !== null && tries ? (typeof tries.note === 'string' ? tries.note : tries.note(xv)) : me.note}</p>
     </div>
   ); };
   return <BoardShell mem={mem} tabs={cases.map(q => [q.name, q.c] as const)} tab={tab} onPick={pick} run={run2} lines={lines} f={f} figure={figure} ctrls={ctrls} numRef={numRef} enter={enter} ratio={{ wide: 0.62, phone: 0.76, low: 200 }} availableWidth={availableWidth} availableHeight={availableHeight} />;

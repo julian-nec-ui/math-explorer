@@ -27,6 +27,12 @@ export const REEL_WORDS: Record<string, readonly ReelShield[]> = {
     s('Longer ones: put them in order first. And somebody made a mistake!', 'steps|Three steps|from the outside in|2(x − 3) + 5 = 17', 'frac|A fraction of x|make the x whole|2/3 x + 1 = 5', 'pencil|Find the mistake|which line is wrong?|3(x + 2) = 3x + 2?'),
     s('Now you find the equation yourself, and then you solve it.', 'taxi|Taxis and bills|paid once, or for each?|$4, then $2.50 a mile: $19', 'around|Rectangles|one x for all the sides|3 inches longer, 26 around', 'pencil|Find the mistake|three traps to look for|−3x = 12, so x = 4?'),
   ],
+  numline: [
+    s('The line goes on to the left of zero. Which number is it?', 'numline|On the line|how many steps to the left?|4 steps to the left: −4', 'flip|Opposites|as far, on the other side|−5 and 5', 'ruler|How far from zero?|no minus for a distance|a fish at −6: 6 feet deep'),
+    s('Which one is greater? Look at the place, not at the digits.', 'compare|Greater or less|more to the right is greater|−3 > −7', 'steps|In order|from the left to the right|−8, −5, 3', 'frac|In between|parts of a step|−1 3/4'),
+    s('How far apart, and somebody’s mistake.', 'apart|How far apart?|on two sides of zero: add|from −4 to 5: 9', 'back|There and back|the opposite of the opposite|−(−(−4)) = −4', 'pencil|Find the mistake|which line is wrong?|−8 > −3?'),
+    s('Money that is owed, and a walk over zero.', 'coin|Money owed|less money, more debt|−6 dollars, or −2?', 'inout|Over zero|first to zero, then on|−3, and 8 warmer: 5', 'pencil|Find the mistake|which line is wrong?|from −4 to 6: 6 − 4?'),
+  ],
   percents: [
     s('A percent is one of a hundred. How many are green?', 'grid|Out of 100|count the green squares|35 of 100: 35%', 'compare|Three names|percent, fraction, decimal|35% = 35/100 = 0.35', 'bar|A part|first 10%, then count|30% of 40 = 12'),
     s('From a fraction to a percent, and the other way around.', 'frac|From a fraction|make it out of 100|3/4 = 75/100 = 75%', 'segment|What percent is it?|the part over the whole|12 of 40: 30%', 'scale|Which is the most?|make them all percents|3/5, 0.55 or 58%?'),

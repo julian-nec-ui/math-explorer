@@ -66,6 +66,9 @@ export function wanted(words: string[], i: number): string[] {
   // (it. 1028) "−2": the number with its minus
   if (/^−\d+(?:\.\d+)?$/.test(bare)) return [bare];
   if (/^−?∞$/.test(bare)) return ['∞'];
+  // (it. 1224) "negative 5": both words mean the −5 that is written, not a 5
+  const below = (/^negative$/i.test(bare) ? words[i + 1] ?? '' : /^negative$/i.test(words[i - 1] ?? '') ? bare : '').match(/^\d+(?:\.\d+)?/);
+  if (below) return [`−${below[0]}`];
   const num = bare.match(/^(\d+(?:\.\d+)?)(?:\/(\d+))?(π)?$/);
   if (num) return [num[1], ...(num[2] ? [num[2]] : [])];
   if (bare.length === 1) {
@@ -148,6 +151,16 @@ export function termBox(parts: Part[]): DOMRect {
   return new DOMRect(l, t, Math.max(...boxes.map(q => q.right)) - l, Math.max(...boxes.map(q => q.bottom)) - t);
 }
 
+// (it. 1225) "negative 4, 2": the two numbers of a point, said one after the other, are looked for together. [first, second, is this word the second], or none
+const pairOf = (words: string[], i: number): [string, string, boolean] | null => {
+  const num = (k: number): string => { const m = /^\(?(\d+)[),.:;!?]*$/.exec(words[k] ?? ''); return m ? `${/^\(?negative$/i.test(words[k - 1] ?? '') ? '−' : ''}${m[1]}` : ''; };
+  const here = /^negative$/i.test(words[i] ?? '') ? i + 1 : i, me = num(here);
+  if (!me) return null;
+  const back = /^negative$/i.test(words[here - 1] ?? '') ? here - 2 : here - 1, on = /^negative$/i.test(words[here + 1] ?? '') ? here + 2 : here + 1;
+  if (/^\d+,$/.test(words[back] ?? '') && num(back)) return [num(back), me, true];
+  return /^\d+,$/.test(words[here] ?? '') && num(on) ? [me, num(on), false] : null;
+};
+
 export function findWord(board: Board, words: string[], i: number, from: Token | null, seen: (t: Token) => boolean = () => true): { token: Token; tone: Tone } | null {
   const read = aloud(board, words, i);
   if (read !== undefined) return read ? { token: read, tone: 'explain' } : null;
@@ -163,6 +176,14 @@ export function findWord(board: Board, words: string[], i: number, from: Token |
   // (a number said without a minus is not the one written with it; and the other way round)
   const minus = (t: Token) => t.from > 0 && t.node.data[t.from - 1] === '−' && (t.from < 2 || !/[\d\s]/.test(t.node.data[t.from - 2]) || t.node.data[t.from - 2] === ' ');
   const is = (t: Token, w: string) => (w.length > 1 && w[0] === '−' ? t.text === w.slice(1) && minus(t) : t.text === w && !(/^\d/.test(w) && minus(t)));
+  const points = board.figure.some(t => t.node.data.trim()[0] === '('), two = points ? pairOf(words, i) : null;
+  if (two) {
+    for (const list of [board.figure, line, ...[...board.lines].reverse()]) {
+      const ns = list.filter(t => /^\d/.test(t.text)), k = ns.findIndex((t, j) => is(t, two[0]) && !!ns[j + 1] && is(ns[j + 1], two[1]) && (t.line >= 0 || ns[j + 1].node === t.node) && seen(t));
+      if (k >= 0) { const token = ns[two[2] ? k + 1 : k]; return { token, tone: token.result ? 'result' : token.line < 0 ? 'shape' : 'explain' }; }
+    }
+    return null;
+  }
   for (const list of order) for (const w of want) {
     const token = list.find(t => is(t, w) && seen(t)) ?? (w.length > 1 ? list.find(t => t.text.toLowerCase() === w.toLowerCase() && seen(t)) : undefined);
     if (!token) continue;
