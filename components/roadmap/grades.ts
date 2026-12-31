@@ -12,7 +12,7 @@ export const GRADE_OPS: Record<number, MathOp[]> = {
   // (it. 666, Julian) Slope & Lines in grade 7, with the fractions; grade 8: nothing open yet
   // (it. 674) grades 5–6: Decimals — the four operations with decimals; grade 7: Negative numbers — the four with signs
   5: ['fractions', 'addition', 'subtraction', 'multiplication', 'division'],
-  6: ['fractions', 'addition', 'subtraction', 'multiplication', 'division', 'ratios', 'percents', 'numline', 'shapes', 'boxes', 'onestep'], // (it. 910) Ratios; (it. 1210) One-Step Equations; (it. 1220) Boxes; (it. 1222) Percents; (it. 1224) Number Line
+  6: ['fractions', 'addition', 'subtraction', 'multiplication', 'division', 'ratios', 'percents', 'numline', 'plane', 'shapes', 'boxes', 'onestep'], // (it. 910) Ratios; (it. 1210) One-Step Equations; (it. 1220) Boxes; (it. 1222) Percents; (it. 1224) Number Line; (it. 1225) Coordinate Plane
   7: ['fractions', 'probability', 'lines', 'addition', 'subtraction', 'multiplication', 'division', 'proportions', 'pchange', 'simplify', 'twostep', 'twoineq', 'circles', 'prisms'], // (it. 913) Proportions; (it. 1209) Two-Step Equations; (it. 1217) Two-Step Inequalities; (it. 1218) Simplify Expressions; (it. 1219) Circles; (it. 1221) Prisms; (it. 1223) Percent Change
   8: ['equations', 'pythagoras', 'functions', 'systems', 'volume', 'areas', 'lines', 'intervals', 'unions', 'inequal', 'radicals', 'quadratic', 'algfrac', 'factoring', 'formulas', 'liketerms'], // (it. 943, 945–946, 949; it. 1026: Slope & Lines, from Algebra › Functions)
   11: ['waves'], // (it. 1144) Sine & Cosine; grade 6: Flat Shapes

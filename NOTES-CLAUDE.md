@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 31 Dec 2026, after iteration 1223) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 31 Dec 2026, after iteration 1225) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -119,6 +119,7 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 | **Circles (7)** (R38) | operations/grade7/: CirclesBoard.tsx (tabs, steps, on grade8/eqBoard.tsx), ciGeo.tsx (numbers, colours, the figures), ciStory.ts; testing/EqMoves.tsx (DrawMove), model/ciModel.tsx, lessons/lessonsCircles.tsx; explorer/tours/ciStops.ts |
 | **Boxes (6), Prisms (7)** (R39) | operations/grade6/bxGeo.tsx (the bodies, the camera, the figures of both), BoxesBoard.tsx, bxStory.ts; operations/grade7/PrismsBoard.tsx, prStory.ts; testing/model/bxModel.tsx, prModel.tsx; lessons/lessonsBoxes.tsx, lessonsPrisms.tsx; explorer/tours/bxStops.ts (both) |
 | **Percents (6), Percent Change (7)** (R40) | operations/grade6/pcGeo.tsx (the pictures of both, colours, words in colour), PercentsBoard.tsx, pcStory.ts; operations/grade7/ChangeBoard.tsx, chStory.ts; testing/model/pcModel.tsx, chModel.tsx; lessons/lessonsPercents.tsx, lessonsChange.tsx; explorer/tours/pcStops.ts (both) |
+| **Number Line, Coordinate Plane (6)** (R41) | operations/grade6/nlGeo.tsx (the pictures of both: AxisFig, SeaFig, PlaneFig; colours, words in colour), NumberLineBoard.tsx, nlStory.ts, PlaneBoard.tsx, plStory.ts; testing/model/nlModel.tsx, plModel.tsx; lessons/lessonsNumberLine.tsx, lessonsPlane.tsx; explorer/tours/nlStops.ts (both) |
 | **Two-Step Inequalities (7)** (R36) | operations/grade7/: TwoIneqBoard.tsx (tabs, steps, on grade8/eqBoard.tsx), tiGeo.tsx (numbers, `useGlide`, the line, balance and line, money), tiStory.ts, ti.css (the sign turns); the line itself grade8/ivGeo.tsx, the jump grade8/iqGeo.tsx; testing/EqMoves.tsx (LeanMove, RayMove, LeapMove, CashMove, WordsMove), model/tiModel.tsx, lessons/lessonsTwoIneq.tsx; explorer/tours/tiStops.ts |
 | **Equations (8), Two-Step Equations (7), One-Step Equations (6)** (R33, R34) | operations/grade8/eqBoard.tsx (the board of both: tabs, steps, Explain to Me), eqBoth.tsx, eqPart.tsx, eqGeo.tsx (balances), eqStory.ts; operations/grade7/: TwoStepBoard.tsx, twoGeo.ts, chain.tsx (the road), twoStory.ts; operations/grade6/: OneStepBoard.tsx, oneGeo.tsx (numbers, the line), oneStory.ts; testing/EqMoves.tsx, model/eqModel.tsx, twoModel.tsx, oneModel.tsx, lessons/lessonsEquations.tsx, lessonsTwoStep.tsx, lessonsOneStep.tsx |
 | a grade 8 subject on the common board | operations/grade8/boardShell.tsx + `<Name>Board.tsx`, `<xx>Geo.tsx` (the figure), `<xx>Story.ts` (Explain to Me); the case picked, the figure that builds itself: cases.ts; the cards: CardCarousel.tsx, carouselMove.ts (`useCardRow`, the dragging, PyrCarousel's too). **xx**: af Algebraic Fractions, fc Factoring, fm Short Formulas, iq Inequalities, iv Intervals, lt Like Terms, qd Quadratic, rd Square Roots, un Union. On the older board: eq Equations, fn Functions, py Pythagoras, sys Systems |
@@ -334,6 +335,14 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Always said: a percent of what? The change over the OLD number; the discount belongs to the OLD price.
 - 12 + 12 lessons (`pc1`–`pc12`, `ch1`–`ch12`), 15 + 16 kinds of questions. Tip and tax are both of the food.
 - Every board: a head line that ends with « ? » has no colon after it (`boardShell`). `eqEl`: x and y in colour only when they are letters of their own, not in words (« you pay »).
+
+### R41 — ⚠ NUMBER LINE and COORDINATE PLANE, grade 6: one set of pictures (it. 1224, 1225, 31 Dec 2026)
+- **Number Line** (op `numline`, tests `nl`; 6.NS.5–7), six tabs: Below zero, Opposites, How far from zero?, Which is greater?, In between, Over and under. **Coordinate Plane** (op `plane`, tests `pl`; 6.NS.6, 6.NS.8, 6.G.3), six tabs: Find a point, Quadrants, A mirror, How far?, A rectangle, The last corner. In the grade 6 list both stand after Percents.
+- **Colours, the same in the picture, the sentence and the lines: below zero blue, above zero warm, zero gold, a distance lilac, the answer green.** Words in colour: `NlEl` with [below], <above>, {zero}, ~a distance~, ^the answer^; `mk(v)` puts a number in the colour of its side.
+- The numbers of an axis: every one when a step is wide enough, every second one when it is not (never one touching the next, never under 10.5 px). They lie over the lines, a name stands beside its point, away from the axes.
+- **The child moves the point itself** (Find a point, Quadrants, A mirror: `EqCase.free`, `onPoint`): it is dragged with a finger or a mouse, or put anywhere with a tap; the sentence and the note under the key follow it. A finger ON the point moves the point, beside it the page scrolls (`touchstart`, not passive, only on `data-drag`: Chrome does not read `touch-action` on a part of an svg).
+- **The hand with the wand**: "negative 5" is looked for as −5, both words (`wanted` in wandWords.ts, for every board); the numbers of an axis are never pointed at (`data-wand-skip`), only the ones we talk about; "negative 4, 2" is looked for as that point, not as any 2 (`pairOf`).
+- The tests' keypad has a minus on every question (`belowZero`), so that it says nothing about the answer. Corners of a rectangle never lie at 0 or 1 from the y-axis: their names would lie over its numbers.
 
 ### R39 — ⚠ BOXES, grade 6, and PRISMS, grade 7: one engine (it. 1220, 1221, 31 Dec 2026)
 - Op `boxes` (6.G.2, 6.G.4), icon ▣, after Flat Shapes. Tabs: Fill it (a row, a layer, all of it), Half cubes (whole ones leave a gap; 8 small ones make one), Open a box, A tent, A pyramid (their nets), How high? (water in a tank). Op `prisms` (7.G.3, 7.G.6), icon ◭, the last of grade 7. Tabs: Any base (it lies, stands up, is filled), Two parts (a house), Around it (the sides unrolled: P · h + 2 · B), Cut it (flat, upright; a prism beside a pyramid), Back to h. Grade 8's Volume and Areas of Solids are not touched.
@@ -940,8 +949,8 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Open items
 - **(Julian, 29 Dec 2026, "maybe, in the future")** no texts to read in grades 1 and 2 anywhere, only the voice; reading from grade 3 on. Not decided for the rest; today: Write it, and Explain to Me in grade 1's Addition and Subtraction (it. 1175, `heard`).
-- **⚠ The American curriculum, grades 6–8 (31 Dec 2026; Common Core; proposed to Julian, he begins with what he picks).** Step 1, what we have, at the right grade: **Two-Step Equations in grade 7: done (it. 1209, R33); One-Step Equations in grade 6: done (it. 1210, R34); Two-Step Inequalities in grade 7: done (it. 1217, R36); Like Terms in grade 7, as Simplify Expressions: done (it. 1218, R37); Circles in grade 7: done (it. 1219, R38; grade 6's Flat Shapes keeps its circle, said to be an extra); Volume and Areas of boxes and prisms, as Boxes (6) and Prisms (7): done (it. 1220, 1221, R39). Step 1 is done. Step 2: Percents (6) and Percent Change (7): done (it. 1222, 1223, R40). Next: Number Line & Coordinate Plane (6).** Step 2, new boards, in this order: Percents (6, 7), Number Line & Coordinate Plane (6), Angles (7, 8), Transformations with scale drawings (7, 8), Powers & Scientific Notation (6, 8), Data (6, 7), Scatter Plots (8), GCF & LCM (6). Quadratics, algebraic fractions, factoring and geometry in space are high school there: also to be shown in 9–10. Grade 8's Equations: done (it. 1207, 1208); its Pro test can still be made harder, as grade 7's: 3(2x − 1) − 2(x + 4) = 5. After step 1: Write it for equations (first x with every left and right side, number or expression, then parentheses and fractions, then systems; about 10 x and 10 y drawn by Julian). The Romanian grade 8 subjects and lessons stay as they are.
-- **Write it for equations: all that Julian asked for is done (it. 1211–1216, R35): one letter, parentheses, fractions, decimals, ÷, systems with x and y (grade 8).** Left for him: a finger on a real phone, the real voice. His signs: https://claude.ai/artifact/PxrH7owkDB214aZ1xDW3nG (`claude-tools/refactor/signs-xy.json`; leave out `open-04`). Next = step 2 of the American curriculum above (Number Line & Coordinate Plane …).
+- **⚠ The American curriculum, grades 6–8 (31 Dec 2026; Common Core; proposed to Julian, he begins with what he picks).** Step 1, what we have, at the right grade: **Two-Step Equations in grade 7: done (it. 1209, R33); One-Step Equations in grade 6: done (it. 1210, R34); Two-Step Inequalities in grade 7: done (it. 1217, R36); Like Terms in grade 7, as Simplify Expressions: done (it. 1218, R37); Circles in grade 7: done (it. 1219, R38; grade 6's Flat Shapes keeps its circle, said to be an extra); Volume and Areas of boxes and prisms, as Boxes (6) and Prisms (7): done (it. 1220, 1221, R39). Step 1 is done. Step 2: Percents (6) and Percent Change (7): done (it. 1222, 1223, R40); Number Line and Coordinate Plane (6): done (it. 1224, 1225, R41). Next: Angles (7, 8).** Step 2, new boards, in this order: Percents (6, 7), Number Line & Coordinate Plane (6), Angles (7, 8), Transformations with scale drawings (7, 8), Powers & Scientific Notation (6, 8), Data (6, 7), Scatter Plots (8), GCF & LCM (6). Quadratics, algebraic fractions, factoring and geometry in space are high school there: also to be shown in 9–10. Grade 8's Equations: done (it. 1207, 1208); its Pro test can still be made harder, as grade 7's: 3(2x − 1) − 2(x + 4) = 5. After step 1: Write it for equations (first x with every left and right side, number or expression, then parentheses and fractions, then systems; about 10 x and 10 y drawn by Julian). The Romanian grade 8 subjects and lessons stay as they are.
+- **Write it for equations: all that Julian asked for is done (it. 1211–1216, R35): one letter, parentheses, fractions, decimals, ÷, systems with x and y (grade 8).** Left for him: a finger on a real phone, the real voice. His signs: https://claude.ai/artifact/PxrH7owkDB214aZ1xDW3nG (`claude-tools/refactor/signs-xy.json`; leave out `open-04`). Next = step 2 of the American curriculum above (Angles …).
 - **Write it, the next steps (Julian, 29 Dec 2026), only when he asks:** more grades; ×, ÷; then equations (degree 1 and 2, systems with 2 or 3 unknowns, functions), letters in print and cursive. The reader takes a new sign as a few models (`reader.ts` `M`).
 - **The data on a server, with a database (Julian, 27 Dec 2026): planned, not begun; SQL or not is NOT decided.** Kept for it: lib/api.ts, axios, server/index.ts (port 4000). Only lib/testStore.ts would change (notes/reference.md, 6c: the
   browser's copy stays as the offline buffer). To decide with him first: SQL or not, whose results (accounts are only in the browser today: lib/accounts.ts), where the server runs (GitHub Pages can't).
@@ -976,6 +985,17 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
+
+### 1225 — Coordinate Plane, grade 6: a board where the point is moved with a finger, 12 lessons, tests
+Julian: "let's go on with the next step, exactly by the principles we talked about". The rules: R41.
+- Six tabs, 12 lessons, 15 kinds of questions in four levels (which point, the way to it, quadrants, on an axis, mirror images, how far, the last corner, around and inside, a point on the move, a map, find the mistake).
+- Found on the way: the drag stopped after one square on a phone (the page took the finger); the hand pointed at an axis' 5 when the voice said "negative 5"; three sentences were too wide at 320.
+- Seen: every tab and step at 320, 390, 820, 844 on its side, 1280, 1440; the point dragged and tapped at 390 and 1280, the page scrolled beside it; Explain to Me to its end on all tabs; all lessons; tests at two levels; How to use; the Roadmap. 500 questions of each kind worked out again from their words.
+
+### 1224 — Number Line, grade 6: a board, 12 lessons, tests, and the pictures for both
+The rules: R41.
+- Six tabs, 12 lessons, 15 kinds of questions (read and write a number, opposites, absolute value, greater or less, in order, parts of a step, how far apart, money owed, over zero, find the mistake).
+- Seen: as 1225.
 
 ### 1223 — Percent Change, grade 7: a board, 12 lessons, tests
 Julian: "in the same spirit: colours, keys, motion, drawing, all perfect; phone, tablet, desktop". The rules: R40.
@@ -1055,14 +1075,3 @@ Julian: "the next step; excellent, on every device, everything explained nicely,
 Julian: "let's finish Write it for equations; 10 x and 10 y so that you learn them well; complete, excellent on every device". The rules: R35.
 - Seen: 2x + 3 = 11 (390, 1280), the child's own good lines (390), a wrong one (1280, 390), 2y + 9 = 4 with a fraction below zero (844), 20 − 3x = 2 (820), no solution (390, 1280), x and y together (390), a sign asked about; « ? » to its end at 390; How to use through Write it at 1280. Reading on a computer four times slower: under 0.7 s at worst.
 - Not seen: a real finger, a real phone, a real voice.
-
-### 1210 — One-Step Equations, grade 6: seven tabs, 12 lessons, tests; x > 4 on a line
-Julian: correct explanations, the voice in step with the animation, good on every screen, sharp pictures, a number line exactly as big as it should be. The rules: R34.
-- Seen: every tab and step at 1440, 844, 820, 390; the word at which each move starts, measured on six tabs; Explain to Me to its end on More or less (1280, 390) and Try a number (844, 390); the 12 lessons at 1280, five at 390; Advanced and Pro tests to their end (390, 1280), Medium begun at 844; How to use to its end; the roadmap's card; 500 questions of each kind worked back to their answer. Grade 7's and 8's boards looked at again.
-- Not seen: a real phone, a real voice.
-
-### 1209 — Two-Step Equations, grade 7: a board, 12 lessons, tests; the voice first, the motion at its word; a minus on the keypad
-Julian: "raise the bar": strong lessons and tests, for Advanced and Pro too; the animation never before the voice, one to three words after it at most. The rules: R33, §4.
-- Found: in Functions, Systems and here an answer below zero couldn't be typed: the keypad had no minus. In lessons the picture ran ahead of the voice, at the end of a sentence.
-- Seen: every tab and step at 1440, 1180, 844, 820, 390; Explain to Me to its end on five tabs, one on each screen; the 12 lessons at 1280, most at 390 too; the word at which each move starts, measured; Advanced and Pro tests at 1280, 844, 390, with −6 typed; How to use to its end; the roadmap's card; 500 questions of each kind worked back to their answer.
-- Not seen: a real phone, a real voice reading the fractions.

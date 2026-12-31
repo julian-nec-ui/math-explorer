@@ -49,6 +49,7 @@ const B = {
   PercentsBoard: () => import('./grade6/PercentsBoard'),
   ChangeBoard: () => import('./grade7/ChangeBoard'),
   NumberLineBoard: () => import('./grade6/NumberLineBoard'),
+  PlaneBoard: () => import('./grade6/PlaneBoard'),
   OneStepBoard: () => import('./grade6/OneStepBoard'),
   FractionBoard: () => import('./fractions/FractionBoard'),
 };
@@ -86,11 +87,12 @@ const PrismsBoard = lazy(B.PrismsBoard);
 const PercentsBoard = lazy(B.PercentsBoard);
 const ChangeBoard = lazy(B.ChangeBoard);
 const NumberLineBoard = lazy(B.NumberLineBoard);
+const PlaneBoard = lazy(B.PlaneBoard);
 const OneStepBoard = lazy(B.OneStepBoard);
 const FractionBoard = lazy(B.FractionBoard);
 export const preloadBoards = (): void => { Object.values(B).forEach(f => { void f(); }); };
 // (the topic the page opens on: its board fetched at once, before the page draws — so it shows as soon as before)
-const OP_BOARD: Record<string, keyof typeof B> = { fractions: 'FractionBoard', probability: 'ProbabilityBoard', lines: 'LinesBoard', placevalue: 'PlaceValueBoard', moneytime: 'MoneyTimeBoard', equalfrac: 'EqualFractionsBoard', tenths: 'TenthsBoard', ratios: 'RatiosBoard', proportions: 'ProportionsBoard', pythagoras: 'PythagorasBoard', functions: 'FunctionsBoard', equations: 'EquationsBoard', systems: 'SystemsBoard', volume: 'VolumeBoard', areas: 'AreasBoard', intervals: 'IntervalsBoard', unions: 'UnionBoard', inequal: 'InequalBoard', radicals: 'RadicalsBoard', quadratic: 'QuadraticBoard', algfrac: 'AlgFracBoard', factoring: 'FactoringBoard', formulas: 'FormulasBoard', liketerms: 'LikeTermsBoard', shapes: 'ShapesBoard', waves: 'WavesBoard', twostep: 'TwoStepBoard', twoineq: 'TwoIneqBoard', simplify: 'SimplifyBoard', circles: 'CirclesBoard', boxes: 'BoxesBoard', prisms: 'PrismsBoard', percents: 'PercentsBoard', pchange: 'ChangeBoard', numline: 'NumberLineBoard', onestep: 'OneStepBoard' };
+const OP_BOARD: Record<string, keyof typeof B> = { fractions: 'FractionBoard', probability: 'ProbabilityBoard', lines: 'LinesBoard', placevalue: 'PlaceValueBoard', moneytime: 'MoneyTimeBoard', equalfrac: 'EqualFractionsBoard', tenths: 'TenthsBoard', ratios: 'RatiosBoard', proportions: 'ProportionsBoard', pythagoras: 'PythagorasBoard', functions: 'FunctionsBoard', equations: 'EquationsBoard', systems: 'SystemsBoard', volume: 'VolumeBoard', areas: 'AreasBoard', intervals: 'IntervalsBoard', unions: 'UnionBoard', inequal: 'InequalBoard', radicals: 'RadicalsBoard', quadratic: 'QuadraticBoard', algfrac: 'AlgFracBoard', factoring: 'FactoringBoard', formulas: 'FormulasBoard', liketerms: 'LikeTermsBoard', shapes: 'ShapesBoard', waves: 'WavesBoard', twostep: 'TwoStepBoard', twoineq: 'TwoIneqBoard', simplify: 'SimplifyBoard', circles: 'CirclesBoard', boxes: 'BoxesBoard', prisms: 'PrismsBoard', percents: 'PercentsBoard', pchange: 'ChangeBoard', numline: 'NumberLineBoard', plane: 'PlaneBoard', onestep: 'OneStepBoard' };
 export const preloadBoard = (op: string | null | undefined): void => { const k = op ? OP_BOARD[op] : undefined; if (k) void B[k](); };
 if (typeof window !== 'undefined') {
   try { preloadBoard(new URLSearchParams(window.location.search).get('op') ?? window.sessionStorage.getItem('mx-grade-op')); } catch { /* storage unavailable */ }
@@ -276,9 +278,11 @@ export const OPERATIONS: OperationConfig[] = [
     board: c => <PercentsBoard key={`percents-${c.boardKey}`} {...props(c)} /> },
   { id: 'pchange', label: 'Percent Change', short: 'percent change', icon: '%', color: '#a9cf98', category: 'algebra', framed: true,
     board: c => <ChangeBoard key={`pchange-${c.boardKey}`} {...props(c)} /> },
-  // (it. 1224) grade 6: below zero, opposites, absolute value, in between
+  // (it. 1224, 1225) grade 6: below zero, opposites, absolute value, in between; points, quadrants, mirrors, how far, rectangles
   { id: 'numline', label: 'Number Line', short: 'number line', icon: '↔', color: '#dba9b8', category: 'algebra', framed: true,
     board: c => <NumberLineBoard key={`numline-${c.boardKey}`} {...props(c)} /> },
+  { id: 'plane', label: 'Coordinate Plane', short: 'coordinate plane', icon: '✛', color: '#b3a7e6', category: 'algebra', framed: true,
+    board: c => <PlaneBoard key={`plane-${c.boardKey}`} {...props(c)} /> },
   // (it. 1210) grade 6: x + b = c, ax = c, x ÷ q = c, and x > 4 on the line
   { id: 'onestep', label: 'One-Step Equations', short: '1 step', icon: 'x', color: '#7dd3fc', category: 'algebra', framed: true,
     board: c => <OneStepBoard key={`onestep-${c.boardKey}`} {...props(c)} /> },

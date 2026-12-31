@@ -1,5 +1,16 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1210 — One-Step Equations, grade 6: seven tabs, 12 lessons, tests; x > 4 on a line
+Julian: correct explanations, the voice in step with the animation, good on every screen, sharp pictures, a number line exactly as big as it should be. The rules: R34.
+- Seen: every tab and step at 1440, 844, 820, 390; the word at which each move starts, measured on six tabs; Explain to Me to its end on More or less (1280, 390) and Try a number (844, 390); the 12 lessons at 1280, five at 390; Advanced and Pro tests to their end (390, 1280), Medium begun at 844; How to use to its end; the roadmap's card; 500 questions of each kind worked back to their answer. Grade 7's and 8's boards looked at again.
+- Not seen: a real phone, a real voice.
+
+### 1209 — Two-Step Equations, grade 7: a board, 12 lessons, tests; the voice first, the motion at its word; a minus on the keypad
+Julian: "raise the bar": strong lessons and tests, for Advanced and Pro too; the animation never before the voice, one to three words after it at most. The rules: R33, §4.
+- Found: in Functions, Systems and here an answer below zero couldn't be typed: the keypad had no minus. In lessons the picture ran ahead of the voice, at the end of a sentence.
+- Seen: every tab and step at 1440, 1180, 844, 820, 390; Explain to Me to its end on five tabs, one on each screen; the 12 lessons at 1280, most at 390 too; the word at which each move starts, measured; Advanced and Pro tests at 1280, 844, 390, with −6 typed; How to use to its end; the roadmap's card; 500 questions of each kind worked back to their answer.
+- Not seen: a real phone, a real voice reading the fractions.
+
 ### 1208 — Equations, grade 8: fractions and decimals before x; the voice reads the equations in lessons and tests
 Julian: "let's add them, and be sure they work well on a tablet, a desktop and a phone". The rules: R23.
 - Found: in Equations' lessons and questions, the old ones too, the voice went past an equation without a word.

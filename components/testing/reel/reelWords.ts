@@ -33,6 +33,12 @@ export const REEL_WORDS: Record<string, readonly ReelShield[]> = {
     s('How far apart, and somebody’s mistake.', 'apart|How far apart?|on two sides of zero: add|from −4 to 5: 9', 'back|There and back|the opposite of the opposite|−(−(−4)) = −4', 'pencil|Find the mistake|which line is wrong?|−8 > −3?'),
     s('Money that is owed, and a walk over zero.', 'coin|Money owed|less money, more debt|−6 dollars, or −2?', 'inout|Over zero|first to zero, then on|−3, and 8 warmer: 5', 'pencil|Find the mistake|which line is wrong?|from −4 to 6: 6 − 4?'),
   ],
+  plane: [
+    s('Every point has two numbers. First along, then up or down.', 'point|Which point is it?|two numbers, in order|4 to the right, 3 up: (4, 3)', 'arrows|The way there|left or right, up or down|(−5, 2)', 'grid|Quadrants|look at the two signs|(−3, 2): II'),
+    s('Mirrors, axes, and how far it is.', 'flip|A mirror|one sign changes|(4, 3) and (4, −3)', 'line|On an axis|one of the numbers is zero|(4, 0)', 'segment|How far?|in a row, or in a column|from (−4, 2) to (5, 2): 9'),
+    s('Rectangles on the plane, and somebody’s mistake.', 'square|The last corner|same row, same column|(−5, −2)', 'around|Around it|how long, how high?|2 · (8 + 5) = 26', 'pencil|Find the mistake|which line is wrong?|(2, 5): 2 up, 5 right?'),
+    s('Now the point moves, and the plane is a map.', 'inside|Inside it|count the squares at once|8 · 5 = 40', 'story|A map|how much is one square?|7 squares of 100 yards', 'pencil|Find the mistake|which line is wrong?|x changes, or y?'),
+  ],
   percents: [
     s('A percent is one of a hundred. How many are green?', 'grid|Out of 100|count the green squares|35 of 100: 35%', 'compare|Three names|percent, fraction, decimal|35% = 35/100 = 0.35', 'bar|A part|first 10%, then count|30% of 40 = 12'),
     s('From a fraction to a percent, and the other way around.', 'frac|From a fraction|make it out of 100|3/4 = 75/100 = 75%', 'segment|What percent is it?|the part over the whole|12 of 40: 30%', 'scale|Which is the most?|make them all percents|3/5, 0.55 or 58%?'),

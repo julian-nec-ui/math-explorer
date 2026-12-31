@@ -11,13 +11,14 @@ import { PR_LEVELS, makePrQ } from './prModel';
 import { PC_LEVELS, makePcQ } from './pcModel';
 import { CH_LEVELS, makeChQ } from './chModel';
 import { NL_LEVELS, makeNlQ } from './nlModel';
+import { PL_LEVELS, makePlQ } from './plModel';
 import { SX_LEVELS, makeSxQ } from './sxModel';
 import { TI_LEVELS, makeTiQ } from './tiModel';
 import { TWO_LEVELS, makeTwoQ } from './twoModel';
 import { ONE_LEVELS, makeOneQ } from './oneModel';
 
 type AnyMaker = (kind: never, r: Rng, lv: number) => ProbQ;
-export const G8_MAKE: Record<string, AnyMaker> = { liketerms: makeLtQ, formulas: makeFmQ, factoring: makeFcQ, algfrac: makeAfQ, quadratic: makeQdQ, radicals: makeRdQ, shapes: makeShQ, waves: makeWvQ, twostep: makeTwoQ, twoineq: makeTiQ, simplify: makeSxQ, circles: makeCiQ, boxes: makeBxQ, prisms: makePrQ, percents: makePcQ, pchange: makeChQ, numline: makeNlQ, onestep: makeOneQ };
-export const G8_LEVELS: Record<string, { id: string; label: string; color: string; kinds: readonly string[]; lv: number; what: string }[]> = { liketerms: LT_LEVELS, formulas: FM_LEVELS, factoring: FC_LEVELS, algfrac: AF_LEVELS, quadratic: QD_LEVELS, radicals: RD_LEVELS, shapes: SH_LEVELS, waves: WV_LEVELS, twostep: TWO_LEVELS, twoineq: TI_LEVELS, simplify: SX_LEVELS, circles: CI_LEVELS, boxes: BX_LEVELS, prisms: PR_LEVELS, percents: PC_LEVELS, pchange: CH_LEVELS, numline: NL_LEVELS, onestep: ONE_LEVELS };
-const BY_ID: Record<string, string> = { lt: 'liketerms', fm: 'formulas', fc: 'factoring', af: 'algfrac', qd: 'quadratic', rd: 'radicals', sh: 'shapes', wv: 'waves', ts: 'twostep', ti: 'twoineq', sx: 'simplify', ci: 'circles', bx: 'boxes', pr: 'prisms', pc: 'percents', ch: 'pchange', nl: 'numline', os: 'onestep' };
+export const G8_MAKE: Record<string, AnyMaker> = { liketerms: makeLtQ, formulas: makeFmQ, factoring: makeFcQ, algfrac: makeAfQ, quadratic: makeQdQ, radicals: makeRdQ, shapes: makeShQ, waves: makeWvQ, twostep: makeTwoQ, twoineq: makeTiQ, simplify: makeSxQ, circles: makeCiQ, boxes: makeBxQ, prisms: makePrQ, percents: makePcQ, pchange: makeChQ, numline: makeNlQ, plane: makePlQ, onestep: makeOneQ };
+export const G8_LEVELS: Record<string, { id: string; label: string; color: string; kinds: readonly string[]; lv: number; what: string }[]> = { liketerms: LT_LEVELS, formulas: FM_LEVELS, factoring: FC_LEVELS, algfrac: AF_LEVELS, quadratic: QD_LEVELS, radicals: RD_LEVELS, shapes: SH_LEVELS, waves: WV_LEVELS, twostep: TWO_LEVELS, twoineq: TI_LEVELS, simplify: SX_LEVELS, circles: CI_LEVELS, boxes: BX_LEVELS, prisms: PR_LEVELS, percents: PC_LEVELS, pchange: CH_LEVELS, numline: NL_LEVELS, plane: PL_LEVELS, onestep: ONE_LEVELS };
+const BY_ID: Record<string, string> = { lt: 'liketerms', fm: 'formulas', fc: 'factoring', af: 'algfrac', qd: 'quadratic', rd: 'radicals', sh: 'shapes', wv: 'waves', ts: 'twostep', ti: 'twoineq', sx: 'simplify', ci: 'circles', bx: 'boxes', pr: 'prisms', pc: 'percents', ch: 'pchange', nl: 'numline', pl: 'plane', os: 'onestep' };
 export const g8MakeById = (id: string): AnyMaker | undefined => G8_MAKE[BY_ID[id.slice(0, 2)]];
