@@ -242,7 +242,7 @@ export function BoardShell({ mem, tabs = [], cards, c: c0 = '#38bdf8', top, tab 
     <span key={`${tab}-${x.id ?? i}-${enter}`} data-vo-line={x.id} data-wand-answer={x.answer ? '' : undefined}
       className={`text-balance max-w-full transition-all duration-500 ${x.big ? `${one ? 'self-center' : 'self-start'} my-1 rounded-[14px] border ${low ? 'px-2.5 py-0.5 text-[0.86rem]' : phone ? 'px-3 py-1 text-[0.98rem]' : 'px-4 py-1.5'} ${!low && !phone ? (one ? 'text-[1.2rem]' : wn < 800 ? 'text-[0.95rem] px-3!' : wn < 1000 ? 'text-[1.02rem]' : wn < 1150 ? 'text-[1.08rem]' : wn < 1300 ? 'text-[1.2rem]' : 'text-[1.4rem]') : ''} font-bold text-white` : ''}`}
       style={{ opacity: i <= shown ? 1 : 0, transform: i <= shown ? 'none' : 'translateY(6px) perspective(500px) rotateX(-40deg)', ...(x.big ? box3(c) : {}), ...(!run && enter ? { animation: `${['voLineIn', 'voLineInL', 'voLineInT'][way]} 1.4s ${(0.15 + i * 0.09).toFixed(2)}s cubic-bezier(.5,.05,.3,1) both` } : {}) }}>
-      {x.head ? <><span className="font-black" style={{ color: x.c }}>{x.head}:</span> <span className="text-zinc-300">{x.l}</span></>
+      {x.head ? <><span className="font-black" style={{ color: x.c }}>{x.head}{/\?$/.test(`${x.head}`) ? '' : ':'}</span> <span className="text-zinc-300">{x.l}</span></>
         : <>{x.k && <span className="font-extrabold mr-[0.45em] text-[0.9em] whitespace-nowrap" style={{ color: x.kc ?? '#bae6fd' }}>{radText(x.k)}:</span>}{x.l}</>}
     </span>
   );

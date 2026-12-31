@@ -27,6 +27,12 @@ export const REEL_WORDS: Record<string, readonly ReelShield[]> = {
     s('Longer ones: put them in order first. And somebody made a mistake!', 'steps|Three steps|from the outside in|2(x − 3) + 5 = 17', 'frac|A fraction of x|make the x whole|2/3 x + 1 = 5', 'pencil|Find the mistake|which line is wrong?|3(x + 2) = 3x + 2?'),
     s('Now you find the equation yourself, and then you solve it.', 'taxi|Taxis and bills|paid once, or for each?|$4, then $2.50 a mile: $19', 'around|Rectangles|one x for all the sides|3 inches longer, 26 around', 'pencil|Find the mistake|three traps to look for|−3x = 12, so x = 4?'),
   ],
+  percents: [
+    s('A percent is one of a hundred. How many are green?', 'grid|Out of 100|count the green squares|35 of 100: 35%', 'compare|Three names|percent, fraction, decimal|35% = 35/100 = 0.35', 'bar|A part|first 10%, then count|30% of 40 = 12'),
+    s('From a fraction to a percent, and the other way around.', 'frac|From a fraction|make it out of 100|3/4 = 75/100 = 75%', 'segment|What percent is it?|the part over the whole|12 of 40: 30%', 'scale|Which is the most?|make them all percents|3/5, 0.55 or 58%?'),
+    s('Now the whole is missing. And scores, and what is left.', 'back|Back to the whole|first 10%, then 100%|18 is 30% of 60', 'check|Scores|out of 100|18 of 25: 72%', 'pencil|Find the mistake|which line is wrong?|7% = 0.7?'),
+    s('Always ask: a percent of what? Then nothing can happen.', 'steps|One after the other|the part is the new whole|20% of 50% of 200 = 20', 'compare|Which is more?|look at the wholes|20% of 80, or 30% of 40?', 'pencil|Find the mistake|which line is wrong?|0.3 · 18 = 5.4?'),
+  ],
   boxes: [
     s('How many cubes fit in a box? Count a layer, then the layers.', 'cube|Little cubes|rows, layers, all of it|3 layers of 12: 36', 'product|The volume|long times wide times high|V = 5 · 3 · 2 = 30', 'square|One face|how big is the top?|5 by 3: 15'),
     s('Now you open the box, and you pour water into tanks.', 'net|Nets|six faces, two and two alike|2 · 15 + 2 · 10 + 2 · 6', 'height|How high?|divide by the bottom|60 ÷ 15 = 4', 'story|Volume or surface?|fill it, or cover it?|sand, or paper?'),

@@ -8,13 +8,14 @@ import { SH_LEVELS, WV_LEVELS, makeShQ, makeWvQ } from './geoModel';
 import { CI_LEVELS, makeCiQ } from './ciModel';
 import { BX_LEVELS, makeBxQ } from './bxModel';
 import { PR_LEVELS, makePrQ } from './prModel';
+import { PC_LEVELS, makePcQ } from './pcModel';
 import { SX_LEVELS, makeSxQ } from './sxModel';
 import { TI_LEVELS, makeTiQ } from './tiModel';
 import { TWO_LEVELS, makeTwoQ } from './twoModel';
 import { ONE_LEVELS, makeOneQ } from './oneModel';
 
 type AnyMaker = (kind: never, r: Rng, lv: number) => ProbQ;
-export const G8_MAKE: Record<string, AnyMaker> = { liketerms: makeLtQ, formulas: makeFmQ, factoring: makeFcQ, algfrac: makeAfQ, quadratic: makeQdQ, radicals: makeRdQ, shapes: makeShQ, waves: makeWvQ, twostep: makeTwoQ, twoineq: makeTiQ, simplify: makeSxQ, circles: makeCiQ, boxes: makeBxQ, prisms: makePrQ, onestep: makeOneQ };
-export const G8_LEVELS: Record<string, { id: string; label: string; color: string; kinds: readonly string[]; lv: number; what: string }[]> = { liketerms: LT_LEVELS, formulas: FM_LEVELS, factoring: FC_LEVELS, algfrac: AF_LEVELS, quadratic: QD_LEVELS, radicals: RD_LEVELS, shapes: SH_LEVELS, waves: WV_LEVELS, twostep: TWO_LEVELS, twoineq: TI_LEVELS, simplify: SX_LEVELS, circles: CI_LEVELS, boxes: BX_LEVELS, prisms: PR_LEVELS, onestep: ONE_LEVELS };
-const BY_ID: Record<string, string> = { lt: 'liketerms', fm: 'formulas', fc: 'factoring', af: 'algfrac', qd: 'quadratic', rd: 'radicals', sh: 'shapes', wv: 'waves', ts: 'twostep', ti: 'twoineq', sx: 'simplify', ci: 'circles', bx: 'boxes', pr: 'prisms', os: 'onestep' };
+export const G8_MAKE: Record<string, AnyMaker> = { liketerms: makeLtQ, formulas: makeFmQ, factoring: makeFcQ, algfrac: makeAfQ, quadratic: makeQdQ, radicals: makeRdQ, shapes: makeShQ, waves: makeWvQ, twostep: makeTwoQ, twoineq: makeTiQ, simplify: makeSxQ, circles: makeCiQ, boxes: makeBxQ, prisms: makePrQ, percents: makePcQ, onestep: makeOneQ };
+export const G8_LEVELS: Record<string, { id: string; label: string; color: string; kinds: readonly string[]; lv: number; what: string }[]> = { liketerms: LT_LEVELS, formulas: FM_LEVELS, factoring: FC_LEVELS, algfrac: AF_LEVELS, quadratic: QD_LEVELS, radicals: RD_LEVELS, shapes: SH_LEVELS, waves: WV_LEVELS, twostep: TWO_LEVELS, twoineq: TI_LEVELS, simplify: SX_LEVELS, circles: CI_LEVELS, boxes: BX_LEVELS, prisms: PR_LEVELS, percents: PC_LEVELS, onestep: ONE_LEVELS };
+const BY_ID: Record<string, string> = { lt: 'liketerms', fm: 'formulas', fc: 'factoring', af: 'algfrac', qd: 'quadratic', rd: 'radicals', sh: 'shapes', wv: 'waves', ts: 'twostep', ti: 'twoineq', sx: 'simplify', ci: 'circles', bx: 'boxes', pr: 'prisms', pc: 'percents', os: 'onestep' };
 export const g8MakeById = (id: string): AnyMaker | undefined => G8_MAKE[BY_ID[id.slice(0, 2)]];
