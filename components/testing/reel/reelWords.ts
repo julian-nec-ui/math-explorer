@@ -69,6 +69,12 @@ export const REEL_WORDS: Record<string, readonly ReelShield[]> = {
     s('Parentheses, an x, and somebody’s mistake.', 'brackets|Parentheses|before everything|(2 + 3)² − 4 = 21', 'back|The way back|from the square to its side|?² = 49', 'pencil|Find the mistake|which line is wrong?|5³ = 5 · 3?'),
     s('Doubling, fractions, and long sums.', 'story|Doubling|a fold makes twice as many|2⁵ = 32 layers', 'frac|Fractions|the top and the bottom|(1/2)³ = 1/8', 'pencil|Find the mistake|which line is wrong?|2 · 5² = 10²?'),
   ],
+  scinot: [
+    s('One base: add or subtract. And big numbers, short.', 'times|Times|add the exponents|2³ · 2⁴ = 2⁷', 'div|Divided|subtract the exponents|3⁵ ÷ 3² = 3³', 'many|Big numbers|the point hops to the left|340,000 = 3.4 · 10⁵'),
+    s('Exponents below zero, and very small numbers.', 'below|Below zero|a minus makes a fraction|2⁻³ = 1/8', 'low|Small numbers|the point hops to the right|0.00052 = 5.2 · 10⁻⁴', 'back|The way back|write the whole number|3.4 · 10⁴ = 34,000'),
+    s('Calculate with them, and find somebody’s mistake.', 'swap|Calculate|numbers first, then powers|(3 · 10⁴) · (2 · 10³)', 'compare|Which is greater?|look at the exponent first|2 · 10⁶ > 9 · 10⁴', 'pencil|Find the mistake|which line is wrong?|2³ · 2⁴ = 2¹²?'),
+    s('How many times as many? And plus.', 'scale|How many times?|divide the two numbers|6 · 10⁶ ÷ 3 · 10⁴ = 200', 'plus|Plus|first the same power|3 · 10⁵ + 2 · 10⁴', 'pencil|Find the mistake|which line is wrong?|3⁻² = −9?'),
+  ],
   percents: [
     s('A percent is one of a hundred. How many are green?', 'grid|Out of 100|count the green squares|35 of 100: 35%', 'compare|Three names|percent, fraction, decimal|35% = 35/100 = 0.35', 'bar|A part|first 10%, then count|30% of 40 = 12'),
     s('From a fraction to a percent, and the other way around.', 'frac|From a fraction|make it out of 100|3/4 = 75/100 = 75%', 'segment|What percent is it?|the part over the whole|12 of 40: 30%', 'scale|Which is the most?|make them all percents|3/5, 0.55 or 58%?'),

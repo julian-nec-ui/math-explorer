@@ -14,7 +14,7 @@ export const GRADE_OPS: Record<number, MathOp[]> = {
   5: ['fractions', 'addition', 'subtraction', 'multiplication', 'division'],
   6: ['fractions', 'addition', 'subtraction', 'multiplication', 'division', 'powers', 'ratios', 'percents', 'numline', 'plane', 'shapes', 'boxes', 'onestep'], // (it. 910) Ratios; (it. 1210) One-Step Equations; (it. 1220) Boxes; (it. 1222) Percents; (it. 1224) Number Line; (it. 1225) Coordinate Plane; (it. 1230) Powers
   7: ['fractions', 'probability', 'lines', 'addition', 'subtraction', 'multiplication', 'division', 'proportions', 'pchange', 'scaledraw', 'simplify', 'twostep', 'twoineq', 'angles', 'circles', 'prisms'], // (it. 913) Proportions; (it. 1209) Two-Step Equations; (it. 1217) Two-Step Inequalities; (it. 1218) Simplify Expressions; (it. 1219) Circles; (it. 1221) Prisms; (it. 1223) Percent Change; (it. 1226) Angles; (it. 1228) Scale Drawings
-  8: ['equations', 'pythagoras', 'functions', 'systems', 'parallels', 'moves', 'volume', 'areas', 'lines', 'intervals', 'unions', 'inequal', 'radicals', 'quadratic', 'algfrac', 'factoring', 'formulas', 'liketerms'], // (it. 943, 945–946, 949; it. 1026: Slope & Lines, from Algebra › Functions); (it. 1227) Parallel Lines; (it. 1229) Transformations
+  8: ['equations', 'pythagoras', 'functions', 'systems', 'parallels', 'moves', 'scinot', 'volume', 'areas', 'lines', 'intervals', 'unions', 'inequal', 'radicals', 'quadratic', 'algfrac', 'factoring', 'formulas', 'liketerms'], // (it. 943, 945–946, 949; it. 1026: Slope & Lines, from Algebra › Functions); (it. 1227) Parallel Lines; (it. 1229) Transformations; (it. 1231) Scientific Notation
   11: ['waves'], // (it. 1144) Sine & Cosine; grade 6: Flat Shapes
 };
 

@@ -1,5 +1,14 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1216 — Write it: two equations with x and y, grade 8; Write it on Systems too
+Julian: "go on with what we planned, strict rules: tablet, phone, laptop, keys, motion, graphics, all". The rules: R35.
+- Found: with two keys Back fell on a second row on phones and upright tablets; on a wide paper eight rows were small (now two columns); a line lit up while it was still being written.
+- Seen: x + y = 10, x − y = 4 (390, 844, 1280), y = 2x + 1 with 3x + y = 11 (1280), 3x + 2y = 16 with 5x − 3y = 14 (820), the child's own rows, good (390) and wrong (1440), no point, the same line, one equation only, x and y in grade 7, a brace; « ? » at 390 and 1280; How to use on Systems; Draw it there; the row of keys at 320, 360, 390, 768, 820, 844, 1180, 1280, 1440.
+- Not seen: a real finger, a real phone, a real voice.
+
+### 1215 — Write it: ÷, x ÷ 3 = 4
+Julian: "x ÷ 3, then systems". The rules: R35. Seen: x ÷ 3 + 2 = 6 (390), x ÷ 4 = 2.5 (844), (x + 2) ÷ 3 = 4 (1280).
+
 ### 1214 — Write it with decimals: 0.5x + 3 = 7, the answer in the way the child writes
 Julian: "go on with decimals, and the answer in the way the child wrote it; perfect on desktop, tablet, mobile, all the rules, motion, diction". The rules: R35.
 - Found: a 4 right after a point was asked about (+ or x cannot stand there: no more); a 4 read as + after „0.” is asked about now.
