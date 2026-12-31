@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1219 — Circles, grade 7: a board, 12 lessons, tests — – — NOTES-CLAUDE.md
 - 1218 — Simplify Expressions, grade 7: tiles, 12 lessons, tests — – — NOTES-CLAUDE.md
 - 1217 — Two-Step Inequalities, grade 7: a board, 12 lessons, tests — – — NOTES-CLAUDE.md
 - 1216 — Write it: two equations with x and y, grade 8; Write it on Systems too — – — NOTES-CLAUDE.md
@@ -14,7 +15,7 @@
 - 1207 — Equations, grade 8: x on both sides, parentheses, no solution, every x — – — NOTES-CLAUDE.md
 - 1206 — Write it: while it explains only Stop works, where the star was; then the first line begins a new sum — – — NOTES-CLAUDE.md
 - 1205 — Write it: everything on one line, large, in the middle — – — NOTES-CLAUDE.md
-- 1204 — « Put it back together » away from the ✕, in line with the first piece — – — NOTES-CLAUDE.md
+- 1204 — « Put it back together » away from the ✕, in line with the first piece — – — notes/history-1054-.md
 - 1203 — « Take it apart »: a piece comes in its own ways, three or four, at random — – — notes/history-1054-.md
 - 1202 — « Take it apart »: a key that is seen, and everything slower, nothing all at once — – — notes/history-1054-.md
 - 1201 — Volume: « Take it apart »: a solid splits, like a tree, into its pieces — volBuild.tsx — notes/history-1054-.md

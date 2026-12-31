@@ -1,5 +1,10 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1204 — « Put it back together » away from the ✕, in line with the first piece
+Julian: "too near the ✕; its end where One circle begins, at the top, out of the way of the turning". The rules: R27.
+- Found: turned by hand, a solid came up to 69 px under it on a laptop; now it keeps to its own room.
+- Seen: whole, apart, a piece, at 1440, 1280, 1180, 844, 820, 390: the key ends where the first card begins, to the pixel; turned by hand at 1440, 1280, 1024, 844, 390: nothing under it (the box of a cube's letter at 844, 1 px).
+
 ### 1203 — « Take it apart »: a piece comes in its own ways, three or four, at random
 Julian: "when a piece is pressed, a nicer animation, 3–4 for each, at random; phone, tablet". The rules: R27.
 - Seen: every way, filmed or picture by picture: a cut cone and a cone (1280), a cylinder and a sphere (390), a cube (844), a pyramid (820), a cut pyramid (1280); quick presses, « Once more », Escape; the simulated voice on a cone. No "Maximum update depth" at 1440 and 390.

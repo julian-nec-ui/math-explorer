@@ -20,6 +20,8 @@ export function shLines(e: ShEx): ShLine[] {
   const T = shText(e);
   return [
     { head: SH_TABS[e.k], c: SH_COL[e.k], l: DESC[e.k] },
+    // (it. 1219, Julian) the circle is an extra here: its own subject is grade 7's Circles
+    ...(e.k === 4 ? [{ id: 'x', k: 'An extra', kc: '#e79bb0', l: 'step by step in grade 7, Circles' }] : []),
     { id: 's', k: 'Its sizes', kc: '#7dd3fc', l: T.sides },
     { id: 't', k: 'Around it', kc: '#fde68a', l: nw(T.round) },
     { id: 'm', k: 'Inside', kc: '#c4b5fd', l: T.inside },
@@ -30,7 +32,7 @@ export function shLines(e: ShEx): ShLine[] {
 
 async function shStory(e: ShEx, { say, tell, dr, next, line }: StoryKit): Promise<boolean | void> {
   const { k, v } = e, T = shText(e), name = SH_TABS[k].toLowerCase(), a = /^[aeiou]/.test(name) ? 'an' : 'a';
-  await tell(`This is ${a} ${name}: ${DESC[k]}.`, [[name, dr('g', 900)]], { fig: true });
+  await tell(`This is ${a} ${name}: ${DESC[k]}.${k === 4 ? ' It is an extra here. In grade 7 we take it step by step.' : ''}`, [[name, dr('g', 900)], ...(k === 4 ? [['extra', line('x')] as [string, () => void]] : [])], { fig: true });
   if (!(await next())) return false;
   await tell(['The side a is the base, b is how high it is.', 'a is the base. b is slanted. h goes straight up: that is the height.', 'c is the base. h goes straight up to the top corner: that is the height.', 'The long base is B, the short one is b. h goes straight up between them.', 'r goes from the center to the edge: that is the radius.'][k], [[['base', 'base', 'base', 'base', 'center'][k], all(dr('s', 700), line('s'))]], { fig: true });
   if (!(await next())) return false;

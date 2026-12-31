@@ -55,10 +55,10 @@ export const SH_LESSONS: LessonDef[] = [
       { text: <>One of them is half: {(B + b) * h} divided by 2 is {((B + b) * h) / 2}.</>, pic: <ShPic e={e} keys={['q']} done={['m']} open />, work: [{ l: <N s="Area = (B + b) · h ÷ 2" />, at: 'half' }, { l: <N s={`${(B + b) * h} ÷ 2 = ${((B + b) * h) / 2}`} />, big: true, at: 'divided' }] },
     ];
   } },
-  { id: 'sh6', examples: [], g8: ['circ', 'disc'], plv: 1, part: 'advanced', title: 'The circle', sub: 'Around it and inside, with π', pages: () => {
+  { id: 'sh6', examples: [], g8: ['circ', 'disc'], plv: 1, part: 'advanced', title: 'The circle', sub: 'An extra: step by step in grade 7', pages: () => {
     const g = freshRng(), e = makeSh(g, 4, 0), r = e.v.r;
     return [
-      { text: <>r goes from the center to the edge: the <b>radius</b>. Every point of the circle is just as far from the center.</>, pic: <ShPic e={e} q /> },
+      { text: <>This one is an <b>extra</b>: in grade 7 we take circles step by step. r goes from the center to the edge: the <b>radius</b>. Every point of the circle is just as far from the center.</>, pic: <ShPic e={e} q /> },
       { text: <>All the way around it is a little more than 6 times r: 2 times pi times r. Pi is about 3.14. For r = {r}, that is about {f2(6.28 * r)}.</>, pic: <ShPic e={e} keys={['t']} open />, work: [{ l: <N s="Around = 2 · π · r" />, at: 'pi' }, { l: <N s={`2 · 3.14 · ${r} ≈ ${f2(6.28 * r)}`} />, big: true, at: 'about' }] },
       { text: <>Inside: cut it in slices, like a pizza, and stand them in a row, one up, one down. It is almost a rectangle: half the way around long, and r high.</>, pic: <ShPic e={e} keys={['m']} open />, work: [{ l: <N s={`${f2(3.14 * r)} · ${r}`} />, at: 'long' }] },
       { text: <>Half the way around is pi times r. Times r again: pi times r squared. For r = {r}, about {f2(3.14 * r * r)}.</>, pic: <ShPic e={e} keys={[]} done={['m']} />, work: [{ l: <N s="Area = π · r²" />, at: 'squared' }, { l: <N s={`3.14 · ${r}² ≈ ${f2(3.14 * r * r)}`} />, big: true, at: 'about' }] },

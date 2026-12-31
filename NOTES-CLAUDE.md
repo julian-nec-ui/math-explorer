@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 31 Dec 2026, after iteration 1218) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 31 Dec 2026, after iteration 1219) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -116,6 +116,7 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 | Equal Fractions, Tenths · Ratios · Proportions | operations/grade4, grade6, grade7 |
 | **Volume, Areas of Solids** | operations/grade8/VolumeBoard.tsx (the board), volScript.ts (Explain to Me), volExamples.ts (the numbers), volLines.tsx + volWords.tsx (the worked lines), areaWork.tsx (Areas' lines), volEnter.ts (how a solid comes in), volState.ts; VolSpin.tsx (the solid in 3D: volSolid.tsx draws it, useSolidTurn.ts turns it), VolSpinControls.tsx, CalcWindow.tsx (a phone, a tablet: the window of the sums), volSpace.ts (turns, sizes, colours); volPlay.tsx (how it is built: the player), volWays.ts, volDraw.ts, volPrint.ts, volPieces.ts; volGeo.tsx, solNets.ts + NetCtrl.tsx (nets), areaLines.tsx + areaStory.ts, TriFly.tsx, frTurn.ts, LinesScroll.tsx, ShapeCarousel.tsx, PyrCarousel.tsx, pyrBases.ts; « Take it apart »: SolidTree.tsx (the window) + solidTree.css, solidPieces.tsx (what each solid is made of, worked out and said), FlatPiece.tsx (a piece laid flat), usePieceWay.ts (the ways a piece comes in) |
 | **Simplify Expressions (7)** (R37) | operations/grade7/: SimplifyBoard.tsx (tabs, steps, on grade8/eqBoard.tsx), sxGeo.tsx (numbers, how it is written, tiles, bar), sxStory.ts, sx.css; testing/EqMoves.tsx (TileMove, BarMove), model/sxModel.tsx, lessons/lessonsSimplify.tsx; explorer/tours/sxStops.ts |
+| **Circles (7)** (R38) | operations/grade7/: CirclesBoard.tsx (tabs, steps, on grade8/eqBoard.tsx), ciGeo.tsx (numbers, colours, the figures), ciStory.ts; testing/EqMoves.tsx (DrawMove), model/ciModel.tsx, lessons/lessonsCircles.tsx; explorer/tours/ciStops.ts |
 | **Two-Step Inequalities (7)** (R36) | operations/grade7/: TwoIneqBoard.tsx (tabs, steps, on grade8/eqBoard.tsx), tiGeo.tsx (numbers, `useGlide`, the line, balance and line, money), tiStory.ts, ti.css (the sign turns); the line itself grade8/ivGeo.tsx, the jump grade8/iqGeo.tsx; testing/EqMoves.tsx (LeanMove, RayMove, LeapMove, CashMove, WordsMove), model/tiModel.tsx, lessons/lessonsTwoIneq.tsx; explorer/tours/tiStops.ts |
 | **Equations (8), Two-Step Equations (7), One-Step Equations (6)** (R33, R34) | operations/grade8/eqBoard.tsx (the board of both: tabs, steps, Explain to Me), eqBoth.tsx, eqPart.tsx, eqGeo.tsx (balances), eqStory.ts; operations/grade7/: TwoStepBoard.tsx, twoGeo.ts, chain.tsx (the road), twoStory.ts; operations/grade6/: OneStepBoard.tsx, oneGeo.tsx (numbers, the line), oneStory.ts; testing/EqMoves.tsx, model/eqModel.tsx, twoModel.tsx, oneModel.tsx, lessons/lessonsEquations.tsx, lessonsTwoStep.tsx, lessonsOneStep.tsx |
 | a grade 8 subject on the common board | operations/grade8/boardShell.tsx + `<Name>Board.tsx`, `<xx>Geo.tsx` (the figure), `<xx>Story.ts` (Explain to Me); the case picked, the figure that builds itself: cases.ts; the cards: CardCarousel.tsx, carouselMove.ts (`useCardRow`, the dragging, PyrCarousel's too). **xx**: af Algebraic Fractions, fc Factoring, fm Short Formulas, iq Inequalities, iv Intervals, lt Like Terms, qd Quadratic, rd Square Roots, un Union. On the older board: eq Equations, fn Functions, py Pythagoras, sys Systems |
@@ -323,6 +324,16 @@ Aici intră numai schimbările mari, la care ne putem întoarce când depanăm c
 nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu de găsit (cauză + soluție). NU intră retușurile
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
+
+### R38 — ⚠ CIRCLES, grade 7 (it. 1219, 31 Dec 2026)
+- Op `circles` (7.G.4), icon ◯, the last in the grade's list. π = 3.14 everywhere. Tabs: Radius, diameter (r turns like a compass; d = 2 · r), Pi (a wheel rolls once: 3 diameters and a bit), Around it (the edge opens into a line; C = π · d), Inside it (slices in a row become a rectangle; A = π · r²), Back to r (from C or A), Half a circle (the curve and the straight side).
+- **Colours, the same in the picture, the lines and the voice's words** (ciGeo.tsx): r blue, d gold, the edge (C) orange, the inside (A) green, π violet.
+- **The figures** glide by `useGlide`, so the board, Explain to Me, the lessons and the tests show the same picture. `EdgeFig`: `hid` = the circle is not known yet (Back to r), only what is known stands there; `big` = it stays a circle, as big as there is room; the brackets of the diameters wait until the edge is a line.
+- Radius, diameter goes from r = 3 to 5: below that the two sizes do not fit in the circle on a phone on its side.
+- Written « Pi », never π, in names of tabs and lessons: in capitals it became Π.
+- A formula in a lesson is `{CiEl({ t })}`, not `<CiEl t>`: the voice does not read a component.
+- 12 lessons (`ci1`–`ci12`), 19 kinds of questions (ciModel.tsx). Pro: a ring, what is left of a square, a wheel's turns, r twice as big (A four times), which pizza is worth more, find the mistake.
+- **Grade 6's Flat Shapes keeps its Circle tab, as an extra (Julian: not taken out, but said).** It says so everywhere it comes: a line on the board and the voice (« An extra: step by step in grade 7, Circles »), lesson 6, the Pro test (its card and its two questions), the Roadmap card. Any subject shown before its grade is said the same way.
 
 ### R37 — ⚠ SIMPLIFY EXPRESSIONS, grade 7, on tiles (it. 1218, 31 Dec 2026)
 - Op `simplify` (7.EE.1–2), blue #60a5fa, icon 3x; before Two-Step Equations in the grade's list. This is "Like Terms in 7": another subject than grade 8's Like Terms (`liketerms`, with x · x), which is not touched. No x · x, no y here. Tabs: Like terms (3x + 2 + 2x + 4), With a minus (red tiles; a tile and a red one make zero), Parentheses (3 rows of x + 2), Minus outside (every tile in the parentheses turns over), Factoring (equal rows; the slider tries 2–5 rows, and says how many tiles are left), Percents (p + 20% = 1.2p; the slider goes from −50% to +50%).
@@ -911,8 +922,8 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Open items
 - **(Julian, 29 Dec 2026, "maybe, in the future")** no texts to read in grades 1 and 2 anywhere, only the voice; reading from grade 3 on. Not decided for the rest; today: Write it, and Explain to Me in grade 1's Addition and Subtraction (it. 1175, `heard`).
-- **⚠ The American curriculum, grades 6–8 (31 Dec 2026; Common Core; proposed to Julian, he begins with what he picks).** Step 1, what we have, at the right grade: **Two-Step Equations in grade 7: done (it. 1209, R33); One-Step Equations in grade 6: done (it. 1210, R34); Two-Step Inequalities in grade 7: done (it. 1217, R36); Like Terms in grade 7, as Simplify Expressions: done (it. 1218, R37). Next:** the circle in 7; Volume and Areas of boxes and prisms in 6 and 7. Step 2, new boards, in this order: Percents (6, 7), Number Line & Coordinate Plane (6), Angles (7, 8), Transformations with scale drawings (7, 8), Powers & Scientific Notation (6, 8), Data (6, 7), Scatter Plots (8), GCF & LCM (6). Quadratics, algebraic fractions, factoring and geometry in space are high school there: also to be shown in 9–10. Grade 8's Equations: done (it. 1207, 1208); its Pro test can still be made harder, as grade 7's: 3(2x − 1) − 2(x + 4) = 5. After step 1: Write it for equations (first x with every left and right side, number or expression, then parentheses and fractions, then systems; about 10 x and 10 y drawn by Julian). The Romanian grade 8 subjects and lessons stay as they are.
-- **Write it for equations: all that Julian asked for is done (it. 1211–1216, R35): one letter, parentheses, fractions, decimals, ÷, systems with x and y (grade 8).** Left for him: a finger on a real phone, the real voice. His signs: https://claude.ai/artifact/PxrH7owkDB214aZ1xDW3nG (`claude-tools/refactor/signs-xy.json`; leave out `open-04`). Next = step 1 of the American curriculum above (the circle in grade 7 …).
+- **⚠ The American curriculum, grades 6–8 (31 Dec 2026; Common Core; proposed to Julian, he begins with what he picks).** Step 1, what we have, at the right grade: **Two-Step Equations in grade 7: done (it. 1209, R33); One-Step Equations in grade 6: done (it. 1210, R34); Two-Step Inequalities in grade 7: done (it. 1217, R36); Like Terms in grade 7, as Simplify Expressions: done (it. 1218, R37); Circles in grade 7: done (it. 1219, R38; grade 6's Flat Shapes keeps its circle, said to be an extra). Next:** Volume and Areas of boxes and prisms in 6 and 7. Step 2, new boards, in this order: Percents (6, 7), Number Line & Coordinate Plane (6), Angles (7, 8), Transformations with scale drawings (7, 8), Powers & Scientific Notation (6, 8), Data (6, 7), Scatter Plots (8), GCF & LCM (6). Quadratics, algebraic fractions, factoring and geometry in space are high school there: also to be shown in 9–10. Grade 8's Equations: done (it. 1207, 1208); its Pro test can still be made harder, as grade 7's: 3(2x − 1) − 2(x + 4) = 5. After step 1: Write it for equations (first x with every left and right side, number or expression, then parentheses and fractions, then systems; about 10 x and 10 y drawn by Julian). The Romanian grade 8 subjects and lessons stay as they are.
+- **Write it for equations: all that Julian asked for is done (it. 1211–1216, R35): one letter, parentheses, fractions, decimals, ÷, systems with x and y (grade 8).** Left for him: a finger on a real phone, the real voice. His signs: https://claude.ai/artifact/PxrH7owkDB214aZ1xDW3nG (`claude-tools/refactor/signs-xy.json`; leave out `open-04`). Next = step 1 of the American curriculum above (Volume and Areas of boxes and prisms …).
 - **Write it, the next steps (Julian, 29 Dec 2026), only when he asks:** more grades; ×, ÷; then equations (degree 1 and 2, systems with 2 or 3 unknowns, functions), letters in print and cursive. The reader takes a new sign as a few models (`reader.ts` `M`).
 - **The data on a server, with a database (Julian, 27 Dec 2026): planned, not begun; SQL or not is NOT decided.** Kept for it: lib/api.ts, axios, server/index.ts (port 4000). Only lib/testStore.ts would change (notes/reference.md, 6c: the
   browser's copy stays as the offline buffer). To decide with him first: SQL or not, whose results (accounts are only in the browser today: lib/accounts.ts), where the server runs (GitHub Pages can't).
@@ -947,6 +958,14 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
+
+### 1219 — Circles, grade 7: a board, 12 lessons, tests
+Julian: "the next step, nothing forgotten; colours that go together, not loud; phone, tablet, desktop, laptop; the keys by our rule; the motion in step with the voice". The rules: R38.
+- Found: π in capitals became Π; « Back to r » showed the circle before it was known; a small circle had no room for its two sizes on a phone on its side (now from r = 3).
+- Grade 6's Flat Shapes: the circle is said to be an extra, on the board, in the lesson, the Pro test and the Roadmap (seen at 320, 390, 844, 1280).
+- Checked by a program: 12,600 questions (each answer worked out again from its text, the picked ones all different), the cue words of every story and lesson page.
+- Seen: the six tabs, every step, at 390 and 1280, most at 320, 820, 844, 1440; Explain to Me on Inside it (1280) and Pi (390); all 12 lessons (390, 844 or 1280); tests Beginner, Medium, Advanced, Pro; How to use; the Roadmap.
+- Not seen: a real phone, a real voice.
 
 ### 1218 — Simplify Expressions, grade 7: tiles, 12 lessons, tests
 Julian: "the next step; the colours to go well together, phone, tablet, desktop, the motion a little after the voice, no key over another, everything fits". The rules: R37.
@@ -1023,8 +1042,3 @@ Julian: "while it explains, only close and the voice; a Stop; after it, a hand o
 Julian: numbers, sign and equals written on several rows come onto one line, else the next line too; balanced, on every screen. The rules: R31.
 - Found: 23, a + lower, 45, an = lower still was read as 23 + 4 = 5; « 68 » cut at the top on a phone on its side (six signs and the answer: now narrow at once, `is-many`).
 - Seen: +, −, ×, one to four digits, three numbers, a right and a wrong answer at 390, 844, 820, 1180, 1280, 1440; Undo, « Step by step », a column with its line, « ? » at 390 and 844.
-
-### 1204 — « Put it back together » away from the ✕, in line with the first piece
-Julian: "too near the ✕; its end where One circle begins, at the top, out of the way of the turning". The rules: R27.
-- Found: turned by hand, a solid came up to 69 px under it on a laptop; now it keeps to its own room.
-- Seen: whole, apart, a piece, at 1440, 1280, 1180, 844, 820, 390: the key ends where the first card begins, to the pixel; turned by hand at 1440, 1280, 1024, 844, 390: nothing under it (the box of a cube's letter at 844, 1 px).

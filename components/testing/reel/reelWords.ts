@@ -27,6 +27,12 @@ export const REEL_WORDS: Record<string, readonly ReelShield[]> = {
     s('Longer ones: put them in order first. And somebody made a mistake!', 'steps|Three steps|from the outside in|2(x − 3) + 5 = 17', 'frac|A fraction of x|make the x whole|2/3 x + 1 = 5', 'pencil|Find the mistake|which line is wrong?|3(x + 2) = 3x + 2?'),
     s('Now you find the equation yourself, and then you solve it.', 'taxi|Taxis and bills|paid once, or for each?|$4, then $2.50 a mile: $19', 'around|Rectangles|one x for all the sides|3 inches longer, 26 around', 'pencil|Find the mistake|three traps to look for|−3x = 12, so x = 4?'),
   ],
+  circles: [
+    s('The radius, the diameter, and a number called pi.', 'check|Radius and diameter|one is twice the other|r = 5, d = 10', 'around|Around it|pi times the diameter|C = 3.14 · 10', 'taxi|Around, or inside?|a fence, or paint?|a ribbon around a cake'),
+    s('Around a circle, and inside it. Look: is it r or d?', 'around|Around it|also from the radius|C = 2 · π · r', 'check|Inside it|pi times r times r|A = 3.14 · 5 · 5', 'pencil|With pi|the number in front of it|A = 25π'),
+    s('Back from the edge to the radius, and parts of a circle.', 'back|Back to r|divide by pi first|C = 31.4, so d = 10', 'frac|Halves and quarters|count the straight sides too|half: 15.7 + 10', 'pencil|Find the mistake|which line is wrong?|A = 3.14 · 10 · 10?'),
+    s('Rings, wheels and pizzas: think before you count.', 'around|Rings|the big one without the small one|25π − 9π = 16π', 'taxi|Wheels|once around, and again|100 turns of a wheel', 'steps|Twice as wide|how much bigger inside?|2 · 2 = 4 times'),
+  ],
   simplify: [
     s('Which terms go together? Then count them.', 'check|Like terms|the same letter, or none|3x and 5x', 'plus|Put together|x’s with x’s|3x + 2 + 2x + 4', 'brackets|Parentheses|times everything inside|3(x + 2)'),
     s('Now with a minus. The sign belongs to its term!', 'minus|With a minus|take the sign along|5x + 2 − 3x − 6', 'brackets|A minus in front|every sign inside turns|−2(x − 3)', 'check|The same, or not?|put a number in, and see|3x + 2 and 5x'),
@@ -140,7 +146,7 @@ export const REEL_WORDS: Record<string, readonly ReelShield[]> = {
     s('Rectangles: the little squares inside, and the way around.', 'square|The area|one side times the other|6 × 6 = 36', 'around|All the way around|add up the four sides|4 + 3 + 4 + 3 = 14', 'ruler|The missing side|when you know the area|6 × ? = 36'),
     s('Slanted shapes and triangles: here you need the height.', 'para|Parallelograms|a side times its height|8 × 3 = 24', 'tri|Triangles|half of a parallelogram|4 × 3 ÷ 2 = 6', 'around|All the way around|add up the sides|13 + 14 + 15 = 42'),
     s('Trapezoids, and why two of them make a parallelogram.', 'trap|Trapezoids|add the bases, then half|(14 + 6) × 3 ÷ 2 = 30', 'twin|The formula|two twins, side by side|(B + b) · h ÷ 2', 'ruler|The missing side|when you know the area|8 × ? = 64'),
-    s('Circles, around and inside, and all the other shapes.', 'around0|Around a circle|2 times 3.14 times r|r = 6: about 37.68', 'circle|Inside a circle|3.14 times r times r|r = 6: about 113.04', 'trap|All the others|which formula is it?|trapezoids, parallelograms'),
+    s('All the shapes, and the circle as an extra: grade 7 takes it step by step.', 'around0|Around a circle|2 times 3.14 times r|r = 6: about 37.68', 'circle|Inside a circle|3.14 times r times r|r = 6: about 113.04', 'trap|All the others|which formula is it?|trapezoids, parallelograms'),
   ],
   proportions: [
     s('y is always k times x. Find k, then the missing y.', 'kk|Find k|divide y by x|x = 2, y = 8: k = 4', 'table|The missing y|x times k|k = 4, x = 5: y = 20', 'check|Look at each column|k is the same in all of them|4/1 = 8/2 = 12/3'),

@@ -38,7 +38,7 @@ export function makeShQ(kind: ShKind, r: Rng = freshRng(), lv = 1): ProbQ {
   }
   if (kind === 'circ' || kind === 'disc') {
     const e = makeSh(r, 4, big), R = e.v.r, around = f2(6.28 * R), area = f2(3.14 * R * R), circ = kind === 'circ', right = circ ? around : area;
-    return { kind, ask: <>A circle, r = {R}. <HlS>{circ ? 'About how far is it around?' : 'About how much is its area?'}</HlS></>, pic: <ShPic e={e} q />, ...choice(r, right, circ ? [area, f2(3.14 * R), f2(12.56 * R), f2(6.28 * (R + 1))] : [around, f2(6.28 * R * R), f2(3.14 * R), f2(3.14 * (R + 1) ** 2)]),
+    return { kind, ask: <>An extra: a circle, r = {R}. <HlS>{circ ? 'About how far is it around?' : 'About how much is its area?'}</HlS></>, pic: <ShPic e={e} q />, ...choice(r, right, circ ? [area, f2(3.14 * R), f2(12.56 * R), f2(6.28 * (R + 1))] : [around, f2(6.28 * R * R), f2(3.14 * R), f2(3.14 * (R + 1) ** 2)]),
       steps: [circ ? { text: <>Around a circle it is 2 times pi times r. Pi is about 3.14: 2 times 3.14 times {R} is about <Ok>{around}</Ok>.</>, pic: <ShPic e={e} keys={['t']} open />, work: [{ l: <N s="2 · π · r" />, at: 'pi' }, { l: <N s={`2 · 3.14 · ${R} ≈ ${around}`} />, big: true, at: 'about' }] }
         : { text: <>Its slices in a row make almost a rectangle: half the way around long, and r high. That is pi times r squared: 3.14 times {R * R} is about <Ok>{area}</Ok>.</>, pic: <ShPic e={e} keys={['m']} open />, work: [{ l: <N s="π · r²" />, at: 'pi' }, { l: <N s={`3.14 · ${R}² ≈ ${area}`} />, big: true, at: 'about' }] }] };
   }
@@ -49,7 +49,7 @@ export function makeShQ(kind: ShKind, r: Rng = freshRng(), lv = 1): ProbQ {
   return { kind, ask: <>A {name(e)}: <N s={say} />. <HlS>What is its area?</HlS></>, pic: <ShPic e={e} q />, ans: { t: 'num', v: area }, answer: `${area}`,
     steps: [{ text: why, pic: <ShPic e={e} keys={k === 0 ? ['q'] : ['m', 'q']} open />, work: [{ l: <N s={`Area = ${T.rule}`} />, at: ['rows', 'rectangle', 'twin', 'twin'][k] }, { s: `${T.ans.replace(/= .*/, '')}= [${area}]`, big: true, at: ['times', 'Use', 'half', 'half'][k] }] }] };
 }
-const SHK: [ShKind[], string][] = [[['rect', 'around', 'side'], 'around it, and little squares inside'], [['para', 'tri', 'around', 'rect'], 'the parallelogram and the triangle'], [['trap', 'tri', 'twin', 'side'], 'the trapezoid, and twins'], [['circ', 'disc', 'trap', 'para'], 'the circle, and all of them']];
+const SHK: [ShKind[], string][] = [[['rect', 'around', 'side'], 'around it, and little squares inside'], [['para', 'tri', 'around', 'rect'], 'the parallelogram and the triangle'], [['trap', 'tri', 'twin', 'side'], 'the trapezoid, and twins'], [['circ', 'disc', 'trap', 'para'], 'all of them, and the circle as an extra']];
 export const SH_LEVELS = LEVEL.map((l, i) => ({ ...l, kinds: SHK[i][0], what: SHK[i][1] }));
 
 // ════════════════════ Sine & Cosine ════════════════════

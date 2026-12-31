@@ -66,4 +66,6 @@ export function CashMove({ e, from = {}, cues = [], what }: Moves<Cash, CashStat
 export function WordsMove({ rows, cues }: { rows: [string, string][]; cues: string[] }): ReactElement { return <Words rows={rows} shown={useReached(cues)} />; }
 /** (it. 1218) the tiles of Simplify Expressions, and a bar in equal parts */
 export function TileMove({ e, from = {}, cues = [] }: Moves<Tiled, SxLook>): ReactElement { const n = useReached(cues.map(c => c[0])); return <TileFig e={e} s={stand(from, cues, n)} {...sxRoom()} />; }
+/** (it. 1219) any picture whose numbers glide by themselves: `draw` with the state the voice has reached */
+export function DrawMove<S extends object>({ from = {} as S, cues = [], draw }: { from?: S; cues?: readonly Cue<S>[]; draw: (s: S) => ReactNode }): ReactElement { return <span className="inline-block max-w-full">{draw(stand(from, cues, useReached(cues.map(c => c[0]))))}</span>; }
 export function BarMove({ e, from = {}, cues = [] }: Moves<Bar, BarLook>): ReactElement { const n = useReached(cues.map(c => c[0])); return <BarFig e={e} s={stand(from, cues, n)} {...sxRoom()} />; }
