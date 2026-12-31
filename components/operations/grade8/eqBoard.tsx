@@ -28,7 +28,7 @@ export type EqCase = {
   /** a balance: 640 × 296 (460 on a phone), `k` times */ fig: (s: EqLook, k: number, near: boolean) => ReactNode;
   /** how it stands before anything */ from?: EqLook;
   /** any x tried: what both sides make (or `plate`: what is said of it, and whether it is right); `back`: the step where the boxes are all there; `look` (it. 1210): how the picture stands with it; `start`: the first one, there from the beginning */
-  tries?: { sides: (x: number) => [number, number]; back?: number; note: string | ((x: number) => string); plate?: (x: number) => [boolean, string]; look?: (x: number) => EqLook; lo?: number; hi?: number; step?: number; start?: number };
+  tries?: { sides: (x: number) => [number, number]; back?: number; note: string | ((x: number) => string); plate?: (x: number) => [boolean, string]; look?: (x: number) => EqLook; lo?: number; hi?: number; step?: number; start?: number; /** (it. 1218) what the slider is called at that place, if it is not x */ name?: (x: number) => string };
 };
 
 export function EqBoard({ cases, mem, run, onStatus, onDone, availableWidth, availableHeight }: BoardProps & { cases: EqCase[]; mem: ShellMem }): ReactElement {
@@ -51,7 +51,7 @@ export function EqBoard({ cases, mem, run, onStatus, onDone, availableWidth, ava
   };
   const ctrls = ({ small }: ShellLook) => { const v = xv ?? me.s.xv ?? tries?.start ?? 1, [L, R] = tries?.sides(v) ?? [0, 0], [ok, said] = tries?.plate?.(v) ?? [L === R, `${L} ${L === R ? '=' : '≠'} ${R}`]; return (
     <div className={`w-full flex flex-col items-center pt-1 ${small ? 'gap-3' : 'gap-2'}`} style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
-      {tries && <TryBar x={v} lo={tries.lo ?? 1} hi={tries.hi ?? 9} step={tries.step ?? 1} c={ok ? '#4ade80' : '#f87171'} small={small} label="the x tried" onX={tryX}><Plate ok={ok} w="6.2em">{said}</Plate></TryBar>}
+      {tries && <TryBar x={v} lo={tries.lo ?? 1} hi={tries.hi ?? 9} step={tries.step ?? 1} c={ok ? '#4ade80' : '#f87171'} small={small} label={tries.name ? 'what is tried' : 'the x tried'} name={tries.name?.(v)} onX={tryX}><Plate ok={ok} w="6.2em">{said}</Plate></TryBar>}
       <div className="w-full flex justify-center"><BigKey c={me.c} icon={me.icon} small={small} onClick={go}>{me.key}</BigKey></div>
       <p className={`text-center text-slate-400 font-semibold ${small ? 'text-[0.74rem]' : 'text-[0.85rem]'}`}>{xv !== null && tries ? (typeof tries.note === 'string' ? tries.note : tries.note(xv)) : me.note}</p>
     </div>

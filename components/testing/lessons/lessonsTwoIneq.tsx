@@ -73,6 +73,6 @@ export const TI_LESSONS: LessonDef[] = [
     { text: <>Trap one: the sign that did not turn. In the last line both sides were divided by minus 3, a negative number. So it is {eqEl('x < −4')}.</>, pic: <SheetMove lines={['−3x + 2 > 14', '−3x > 12', 'x > −4']} cues={['turn']} bad={2} />, work: [ln('x < −4', 'So', true)] },
     { text: <>Trap two: a sign that turned for nothing. The answer is negative, but we divided by 3, and that is positive! So the sign stays.</>, pic: <SheetMove lines={['3x + 20 < 5', '3x < −15', 'x > −5']} cues={['nothing']} bad={2} />, work: [ln('x < −5', 'stays', true)] },
     { text: <>Trap three: a minus before the parentheses. It belongs to everything inside: minus 2x, and minus 6 too.</>, pic: <SheetMove lines={['10 − 2(x + 3) > 0', '10 − 2x + 6 > 0']} cues={['minus']} bad={1} />, work: [ln('10 − 2x − 6 > 0', 'too'), ln('x < 2', 'too', true)] },
-    { text: <>How do you catch them all? Try one number. In the first one, 0: it gives 2, and that is not greater than 14. So 0 can’t be an answer, and {eqEl('x > −4')} must be wrong.</>, pic: <SheetMove lines={['−3 · 0 + 2 = 2', '2 > 14']} cues={['gives', 'not', 'wrong']} bad={1} /> },
+    { text: <>How do you catch them all? Try one number. In the first one, 0: it gives 2, and that is not greater than 14. So 0 can’t be an answer, and {eqEl('x > −4')} must be wrong.</>, pic: <SheetMove lines={['x = 0', '−3 · 0 + 2 = 2', '2 > 14']} cues={['number', '2', 'not', 'wrong']} bad={2} /> },
   ] },
 ];

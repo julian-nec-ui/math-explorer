@@ -27,6 +27,12 @@ export const REEL_WORDS: Record<string, readonly ReelShield[]> = {
     s('Longer ones: put them in order first. And somebody made a mistake!', 'steps|Three steps|from the outside in|2(x − 3) + 5 = 17', 'frac|A fraction of x|make the x whole|2/3 x + 1 = 5', 'pencil|Find the mistake|which line is wrong?|3(x + 2) = 3x + 2?'),
     s('Now you find the equation yourself, and then you solve it.', 'taxi|Taxis and bills|paid once, or for each?|$4, then $2.50 a mile: $19', 'around|Rectangles|one x for all the sides|3 inches longer, 26 around', 'pencil|Find the mistake|three traps to look for|−3x = 12, so x = 4?'),
   ],
+  simplify: [
+    s('Which terms go together? Then count them.', 'check|Like terms|the same letter, or none|3x and 5x', 'plus|Put together|x’s with x’s|3x + 2 + 2x + 4', 'brackets|Parentheses|times everything inside|3(x + 2)'),
+    s('Now with a minus. The sign belongs to its term!', 'minus|With a minus|take the sign along|5x + 2 − 3x − 6', 'brackets|A minus in front|every sign inside turns|−2(x − 3)', 'check|The same, or not?|put a number in, and see|3x + 2 and 5x'),
+    s('Longer ones, and back to parentheses again.', 'steps|Parentheses first|then like terms|6x − 2(x + 3)', 'back|Factoring|a sum becomes a product|6x + 9 = 3(2x + 3)', 'frac|Fractions of x|equal parts of the same x|1/2 x + 3/4 x'),
+    s('Prices, shapes, and somebody’s mistake.', 'taxi|Percents|up or down, in one step|p + 20% = 1.2p', 'around|Around a shape|add up all the sides|2(2x + x + 3)', 'pencil|Find the mistake|three traps to look for|7x − (2x − 3) = 5x − 3?'),
+  ],
   twoineq: [
     s('Many numbers work, not only one. Which ones?', 'check|Does it work?|put it in, and see|2x + 3 > 9: is x = 4 in?', 'line|On the line|empty ring or full ring?|x ≥ 3', 'back|One step|the same moves as before|x + 3 > 7'),
     s('Now a minus in front of x. What happens to the sign?', 'minus|The sign turns|÷ by a negative number|−2x > 6 → x < −3', 'steps|Two steps|undo the last one first|3x − 4 ≥ 8', 'pencil|A small story|paid once, or for each?|$6, then $4 a ride: $30 at most'),

@@ -20,10 +20,10 @@ export function PickKey({ on, c, className = '', style, ...rest }: { on: boolean
   return <button type="button" aria-pressed={on} {...rest} className={`mxq ${on ? 'is-on' : ''} ${className}`} style={{ ...keyC(c), ...style }} />;
 }
 /** a number tried with a slider, and what it says */
-export function TryBar({ x, lo, hi, step = 0.5, c, small, label, onX, children }: { x: number; lo: number; hi: number; step?: number; c: string; small: boolean; label: string; onX: (x: number) => void; children?: ReactNode }): ReactElement {
+export function TryBar({ x, lo, hi, step = 0.5, c, small, label, name, onX, children }: { /** what stands before the slider, if it is not x */ name?: string; x: number; lo: number; hi: number; step?: number; c: string; small: boolean; label: string; onX: (x: number) => void; children?: ReactNode }): ReactElement {
   return (
     <label className={`w-full max-w-[44rem] flex items-center gap-3 font-extrabold ${small ? 'text-[0.85rem]' : 'text-[1rem]'} text-slate-200 tabular-nums`}>
-      <span className="shrink-0 w-[4.6em] text-right">x = {x < 0 ? `−${-x}` : x}</span>
+      <span className="shrink-0 w-[4.6em] text-right">{name ?? <>x = {x < 0 ? `−${-x}` : x}</>}</span>
       <input type="range" data-try-x min={lo} max={hi} step={step} value={x} aria-label={label} className={`min-w-0 flex-1 cursor-pointer ${small ? 'h-9' : 'h-7'}`} style={{ accentColor: c }} onChange={e => onX(Number(e.target.value))} />
       {children}
     </label>

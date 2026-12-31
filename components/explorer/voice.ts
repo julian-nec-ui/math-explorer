@@ -64,9 +64,11 @@ const spokenMath = (t: string) => t
   .replace(/′/g, ' prime')
   // (it. 1013) "d₁": the natural voice could not read it, and the browser's own voice took over
   .replace(/[₀-₉]/g, c => ` ${'₀₁₂₃₄₅₆₇₈₉'.indexOf(c)}`).replace(/ +([.,;:!?])/g, '$1');
+// (it. 1218) "3(x + 2)" is not "3 x plus 2": "3 times the quantity x plus 2", as an American teacher says it; "5x − (2x − 3)" too
+const spokenBag = (t: string) => t.replace(/(\d)\((?=[−\d.]*x(?![a-z]))/g, '$1 times the quantity ').replace(/([−+] ?)\((?=[−\d.]*x(?![a-z]))/g, '$1the quantity ');
 // (it. 1028) an interval, a rule: "[−2, 5)" → "minus 2, 5", "≤" → "less than or equal to", "∞" → "infinity"
 const spokenRule = (t: string) => t.replace(/≤/g, ' less than or equal to ').replace(/≥/g, ' greater than or equal to ').replace(/(^| )<(?= |$)/g, ' less than').replace(/(^| )>(?= |$)/g, ' greater than').replace(/∞/g, ' infinity ').replace(/∩/g, ' intersection ').replace(/∪/g, ' union ').replace(/∅/g, ' the empty set ').replace(/ℝ/g, ' R ').replace(/[{}]/g, ' ').replace(/[[\]]/g, ' ').replace(/ +([.,;:!?])/g, '$1');
-const spokenText = (text: string) => spokenRule(spokenMath(text)).replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/(\d+)\/(\d+)/g, '$1 over $2').replace(/−/g, ' minus ').replace(/=/g, ' equals ').replace(/\+/g, ' plus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/(\d):(?=[\d(])/g, '$1 divided by ').replace(/(\d) r (?=\d)/g, '$1 remainder ').replace(/[→·]/g, ', ').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
+const spokenText = (text: string) => spokenRule(spokenMath(spokenBag(text))).replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/(\d+)\/(\d+)/g, '$1 over $2').replace(/−/g, ' minus ').replace(/=/g, ' equals ').replace(/\+/g, ' plus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/(\d):(?=[\d(])/g, '$1 divided by ').replace(/(\d) r (?=\d)/g, '$1 remainder ').replace(/[→·]/g, ', ').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
 
 // A natural voice made in the browser itself (Julian, it. 252: free, no account, no settings): Kokoro-82M, loaded from
 // a CDN the first time it is chosen in the voice menu (~80 MB, then kept by the browser). Chosen as "kokoro:af_heart".

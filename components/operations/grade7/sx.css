@@ -1,0 +1,7 @@
+/* (it. 1218) Simplify Expressions: a tile goes to its place, turns over, a pair makes zero (`is-on`: a step was taken, sxGeo.tsx useMoved) */
+.sx.is-on .sx-tile { transition: transform .95s cubic-bezier(.45, 0, .2, 1), opacity .55s ease; }
+.sx.is-on .sx-face { transition: transform .34s ease-in-out; }
+.sx.is-on .sx-bag { transition: transform .95s cubic-bezier(.45, 0, .2, 1), opacity .5s ease; }
+.sx-tag { animation: sx-tag .5s ease-out .35s both; }
+@keyframes sx-tag { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sx.is-on .sx-tile, .sx.is-on .sx-face, .sx.is-on .sx-bag { transition: none; } .sx-tag { animation: none; } }

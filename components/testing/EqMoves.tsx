@@ -14,6 +14,7 @@ import { PartPans, type PartEx, type PartState } from '../operations/grade8/eqPa
 import { RoadFig, type RoadEx, type RoadState } from '../operations/grade7/chain';
 import { LineFig, lineRoom, type LineEx, type LineState } from '../operations/grade6/oneGeo';
 import { CashFig, LeapFig, PanLineFig, TiLine, tiRoom, type Cash, type CashState, type Leap, type OnLine, type PanLine, type TiEx, type TiLineState } from '../operations/grade7/tiGeo';
+import { BarFig, TileFig, sxRoom, type Bar, type BarLook, type SxLook, type Tiled } from '../operations/grade7/sxGeo';
 import { Words } from './model/tiModel';
 import { Sheet } from './model/twoModel';
 
@@ -63,3 +64,6 @@ export function RayMove({ e, from = {}, cues = [], tries = [] }: Moves<OnLine, T
 export function LeapMove({ e, from = {}, cues = [] }: Moves<Leap, { t?: number }>): ReactElement { const n = useReached(cues.map(c => c[0])); return <LeapFig m={e} t={stand(from, cues, n).t ?? 0} {...tiRoom()} />; }
 export function CashMove({ e, from = {}, cues = [], what }: Moves<Cash, CashState> & { what?: readonly [string, string] }): ReactElement { const n = useReached(cues.map(c => c[0])); return <CashFig m={e} s={stand(from, cues, n)} what={what} {...tiRoom()} />; }
 export function WordsMove({ rows, cues }: { rows: [string, string][]; cues: string[] }): ReactElement { return <Words rows={rows} shown={useReached(cues)} />; }
+/** (it. 1218) the tiles of Simplify Expressions, and a bar in equal parts */
+export function TileMove({ e, from = {}, cues = [] }: Moves<Tiled, SxLook>): ReactElement { const n = useReached(cues.map(c => c[0])); return <TileFig e={e} s={stand(from, cues, n)} {...sxRoom()} />; }
+export function BarMove({ e, from = {}, cues = [] }: Moves<Bar, BarLook>): ReactElement { const n = useReached(cues.map(c => c[0])); return <BarFig e={e} s={stand(from, cues, n)} {...sxRoom()} />; }

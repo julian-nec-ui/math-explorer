@@ -28,11 +28,14 @@ export const Bill = ({ rows, all }: { rows: [string, string][]; all: string }): 
     <span className="mt-0.5 flex justify-between border-t border-dashed border-zinc-500 pt-1.5"><b>Total</b><b className="text-[#86efac]">{all}</b></span>
   </span>
 );
-/** a rectangle and what its sides are called */
-export const Rect = ({ w, l, inside }: { w: string; l: string; inside?: string }): ReactElement => (
-  <svg viewBox="0 0 300 170" width={300} height={170} className="max-w-full" role="img" aria-label={`a rectangle, ${w} and ${l}`}><rect x={70} y={22} width={200} height={100} rx={5} fill="rgba(56,189,248,.14)" stroke="#38bdf8" strokeWidth={3} />{inside && <text x={170} y={80} textAnchor="middle" fontSize={20} fontWeight={800} fontFamily="Inter, system-ui, sans-serif" fill="#7dd3fc">{inside}</text>}
-    <text x={170} y={150} textAnchor="middle" fontSize={24} fontWeight={800} fontStyle="italic" fontFamily="Georgia, serif" fill="#fde68a">{l}</text><text x={52} y={80} textAnchor="middle" fontSize={24} fontWeight={800} fontStyle="italic" fontFamily="Georgia, serif" fill="#c4b5fd">{w}</text></svg>
-);
+/** a rectangle and what its sides are called (`left`: a longer name gets its room, it never lies over the side) */
+export const Rect = ({ w, l, inside }: { w: string; l: string; inside?: string }): ReactElement => {
+  const left = Math.max(70, 26 + w.length * 11.5), W = left + 230, mid = left + 100;
+  return (
+    <svg viewBox={`0 0 ${W} 170`} width={W} height={170} className="max-w-full" role="img" aria-label={`a rectangle, ${w} and ${l}`}><rect x={left} y={22} width={200} height={100} rx={5} fill="rgba(56,189,248,.14)" stroke="#38bdf8" strokeWidth={3} />{inside && <text x={mid} y={80} textAnchor="middle" fontSize={20} fontWeight={800} fontFamily="Inter, system-ui, sans-serif" fill="#7dd3fc">{inside}</text>}
+      <text x={mid} y={150} textAnchor="middle" fontSize={24} fontWeight={800} fontStyle="italic" fontFamily="Georgia, serif" fill="#fde68a">{l}</text><text x={left - 12} y={80} textAnchor="end" fontSize={24} fontWeight={800} fontStyle="italic" fontFamily="Georgia, serif" fill="#c4b5fd">{w}</text></svg>
+  );
+};
 /** the numbers in a row */
 export const Row3 = ({ t }: { t: string[] }): ReactElement => <span className="inline-flex max-w-full gap-2">{t.map((x, i) => <span key={i} className="grid h-14 min-w-[4.4rem] place-items-center rounded-xl border-2 border-violet-400/70 bg-violet-500/15 px-2 text-[1.35rem] font-extrabold italic text-violet-100" style={{ fontFamily: 'Georgia, serif' }}>{x}</span>)}</span>;
 /** somebody's work, its lines numbered; `bad`: the one that is wrong, shown */

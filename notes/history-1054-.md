@@ -1,5 +1,9 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1203 — « Take it apart »: a piece comes in its own ways, three or four, at random
+Julian: "when a piece is pressed, a nicer animation, 3–4 for each, at random; phone, tablet". The rules: R27.
+- Seen: every way, filmed or picture by picture: a cut cone and a cone (1280), a cylinder and a sphere (390), a cube (844), a pyramid (820), a cut pyramid (1280); quick presses, « Once more », Escape; the simulated voice on a cone. No "Maximum update depth" at 1440 and 390.
+
 ### 1202 — « Take it apart »: a key that is seen, and everything slower, nothing all at once
 Julian: "the key lies under the arrow; on a computer I can't see it; the animation is a little too fast, together too; another piece, or closing, comes all at once". The rules: R27.
 - Julian saw "Maximum update depth exceeded": « Spin slowly » asked at every frame for a view to be put out that was not lit (`VolSpinControls`); now only when one is lit. Not there any more at 1440, 1280, 820, 390: spun, dragged, slid, built, taken apart, explained.
