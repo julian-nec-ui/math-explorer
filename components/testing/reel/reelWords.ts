@@ -45,6 +45,12 @@ export const REEL_WORDS: Record<string, readonly ReelShield[]> = {
     s('An x in an angle, three sides, and somebody’s mistake.', 'eqs|Find x|first the picture, then solve|2x + 10 + 70 = 180', 'tri|Do they close?|look at the two shorter ones|7, 4 and 2 inches', 'pencil|Find the mistake|which line is wrong?|complementary: 180 − 40?'),
     s('Two angles with an x, and how long a side can be.', 'fx|x in both|put all the x together|x + 3x = 180', 'ruler|The third side|how long can it be?|7 and 4: less than 11', 'pencil|Find the mistake|which line is wrong?|8 + 2 > 3, so yes?'),
   ],
+  parallels: [
+    s('Two parallel lines, one across. And three angles in a triangle.', 'down|In the same place|slide it down the line|65° = 65°', 'swap|The Z|its two corners are equal|55° = 55°', 'tri|The third angle|all three make 180 degrees|180 − 50 − 60 = 70'),
+    s('All eight angles, and the one outside a triangle.', 'grid|All eight|one is enough for all|4 times 70°, 4 times 110°', 'out|The angle outside|two far angles together|50 + 70 = 120', 'compare|Can it be?|three angles make 180|60°, 50° and 80°?'),
+    s('An x at the parallels, similar triangles, somebody’s mistake.', 'eqs|Find x|equal, or together 180?|2x + 15 = 65', 'scale|The same shape|two equal angles are enough|50° and 70° in both', 'pencil|Find the mistake|which line is wrong?|360 − 110 = 250?'),
+    s('An x in a triangle, and lines that may be parallel or not.', 'tri|x in a triangle|all together 180 degrees|x + 2x + 3x = 180', 'para|Are they parallel?|the angles tell us|60° above, 54° below', 'pencil|Find the mistake|which line is wrong?|a Z: 180 − 55?'),
+  ],
   percents: [
     s('A percent is one of a hundred. How many are green?', 'grid|Out of 100|count the green squares|35 of 100: 35%', 'compare|Three names|percent, fraction, decimal|35% = 35/100 = 0.35', 'bar|A part|first 10%, then count|30% of 40 = 12'),
     s('From a fraction to a percent, and the other way around.', 'frac|From a fraction|make it out of 100|3/4 = 75/100 = 75%', 'segment|What percent is it?|the part over the whole|12 of 40: 30%', 'scale|Which is the most?|make them all percents|3/5, 0.55 or 58%?'),

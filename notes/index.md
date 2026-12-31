@@ -1,5 +1,7 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1227 — Parallel Lines, grade 8: angles at two parallels and in a triangle, 12 lessons, tests — – — NOTES-CLAUDE.md
+- 1226 — Angles, grade 7: a board, 12 lessons, tests, and the pictures for both — – — NOTES-CLAUDE.md
 - 1225 — Coordinate Plane, grade 6: a board where the point is moved with a finger, 12 lessons, tests — – — NOTES-CLAUDE.md
 - 1224 — Number Line, grade 6: a board, 12 lessons, tests, and the pictures for both — – — NOTES-CLAUDE.md
 - 1223 — Percent Change, grade 7: a board, 12 lessons, tests — – — NOTES-CLAUDE.md
@@ -13,8 +15,8 @@
 - 1215 — Write it: ÷, x ÷ 3 = 4 — – — NOTES-CLAUDE.md
 - 1214 — Write it with decimals: 0.5x + 3 = 7, the answer in the way the child writes — – — NOTES-CLAUDE.md
 - 1213 — Write it with fractions, their line lying: ½x + 3 = 7, x + ½ = ¾ — – — NOTES-CLAUDE.md
-- 1212 — Write it with parentheses: 3(x + 2) = 12 — – — NOTES-CLAUDE.md
-- 1211 — Write it for equations: read, solved line by line, the child's own lines looked at — – — NOTES-CLAUDE.md
+- 1212 — Write it with parentheses: 3(x + 2) = 12 — – — notes/history-1054-.md
+- 1211 — Write it for equations: read, solved line by line, the child's own lines looked at — – — notes/history-1054-.md
 - 1210 — One-Step Equations, grade 6: seven tabs, 12 lessons, tests; x > 4 on a line — – — notes/history-1054-.md
 - 1209 — Two-Step Equations, grade 7: a board, 12 lessons, tests; the voice first, the motion at its word; a minus on the keypad — – — notes/history-1054-.md
 - 1208 — Equations, grade 8: fractions and decimals before x; the voice reads the equations in lessons and tests — – — notes/history-1054-.md

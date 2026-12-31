@@ -1,5 +1,16 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1212 — Write it with parentheses: 3(x + 2) = 12
+Julian: "the next step; excellent, on every device, everything explained nicely, all the rules". The rules: R35.
+- Found: a round ( was read as 6, sure of itself; „1)” too tight; signs slid over one another on the way to their place; the = alone on the last row of the keys.
+- Seen: divide first (390, 1280), open first (360, 390, 1280), minus before (844), the child's own good lines (820), a wrong one (844), not closed (390), Stop (390), the keys (390, 844, 1280); « ? » to its end at 390 and 1280.
+- Not seen: a real finger, a real phone, a real voice.
+
+### 1211 — Write it for equations: read, solved line by line, the child's own lines looked at
+Julian: "let's finish Write it for equations; 10 x and 10 y so that you learn them well; complete, excellent on every device". The rules: R35.
+- Seen: 2x + 3 = 11 (390, 1280), the child's own good lines (390), a wrong one (1280, 390), 2y + 9 = 4 with a fraction below zero (844), 20 − 3x = 2 (820), no solution (390, 1280), x and y together (390), a sign asked about; « ? » to its end at 390; How to use through Write it at 1280. Reading on a computer four times slower: under 0.7 s at worst.
+- Not seen: a real finger, a real phone, a real voice.
+
 ### 1210 — One-Step Equations, grade 6: seven tabs, 12 lessons, tests; x > 4 on a line
 Julian: correct explanations, the voice in step with the animation, good on every screen, sharp pictures, a number line exactly as big as it should be. The rules: R34.
 - Seen: every tab and step at 1440, 844, 820, 390; the word at which each move starts, measured on six tabs; Explain to Me to its end on More or less (1280, 390) and Try a number (844, 390); the 12 lessons at 1280, five at 390; Advanced and Pro tests to their end (390, 1280), Medium begun at 844; How to use to its end; the roadmap's card; 500 questions of each kind worked back to their answer. Grade 7's and 8's boards looked at again.

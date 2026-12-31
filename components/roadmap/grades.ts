@@ -14,7 +14,7 @@ export const GRADE_OPS: Record<number, MathOp[]> = {
   5: ['fractions', 'addition', 'subtraction', 'multiplication', 'division'],
   6: ['fractions', 'addition', 'subtraction', 'multiplication', 'division', 'ratios', 'percents', 'numline', 'plane', 'shapes', 'boxes', 'onestep'], // (it. 910) Ratios; (it. 1210) One-Step Equations; (it. 1220) Boxes; (it. 1222) Percents; (it. 1224) Number Line; (it. 1225) Coordinate Plane
   7: ['fractions', 'probability', 'lines', 'addition', 'subtraction', 'multiplication', 'division', 'proportions', 'pchange', 'simplify', 'twostep', 'twoineq', 'angles', 'circles', 'prisms'], // (it. 913) Proportions; (it. 1209) Two-Step Equations; (it. 1217) Two-Step Inequalities; (it. 1218) Simplify Expressions; (it. 1219) Circles; (it. 1221) Prisms; (it. 1223) Percent Change; (it. 1226) Angles
-  8: ['equations', 'pythagoras', 'functions', 'systems', 'volume', 'areas', 'lines', 'intervals', 'unions', 'inequal', 'radicals', 'quadratic', 'algfrac', 'factoring', 'formulas', 'liketerms'], // (it. 943, 945–946, 949; it. 1026: Slope & Lines, from Algebra › Functions)
+  8: ['equations', 'pythagoras', 'functions', 'systems', 'parallels', 'volume', 'areas', 'lines', 'intervals', 'unions', 'inequal', 'radicals', 'quadratic', 'algfrac', 'factoring', 'formulas', 'liketerms'], // (it. 943, 945–946, 949; it. 1026: Slope & Lines, from Algebra › Functions); (it. 1227) Parallel Lines
   11: ['waves'], // (it. 1144) Sine & Cosine; grade 6: Flat Shapes
 };
 
