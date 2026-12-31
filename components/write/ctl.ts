@@ -1,6 +1,6 @@
 // (it. 1172) How to use, and the board's own « ? », work the writing board through this: one demonstration, told in one place (demo.ts)
 /** `sum`: a sum, clearly written; `ready`: the same, at once; `bent`: a sum whose signs are not drawn right (it. 1175); `odd`: its last number could be a 7; `answer`: the answer after it; `wrong`: a sum with a wrong answer; `less`: 1 − 3, that cannot be (it. 1183) */
-export type Shown = /** (it. 1212) 3(x + 2) = 12 */ 'paren' | /** (it. 1213) one half x = 5 */ 'frac' | /** (it. 1214) 0.5x = 4 */ 'dec' | 'sum' | 'ready' | 'bent' | 'odd' | 'answer' | 'wrong' | 'less';
+export type Shown = /** (it. 1212) 3(x + 2) = 12 */ 'paren' | /** (it. 1213) one half x = 5 */ 'frac' | /** (it. 1214) 0.5x = 4 */ 'dec' | /** (it. 1216) x + y = 10, x − y = 4 */ 'pair' | 'sum' | 'ready' | 'bent' | 'odd' | 'answer' | 'wrong' | 'less';
 /** what the subject does: Addition, Subtraction, (it. 1184) Multiplication */
 export type WriteOp = '+' | '−' | '×' | /** (it. 1211) an equation */ 'x';
 export type WriteCtl = {

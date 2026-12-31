@@ -8,13 +8,13 @@ import type { Halt, Told, Ui } from './pad';
 import type { ToldEq } from './padKinds';
 import { said } from './eqSolve';
 
-const WORDS: Record<string, string> = { '+': 'plus', '−': 'minus', '×': 'times', '=': 'equals', '(': 'open parenthesis', ')': 'close parenthesis', '/': 'over', '.': 'point' };
+const WORDS: Record<string, string> = { '+': 'plus', '−': 'minus', '×': 'times', '=': 'equals', '(': 'open parenthesis', ')': 'close parenthesis', '/': 'over', '.': 'point', '÷': 'divided by' };
 export const spoken = (s: string): string => WORDS[s] ?? s;
-export const hello = (op: WriteOp): string => (op === 'x' ? 'Write an equation with your finger. For example: 2x plus 3 equals 11.' : op === '×' ? 'Write with your finger: a number, times, one more number, and then equals.' : op === '−' ? 'Write with your finger: a number, minus, a smaller number, and then equals.' : 'Write a sum with your finger, and then equals.');
+export const hello = (op: WriteOp, /** (it. 1216) the subject is Systems */ two = false): string => (op === 'x' && two ? 'Write two equations with your finger, one under the other. For example: x plus y equals 10, and then x minus y equals 4.' : op === 'x' ? 'Write an equation with your finger. For example: 2x plus 3 equals 11.' : op === '×' ? 'Write with your finger: a number, times, one more number, and then equals.' : op === '−' ? 'Write with your finger: a number, minus, a smaller number, and then equals.' : 'Write a sum with your finger, and then equals.');
 export const SHOWS = 'Press the question mark, and let’s see how.', AGAIN = 'Write it again, nice and big. Then press OK.', WHICH = 'Which one is it?', PRESS = 'Press the one that you meant.', OTHER = 'Or take the pencil, and write it again.';
 /** what is missing, said when the child waits, or presses the star too early */
-export const missing = (u: Ui, op: WriteOp): string => {
-  if (op === 'x') return u.state === 'empty' ? hello(op) : u.state === 'letter' ? 'And where is x? It is the number that we look for.' : u.state === 'more' ? (u.eq ? 'And what is after the equals?' : 'And one more number.') : u.state === 'close' ? 'And close the parentheses.' : u.state === 'under' ? 'And what is under the line?' : u.state === 'odd' ? 'I cannot read this yet.' : 'Now write equals.';
+export const missing = (u: Ui, op: WriteOp, two = false): string => {
+  if (op === 'x') return u.state === 'empty' ? hello(op, two) : u.state === 'letter' ? 'And where is x? It is the number that we look for.' : u.state === 'more' ? (u.eq ? 'And what is after the equals?' : 'And one more number.') : u.state === 'close' ? 'And close the parentheses.' : u.state === 'under' ? 'And what is under the line?' : u.state === 'second' ? 'Two letters need two equations. Write one more, on the next line.' : u.state === 'odd' ? 'I cannot read this yet.' : 'Now write equals.';
   const sign = WORDS[op];
   return u.state === 'empty' ? hello(op) : u.state === 'one' ? `Now write ${sign}, and one more number.` : u.state === 'more' ? 'And one more number.' : u.state === 'op' ? `Write ${op === '+' ? 'plus or minus' : sign}, between the numbers.` : u.state === 'odd' ? 'I cannot read this yet.' : u.column ? 'Now draw a line under the numbers.' : 'Now write equals.';
 };
@@ -22,6 +22,8 @@ export const missing = (u: Ui, op: WriteOp): string => {
 export const FRESH = 'Let’s write a new one.';
 /** (it. 1211) an equation, ready: solved together, or line by line by the child */
 export const READY_X = { tell: 'Press the star, and let’s find x together. Or go on yourself, on the next line.', check: 'Press the star, and let’s see if it is right.' };
+/** (it. 1216) … with x and y */
+export const READY_XY = { tell: 'Press the star, and let’s find x and y together. Or go on yourself, on the next line.', check: READY_X.check };
 export const READY = { tell: 'Press the star, and I say how much it is. Or write it yourself.', check: 'Press the star, and I see if it is right.' };
 /** "Did you mean 7, 4, or 1?" and which of its words each sign is */
 export const question = (near: string[]): { t: string; at: number[] } => {
@@ -35,27 +37,30 @@ export type Cue = [word: number, does: () => void];
 type Line = { t: string; cues: Cue[]; /** (it. 1206) the explanation is over: the keys are the child's again */ free?: boolean };
 /** (it. 1175, Julian) said while the child's signs are put right */
 const BETTER = { one: 'Let’s draw this better.', many: 'Let’s draw these better.' }, IN_LINE = 'Let’s bring them all in line.', OTHERWISE = { one: 'Let’s draw this in a different way.', many: 'Let’s draw these in a different way.' };
-type On = { neaten: (way: Way) => void; glow: (n: number | number[] | null) => void; judge: (ok: boolean) => void; mark: (row: number, ok: boolean) => void; step: (n: number) => void; reveal: () => void; move: () => void; count: (n: number) => void; balls: () => void };
+type On = { neaten: (way: Way) => void; glow: (n: number | number[] | null) => void; /** (it. 1216) whole lines */ light: (rows: number[]) => void; judge: (ok: boolean) => void; mark: (row: number, ok: boolean) => void; step: (n: number) => void; reveal: () => void; move: () => void; count: (n: number) => void; balls: () => void };
 const upTo = (from: number, to: number): number[] => Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
 /** (it. 1211) an equation: read aloud, each word lighting its signs; the child's own lines looked at, one by one; then what is done on both sides, and the line it makes,
  *  written as it is said */
 const eqTold = (o: Told, e: ToldEq, on: On): Line[] => {
-  const out: Line[] = [], [first, ...own] = e.rows, wrong = e.again ? undefined : own.find(r => !r.ok), good = own.filter(r => r.ok), lights = (r: ToldEq['rows'][number]): Cue[] => r.at.map((l, i): Cue => [i, () => on.glow(l)]);
+  const out: Line[] = [], two = e.pair, base = two ? 2 : 1, first = e.rows[0], own = e.rows.slice(base), wrong = e.again ? undefined : own.find(r => !r.ok), good = own.filter(r => r.ok), lights = (r: ToldEq['rows'][number]): Cue[] => r.at.map((l, i): Cue => [i, () => on.glow(l)]);
   const inLine = o.laid || o.seen.other > 0; // (a sign that is written anew comes when the others are in their places)
   if (inLine) out.push({ t: IN_LINE, cues: [[1, () => on.neaten('better')]] });
   if (o.seen.other) out.push({ t: OTHERWISE[o.seen.other > 1 ? 'many' : 'one'], cues: [[1, () => on.neaten('other')]] });
   const Cap = (t: string): string => t.replace(/,$/, '').replace(/^[^xy]/, c => c.toUpperCase());
-  out.push({ t: `${Cap(first.words.join(' '))}.`, cues: [...(inLine ? [] : [[0, () => on.neaten('better')] as Cue]), ...lights(first)] });
+  out.push({ t: `${Cap(first.words.join(' '))}.`, cues: [...(inLine ? [] : [[0, () => on.neaten('better')] as Cue]), ...lights(first)] }); if (two) out.push({ t: `${Cap(e.rows[1].words.join(' '))}.`, cues: lights(e.rows[1]) });
+  if (e.plain && two) return [...out, { t: 'Here x and y stand alone already: there is nothing more to do.', cues: [[0, () => on.glow(null)]] }];
   if (e.plain) return [...out, { t: 'Here x stands alone already: there is nothing more to do.'.replace(' x ', ` ${e.letter} `), cues: [[0, () => on.glow(null)]] }];
-  e.rows.forEach((r, i) => { if (!i || !r.ok) return; out.push({ t: `${Cap(r.words.join(' '))}. ${i % 2 ? 'Yes.' : 'Right.'}`, cues: [...lights(r), [r.words.length, () => { on.glow(null); on.mark(i, true); }]] }); });
+  e.rows.forEach((r, i) => { if (i < base || !r.ok) return; out.push({ t: `${Cap(r.words.join(' '))}. ${i % 2 ? 'Yes.' : 'Right.'}`, cues: [...lights(r), [r.words.length, () => { on.glow(null); on.mark(i, true); }]] }); });
   if (wrong) { const i = e.rows.indexOf(wrong); out.push({ t: `${Cap(wrong.words.join(' '))}?`, cues: lights(wrong) }, { t: 'Not yet.', cues: [[0, () => { on.glow(null); on.mark(i, false); }]] }, { t: 'Let’s do this line together.', cues: [[1, () => on.step(-1)]] }); }
-  const is = said(e.is), check: Line[] = e.makes === null ? [] : [{ t: `Let’s see: with ${e.letter} equals ${is}, both sides make ${said(e.makes)}.`, cues: [[3, () => on.glow(e.letters)], [5 + is.split(' ').length, () => on.glow(null)]] }];
+  const is = said(e.is), check: Line[] = two?.x ? [{ t: `So x equals ${said(two.x)}, and y equals ${said(two.y)}.`, cues: [[0, () => on.glow(null)]] }, { t: `Let’s see: both sides of the first equation make ${said(two.first)}, and of the second, ${said(two.second)}.`, cues: [[7, () => on.light([0])], [11 + said(two.first).split(' ').length, () => on.light([1])]] }, ] : e.makes === null ? [] : [{ t: `Let’s see: with ${e.letter} equals ${is}, both sides make ${said(e.makes)}.`, cues: [[3, () => on.glow(e.letters)], [5 + is.split(' ').length, () => on.glow(null)]] }];
   if (e.done) return [...out, ...check, { t: 'It is right. Well done!', cues: [[0, () => { on.glow(null); on.step(-1); }]], free: true }];
   if (good.length && !wrong) out.push({ t: 'Right so far. Let’s go on.', cues: [[0, () => on.glow(null)]] });
-  e.steps.forEach((s, i) => { const does = s.say.split(' '), line = said(s.line), at = does.length; out.push({ t: `${s.say} ${Cap(line)}.`, cues: [[1, () => on.glow(e.hits[i]?.length ? e.hits[i] : null)], [at, () => { on.glow(null); on.step(i); }]] }); });
+  e.steps.forEach((s, i) => { const does = s.say.split(' '), line = said(s.line), at = does.length; out.push({ t: `${s.say} ${Cap(line)}.`, cues: [[1, () => (s.rows ? on.light(s.rows) : on.glow(e.hits[i]?.length ? e.hits[i] : null))], [at, () => { on.glow(null); on.step(i); }]] }); });
+  if (two && e.answer === 'none') return [...out, { t: 'That is never true. So no x and y work here: the two lines never meet.', cues: [], free: true }];
+  if (two && e.answer === 'all') return [...out, { t: 'That is always true. It is the same line twice: every point of it works.', cues: [], free: true }];
   if (e.answer === 'none') return [...out, { t: 'That is never true. So no number works here.', cues: [], free: true }];
   if (e.answer === 'all') return [...out, { t: 'That is always true. So every number works here.', cues: [], free: true }];
-  return [...out, ...check, { t: 'It is right!', cues: [], free: true }];
+  return [...out, ...check, { t: 'It is right!', cues: [[0, () => on.glow(null)]], free: true }];
 };
 /** a sum, said: each number and sign lights up at its word, the answer is written as it is said; a wrong answer: counted together first */
 export const story = (o: Told, on: On): Line[] => {

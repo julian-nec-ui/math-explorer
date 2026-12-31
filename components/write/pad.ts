@@ -2,10 +2,11 @@
 // the answer that writes itself. Everything is drawn on one canvas; the words, the cards and the keys are React's (WriteBoard.tsx)
 import { boxOf, cloud, lenOf, line, signs, type Box, type Line } from './reader';
 import { inkOf, readSum, thousands, type Said, type Sign, type Stroke } from './sums';
-import { eqLaid, eqWritten, even, SLIDE, tidy, withCommas, written, type Drawn, type Room } from './neat';
+import { braceTo, eqLaid, eqWritten, even, SLIDE, tidy, withCommas, written, type Drawn, type Room } from './neat';
 import { remember, teach } from './ownSigns';
 import { readEq, readOne, type EqSum } from './eqRead';
-import { answerOf, inDecimals, isDone, makes, qText, said, same as equal, solve } from './eqSolve';
+import { answerOf, inDecimals, isDone, makes, qText, said, same as equal, solve, type Eq } from './eqSolve';
+import { bothOf, bothText, foundIn, holds, loneOf, makesBoth, solveBoth } from './eqPair';
 import { hitsOf, wordsOf } from './eqWords';
 import type { Calls, Halt, Pad, Star } from './padKinds';
 import { BITS, paintPaper, SWAP, thickOf, type Answer, type Asked, type Bit, type Paper, type View } from './paintPaper';
@@ -65,7 +66,7 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
   const doubt = (): Sign | undefined => (res.items.length > 2 ? res.items.find(t => !t.sure) : undefined);
   // (it. 1183) grade 1 knows no numbers under 0: such a sum gets no answer, the child is told
   const halt = (): Halt | null => {
-    if (eq && !demo) { if (eq.two && !doubt()) return { why: 'two', at: eq.toks.findIndex(t => t.o === 'y') }; const i = eq.toks.findIndex(t => (t.n?.replace('.', '').length ?? 0) > MOST); if (dim() > 3 || (eq.state === 'odd' && !doubt() && eq.items.length > 2)) return { why: 'unread', at: 0 }; return i >= 0 && eq.state === 'ok' ? { why: 'long', at: i } : null; }
+    if (eq && !demo) { if (eq.two && !call.pairs() && !doubt()) return { why: 'two', at: eq.toks.findIndex(t => t.o === 'y') }; const i = eq.toks.findIndex(t => (t.n?.replace('.', '').length ?? 0) > MOST); if (dim() > 3 || (eq.state === 'odd' && !doubt() && eq.items.length > 2)) return { why: 'unread', at: 0 }; return i >= 0 && eq.state === 'ok' ? { why: 'long', at: i } : null; }
     if (demo) return null; if (dim() > 2 || (res.state === 'odd' && !doubt() && res.items.length > 2)) return { why: 'unread', at: 0 };
     if (res.state !== 'ok' || doubt()) return null;
     if (times()) { const i = res.toks.findIndex(t => (t.n?.replace(/^0+(?=\d)/, '').length ?? 0) > MOST); return i >= 0 ? { why: 'long', at: i } : res.toks.length > 3 ? { why: 'many', at: 4 } : null; }
@@ -78,17 +79,19 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
     const mine = new Set(ans?.verdict ? res.mine : []);
     // (an equation: the row that is being written, or the one with a sign that is not clear; once it is solved, the first one)
     const rows = eq && res.rows.length > 1 ? [ans ? res.rows[0] : res.rows.find(l => l.some(t => !t.sure)) ?? res.rows[res.rows.length - 1]] : res.rows;
-    call.ui({ chips: rows.flatMap((l, r) => l.map((t, i) => ({ s: t.s, sure: t.sure, key: keyOf(t), ...(t.fr !== undefined ? { fr: t.fr, part: t.part } : {}), under: r > 0 && !i, comma: !!t.commas || (!!ans?.right && ans.verdict === 'ok' && !ans.swap && res.mine.includes(t) && thousands(res.mine.length, res.mine.indexOf(t))), like: t.alts.slice(0, 3), verdict: mine.has(t) ? ans!.verdict : null }))), state: res.state, eq: res.eq, column: res.column, any: strokes.length > 0, star: now(), swapped: !!ans?.swapped, ans: ans && !ans.right && (ans.more ? ans.more.every(m => m.shown !== null) : ans.shown !== null) ? ans.txt : null, never: !!ans?.more?.some(m => m.no), quiz: quiz && quiz.near, halt: ans ? null : halt() });
+    call.ui({ chips: rows.flatMap((l, r) => l.map((t, i) => ({ s: t.s, sure: t.sure, key: keyOf(t), ...(t.fr !== undefined ? { fr: t.fr, part: t.part } : {}), under: r > 0 && !i, comma: !!t.commas || (!!ans?.right && ans.verdict === 'ok' && !ans.swap && res.mine.includes(t) && thousands(res.mine.length, res.mine.indexOf(t))), like: t.alts.slice(0, 3), verdict: mine.has(t) ? ans!.verdict : null }))), state: res.state, eq: res.eq, column: res.column, any: strokes.length > 0, two: !!eq?.two, star: now(), swapped: !!ans?.swapped, ans: ans && !ans.right && (ans.more ? ans.more.every(m => m.shown !== null) : ans.shown !== null) ? ans.txt : null, never: !!ans?.more?.some(m => m.no), quiz: quiz && quiz.near, halt: ans ? null : halt() });
   };
+  let put = 0; // (when the hand was lifted)
   const look = (): void => {
-    window.clearTimeout(timer); eq = letters() ? readEq(strokes, fixed) : null; if (eq?.stray.length && !demo) { const { stray } = eq; strokes = strokes.filter(s => !stray.includes(s.id)); redraw(); } res = eq ?? readSum(strokes, fixed, times()); dots = []; lit = new Set();
+    window.clearTimeout(timer); eq = letters() ? readEq(strokes, fixed) : null; if (eq?.stray.length && !demo) { const { stray } = eq, late = performance.now() - put > 1500, was = strokes.length; strokes = strokes.filter((s, i) => !stray.includes(s.id) || (!late && i > strokes.length - 3)); if (strokes.length !== was) redraw(); if (!late && strokes.some(s => stray.includes(s.id))) timer = window.setTimeout(() => { if (!ans && !quiz && !pen) look(); }, 1600); } // (a moment longer: the first point of a ÷ comes before its line)
+    res = eq ?? readSum(strokes, fixed, times()); dots = []; lit = new Set();
     if (demo?.odd && !fixed[demo.odd]) { const t = res.items.find(x => keyOf(x) === demo!.odd); if (t) { t.s = '7'; t.near = ['7', '1']; t.sure = false; if (eq) { eq.state = 'ok'; } } }
     tell(); roomy();
   };
   const away = (): void => { drop(); bits = []; ans = null; inLine = false; lit = new Set(); dots = []; };
   const leave = (): void => { if (!quiz) return; quiz = null; call.quiet(); tell(); redraw(); };
   // (it. 1214) an equation's points that belong to nothing: the page is asked about, they go
-  const rest = (): void => { const n = strokes.length; strokes = strokes.filter(s => !tiny(s.p) || res.items.some(t => t.ids.includes(s.id))); if (strokes.length !== n) redraw(); };
+  const rest = (): void => { window.clearTimeout(timer); const n = strokes.length; strokes = strokes.filter(s => !tiny(s.p) || res.items.some(t => t.ids.includes(s.id))); if (strokes.length !== n) redraw(); };
   const question = (t: Sign, near = t.near): void => { quiz = { t, near, t0: performance.now() }; tell(); redraw(); call.ask(near); };
   const go = (): void => { rest(); const no = halt(); if (no) { call.halt(no); return; } if (res.state !== 'ok' && !doubt()) { call.missing(); return; } if (!res.eq) { call.missing(); return; } const t = res.items.find(x => !x.sure); if (t) question(t); else if (res.state === 'ok') answer(); else call.missing(); };
 
@@ -136,19 +139,24 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
   // (it. 1211) an equation: the child's rows one under the other, their = in line; every row of its own is looked at (does it keep the same x?), then the board goes on
   // from the last good one
   function solved(e: EqSum): void {
-    const rows = e.eqs, first = rows[0].eq!, x = e.letter, a = answerOf(first), bad = rows.findIndex(r => !equal(answerOf(r.eq!), a) || (typeof a === 'string' && r !== rows[0] && !r.eq)), good = bad < 0 ? rows.length : bad, last = rows[good - 1].eq!, dec = inDecimals(rows.map(r => r.eq)), steps = solve(last, x, dec), done = bad < 0 && rows.length > 1 && !steps.length;
-    const rowsNow = rows.map(r => ({ l: r.l, e: r.e, r: r.r })), place = eqLaid(rowsNow, good, steps.map(s => s.line), done, room(), Math.max(thickOf(W, H), 4 / view.k)), nice = tidy(res, t => asked.has(keyOf(t)), '', room(), place), S = place.S;
+    const rows = e.eqs, first = rows[0].eq!, x = e.letter, dec = inDecimals(rows.map(r => r.eq)), base = e.two ? 2 : 1;
+    // (it. 1216) x and y: the first two rows are the equations, the others hold with both numbers or they do not
+    const two = e.two ? ([rows[0].eq!, rows[1].eq!] as [Eq, Eq]) : null, both = two && bothOf(two), a = both ? (typeof both === 'string' ? both : both.x) : answerOf(first), pair = both && typeof both !== 'string' ? both : null;
+    const bad = rows.findIndex((r, i) => (two ? i > 1 && !!pair && !holds(r.eq!, pair) : !equal(answerOf(r.eq!), a) || (typeof a === 'string' && r !== rows[0] && !r.eq))), good = bad < 0 ? rows.length : bad, last = rows[good - 1].eq!, mine = rows.slice(0, good);
+    const got = new Set(mine.map(r => foundIn(r.eq!))), all = got.has('x') && got.has('y'), from1 = pair ? mine.map((r, i) => i > 1 && !!loneOf(r.eq!)).lastIndexOf(true) : -1, steps = !two ? solve(last, x, dec) : all ? [] : solveBoth(two, good, from1 > 1 ? { e: rows[from1].eq!, row: from1 } : null, dec), done = bad < 0 && rows.length > base && !steps.length;
+    const rowsNow = rows.map(r => ({ l: r.l, e: r.e, r: r.r })), place = eqLaid(rowsNow, good, steps.map(s => s.line), done, room(), Math.max(thickOf(W, H), 4 / view.k), undefined, e.brace === null ? 0 : 0.55, two ? good + steps.findIndex(s => s.next) : 0), nice = tidy(res, t => asked.has(keyOf(t)), '', room(), place), S = place.S;
+    const brace = strokes.find(s => s.id === e.brace); if (brace && rows.length > 1) { const x0 = Math.min(...[...rows[0].signs, ...rows[1].signs].map(t => { const p = place.spots.get(t)!; return p.cx - (p.w ?? p.h * 0.4) / 2; })), from = even(brace.p), to = even(braceTo(x0 - 0.62 * S, place.cy(0) - 0.62 * S, place.cy(1) + 0.62 * S, S)); nice.neat[brace.id] = { way: 'better', at: 0, from, to: from[0][1] < from[from.length - 1][1] ? to : [...to].reverse() }; nice.long.better = Math.max(nice.long.better, SLIDE); }
     // (how far the signs go: only a little = nothing is said about it)
     const far = rows.some(r => { const d = r.signs.filter(t => /\d/.test(t.s) && t.fr === undefined).map(t => t.b.cy); return d.length > 1 && Math.max(...d) - Math.min(...d) > 0.3 * Math.max(res.S, 1); });
-    const more = steps.map((s, i) => { const w = eqWritten(s.line, place.x, place.cy(good + i), S, 60); return { ...w, shown: null as number | null, no: a === 'none' && i === steps.length - 1 }; });
+    const more = steps.map((s, i) => { const w = eqWritten(s.line, place.x(good + i), place.cy(good + i), S, 60); return { ...w, shown: null as number | null, no: a === 'none' && i === steps.length - 1 }; });
     let lines: Drawn[] = []; if (done) { const tx = place.end(good - 1) + S * 0.4, y = place.cy(good - 1) - S * 0.3; lines = [{ p: cloud([[[tx, y + S * 0.34], [tx + S * 0.24, y + S * 0.6], [tx + S * 0.72, y]]], 40), at: 60, for: 420 }]; }
     res.mine = rows.slice(good).flatMap(r => r.signs); const crossed = bad < 0 ? null : boxOf(rows[bad].signs.flatMap(t => { const p = place.spots.get(t)!; return [[[p.cx - p.h * 0.35, p.cy - p.h * 0.45], [p.cx + p.h * 0.35, p.cy + p.h * 0.45]]]; }));
-    ans = { ...nice, own: crossed, lines, more, marks: new Map(), pause: 0, end: done ? 500 : 0, go: { better: null, other: null }, swap: bad < 0 ? null : { dx: 0, dy: 0, off: S * 1.4 }, swapped: false, txt: typeof a === 'string' ? (more[more.length - 1] ? steps[steps.length - 1].line.replace('=', a === 'none' ? '≠' : '=') : '') : `${x} = ${qText(a, dec)}`, shown: null, verdict: null, right: done };
+    ans = { ...nice, own: crossed, lines, more, marks: new Map(), pause: 0, end: done ? 500 : 0, go: { better: null, other: null }, swap: bad < 0 ? null : { dx: 0, dy: 0, off: S * 1.4 }, swapped: false, txt: typeof a === 'string' ? (more[more.length - 1] ? steps[steps.length - 1].line.replace('=', a === 'none' ? '≠' : '=') : '') : pair ? bothText(pair, dec) : `${x} = ${qText(a, dec)}`, shown: null, verdict: null, right: done, flat: typeof a === 'string', base: good };
     const old = eye(), top = scroll; inLine = false; fit(); scroll = Math.min(top, Math.max(0, long - H)); call.page({ long, seen: H, top: scroll }); glideTo(old); tell(); redraw();
     // its words, and which numbers and signs each is: 2x is one word
     let at = 0; const told = rows.map(r => { const w = wordsOf(r.toks), from = at; at += r.toks.length; return { words: w.words, at: w.at.map(l => l.map(k => k + from)), ok: false }; });
-    told.forEach((t, i) => { t.ok = i < good; }); const row = rows.slice(0, good - 1).reduce((n, r) => n + r.toks.length, 0), hits = steps.map((s, i) => (i ? [] : hitsOf(rows[good - 1].toks, s.hit).map(k => k + row))), v = typeof a === 'string' ? null : makes(first.l, a);
-    call.told({ says: [], total: said(ans.txt), given: rows.length > 1 ? '' : null, right: done, small: null, seen: nice.seen, laid: far, eq: { letter: x, rows: told, steps, answer: a, done, plain: rows.length === 1 && isDone(first), makes: v && qText(v, dec), is: typeof a === 'string' ? '' : qText(a, dec), letters: rows[0].toks.flatMap((t, k) => (/[xy]/.test(t.o ?? '') ? [k] : [])), hits } });
+    told.forEach((t, i) => { t.ok = i < good; }); const row = rows.slice(0, good - 1).reduce((n, r) => n + r.toks.length, 0), hits = steps.map((s, i) => (i || two ? [] : hitsOf(rows[good - 1].toks, s.hit).map(k => k + row))), v = typeof a === 'string' || two ? null : makes(first.l, a);
+    call.told({ says: [], total: said(ans.txt), given: rows.length > base ? '' : null, right: done, small: null, seen: nice.seen, laid: far, eq: { letter: x, rows: told, steps, answer: a, done, plain: rows.length === base && (two ? all : isDone(first)), ...(two ? { pair: pair ? { x: qText(pair.x, dec), y: qText(pair.y, dec), first: qText(makesBoth(two[0].l, pair), dec), second: qText(makesBoth(two[1].l, pair), dec) } : { x: '', y: '', first: '', second: '' } } : {}), makes: v && qText(v, dec), is: typeof a === 'string' ? '' : qText(a, dec), letters: rows[0].toks.flatMap((t, k) => (/[xy]/.test(t.o ?? '') ? [k] : [])), hits } });
   }
 
   function scrollTo(to: number): void { const top = Math.max(0, Math.min(long - H, to)); if (top === scroll) return; from = null; scroll = top; call.page({ long, seen: H, top }); redraw(); }
@@ -171,7 +179,7 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
   };
   const move = (e: PointerEvent): void => { if (!pen || e.pointerId !== pen.by) return; const l = e.getCoalescedEvents?.() ?? []; for (const q of l.length ? l : [e]) { const p = at(q), z = pen.p[pen.p.length - 1]; if (Math.hypot(p[0] - z[0], p[1] - z[1]) > 1.6) pen.p.push(p); if (ans && lenOf(pen.p) * view.k > 12 * call.k) fresh(); } redraw(); };
   const up = (e: PointerEvent): void => { if (!pen || e.pointerId !== pen.by) return; if (ans) { pen = null; redraw(); return; } if (e.type === 'pointerup' && letters() && tiny(pen.p) && strokes.length) { const [q] = pen.p; strokes.push({ id: pen.id, p: [q, [q[0] + 0.8, q[1] + 0.8]] }); } // (it. 1214) a touch: the point of a decimal; when it stands by no number it goes again (`look`)
-    else if (e.type === 'pointerup' && !tiny(pen.p)) { if (strokes.length) prev = null; strokes.push({ id: pen.id, p: pen.p }); } pen = null; redraw(); if (strokes.length) { window.clearTimeout(timer); timer = window.setTimeout(look, 260); } };
+    else if (e.type === 'pointerup' && !tiny(pen.p)) { if (strokes.length) prev = null; strokes.push({ id: pen.id, p: pen.p }); } pen = null; put = performance.now(); redraw(); if (strokes.length) { window.clearTimeout(timer); timer = window.setTimeout(look, 260); } };
   const wheel = (e: WheelEvent): void => { if (long <= H + 1 || pen) return; e.preventDefault(); scrollTo(scroll + e.deltaY * (e.deltaMode === 1 ? 30 : 1)); };
   const still = (e: Event): void => e.preventDefault();
   cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
@@ -180,9 +188,9 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
 
   // (it. 1211) the demonstration's equation: 2x + 3 = 11, and under it x = 4 (or, not right, x = 5)
   const writeEq = async (what: string, off: () => boolean): Promise<void> => {
-    if (!demo) return; const two = what === 'answer', bent = what === 'bent', frac = what === 'frac', long = what === 'paren' ? 610 : frac ? 400 : what === 'dec' ? 456 : 528, k = Math.min((W - 48 * call.k) / long, (H - 28 * call.k) / 262, 1.1 * call.k), row: [string[], number, number][] = [[SHOW[2], 0, 0], [bent ? SHOW.bentX : SHOW.x, 92, 0], [bent ? SHOW.bentPlus : SHOW['+'], 178, 0], [SHOW[3], 262, 0], [bent ? SHOW.bentEq : SHOW['='], 356, 0], [SHOW.one, 446, 0], [what === 'odd' ? SHOW.seven : bent ? SHOW.bentOne : SHOW.one, 492, 0]], under = (n: string[]): [string[], number, number][] => [[SHOW.x, 262, 152], [SHOW['='], 356, 152], [n, 446, 152]];
+    if (!demo) return; const two = what === 'answer', bent = what === 'bent', frac = what === 'frac', long = what === 'paren' ? 610 : frac ? 400 : what === 'dec' ? 456 : what === 'pair' ? 488 : 528, k = Math.min((W - 48 * call.k) / long, (H - 28 * call.k) / 262, 1.1 * call.k), row: [string[], number, number][] = [[SHOW[2], 0, 0], [bent ? SHOW.bentX : SHOW.x, 92, 0], [bent ? SHOW.bentPlus : SHOW['+'], 178, 0], [SHOW[3], 262, 0], [bent ? SHOW.bentEq : SHOW['='], 356, 0], [SHOW.one, 446, 0], [what === 'odd' ? SHOW.seven : bent ? SHOW.bentOne : SHOW.one, 492, 0]], under = (n: string[]): [string[], number, number][] => [[SHOW.x, 262, 152], [SHOW['='], 356, 152], [n, 446, 152]];
     if (two) { away(); look(); redraw(); } else { away(); quiz = null; strokes = []; fixed = {}; asked.clear(); demo.odd = ''; fit(); look(); box0 = { x: Math.max(20 * call.k, (W - long * k) / 2), y: Math.max(14, (H - 262 * k) * 0.3), k }; }
-    const o = box0, pace = calm.matches || what === 'ready' ? 0 : what === 'wrong' ? 6 : 12, list: [string[], number, number, number?][] = what === 'dec' ? [[SHOW[0], 0, 0], [SHOW.dot, 86, 92], [SHOW[5], 112, 0], [SHOW.x, 200, 0], [SHOW['='], 286, 0], [SHOW[4], 376, 0]] : frac ? [[SHOW.one, 14, 0, 0.7], [SHOW.bar, 0, 84], [SHOW[2], 8, 98, 0.7], [SHOW.x, 96, 34], [SHOW['='], 184, 34], [SHOW[5], 284, 34]] : what === 'paren' ? [[SHOW[3], 0, 0], [SHOW.open, 88, 0], [SHOW.x, 124, 0], [SHOW['+'], 204, 0], [SHOW[2], 282, 0], [SHOW.close, 368, 0], [SHOW['='], 412, 0], [SHOW.one, 492, 0], [SHOW[2], 530, 0]] as [string[], number, number][] : two ? under(SHOW[4]) : what === 'wrong' ? [...row, ...under(SHOW[5])] : row;
+    const o = box0, pace = calm.matches || what === 'ready' ? 0 : what === 'wrong' ? 6 : 12, list: [string[], number, number, number?][] = what === 'pair' ? [0, 1].flatMap((r): [string[], number, number][] => [[SHOW.x, 0, 152 * r], [r ? SHOW['−'] : SHOW['+'], 92, 152 * r], [SHOW.y, 176, 152 * r], [SHOW['='], 268, 152 * r], ...(r ? [[SHOW[4], 356, 152]] : [[SHOW.one, 356, 0], [SHOW[0], 404, 0]]) as [string[], number, number][]]) : what === 'dec' ? [[SHOW[0], 0, 0], [SHOW.dot, 86, 92], [SHOW[5], 112, 0], [SHOW.x, 200, 0], [SHOW['='], 286, 0], [SHOW[4], 376, 0]] : frac ? [[SHOW.one, 14, 0, 0.7], [SHOW.bar, 0, 84], [SHOW[2], 8, 98, 0.7], [SHOW.x, 96, 34], [SHOW['='], 184, 34], [SHOW[5], 284, 34]] : what === 'paren' ? [[SHOW[3], 0, 0], [SHOW.open, 88, 0], [SHOW.x, 124, 0], [SHOW['+'], 204, 0], [SHOW[2], 282, 0], [SHOW.close, 368, 0], [SHOW['='], 412, 0], [SHOW.one, 492, 0], [SHOW[2], 530, 0]] as [string[], number, number][] : two ? under(SHOW[4]) : what === 'wrong' ? [...row, ...under(SHOW[5])] : row;
     for (const [n, [ds, dx, dy, s = 1]] of list.entries()) for (const d of ds) {
       const p = cloud([line(d)], 24).map(q => [o.x + (q[0] * s + dx) * o.k, o.y + (q[1] * s + dy) * o.k]), id = uid++, held = { id, by: -1, p: [p[0]] }; if (what === 'odd' && n === 6) demo.odd = String(id);
       pen = held; for (const q of p.slice(1)) { if (off()) return; held.p.push([q[0], q[1]]); if (pace) { redraw(); await new Promise(r => setTimeout(r, pace)); } }
@@ -196,7 +204,8 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
     clear, pick, leave, scroll: scrollTo,
     undo: () => { if (ans) away(); else if (prev && strokes.length === 1) { ({ strokes, fixed, zoom } = prev); prev = null; } else strokes.pop(); call.quiet(); fit(); look(); redraw(); },
     star: () => { if (ans) clear(); else { look(); go(); } },
-    glow: n => { const l = n === null ? [] : Array.isArray(n) ? n.flatMap(i => res.toks[i]?.by ?? []) : n < res.toks.length ? res.toks[n].by : n === res.toks.length ? res.same : res.mine; lit = new Set(l.flatMap(inkOf)); redraw(); },
+    glow: n => { const l = n === null ? [] : Array.isArray(n) ? n.flatMap(i => res.toks[i]?.by ?? []) : n < res.toks.length ? res.toks[n].by : n === res.toks.length ? res.same : res.mine; lit = new Set(l.flatMap(inkOf)); ans?.more?.forEach(m => { m.lit = false; }); redraw(); },
+    light: l => { if (!ans?.more || !eq) return; const n = ans.base ?? 0, { eqs } = eq; lit = new Set(l.filter(i => i < n).flatMap(i => eqs[i].signs.flatMap(inkOf))); ans.more.forEach((m, i) => { m.lit = l.includes(n + i); }); redraw(); },
     neaten: way => { if (!ans || ans.go[way] !== null) return; ans.go[way] = performance.now(); if (ans.laid && !inLine) { const was = eye(); inLine = true; fit(); glideTo(was); } redraw(); },
     settled: () => !ans || calm.matches || (['better', 'other'] as const).every(w => ans!.go[w] === null || performance.now() - ans!.go[w]! >= ans!.long[w]),
     reveal: () => {
@@ -208,7 +217,7 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
     step: n => {
       if (!ans?.more) return; const a = ans, now = performance.now();
       if (n < 0) { if (a.shown !== null) return; a.shown = now; if (a.swap) after(calm.matches ? 0 : SWAP * 0.6, () => { a.swapped = true; tell(); }); if (a.right) after(calm.matches ? 0 : a.end, cheer); }
-      else { const m = a.more![n]; if (!m || m.shown !== null) return; m.shown = now; if (n === a.more!.length - 1 && typeof answerOf(eq!.eqs[0].eq!) !== 'string') after(calm.matches ? 0 : m.end, cheer); }
+      else { const m = a.more![n]; if (!m || m.shown !== null) return; m.shown = now; if (n === a.more!.length - 1 && !a.flat) after(calm.matches ? 0 : m.end, cheer); }
       tell(); redraw();
     },
     finish: slow => { if (!ans?.more) return; const a = ans; let t = performance.now() + (slow ? 700 : 0); a.verdict = a.swap ? 'no' : a.verdict; if (a.shown === null) { a.shown = t; if (a.swap) { a.swapped = true; t += SWAP * 0.6; } if (a.right) after(calm.matches ? 0 : a.end, cheer); } for (const m of a.more!) { if (m.shown === null) m.shown = t; t = Math.max(t, m.shown + m.end) + (slow ? 1100 : 0); } if (a.more!.length) after(calm.matches ? 0 : t - performance.now(), cheer); tell(); redraw(); },

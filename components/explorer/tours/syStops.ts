@@ -3,7 +3,7 @@
 import { boardTour } from './boardTour';
 
 export const syStops = () => boardTour({
-  op: 'systems', name: /^Systems of Equations$/, board: 'vo',
+  op: 'systems', writes: true, name: /^Systems of Equations$/, board: 'vo',
   tabs: 'First, the tabs on top. Now we are in Systems of Equations: two lines, one point on both.',
   look: 'Here are the two equations, on their cards. Beside them, the graph.', first: 'The equations', then: [/the graph/, 'The graph'],
   explain: 'Now the big button. One system, solved in three ways. Watch the lines!', example: [1],

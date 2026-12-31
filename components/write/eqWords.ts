@@ -19,6 +19,7 @@ export const wordsOf = (toks: Tok[], ids = toks.map((_, i) => i), inside = false
     else if (t.o === '(') { const end = toks.findIndex((z, j) => j > i && z.o === ')'), both = [ids[i], ids[end]]; for (const v of [...(p?.n !== undefined || (p?.o === '−' && i === 1) ? ['times'] : []), 'the', 'quantity']) put(v, both); }
     else if (t.o === ')') words[words.length - 1] = `${words[words.length - 1].replace(/,$/, '')},`;
     else if (t.n !== undefined) decWords(t.n).forEach(w => put(w, [ids[i]])); // (0.5: „0 point 5”)
+    else if (t.o === '÷') ['divided', 'by'].forEach(w => put(w, [ids[i]]));
     else put((t.o === '+' ? 'plus' : t.o === '−' ? 'minus' : t.o === '=' ? 'equals' : t.o!), [ids[i]]);
   }
   return { words, at };
@@ -26,10 +27,10 @@ export const wordsOf = (toks: Tok[], ids = toks.map((_, i) => i), inside = false
 /** which of the row's numbers and signs a step is about */
 export const hitsOf = (l: Tok[], h: Step['hit']): number[] => l.flatMap((t, k) => {
   if (!h) return []; const { fr } = t.by[0], next = l[k + 1], n = t.n === undefined ? null : Number(t.n), v = h.n / (h.d ?? 1), is = (k: string | null | number): boolean => k !== null && Math.abs(Number(k) - v) < 1e-9;
-  if (h.of === 'd') return (fr !== undefined && part(t) !== 'up') || t.n?.includes('.') ? [k] : [];
+  if (h.of === 'd') return (fr !== undefined && part(t) !== 'up') || t.n?.includes('.') || t.o === '÷' || l[k - 1]?.o === '÷' ? [k] : [];
   if (h.of === 'n' && h.d && fr !== undefined) { if (part(t) !== 'bar') return []; const own = l.map((_, j) => j).filter(j => l[j].by[0].fr === fr), of = (v: string) => own.filter(j => part(l[j]) === v), u = of('up'), d = of('down'), after = l[own[own.length - 1] + 1]; return u.length === 1 && d.length === 1 && !isXY(after) && after?.o !== '(' && Number(l[u[0]].n) * h.d === Number(l[d[0]].n) * h.n ? own : []; }
   if (h.of === 'p') return t.o === '(' || t.o === ')' || (n !== null && next?.o === '(') ? [k] : [];
-  if (fr !== undefined) return [];
+  if (fr !== undefined || l[k - 1]?.o === '÷') return [];
   if (h.of === 'x') { const p = l[k - 1]?.by[0].fr === undefined ? l[k - 1]?.n : undefined; return isXY(t) && is(p ?? 1) ? (p !== undefined ? [k - 1, k] : [k]) : []; }
   return is(n) && (isXY(next) || next?.o === '(') === (h.of === 'k') ? [k] : [];
 });

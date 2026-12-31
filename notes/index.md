@@ -1,5 +1,7 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1216 — Write it: two equations with x and y, grade 8; Write it on Systems too — – — NOTES-CLAUDE.md
+- 1215 — Write it: ÷, x ÷ 3 = 4 — – — NOTES-CLAUDE.md
 - 1214 — Write it with decimals: 0.5x + 3 = 7, the answer in the way the child writes — – — NOTES-CLAUDE.md
 - 1213 — Write it with fractions, their line lying: ½x + 3 = 7, x + ½ = ¾ — – — NOTES-CLAUDE.md
 - 1212 — Write it with parentheses: 3(x + 2) = 12 — – — NOTES-CLAUDE.md
@@ -13,8 +15,8 @@
 - 1204 — « Put it back together » away from the ✕, in line with the first piece — – — NOTES-CLAUDE.md
 - 1203 — « Take it apart »: a piece comes in its own ways, three or four, at random — – — NOTES-CLAUDE.md
 - 1202 — « Take it apart »: a key that is seen, and everything slower, nothing all at once — – — NOTES-CLAUDE.md
-- 1201 — Volume: « Take it apart »: a solid splits, like a tree, into its pieces — volBuild.tsx — NOTES-CLAUDE.md
-- 1200 — Volume: a frustum always shows its slant, worked out; no line on another; one circle's radii in one colour — – — NOTES-CLAUDE.md
+- 1201 — Volume: « Take it apart »: a solid splits, like a tree, into its pieces — volBuild.tsx — notes/history-1054-.md
+- 1200 — Volume: a frustum always shows its slant, worked out; no line on another; one circle's radii in one colour — – — notes/history-1054-.md
 - 1199 — The speaker pulses only while a sound is heard — – — notes/history-1054-.md
 - 1198 — Draw it: the graph takes in the whole line, the starting point is there, Stop / Play, the speaker's waves — – — notes/history-1054-.md
 - 1197 — Roadmap: what is there goes out softly before the next comes in — – — notes/history-1054-.md

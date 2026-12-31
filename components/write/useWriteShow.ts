@@ -6,8 +6,8 @@ import type { useTeller } from './say';
 
 /** the part, where the hand is, whether it presses */
 export type Show = { part: number; hand: [number, number] | null; down: boolean };
-type With = { playing: RefObject<number>; setShow: Dispatch<SetStateAction<Show | null>>; setLit: (n: number | null) => void; root: RefObject<HTMLElement | null>; op: WriteOp } & Pick<ReturnType<typeof useTeller>, 'tell' | 'stop'>;
-export function useWriteShow({ playing, setShow, setLit, root, op, tell, stop }: With): { endShow: () => void; play: (part?: number) => Promise<void> } {
+type With = { playing: RefObject<number>; setShow: Dispatch<SetStateAction<Show | null>>; setLit: (n: number | null) => void; root: RefObject<HTMLElement | null>; op: WriteOp; /** (it. 1216) */ pairs: boolean } & Pick<ReturnType<typeof useTeller>, 'tell' | 'stop'>;
+export function useWriteShow({ playing, setShow, setLit, root, op, pairs, tell, stop }: With): { endShow: () => void; play: (part?: number) => Promise<void> } {
   const endShow = useCallback(() => { if (!playing.current) return; playing.current = 0; setShow(null); setLit(null); stop(); writeCtl.now?.end(); }, [playing, setShow, setLit, stop]);
   const play = async (part = 0) => {
     endShow(); const c = writeCtl.now, el = root.current, all = demo(op); if (!c || !el || !all[part]) return;
@@ -16,7 +16,7 @@ export function useWriteShow({ playing, setShow, setLit, root, op, tell, stop }:
     for (let n = part; n < all.length; n++) {
     setShow({ part: n, hand: null, down: false }); if (n > part) { c.end(); c.begin(); setLit(null); }
     await all[n].first?.(c);
-    for (const s of all[n].steps) {
+    for (const s of all[n].steps.filter(s => !s.pairs || pairs)) {
       if (!on()) return;
       const here = new Map(s.at.map(a => { let go = () => {}; const at = new Promise<void>(r => { go = r; }); return [a, { at, go }] as const; }));
       const said = tell(s.say, s.at.map(a => [a.word, () => here.get(a)!.go()]));

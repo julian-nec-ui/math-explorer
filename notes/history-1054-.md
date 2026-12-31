@@ -1,5 +1,14 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1201 — Volume: « Take it apart »: a solid splits, like a tree, into its pieces
+Julian: "from the full, complicated figure the child presses it and it splits into all its pieces; I press one and see its working; put it back together: divide and conquer"; the slant = the edge already drawn; the height underlined, its ends in another colour; sharper edges, smaller yellow points. The rules: R27.
+- Found on the way: in lesson 10 the little « How it is built » pictures were cut at the bottom: whole now (`volBuild.tsx`).
+- Seen: seven solids, every piece, at 1440, 1280, 1180, 1024, 820, 768, 844, 667, 390, 320 (measured: nothing out of its place); the other bases at 1280, 844, 390; 45,000 pieces worked out with made-up numbers, none broken; the simulated voice on a cut cone (1440) and a pyramid (390). Lessons 5, 6, 10, 12, a test's first question, Areas' board opened at 1280. Not yet: the natural voice, a real phone.
+
+### 1200 — Volume: a frustum always shows its slant, worked out; no line on another; one circle's radii in one colour
+Julian: the diagonal was there, the side's own slope was not; "no lines stuck together, still or turning"; "not one radius white and one green". The rules: R27.
+- Seen: cut cone (D, l) and cut pyramid (e, l) on every base at 1440, 1280, 1180, 820, 844, 390, 320; seven turns of six solids; Explain to Me to its end at 390, 820, 844, 1280; Areas opened. Lessons and tests give their own lines (`show`): the same as before but for the colour and the 18°.
+
 ### 1199 — The speaker pulses only while a sound is heard
 Julian: it went on in the pauses and after the end. The rule: R28 (`useVoiceSound`).
 - Seen: a voice whose end is told 1.5 s late, sampled every 85 ms: still between the sentences and after the last word.

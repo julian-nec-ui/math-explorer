@@ -30,7 +30,7 @@ export const writeStops = (op: WriteOp): Stop[] => demo(op).map(part => ({
     c.begin(); follow = window.setInterval(lift, 200);
     a.light(els(one('.wr-win')), one('[data-wr-mid]'));
     await part.first?.(c);
-    for (const s of part.steps) {
+    for (const s of part.steps.filter(s => !s.pairs || savedChoice().grade === 8)) {
       if (!(await a.say(s.say, one('[data-wr-mid]')))) return false;
       for (const p of s.at) {
         if (!(await a.at(nth(p.word))) || !(await a.point(one(p.el), p.fx, p.fy))) return false;

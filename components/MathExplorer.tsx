@@ -220,8 +220,8 @@ export default function MathExplorer(): ReactElement {
   const drawn = drawing && !framed && !isAnimating && DRAWN.has(activeOp) && (activeOp === 'lines' || askedNow?.op === activeOp);
   // (it. 1172) Write it (write/): grade 1's Addition and Subtraction. « Explain it »: its numbers go to the page, and once they are there Explain to Me starts
   // (it. 1184) Multiplication too, in the 3rd and the 4th grade: its digits fly to the board, and its explanation starts
-  const grade = useGrade(), sign: WriteOp | null = activeOp === 'addition' ? '+' : activeOp === 'subtraction' ? '−' : activeOp === 'multiplication' ? '×' : /* (it. 1211) an equation, solved a line at a time */ activeOp === 'onestep' || activeOp === 'twostep' || activeOp === 'equations' ? 'x' : null;
-  const writes = sign !== null && grade !== null && WRITES[sign].includes(grade), [wrote, setWrote] = useState<string | null>(null);
+  const grade = useGrade(), sign: WriteOp | null = activeOp === 'addition' ? '+' : activeOp === 'subtraction' ? '−' : activeOp === 'multiplication' ? '×' : /* (it. 1211) an equation, solved a line at a time */ activeOp === 'onestep' || activeOp === 'twostep' || activeOp === 'equations' || /* (it. 1216) two equations with x and y; its lines can be drawn too */ activeOp === 'systems' ? 'x' : null;
+  const writes = sign !== null && grade !== null && WRITES[sign].includes(grade), [wrote, setWrote] = useState<string | null>(null), twoKeys = writes && activeOp === 'systems', [hand, setHand] = useState<'draw' | 'write'>('draw');
   const start = useRef(startAnimation);
   start.current = startAnimation;
   useEffect(() => { if (wrote && !drawing && wrote === `${activeOp} ${num1.digits.join('')} ${num2.digits.join('')}`) { setWrote(null); start.current(); } }, [wrote, drawing, activeOp, num1, num2]);
@@ -290,9 +290,9 @@ export default function MathExplorer(): ReactElement {
                 stop();
                 if (to) problem.selectOp(to);
               }} />}
-            {drawn && <Suspense fallback={null}><DrawBoard key={activeOp} panelRef={panelRef} viewRef={viewRef} op={activeOp} problem={problem} asked={askedNow} silent={!!tour} onClose={closeDrawing} onExplain={() => { giveDrawn(activeOp); setDrawing(false); startAnimation(); }}
+            {drawn && !(twoKeys && hand === 'write') && <Suspense fallback={null}><DrawBoard key={activeOp} panelRef={panelRef} viewRef={viewRef} op={activeOp} problem={problem} asked={askedNow} silent={!!tour} onClose={closeDrawing} onExplain={() => { giveDrawn(activeOp); setDrawing(false); startAnimation(); }}
               onNew={() => problem.regenerate(problem.digitCounts[activeOp].n1, problem.digitCounts[activeOp].n2, problem.numberTypes[activeOp])} /></Suspense>}
-            {drawing && writes && !framed && !isAnimating && <Suspense fallback={null}><WriteBoard panelRef={panelRef} viewRef={viewRef} color={activeConfig.color} op={sign!} silent={!!tour} onClose={closeDrawing} onExplain={(s, a, b, from) => {
+            {drawing && writes && !(twoKeys && hand === 'draw') && !framed && !isAnimating && <Suspense fallback={null}><WriteBoard panelRef={panelRef} viewRef={viewRef} color={activeConfig.color} op={sign!} pairs={grade === 8 ? (activeOp === 'systems' ? 'must' : 'may') : false} silent={!!tour} onClose={closeDrawing} onExplain={(s, a, b, from) => {
               const op = s === '+' ? 'addition' : s === '−' ? 'subtraction' : 'multiplication', d = (n: string) => [...n.replace(/^0+(?=\d)/, '')].map(Number), x1 = d(a), x2 = d(b);
               const there = () => { setDrawing(false); setWrote(`${op} ${x1.join('')} ${x2.join('')}`); }; problem.setExample(op, x1, x2);
               // (a 0 written before a number stays behind)
@@ -324,7 +324,7 @@ export default function MathExplorer(): ReactElement {
             <div className={`flex flex-col gap-3 flex-1 desk:min-h-0 ${bandInline || rows ? '' : 'desk:lg:mt-[2.875rem]'} ${wideCard && !bandInline ? 'desk:lg:mt-0!' : ''} desk:lg:flex-row desk:lg:gap-0.5 ${PHONE_TEST_FIT(framed, 'max-md:portrait:min-h-0')}`}>
             <div className={`relative flex flex-col ${rows ? '' : wideCard ? 'desk:flex-col! desk:gap-2 md:flex-row' : 'md:flex-row'} flex-1 min-w-0 min-h-0`} style={wideCard || rows ? undefined : colBottom && !framed ? { minHeight: colBottom } : undefined}>
               {rows ? (
-                <ControlsRows draw={writes ? <WriteKey on={drawing} off={isAnimating} onClick={() => setDrawing(o => !o)} /> : DRAWN.has(activeOp) ? <DrawKey on={drawing} off={isAnimating || readsGraph} hint={readsGraph ? 'Draw it: with Draw line' : 'Draw it by hand: your line becomes the exact one'} onClick={() => setDrawing(o => !o)} /> : undefined} boxRef={colRef} problem={problem} isAnimating={isAnimating} stepDelay={stepDelay} setStepDelay={setStepDelay}
+                <ControlsRows draw={twoKeys ? <span data-two-keys><DrawKey on={drawing && hand === 'draw'} off={isAnimating} hint="Draw it by hand: your line becomes the exact one" onClick={() => { setDrawing(o => !(o && hand === 'draw')); setHand('draw'); }} /><WriteKey on={drawing && hand === 'write'} off={isAnimating} onClick={() => { setDrawing(o => !(o && hand === 'write')); setHand('write'); }} /></span> : writes ? <WriteKey on={drawing} off={isAnimating} onClick={() => setDrawing(o => !o)} /> : DRAWN.has(activeOp) ? <DrawKey on={drawing} off={isAnimating || readsGraph} hint={readsGraph ? 'Draw it: with Draw line' : 'Draw it by hand: your line becomes the exact one'} onClick={() => setDrawing(o => !o)} /> : undefined} boxRef={colRef} problem={problem} isAnimating={isAnimating} stepDelay={stepDelay} setStepDelay={setStepDelay}
                   actions={actions(!desk, true)} back={!isAnimating && !tour && !general} fold={isAnimating && !tour && !desk && activeOp !== 'lines'}
                   aside={activeOp === 'multiplication' && desk ? <TimesSeat away={isAnimating || x.steps.length > 0} disabled={isAnimating || tour} panelRef={panelRef} viewRef={viewRef} /> : null}
                   more={activeOp === 'moneytime' ? <>

@@ -19,7 +19,7 @@ import { writeCtl, type WriteOp } from './ctl';
 import { demo } from './demo';
 import { Horn } from './icons';
 import { createWritePad, type Chip, type Flying, type Halt, type Pad, type Told, type Ui } from './pad';
-import { AGAIN, FRESH, hello, missing, OTHER, PRESS, SHOWS, halted, question, READY as READY_SUM, READY_X, story, useTeller, WHICH, type Cue } from './say';
+import { AGAIN, FRESH, hello, missing, OTHER, PRESS, SHOWS, halted, question, READY as READY_SUM, READY_X, READY_XY, story, useTeller, WHICH, type Cue } from './say';
 import type { Line } from './reader';
 import { useWritePlace } from './useWritePlace';
 import { useWriteShow, type Show } from './useWriteShow';
@@ -30,15 +30,16 @@ let greeted = false;
 const NONE: Ui = { chips: [], state: 'empty', eq: false, column: false, any: false, star: 'wait', ans: null, swapped: false, quiz: null, halt: null };
 const onDesk = onMedia(DESK_QUERY), FINGER = '(pointer: coarse)', onFinger = onMedia(FINGER);
 
-type Props = { panelRef: RefObject<HTMLDivElement | null>; viewRef: RefObject<HTMLDivElement | null>; /** the subject's colour */ color: string; /** the subject's sign */ op: WriteOp; /** How to use speaks: the board is quiet */ silent: boolean; /** `from`: its digits fly to the big board; the page closes the window as they land */ onExplain: (op: WriteOp, a: string, b: string, from: Flying[]) => void; onClose: () => void };
-export function WriteBoard({ panelRef, viewRef, color, op, silent, onExplain, onClose }: Props): ReactElement | null {
+type Props = { panelRef: RefObject<HTMLDivElement | null>; viewRef: RefObject<HTMLDivElement | null>; /** the subject's colour */ color: string; /** the subject's sign */ op: WriteOp; /** (it. 1216) two equations with x and y (grade 8); `must`: the subject is Systems */ pairs?: false | 'may' | 'must'; /** How to use speaks: the board is quiet */ silent: boolean; /** `from`: its digits fly to the big board; the page closes the window as they land */ onExplain: (op: WriteOp, a: string, b: string, from: Flying[]) => void; onClose: () => void };
+export function WriteBoard({ panelRef, viewRef, color, op, pairs = false, silent, onExplain, onClose }: Props): ReactElement | null {
   const desk = useSyncExternalStore(onDesk, () => window.matchMedia(DESK_QUERY).matches, () => true), finger = useSyncExternalStore(onFinger, () => window.matchMedia(FINGER).matches, () => false);
-  const READY = op === 'x' ? READY_X : READY_SUM;
+  
   const cv = useRef<HTMLCanvasElement>(null), bar = useRef<HTMLDivElement>(null), pad = useRef<Pad | null>(null), root = useRef<HTMLElement>(null);
   const [ui, setUi] = useState<Ui>(NONE), [lit, setLit] = useState<number | null>(null), [sheet, setSheet] = useState(false), [pick, setPick] = useState<Chip | null>(null), [out, setOut] = useState(false);
   const [show, setShow] = useState<Show | null>(null), [balls, setBalls] = useState<Count | null>(null), playing = useRef(0), swallow = useRef(false), sheetCtl = useRef<SheetCtl | null>(null);
-  const teller = useTeller(silent), { tell, stop } = teller, talking = useVoiceSound() && teller.talking, live = useRef({ silent, teller, ui, op });
-  live.current = { silent, teller, ui, op };
+  const teller = useTeller(silent), { tell, stop } = teller, talking = useVoiceSound() && teller.talking, live = useRef({ silent, teller, ui, op, pairs });
+  live.current = { silent, teller, ui, op, pairs };
+  const READY = op !== 'x' ? READY_SUM : ui.two ? READY_XY : READY_X;
   const close = useCallback(() => { setOut(true); stop(); window.setTimeout(onClose, 200); }, [onClose, stop]);
 
   const at = useWritePlace(panelRef, viewRef, desk, finger);
@@ -63,7 +64,7 @@ export function WriteBoard({ panelRef, viewRef, color, op, silent, onExplain, on
   /** its signs put right, its answer written: without a word */
   const mute = useCallback(async (o: Told, on: () => boolean, slow = true) => {
     const wait = (ms: number) => new Promise(r => setTimeout(r, ms)), still = async () => { for (let i = 0; i < 80 && on() && !pad.current?.settled(); i++) await wait(90); };
-    pad.current?.neaten(o.laid ? 'better' : 'other'); await still(); if (!on()) return; pad.current?.neaten(o.laid ? 'other' : 'better'); await still(); await wait(300); if (!on()) return; if (o.eq) { o.eq.rows.forEach((r, i) => { if (i && (r.ok || !o.eq!.rows.slice(0, i).some(z => !z.ok))) pad.current?.mark(i, r.ok); }); await wait(500); if (on()) pad.current?.finish(slow); return; } if (o.given !== null) pad.current?.judge(o.right ? 'ok' : 'no'); pad.current?.reveal();
+    pad.current?.neaten(o.laid ? 'better' : 'other'); await still(); if (!on()) return; pad.current?.neaten(o.laid ? 'other' : 'better'); await still(); await wait(300); if (!on()) return; if (o.eq) { o.eq.rows.forEach((r, i) => { if (i >= (o.eq!.pair ? 2 : 1) && (r.ok || !o.eq!.rows.slice(0, i).some(z => !z.ok))) pad.current?.mark(i, r.ok); }); await wait(500); if (on()) pad.current?.finish(slow); return; } if (o.given !== null) pad.current?.judge(o.right ? 'ok' : 'no'); pad.current?.reveal();
   }, []);
   const cut = () => { const o = last.current, me = ++turn.current; stop(); setBalls(null); hold(false); pad.current?.glow(null); if (o) void mute(o, () => me === turn.current, false); };
   const say = useCallback(async (o: Told) => {
@@ -74,7 +75,7 @@ export function WriteBoard({ panelRef, viewRef, color, op, silent, onExplain, on
     if (playing.current || live.current.silent) return mute(o, on);
     last.current = o; hold(true);
     if (!o.eq && !o.seen.better && !o.laid) pad.current?.neaten('better'); // (almost right already: without a word)
-    const lines = story(o, { neaten: w => pad.current?.neaten(w), glow: n => pad.current?.glow(n), judge: ok => pad.current?.judge(ok ? 'ok' : 'no'), mark: (r, ok) => pad.current?.mark(r, ok), step: n => pad.current?.step(n), reveal: () => pad.current?.reveal(), balls: () => { if (small) setBalls({ ...small, moved: false, n: 0 }); }, move: () => put(c => ({ ...c, moved: true })), count: n => put(c => ({ ...c, n })) });
+    const lines = story(o, { neaten: w => pad.current?.neaten(w), glow: n => pad.current?.glow(n), light: l => pad.current?.light(l), judge: ok => pad.current?.judge(ok ? 'ok' : 'no'), mark: (r, ok) => pad.current?.mark(r, ok), step: n => pad.current?.step(n), reveal: () => pad.current?.reveal(), balls: () => { if (small) setBalls({ ...small, moved: false, n: 0 }); }, move: () => put(c => ({ ...c, moved: true })), count: n => put(c => ({ ...c, n })) });
     for (const l of lines) { if (l.free) { for (let i = 0; i < 60 && on() && !pad.current?.written(); i++) await wait(90); if (!on()) return; hold(false); } if (!(await live.current.teller.tell(l.t, l.cues)) || !on()) { if (on()) hold(false); return; } await still(); if (!on()) return; await wait(l === lines[lines.length - 1] ? 0 : 260); if (!on()) return; }
     pad.current?.glow(null); hold(false);
   }, [hold, mute]);
@@ -90,8 +91,8 @@ export function WriteBoard({ panelRef, viewRef, color, op, silent, onExplain, on
     let greets = 0; // (« Let's write a new one » isn't cut by the next line)
     const quiet = () => { turn.current++; hold(false); setRub(false); setLit(null); setBalls(null); if (!playing.current && performance.now() > greets) live.current.teller.stop(); };
     const rod = bar.current && paperBar(bar.current, cv.current, top => p.scroll(top)), seen = new ResizeObserver(() => rod?.place()); seen.observe(cv.current);
-    const p: Pad = createWritePad(cv.current, { page: q => rod?.show(q), k: remK(), op: () => live.current.op, ui: setUi, ask: near => { if (!playing.current && !live.current.silent) ask(near); }, told: o => { greets = 0; void say(o); }, quiet, busy: () => holds.current && !playing.current && !live.current.silent,
-      fresh: () => { if (playing.current || live.current.silent) return; greets = performance.now() + 4000; void live.current.teller.tell(FRESH).then(() => { greets = 0; }); }, missing: () => { p.hint(); void live.current.teller.tell(missing(live.current.ui, live.current.op)); }, halt: h => void warn(h), redo: () => setSheet(true) });
+    const p: Pad = createWritePad(cv.current, { page: q => rod?.show(q), k: remK(), op: () => live.current.op, pairs: () => !!live.current.pairs, ui: setUi, ask: near => { if (!playing.current && !live.current.silent) ask(near); }, told: o => { greets = 0; void say(o); }, quiet, busy: () => holds.current && !playing.current && !live.current.silent,
+      fresh: () => { if (playing.current || live.current.silent) return; greets = performance.now() + 4000; void live.current.teller.tell(FRESH).then(() => { greets = 0; }); }, missing: () => { p.hint(); void live.current.teller.tell(missing(live.current.ui, live.current.op, live.current.pairs === 'must')); }, halt: h => void warn(h), redo: () => setSheet(true) });
     pad.current = p;
     const voices = (open: boolean) => { const b = root.current?.querySelector<HTMLButtonElement>('.wr-voice button'); if (b && (b.getAttribute('aria-expanded') === 'true') !== open) b.click(); };
     writeCtl.now = {
@@ -102,12 +103,12 @@ export function WriteBoard({ panelRef, viewRef, color, op, silent, onExplain, on
   }, [ready, ask, say, warn, close, hold]);
   // (the first time: that « ? » shows it all)
   const [asks, setAsks] = useState(false);
-  useEffect(() => { if (live.current.silent) return; const h = hello(live.current.op), n = h.split(' ').length; void live.current.teller.tell(greeted ? h : `${h} ${SHOWS}`, greeted ? [] : [[n + 2, () => setAsks(true)]]).then(() => setAsks(false)); greeted = true; }, []);
+  useEffect(() => { if (live.current.silent) return; const h = hello(live.current.op, live.current.pairs === 'must'), n = h.split(' ').length; void live.current.teller.tell(greeted ? h : `${h} ${SHOWS}`, greeted ? [] : [[n + 2, () => setAsks(true)]]).then(() => setAsks(false)); greeted = true; }, []);
   // ——— the child waits: what comes next is said, the missing = dotted on the paper ———
   const heard = useRef<Record<string, number>>({}), wrote = ui.chips.map(c => c.s).join(''), idle = !show && !silent && !sheet && !pick && !ui.quiz && ui.star !== 'next' && ui.state !== 'empty';
   useEffect(() => {
     if (!idle) return;
-    const no = ui.halt, t = no ? `${no.why} ${no.at} ${wrote}` : ui.star === 'tell' ? READY.tell : ui.star === 'check' ? READY.check : missing(ui, op), equals = !no && ui.state === 'ok' && !ui.eq;
+    const no = ui.halt, t = no ? `${no.why} ${no.at} ${wrote}` : ui.star === 'tell' ? READY.tell : ui.star === 'check' ? READY.check : missing(ui, op, pairs === 'must'), equals = !no && ui.state === 'ok' && !ui.eq;
     // (each is said twice at most in a window, so it never nags; the = as often as it is missing)
     if (!equals && (heard.current[t] ?? 0) > 1) return;
     const id = window.setTimeout(() => { heard.current[t] = (heard.current[t] ?? 0) + 1; if (no) { if (warned.current !== turn.current) void warn(no); return; } // (not while the star has it said)
@@ -119,7 +120,7 @@ export function WriteBoard({ panelRef, viewRef, color, op, silent, onExplain, on
   useEffect(() => { if (sheet && !playing.current) void live.current.teller.tell(AGAIN); }, [sheet]);
   useEffect(() => { if (pick && !playing.current) void live.current.teller.tell(WHICH); }, [pick]);
 
-  const { endShow, play } = useWriteShow({ playing, setShow, setLit, root, op, tell, stop });
+  const { endShow, play } = useWriteShow({ playing, setShow, setLit, root, op, pairs: !!pairs, tell, stop });
 
   const held = telling && ui.star === 'next' && !show && !silent, onStar = () => { if (performance.now() - since.current < 600) return; if (held) cut(); else pad.current?.star(); };
   const go = useRef({ endShow, close, leaveSheet, sheet, pick, ui, held, onStar, cut });
@@ -139,7 +140,7 @@ export function WriteBoard({ panelRef, viewRef, color, op, silent, onExplain, on
   const host = panelRef.current; if (!at || !host) return null;
   const { ans, quiz, chips, star } = ui, busy = !!show, sum = ans || chips.some(c => c.verdict) ? pad.current?.sum() ?? null : null, wants = ui.state === 'ok' && !ui.eq && !ui.halt;
   // (the speaker: what was said last, once more)
-  const horn = () => { if (busy) return; if (quiz) ask(quiz); else if (ui.halt) void warn(ui.halt); else if (star === 'next') { const o = told.current; if (o) void say(o.eq ? { ...o, eq: { ...o.eq, again: ui.swapped } } : ui.swapped ? { ...o, given: null } : o); } else void tell(star === 'tell' ? READY.tell : star === 'check' ? READY.check : missing(ui, op)); };
+  const horn = () => { if (busy) return; if (quiz) ask(quiz); else if (ui.halt) void warn(ui.halt); else if (star === 'next') { const o = told.current; if (o) void say(o.eq ? { ...o, eq: { ...o.eq, again: ui.swapped } } : ui.swapped ? { ...o, given: null } : o); } else void tell(star === 'tell' ? READY.tell : star === 'check' ? READY.check : missing(ui, op, pairs === 'must')); };
   return createPortal(
     <section ref={root} data-write-board data-way={at.way} aria-label="Write it" className={`wr ${out ? 'is-out' : ''} ${quiz ? 'asks' : ''} ${show ? 'shows' : ''}`} style={{ left: at.l, top: at.t, width: at.w, height: at.h, '--sc': color } as CSSProperties} onPointerDownCapture={e => { swallow.current = false; if (busy && !(e.target as Element).closest('[data-wr-help], [data-wr-nav]')) { swallow.current = true; e.preventDefault(); e.stopPropagation(); if (!(e.target as Element).closest('.wr-cv, .ebar, .wr-sheet')) endShow(); /* (it. 1194: a hand on the paper doesn't stop what is shown) */ } }} onClickCapture={e => { if (swallow.current) { swallow.current = false; e.preventDefault(); e.stopPropagation(); } }}>
       <div className="wr-win">
@@ -152,7 +153,7 @@ export function WriteBoard({ panelRef, viewRef, color, op, silent, onExplain, on
         </>}</div>
         <canvas ref={cv} className="wr-cv" role="img" aria-label="The paper: write a sum here with a finger, a pen or the mouse" />
         <div ref={bar} className="ebar" aria-hidden="true"><span /></div>
-        {quiz ? <WriteCards quiz={quiz} lit={lit} pad={pad} onAgain={() => setSheet(true)} /> : <WriteFoot op={op} any={ui.any} held={held} onStar={onStar} rub={rub} star={star} sum={sum} pad={pad} onExplain={toBoard} />}
+        {quiz ? <WriteCards quiz={quiz} lit={lit} pad={pad} onAgain={() => setSheet(true)} /> : <WriteFoot op={op} two={ui.two} any={ui.any} held={held} onStar={onStar} rub={rub} star={star} sum={sum} pad={pad} onExplain={toBoard} />}
         <CloseX corner radius="var(--r)" onClick={close} label="Close" className="wr-x" />
       </div>
       {/* (How to use's words stand under this) */}

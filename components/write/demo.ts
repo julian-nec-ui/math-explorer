@@ -5,7 +5,7 @@ import type { WriteCtl, WriteOp } from './ctl';
 
 export const WR = { paper: '.wr-cv', star: '[data-wr-star]', card: (s: string) => `[data-wr-card="${s}"]`, pencil: '[data-wr-pencil]', close: '.wr-x', horn: '[data-wr-horn]', help: '[data-wr-help]', undo: '.wr-left button:first-child', rubber: '.wr-left button:last-child', wipe: '.wr-wipe', ok: '.wr-ok', read: '.wr-read', chip: '.wr-read button', signs: '.wr-pick button', why: '.wr-why', voice: '.wr-voice button' };
 export type Point = { el: string; /** the word of `say` it comes at (from 0) */ word: number; fx?: number; fy?: number; tap?: boolean; /** a card of the question lit (null: none) */ light?: number | null; does?: (c: WriteCtl) => void };
-export type Step = { say: string; at: Point[]; /** once the hand has been everywhere */ act?: (c: WriteCtl) => void | Promise<void>; /** waited for */ until?: (c: WriteCtl) => boolean };
+export type Step = { say: string; at: Point[]; /** once the hand has been everywhere */ act?: (c: WriteCtl) => void | Promise<void>; /** (it. 1216) only where there are x and y (grade 8) */ pairs?: boolean; /** waited for */ until?: (c: WriteCtl) => boolean };
 export type Part = { /** How to use's words before it */ intro: string; /** what is already there */ first?: (c: WriteCtl) => Promise<void>; steps: Step[] };
 const done = (c: WriteCtl): boolean => c.done(), star = (word: number): Point => ({ el: WR.star, word, tap: true, does: c => c.star() });
 // (it. 1211) an equation: solved together; the child's own lines; a sign that is not clear; the keys
@@ -20,7 +20,9 @@ const demoEq = (): Part[] => [
     { say: 'Press the star. We multiply both sides by 2, and the fraction is gone.', at: [star(1)], until: done },
     { say: 'And with decimals. The point is a small dot, low, between the numbers.', at: [], act: c => c.write('dec') },
     { say: 'Press the star, and let’s look.', at: [star(1)], until: done },
-    { say: 'And with y, with x on both sides, and with a minus.', at: [] },
+    { say: 'And with x and y: two equations, one under the other.', at: [], act: c => c.write('pair'), pairs: true },
+    { say: 'Press the star. One letter goes, then we find the other one.', at: [star(1)], until: done, pairs: true },
+    { say: 'And with y, with a division sign, with x on both sides, and with a minus.', at: [] },
   ] },
   { intro: 'Write it, once more. Now you solve it yourself. Let us open it.', first: c => c.write('ready'), steps: [
     { say: 'Go on, on the next line. You can write every step, or only what x is.', at: [], act: c => c.write('answer') },

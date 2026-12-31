@@ -2,11 +2,11 @@
 // what is an equation's: a number before a letter, one = on a line. Each row is an equation of its own: the first one, and what the child makes of it
 import { boxOf, lenOf, SURE, type Guess, type Line } from './reader';
 import { group, lineOf, mid, most, near, over, units, withLetters, type Ink, type Said, type Sign, type Stroke, type Sum, type Tok, type Unit } from './sums';
-import { decQ, type Eq, type Side } from './eqSolve';
+import { decQ, q, rawText, type Eq, type Side } from './eqSolve';
 
 export type EqRow = { signs: Sign[]; toks: Tok[]; /** its two sides, when they hold together */ eq: Eq | null; /** what is missing */ lacks: 'letter' | 'equals' | 'more' | 'close' | 'under' | 'sense' | null; l: Sign[]; e: Sign | null; r: Sign[] };
-export type EqSum = Sum & { eqs: EqRow[]; /** x, or y */ letter: string; /** (it. 1214) points that belong to no number (a touch of the hand) */ stray: number[]; /** both of them: that is not one equation's */ two: boolean };
-const EMPTY = { rows: [], items: [], S: 0, rule: null, eq: false, column: false, state: 'empty' as const, toks: [], sum: null, given: null, mine: [], same: [], eqs: [], letter: 'x', two: false, stray: [] };
+export type EqSum = Sum & { eqs: EqRow[]; /** x, or y */ letter: string; /** (it. 1214) points that belong to no number (a touch of the hand) */ stray: number[]; /** both of them: two equations, (it. 1216) one under the other */ two: boolean; /** the brace before them, if the child drew one */ brace: number | null };
+const EMPTY = { rows: [], items: [], S: 0, rule: null, eq: false, column: false, state: 'empty' as const, toks: [], sum: null, given: null, mine: [], same: [], eqs: [], letter: 'x', two: false, stray: [], brace: null };
 
 const kind = (s: string): string => (/\d/.test(s) ? 'D' : /[xy]/.test(s) ? 'V' : s === '=' ? 'E' : s === '(' ? 'P' : s === ')' ? 'C' : s === '/' ? 'F' : 'O');
 type Way = { c: number; k: string; /** a parenthesis is open */ in: boolean; eq: boolean; v: boolean; n: number; last: string; l: { g: Ink[]; k: Guess[]; s: string; d: number; said?: string }[] };
@@ -31,7 +31,9 @@ const cut = (q: Unit[], S: number, fixed: Said, bare?: 'any' | 'digits'): Sign[]
       const said = fixed[g.map(s => s.id).join('.')], k0 = u[0].fr ? [{ s: '/', d: 0 }] : said ? [{ s: said, d: 0 }] : n === 2 && g.length === 3 && u.some(x => x.dev !== undefined) ? [{ s: 'x', d: 0.03 }] : group(u, S), k = bare === 'digits' && k0?.some(x => /\d/.test(x.s)) ? k0.filter(x => /\d/.test(x.s)) : k0; if (!k) continue;
       // (the roof of a 5 is no minus)
       const roof = bare && n === 1 && g[0].l?.k === 'bar' && (bare === 'digits' || q.some(x => x !== u[0] && over(x.b, u[0].b) > 0.45 * u[0].b.w)) ? 0.15 : 0;
-      for (const z of from) for (const x of k.slice(0, 5)) { const c = z.c + x.d + 0.035 + roof + (bare && x.s === '(' ? 0.1 : 0) + step(z, x.s), kk = kind(x.s), eq = z.eq || kk === 'E', v = z.v || kk === 'V' || !!u[0].fr?.up.some(t => /[xy]/.test(t.s)), inn = kk === 'P' || (z.in && kk !== 'C' && kk !== 'E'), key = kk + eq + v + inn + (kk === 'D' && x.s === '0' && z.k !== 'D' ? 0 : ''); if (!here[key] || c < here[key].c) here[key] = { c, k: kk, in: inn, eq, v, n: kk === 'D' ? (z.k === 'D' ? z.n + 1 : 1) : 0, last: x.s, l: [...z.l, { g, k, s: x.s, d: x.d, said }] }; } }
+      // (… and one across an x is a part of it)
+      const across = !bare && n === 1 && g[0].l?.k === 'bar' && !u[0].fr && q.some(x => x !== u[0] && x.b.h > 0.4 * S && over(x.b, u[0].b) > 0.3 * u[0].b.w && Math.abs(x.b.cy - u[0].b.cy) < 0.25 * x.b.h) ? 0.09 : 0;
+      for (const z of from) for (const x of k.slice(0, 5)) { const c = z.c + x.d + 0.035 + roof + across + (bare && x.s === '(' ? 0.1 : 0) + step(z, x.s), kk = kind(x.s), eq = z.eq || kk === 'E', v = z.v || kk === 'V' || !!u[0].fr?.up.some(t => /[xy]/.test(t.s)), inn = kk === 'P' || (z.in && kk !== 'C' && kk !== 'E'), key = kk + eq + v + inn + (kk === 'D' && x.s === '0' && z.k !== 'D' ? 0 : ''); if (!here[key] || c < here[key].c) here[key] = { c, k: kk, in: inn, eq, v, n: kk === 'D' ? (z.k === 'D' ? z.n + 1 : 1) : 0, last: x.s, l: [...z.l, { g, k, s: x.s, d: x.d, said }] }; } }
     best[i] = Object.values(here); }
   const end = (best[q.length] ?? []).map(z => ({ ...z, c: z.c + (z.k !== 'O' ? 0 : z.eq ? 0.06 : 0.02) + (z.v || bare ? 0 : 0.05) + (z.in ? (z.eq ? 0.05 : 0.02) : 0) })).sort((a, b) => a.c - b.c)[0];
   const out = (end?.l ?? []).map(({ g, k, s, d, said }) => { const o = k.filter(x => x.s !== s)[0], close = [s, ...k.filter(x => x.s !== s && x.d < d + 0.035).map(x => x.s)].slice(0, 3); return { s, near: close.length > 1 ? close : [s, ...k.filter(x => x.s !== s).map(x => x.s), s === '+' ? 'x' : '+'].slice(0, 2), alts: [s, ...k.map(x => x.s).filter(x => x !== s)], d, sure: !!said || (d < (o ? 0.115 : 0.17) && (!o || o.d - d >= SURE)), ids: g.map(x => x.id), strokes: g.map(x => x.p), b: boxOf(g.map(x => x.p)) }; });
@@ -44,6 +46,10 @@ const cut = (q: Unit[], S: number, fixed: Said, bare?: 'any' | 'digits'): Sign[]
     if (t.s === '1' ? !t.sure && x.d < 0.075 && x.d + 0.012 < t.d : x.d + 0.012 < t.d) { out[i] = { ...t, s: '(', d: x.d, sure: true, near: ['(', t.s], alts: ['(', ...t.alts.filter(z => z !== '(')] }; break; }
     if (t.s !== '1' && t.d > 0.05 && x.d < t.d + 0.03) { out[i] = { ...t, sure: false, near: [t.s, '('] }; break; }
   }
+  // (it. 1216) a + cannot stand before another sign, or before the =, or at the end after the =: it is not asked about there; what is left alone is sure
+  if (!bare) { const past = out.findIndex(t => t.s === '='); out.forEach((t, i) => {
+    if (t.sure || /[+−÷=]/.test(t.s)) return; const n = out[i + 1]?.s, no = n ? /[+−÷=)]/.test(n) : past >= 0 && i > past; if (!no) return;
+    const near = t.near.filter(s => !/[+−÷]/.test(s)); if (near.length === t.near.length) return; if (near.length > 1) t.near = near; else if (t.d < 0.2) { const o = end?.l[i]?.k.find(z => z.s !== t.s && !/[+−÷]/.test(z.s)); if (!o || o.d - t.d >= SURE) t.sure = true; else t.near = [t.s, o.s]; } }); }
   // (a fraction: its top, its line, its bottom, in the row's order)
   return out.flatMap(t => { const u = t.s === '/' ? q.find(x => x.fr && x.g[0].id === t.ids[0]) : undefined; if (!u?.fr) return [t]; const fr = u.g[0].id; return [...u.fr.up.map((x): Sign => ({ ...x, fr, part: 'up' })), { ...t, sure: true, near: ['/'], alts: [], fr, part: 'bar' as const }, ...u.fr.down.map((x): Sign => ({ ...x, fr, part: 'down' }))]; });
 };
@@ -94,6 +100,17 @@ const toksOf = (l: Sign[]): Tok[] => { const out: Tok[] = []; l.forEach((t, i) =
 // a number as it may be written: 12, 0.5, .5; not 012, not 1.2.3
 const fine = (n: string): boolean => /^(0|[1-9]\d*)?(\.\d+)?$/.test(n) && n !== '';
 const num = (n: string, sg: number): { n: number; d?: number; dec?: boolean } => { const v = decQ(n); return v.d > 1 ? { n: sg * v.n, d: v.d, dec: true } : { n: sg * v.n }; };
+/** (it. 1215) ÷: a short lying line, a point over it and one under it (one of them is enough). The points may be small rings */
+const divides = (body: Ink[], marks: Ink[], S: number): Unit[] => {
+  const out: Unit[] = [], used = new Set<Ink>(), rings = body.filter(s => Math.max(s.b.w, s.b.h) < 0.25 * S);
+  for (const f of body.filter(s => s.l?.k === 'bar' && s.b.w > 0.22 * S && s.b.w < 1.2 * S)) {
+    const near1 = (dir: -1 | 1): Ink | undefined => [...marks, ...rings].filter(m => m !== f && !used.has(m) && Math.abs(m.b.cx - f.b.cx) < 0.36 * f.b.w && (m.b.cy - f.b.cy) * dir > 0.06 * S && (m.b.cy - f.b.cy) * dir < 0.5 * S).sort((a, b) => Math.abs(a.b.cy - f.b.cy) - Math.abs(b.b.cy - f.b.cy))[0], up = near1(-1), low = near1(1);
+    // (a point of another row's number: then the other one is not there, and the line has a digit right over it)
+    if (!up && !low) continue; if ((!up || !low) && !marks.includes((up ?? low)!)) continue;
+    const g = [f, up, low].filter((s): s is Ink => !!s); g.forEach(s => used.add(s)); out.push({ s: '÷', g, b: boxOf(g.map(s => s.p)) });
+  }
+  return out;
+};
 /** (it. 1214) the points: a touch of the pen, low, between two digits, or before one */
 const pointed = (rows: Sign[][], dots: Ink[], S: number): { rows: Sign[][]; stray: number[] } => {
   const stray: number[] = [], out = rows.map(l => [...l]);
@@ -114,14 +131,21 @@ const pointed = (rows: Sign[][], dots: Ink[], S: number): { rows: Sign[][]; stra
 /** a side: numbers, letters, + and − between them, (it. 1212) parentheses with a number before them or none; null when it does not hold together; `end`: it ends with a
  *  sign, more is to come; `shut`: its parenthesis is not closed yet */
 const sideOf = (l: Tok[], /** the top of a fraction */ inside = false): { side: Side | null; end: boolean; shut?: boolean; under?: boolean } => {
-  const side: Side = []; let sg = 1, open = true, first = true;
+  const side: Side = [], x1 = l.find(t => /[xy]/.test(t.o ?? ''))?.o ?? 'x'; let sg = 1, open = true, first = true;
   for (let i = 0; i < l.length; i++) { const t = l[i];
+    // (it. 1215) what stands before a ÷, shared by a number
+    if (t.o === '÷') {
+      const last = side[side.length - 1], by = l[i + 1], after = l[i + 2]; if (open || !last || inside) return { side: null, end: false }; if (!by) return { side: null, end: true };
+      if (by.n === undefined || !fine(by.n) || !Number(by.n) || /[xy(]/.test(after?.o ?? '') || after?.o === '÷' || last.over || (last.d && !last.dec)) return { side: null, end: false };
+      const v = decQ(by.n), k = num(by.n, 1), was = q(last.n, last.d ?? 1), plain = !last.d && !k.d, whole = q(was.n * v.d, was.d * v.n);
+      side[side.length - 1] = plain ? { ...last, d: v.n, over: 'div' } : { n: whole.n, d: whole.d, x: last.x, ...(last.in ? { in: last.in } : {}), over: 'div', dec: true, src: { of: q(Math.abs(was.n), was.d), by: v }, txt: `${rawText([{ ...last, n: Math.abs(last.n) }], x1)} ÷ ${by.n}` }; i++; continue;
+    }
     if (t.o === '+' || t.o === '−') { if (open && !(first && t.o === '−')) return { side: null, end: false }; sg = t.o === '−' ? -1 : 1; open = true; first = false; continue; }
     // (it. 1213) a fraction: a number over a number, before a letter or parentheses too; or the letter, or a few terms, over a number
     const { fr, part } = t.by[0]; if (fr !== undefined && !inside) {
       if (!open || part !== 'up') return { side: null, end: false }; const to = l.findIndex((z, j) => j > i && z.by[0].fr !== fr), last = to < 0 ? l.length : to, part1 = l.slice(i, last), of = (k: string) => part1.filter(z => z.by[0].part === k), top = sideOf(of('up'), true), low = of('down'); if (!low.length) return { side: null, end: true, under: true };
       if (!top.side) return { side: null, end: top.end, shut: top.shut }; const d = Number(low[0].n); if (low.length !== 1 || !low[0].n || !/^[1-9]\d*$/.test(low[0].n) || top.side.some(z => z.dec && !z.x && top.side!.length === 1)) return { side: null, end: false }; const one = top.side.length === 1 ? top.side[0] : null; first = false; open = false;
-      if (one && !one.in && !one.x) { const z = l[last]; if (/[xy]/.test(z?.o ?? '') && z.by[0].fr === undefined) { side.push({ n: sg * one.n, d, x: true }); i = last; }
+      if (one && !one.in && !one.x) { const z = l[last]; if (/[xy]/.test(z?.o ?? '') && z.by[0].fr === undefined) { side.push({ n: sg * one.n, d, x: true, v: z.o }); i = last; }
         else if (z?.o === '(') { const end = l.findIndex((w, j) => j > last && w.o === ')'), m = sideOf(end < 0 ? l.slice(last + 1) : l.slice(last + 1, end)); if (end < 0) return { side: null, end: !!m.side || m.end || last + 1 >= l.length, shut: !!m.side }; if (!m.side || m.side.some(w => w.in)) return { side: null, end: false }; side.push({ n: sg * one.n, d, x: false, in: m.side }); i = end; }
         else { side.push({ n: sg * one.n, d, x: false }); i = last - 1; } }
       else { if (!one && top.side.some(z => z.in)) return { side: null, end: false }; side.push(one ? { ...one, n: sg * one.n, d, over: true } : { n: sg, d, x: false, over: true, in: top.side }); i = last - 1; }
@@ -133,7 +157,7 @@ const sideOf = (l: Tok[], /** the top of a fraction */ inside = false): { side: 
       side.push({ ...(t.n !== undefined ? num(t.n, sg) : { n: sg }), x: false, in: m.side }); i = to; open = false; first = false; sg = 1; continue;
     }
     if (!open) return { side: null, end: false };
-    if (t.n !== undefined) { const x = /[xy]/.test(l[i + 1]?.o ?? ''); if (!fine(t.n)) return { side: null, end: false }; side.push({ ...num(t.n, sg), x }); if (x) i++; } else if (/[xy]/.test(t.o ?? '')) side.push({ n: sg, x: true }); else return { side: null, end: false };
+    if (t.n !== undefined) { const x = /[xy]/.test(l[i + 1]?.o ?? ''); if (!fine(t.n)) return { side: null, end: false }; side.push({ ...num(t.n, sg), x, ...(x ? { v: l[i + 1].o } : {}) }); if (x) i++; } else if (/[xy]/.test(t.o ?? '')) side.push({ n: sg, x: true, v: t.o }); else return { side: null, end: false };
     open = false; first = false; sg = 1; }
   return { side: open ? null : side, end: open };
 };
@@ -142,15 +166,20 @@ const rowOf = (signs: Sign[]): EqRow => {
   const lacks = !A.side && !A.end ? 'sense' : A.under || B?.under ? 'under' : A.shut || B?.shut ? 'close' : at < 0 ? (A.end ? 'more' : letter ? 'equals' : 'letter') : !A.side ? 'sense' : !r.length || (B && !B.side && B.end) ? 'more' : !B?.side ? 'sense' : !letter ? 'letter' : null;
   return { signs, toks, l, e: at < 0 ? null : signs[at], r, lacks, eq: lacks || !A.side || !B?.side ? null : { l: A.side, r: B.side } };
 };
+/** (it. 1216) one tall line before two rows of signs: the brace of a system. It is no sign */
+const braceOf = (strokes: Stroke[]): number | null => {
+  const l = strokes.map(s => ({ id: s.id, b: boxOf([s.p]) })), t = [...l].sort((a, b) => a.b.cx - b.b.cx)[0]; if (!t || l.length < 6) return null;
+  const rest = l.filter(s => s !== t), h = most(rest.map(s => s.b.h)); return t.b.h > 1.7 * h && t.b.h > 2.2 * t.b.w && rest.every(s => s.b.cx > t.b.x) && rest.some(s => s.b.b < t.b.cy + 0.2 * h) && rest.some(s => s.b.y > t.b.cy - 0.2 * h) && !rest.some(s => s.b.y < t.b.y + 0.3 * t.b.h && s.b.b > t.b.b - 0.3 * t.b.h) ? t.id : null;
+};
 /** what is written, row by row */
 export const readEq = (strokes: Stroke[], fixed: Said = {}): EqSum => {
   withLetters(true); try {
-    const ink = strokes.map((s): Ink => ({ ...s, b: boxOf([s.p]), l: s.p.length > 1 && lenOf(s.p) > 6 ? lineOf(s.p) : null })), size = Math.max(...ink.map(s => (s.l?.k === 'bar' ? s.b.w * 0.3 : s.b.h)), 1);
+    const brace = braceOf(strokes), ink = strokes.filter(s => s.id !== brace).map((s): Ink => ({ ...s, b: boxOf([s.p]), l: s.p.length > 1 && lenOf(s.p) > 6 ? lineOf(s.p) : null })), size = Math.max(...ink.map(s => (s.l?.k === 'bar' ? s.b.w * 0.3 : s.b.h)), 1);
     // (it. 1214) the points; every other sign is larger
-    const small = (s: Ink): boolean => { const f = fixed[String(s.id)]; return f ? f === '.' : s.p.length < 2 || lenOf(s.p) <= 6 || (Math.max(s.b.w, s.b.h) < 0.15 * size && lenOf(s.p) < 0.6 * size); }, dots = ink.filter(small), every = ink.filter(s => !small(s)); if (!every.length) return { ...EMPTY, stray: dots.map(s => s.id) };
+    const small = (s: Ink): boolean => { const f = fixed[String(s.id)]; return f ? f === '.' : s.p.length < 2 || lenOf(s.p) <= 6 || (Math.max(s.b.w, s.b.h) < 0.15 * size && lenOf(s.p) < 0.6 * size); }, marks = ink.filter(small), body = ink.filter(s => !small(s)), shares = divides(body, marks, size), gone = new Set(shares.flatMap(u => u.g)), dots = marks.filter(s => !gone.has(s)), every = body.filter(s => !gone.has(s)); if (!every.length && !shares.length) return { ...EMPTY, stray: dots.map(s => s.id) };
     // (it. 1213) the fractions first: each is one thing in its row, read by itself
     const flat = (s: Ink) => s.l?.k === 'bar', high = (l: Ink[]) => most(l.filter(s => !flat(s)).map(s => Math.max(s.b.h, s.b.w * 0.7))), frs = fractions(every, tallOf(every, high(every) || mid(every.map(s => s.b.w))), fixed), all = every.filter(s => !frs.some(f => f.bar === s || f.up.includes(s) || f.down.includes(s)));
-    const S0 = most(all.filter(s => !flat(s)).map(s => Math.max(s.b.h, s.b.w * 0.7))) || high(every) * (frs.length ? 1.15 : 1) || mid(every.map(s => s.b.w)), plain = units(all, S0, ''), big = (u: Unit) => !!u.fr || u.s === null || u.s === '8' || u.s === 'x', S = Math.max(most(plain.filter(big).map(u => Math.max(u.b.h, u.b.w * 0.7))) || S0, frs.length ? tallOf(frs.flatMap(f => [...f.up, ...f.down]), S0) : 0);
+    const S0 = most(all.filter(s => !flat(s)).map(s => Math.max(s.b.h, s.b.w * 0.7))) || high(every) * (frs.length ? 1.15 : 1) || mid(every.map(s => s.b.w)), plain = [...units(all, S0, ''), ...shares], big = (u: Unit) => !!u.fr || u.s === null || u.s === '8' || u.s === 'x', S = Math.max(most(plain.filter(big).map(u => Math.max(u.b.h, u.b.w * 0.7))) || S0, frs.length ? tallOf(frs.flatMap(f => [...f.up, ...f.down]), S0) : 0);
     const piece = (l: Ink[], bare: 'any' | 'digits'): Sign[] => { if (!l.length) return []; const h = Math.max(boxOf(l.map(s => s.p)).h, 0.8 * S, 1); return cut(units(l, h, '').sort((a, b) => a.b.cx - b.b.cx), h, fixed, bare); };
     const us: Unit[] = [...plain, ...frs.map((f): Unit => { const b = boxOf([f.bar, ...f.up, ...f.down].map(s => s.p)), y = f.bar.b.cy - S / 2; return { s: '/', g: [f.bar], b: { ...b, y, b: y + S, h: S, cy: f.bar.b.cy }, fr: { up: piece(f.up, 'any'), down: piece(f.down, 'digits') } }; })], tall = us.filter(big);
     // the rows, by the tall signs; the small ones (+ − =) go to the nearest
@@ -173,7 +202,7 @@ export const readEq = (strokes: Stroke[], fixed: Said = {}): EqSum => {
     { const t = last.r[last.r.length - 1]; if (t && t.s === '+' && !fixed[t.ids.join('.')]) t.sure = false; }
     // (it does not hold together: the least sure sign of it is asked about, never guessed)
     if (bad) { const t = [...bad.signs].filter(t => !fixed[t.ids.join('.')]).sort((a, b) => (b.d - (b.sure ? 1 : 0)) - (a.d - (a.sure ? 1 : 0)))[0]; if (t && t.d > 0.03) t.sure = false; }
-    return { rows: lines, items, S, rule: null, eq, column: false, state: lacks === 'sense' ? 'odd' : lacks === 'letter' ? 'letter' : lacks === 'more' ? 'more' : lacks === 'close' ? 'close' : lacks === 'under' ? 'under' : 'ok', toks: eqs.flatMap(e => e.toks), sum: null, given: eqs.length > 1 ? BigInt(0) : null, mine: [], same: [], eqs, letter, two, stray };
+    return { rows: lines, items, S, rule: null, eq, column: false, state: lacks === 'sense' ? 'odd' : lacks === 'letter' ? 'letter' : lacks === 'more' ? 'more' : lacks === 'close' ? 'close' : lacks === 'under' ? 'under' : two && eqs.length < 2 && eq ? 'second' : 'ok', toks: eqs.flatMap(e => e.toks), sum: null, given: eqs.length > (two ? 2 : 1) ? BigInt(0) : null, mine: [], same: [], eqs, letter, two, stray, brace };
   } finally { withLetters(false); }
 };
 /** one sign alone, on a clean page */
