@@ -1,6 +1,7 @@
 "use client";
 
 // The boards' keys (ui/keys.css `mxb`, `mxq`): the one big key of a board, and the keys that pick and stay
+import { fracNodes } from '../../math/inlineFrac';
 import '../../ui/keys.css';
 import { type ButtonHTMLAttributes, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { KeyIcon, type KeyIconName } from '../../ui/KeyIcon';
@@ -23,7 +24,7 @@ export function PickKey({ on, c, className = '', style, ...rest }: { on: boolean
 export function TryBar({ x, lo, hi, step = 0.5, c, small, label, name, onX, children }: { /** what stands before the slider, if it is not x */ name?: string; x: number; lo: number; hi: number; step?: number; c: string; small: boolean; label: string; onX: (x: number) => void; children?: ReactNode }): ReactElement {
   return (
     <label className={`w-full max-w-[44rem] flex items-center gap-3 font-extrabold ${small ? 'text-[0.85rem]' : 'text-[1rem]'} text-slate-200 tabular-nums`}>
-      <span className="shrink-0 w-[4.6em] text-right whitespace-nowrap">{name ?? <>x = {x < 0 ? `−${-x}` : x}</>}</span>
+      <span className="shrink-0 w-[4.6em] text-right whitespace-nowrap">{name ? fracNodes(name) : <>x = {x < 0 ? `−${-x}` : x}</>}</span>
       <input type="range" data-try-x min={lo} max={hi} step={step} value={x} aria-label={label} className={`min-w-0 flex-1 cursor-pointer ${small ? 'h-9' : 'h-7'}`} style={{ accentColor: c }} onChange={e => onX(Number(e.target.value))} />
       {children}
     </label>

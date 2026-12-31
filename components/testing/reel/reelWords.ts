@@ -63,6 +63,12 @@ export const REEL_WORDS: Record<string, readonly ReelShield[]> = {
     s('The way back, rules, and somebody’s mistake.', 'back|The way back|undo the slide|(1, −3) → (−5, 1)', 'fx|Rules|for every point at once|(x, y) → (x + 6, y − 4)', 'pencil|Find the mistake|which line is wrong?|over the x-axis: (−3, 5)?'),
     s('Two moves, sides and angles.', 'two|Two moves|one after the other|mirror it, then slide it', 'ruler|Sides and angles|what does a dilation do?|5 inches, factor 2: 10', 'pencil|Find the mistake|which line is wrong?|factor 2: (3 + 2, 5 + 2)?'),
   ],
+  powers: [
+    s('The same number, again and again, written short.', 'pencil|Write it short|count how many times|2 · 2 · 2 · 2 · 2 = 2⁵', 'num|What it makes|one after another|3⁴ = 81', 'square|Squared|rows of the same length|6² = 36'),
+    s('Cubes, tens, and what comes first.', 'cube|Cubed|layer on layer|3³ = 27', 'zero|Powers of 10|every 10 gives a zero|10⁴ = 10,000', 'steps|What comes first?|the power, then times|5 + 2 · 3² = 23'),
+    s('Parentheses, an x, and somebody’s mistake.', 'brackets|Parentheses|before everything|(2 + 3)² − 4 = 21', 'back|The way back|from the square to its side|?² = 49', 'pencil|Find the mistake|which line is wrong?|5³ = 5 · 3?'),
+    s('Doubling, fractions, and long sums.', 'story|Doubling|a fold makes twice as many|2⁵ = 32 layers', 'frac|Fractions|the top and the bottom|(1/2)³ = 1/8', 'pencil|Find the mistake|which line is wrong?|2 · 5² = 10²?'),
+  ],
   percents: [
     s('A percent is one of a hundred. How many are green?', 'grid|Out of 100|count the green squares|35 of 100: 35%', 'compare|Three names|percent, fraction, decimal|35% = 35/100 = 0.35', 'bar|A part|first 10%, then count|30% of 40 = 12'),
     s('From a fraction to a percent, and the other way around.', 'frac|From a fraction|make it out of 100|3/4 = 75/100 = 75%', 'segment|What percent is it?|the part over the whole|12 of 40: 30%', 'scale|Which is the most?|make them all percents|3/5, 0.55 or 58%?'),

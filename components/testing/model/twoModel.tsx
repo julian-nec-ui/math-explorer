@@ -41,7 +41,7 @@ export const Row3 = ({ t }: { t: string[] }): ReactElement => <span className="i
 /** somebody's work, its lines numbered; `bad`: the one that is wrong, shown */
 export const Sheet = ({ lines, bad, shown = 99 }: { lines: string[]; bad?: number; /** how many of them are written */ shown?: number }): ReactElement => (
   <span className="inline-flex max-w-full flex-col gap-1.5 rounded-xl border border-zinc-600 bg-zinc-900/80 px-4 py-3 text-[1.3rem]">
-    {lines.map((t, i) => <span key={i} className={`flex items-center gap-3 rounded-lg px-2 py-0.5 transition-[opacity,background-color] duration-500 ${i < shown ? '' : 'opacity-0'} ${bad === i ? 'bg-rose-500/25 outline-2 outline-rose-400' : ''}`}><b className="w-[4.2rem] shrink-0 text-left text-[0.92rem] text-zinc-400">Line {i + 1}</b>{eqEl(t)}<b className={`ml-auto text-rose-300 ${bad === i ? '' : 'invisible'}`}>✗</b></span>)}
+    {lines.map((t, i) => <span key={i} className={`flex items-center gap-3 rounded-lg px-2 py-0.5 transition-[opacity,background-color] duration-500 ${i < shown ? '' : 'opacity-0'} ${bad === i ? 'bg-rose-500/25 outline-2 outline-rose-400' : ''}`}><b className="w-[4.2rem] shrink-0 text-left text-[0.92rem] text-zinc-400">Line {i + 1}</b>{fracNodes(eqEl(t))}<b className={`ml-auto text-rose-300 ${bad === i ? '' : 'invisible'}`}>✗</b></span>)}
   </span>
 );
 
