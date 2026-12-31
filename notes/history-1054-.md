@@ -1,5 +1,17 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1214 — Write it with decimals: 0.5x + 3 = 7, the answer in the way the child writes
+Julian: "go on with decimals, and the answer in the way the child wrote it; perfect on desktop, tablet, mobile, all the rules, motion, diction". The rules: R35.
+- Found: a 4 right after a point was asked about (+ or x cannot stand there: no more); a 4 read as + after „0.” is asked about now.
+- Seen: 0.5x + 3 = 7 (390), 2x + 1.5 = 4.5 (844, 1280), 1.2x + 0.5 = 0.7x + 3 and 0.5(y + 2) = 4 (1280), the child's own good lines (820), a wrong one (390), 0.5x + ½ = 3 (390), a real touch as the point and one by mistake (390), the keys (844); « ? » to its end at 390.
+- Not seen: a real finger, a real phone, a real voice.
+
+### 1213 — Write it with fractions, their line lying: ½x + 3 = 7, x + ½ = ¾
+Julian: "not 1/2: 1, a horizontal line, 2; or 0.5, which is better?" (the lying line; 0.5 is the next step); "perfect on phone, tablet, motion, voice, all". The rules: R35.
+- Found: the roof of a 5 under another row was taken for a fraction's line (« ? » part 2 said a wrong thing); a 5 in two strokes, its roof apart; the digits touched the line on a small phone.
+- Seen: ½x + 3 = 7 (390), (x + 2)/3 = 4 and ½(y + 2) = 5 (844), x + ½ = ¾ and y/5 − ½ = y/10 (1280), ⅔x + ⅙ = 5/2 (390), (x + 1)/2 + x/3 = 4 (360), the child's own good lines (820), a wrong one (390), Stop, the keys (390); « ? » at 390, 844.
+- Not seen: a real finger, a real phone, a real voice.
+
 ### 1212 — Write it with parentheses: 3(x + 2) = 12
 Julian: "the next step; excellent, on every device, everything explained nicely, all the rules". The rules: R35.
 - Found: a round ( was read as 6, sure of itself; „1)” too tight; signs slid over one another on the way to their place; the = alone on the last row of the keys.

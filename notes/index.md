@@ -1,5 +1,7 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1229 — Transformations, grade 8: a shape slides, folds over, turns and grows; 12 lessons, tests — – — NOTES-CLAUDE.md
+- 1228 — Scale Drawings, grade 7: plans, maps, the factor, the area; 12 lessons, tests; a lesson's working at its word — – — NOTES-CLAUDE.md
 - 1227 — Parallel Lines, grade 8: angles at two parallels and in a triangle, 12 lessons, tests — – — NOTES-CLAUDE.md
 - 1226 — Angles, grade 7: a board, 12 lessons, tests, and the pictures for both — – — NOTES-CLAUDE.md
 - 1225 — Coordinate Plane, grade 6: a board where the point is moved with a finger, 12 lessons, tests — – — NOTES-CLAUDE.md
@@ -13,8 +15,8 @@
 - 1217 — Two-Step Inequalities, grade 7: a board, 12 lessons, tests — – — NOTES-CLAUDE.md
 - 1216 — Write it: two equations with x and y, grade 8; Write it on Systems too — – — NOTES-CLAUDE.md
 - 1215 — Write it: ÷, x ÷ 3 = 4 — – — NOTES-CLAUDE.md
-- 1214 — Write it with decimals: 0.5x + 3 = 7, the answer in the way the child writes — – — NOTES-CLAUDE.md
-- 1213 — Write it with fractions, their line lying: ½x + 3 = 7, x + ½ = ¾ — – — NOTES-CLAUDE.md
+- 1214 — Write it with decimals: 0.5x + 3 = 7, the answer in the way the child writes — – — notes/history-1054-.md
+- 1213 — Write it with fractions, their line lying: ½x + 3 = 7, x + ½ = ¾ — – — notes/history-1054-.md
 - 1212 — Write it with parentheses: 3(x + 2) = 12 — – — notes/history-1054-.md
 - 1211 — Write it for equations: read, solved line by line, the child's own lines looked at — – — notes/history-1054-.md
 - 1210 — One-Step Equations, grade 6: seven tabs, 12 lessons, tests; x > 4 on a line — – — notes/history-1054-.md

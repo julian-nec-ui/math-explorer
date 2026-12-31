@@ -40,7 +40,7 @@ import { bxStops, prStops } from './tours/bxStops';
 import { chStops, pcStops } from './tours/pcStops';
 import { nlStops, plStops } from './tours/nlStops';
 import { anStops, paStops } from './tours/anStops';
-import { sdStops } from './tours/sdStops';
+import { moStops, sdStops } from './tours/sdStops';
 import { osStops } from './tours/osStops';
 import { drawStop } from './tours/drawStop';
 import { writeStops } from './tours/writeStop';
@@ -96,6 +96,7 @@ export const TOURS: Partial<Record<MathOp, Stop[]>> = {
   angles: anStops(),
   parallels: paStops(),
   scaledraw: sdStops(),
+  moves: moStops(),
   onestep: osStops(),
   // (it. 1061) Short formulas' own tour
   formulas: fmStops(),

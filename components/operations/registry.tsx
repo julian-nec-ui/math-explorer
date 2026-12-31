@@ -53,6 +53,7 @@ const B = {
   AnglesBoard: () => import('./grade7/AnglesBoard'),
   ParallelsBoard: () => import('./grade8/ParallelsBoard'),
   ScaleBoard: () => import('./grade7/ScaleBoard'),
+  MovesBoard: () => import('./grade8/MovesBoard'),
   OneStepBoard: () => import('./grade6/OneStepBoard'),
   FractionBoard: () => import('./fractions/FractionBoard'),
 };
@@ -94,11 +95,12 @@ const PlaneBoard = lazy(B.PlaneBoard);
 const AnglesBoard = lazy(B.AnglesBoard);
 const ParallelsBoard = lazy(B.ParallelsBoard);
 const ScaleBoard = lazy(B.ScaleBoard);
+const MovesBoard = lazy(B.MovesBoard);
 const OneStepBoard = lazy(B.OneStepBoard);
 const FractionBoard = lazy(B.FractionBoard);
 export const preloadBoards = (): void => { Object.values(B).forEach(f => { void f(); }); };
 // (the topic the page opens on: its board fetched at once, before the page draws — so it shows as soon as before)
-const OP_BOARD: Record<string, keyof typeof B> = { fractions: 'FractionBoard', probability: 'ProbabilityBoard', lines: 'LinesBoard', placevalue: 'PlaceValueBoard', moneytime: 'MoneyTimeBoard', equalfrac: 'EqualFractionsBoard', tenths: 'TenthsBoard', ratios: 'RatiosBoard', proportions: 'ProportionsBoard', pythagoras: 'PythagorasBoard', functions: 'FunctionsBoard', equations: 'EquationsBoard', systems: 'SystemsBoard', volume: 'VolumeBoard', areas: 'AreasBoard', intervals: 'IntervalsBoard', unions: 'UnionBoard', inequal: 'InequalBoard', radicals: 'RadicalsBoard', quadratic: 'QuadraticBoard', algfrac: 'AlgFracBoard', factoring: 'FactoringBoard', formulas: 'FormulasBoard', liketerms: 'LikeTermsBoard', shapes: 'ShapesBoard', waves: 'WavesBoard', twostep: 'TwoStepBoard', twoineq: 'TwoIneqBoard', simplify: 'SimplifyBoard', circles: 'CirclesBoard', boxes: 'BoxesBoard', prisms: 'PrismsBoard', percents: 'PercentsBoard', pchange: 'ChangeBoard', numline: 'NumberLineBoard', plane: 'PlaneBoard', angles: 'AnglesBoard', parallels: 'ParallelsBoard', scaledraw: 'ScaleBoard', onestep: 'OneStepBoard' };
+const OP_BOARD: Record<string, keyof typeof B> = { fractions: 'FractionBoard', probability: 'ProbabilityBoard', lines: 'LinesBoard', placevalue: 'PlaceValueBoard', moneytime: 'MoneyTimeBoard', equalfrac: 'EqualFractionsBoard', tenths: 'TenthsBoard', ratios: 'RatiosBoard', proportions: 'ProportionsBoard', pythagoras: 'PythagorasBoard', functions: 'FunctionsBoard', equations: 'EquationsBoard', systems: 'SystemsBoard', volume: 'VolumeBoard', areas: 'AreasBoard', intervals: 'IntervalsBoard', unions: 'UnionBoard', inequal: 'InequalBoard', radicals: 'RadicalsBoard', quadratic: 'QuadraticBoard', algfrac: 'AlgFracBoard', factoring: 'FactoringBoard', formulas: 'FormulasBoard', liketerms: 'LikeTermsBoard', shapes: 'ShapesBoard', waves: 'WavesBoard', twostep: 'TwoStepBoard', twoineq: 'TwoIneqBoard', simplify: 'SimplifyBoard', circles: 'CirclesBoard', boxes: 'BoxesBoard', prisms: 'PrismsBoard', percents: 'PercentsBoard', pchange: 'ChangeBoard', numline: 'NumberLineBoard', plane: 'PlaneBoard', angles: 'AnglesBoard', parallels: 'ParallelsBoard', scaledraw: 'ScaleBoard', moves: 'MovesBoard', onestep: 'OneStepBoard' };
 export const preloadBoard = (op: string | null | undefined): void => { const k = op ? OP_BOARD[op] : undefined; if (k) void B[k](); };
 if (typeof window !== 'undefined') {
   try { preloadBoard(new URLSearchParams(window.location.search).get('op') ?? window.sessionStorage.getItem('mx-grade-op')); } catch { /* storage unavailable */ }
@@ -297,6 +299,9 @@ export const OPERATIONS: OperationConfig[] = [
   // (it. 1228) grade 7: plans, maps, the scale factor, what an area does
   { id: 'scaledraw', label: 'Scale Drawings', short: 'scale drawings', icon: '⤢', color: '#d6c38f', category: 'algebra', framed: true,
     board: c => <ScaleBoard key={`scaledraw-${c.boardKey}`} {...props(c)} /> },
+  // (it. 1229) grade 8: slide, mirror, turn, grow, on the plane
+  { id: 'moves', label: 'Transformations', short: 'transformations', icon: '⟲', color: '#c7a9dd', category: 'algebra', framed: true,
+    board: c => <MovesBoard key={`moves-${c.boardKey}`} {...props(c)} /> },
   // (it. 1210) grade 6: x + b = c, ax = c, x ÷ q = c, and x > 4 on the line
   { id: 'onestep', label: 'One-Step Equations', short: '1 step', icon: 'x', color: '#7dd3fc', category: 'algebra', framed: true,
     board: c => <OneStepBoard key={`onestep-${c.boardKey}`} {...props(c)} /> },

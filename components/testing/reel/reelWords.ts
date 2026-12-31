@@ -57,6 +57,12 @@ export const REEL_WORDS: Record<string, readonly ReelShield[]> = {
     s('What does the area do? And somebody’s mistake.', 'inside|The area|factor times factor|3 · 3 = 9 times', 'swap|Another scale|first the real length|12 m ÷ 4 = 3 cm', 'pencil|Find the mistake|which line is wrong?|40 ft · 5 = 200 in?'),
     s('Fences, models, and half inches.', 'around|Around a garden|first the real sides|2 · (50 + 20) = 140', 'share|Models|so many times as long|15 cm · 20 = 3 m', 'pencil|Find the mistake|which line is wrong?|area: 4 times?'),
   ],
+  moves: [
+    s('Where does a point go? And which move was it?', 'arrows|Slide|left, right, up, down|6 right, 4 down', 'flip|Mirror|one sign changes|(2, 1) → (−2, 1)', 'story|Which move?|look at the way it looks|a slide, a mirror, a turn'),
+    s('Turns, a dilation, and what stays as it was.', 'around|Turn|around the origin|180°: both signs change', 'scale|Grow|times the factor|2 · (3, 1) = (6, 2)', 'compare|What stays?|the sides, or the angles|a dilation: the angles'),
+    s('The way back, rules, and somebody’s mistake.', 'back|The way back|undo the slide|(1, −3) → (−5, 1)', 'fx|Rules|for every point at once|(x, y) → (x + 6, y − 4)', 'pencil|Find the mistake|which line is wrong?|over the x-axis: (−3, 5)?'),
+    s('Two moves, sides and angles.', 'two|Two moves|one after the other|mirror it, then slide it', 'ruler|Sides and angles|what does a dilation do?|5 inches, factor 2: 10', 'pencil|Find the mistake|which line is wrong?|factor 2: (3 + 2, 5 + 2)?'),
+  ],
   percents: [
     s('A percent is one of a hundred. How many are green?', 'grid|Out of 100|count the green squares|35 of 100: 35%', 'compare|Three names|percent, fraction, decimal|35% = 35/100 = 0.35', 'bar|A part|first 10%, then count|30% of 40 = 12'),
     s('From a fraction to a percent, and the other way around.', 'frac|From a fraction|make it out of 100|3/4 = 75/100 = 75%', 'segment|What percent is it?|the part over the whole|12 of 40: 30%', 'scale|Which is the most?|make them all percents|3/5, 0.55 or 58%?'),

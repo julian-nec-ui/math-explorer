@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 31 Dec 2026, after iteration 1227) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 31 Dec 2026, after iteration 1229) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -121,6 +121,7 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 | **Percents (6), Percent Change (7)** (R40) | operations/grade6/pcGeo.tsx (the pictures of both, colours, words in colour), PercentsBoard.tsx, pcStory.ts; operations/grade7/ChangeBoard.tsx, chStory.ts; testing/model/pcModel.tsx, chModel.tsx; lessons/lessonsPercents.tsx, lessonsChange.tsx; explorer/tours/pcStops.ts (both) |
 | **Number Line, Coordinate Plane (6)** (R41) | operations/grade6/nlGeo.tsx (the pictures of both: AxisFig, SeaFig, PlaneFig; colours, words in colour), NumberLineBoard.tsx, nlStory.ts, PlaneBoard.tsx, plStory.ts; testing/model/nlModel.tsx, plModel.tsx; lessons/lessonsNumberLine.tsx, lessonsPlane.tsx; explorer/tours/nlStops.ts (both) |
 | **Angles (7), Parallel Lines (8)** (R42) | operations/grade7/anGeo.tsx (the pictures of both: RaysFig, CrossFig, SidesFig, ParaFig, TriFig, SameFig), AnglesBoard.tsx, anStory.ts; operations/grade8/ParallelsBoard.tsx, paStory.ts; testing/model/anModel.tsx, paModel.tsx; lessons/lessonsAngles.tsx, lessonsParallels.tsx; explorer/tours/anStops.ts (both) |
+| **Scale Drawings (7), Transformations (8)** (R43) | operations/grade7/sdGeo.tsx (RectsFig, MapFig, BarsFig), ScaleBoard.tsx, sdStory.ts; operations/grade8/mvGeo.tsx (MoveFig, `moved`), MovesBoard.tsx, mvStory.ts; testing/model/sdModel.tsx, moModel.tsx; lessons/lessonsScale.tsx, lessonsMoves.tsx; explorer/tours/sdStops.ts (both) |
 | **Two-Step Inequalities (7)** (R36) | operations/grade7/: TwoIneqBoard.tsx (tabs, steps, on grade8/eqBoard.tsx), tiGeo.tsx (numbers, `useGlide`, the line, balance and line, money), tiStory.ts, ti.css (the sign turns); the line itself grade8/ivGeo.tsx, the jump grade8/iqGeo.tsx; testing/EqMoves.tsx (LeanMove, RayMove, LeapMove, CashMove, WordsMove), model/tiModel.tsx, lessons/lessonsTwoIneq.tsx; explorer/tours/tiStops.ts |
 | **Equations (8), Two-Step Equations (7), One-Step Equations (6)** (R33, R34) | operations/grade8/eqBoard.tsx (the board of both: tabs, steps, Explain to Me), eqBoth.tsx, eqPart.tsx, eqGeo.tsx (balances), eqStory.ts; operations/grade7/: TwoStepBoard.tsx, twoGeo.ts, chain.tsx (the road), twoStory.ts; operations/grade6/: OneStepBoard.tsx, oneGeo.tsx (numbers, the line), oneStory.ts; testing/EqMoves.tsx, model/eqModel.tsx, twoModel.tsx, oneModel.tsx, lessons/lessonsEquations.tsx, lessonsTwoStep.tsx, lessonsOneStep.tsx |
 | a grade 8 subject on the common board | operations/grade8/boardShell.tsx + `<Name>Board.tsx`, `<xx>Geo.tsx` (the figure), `<xx>Story.ts` (Explain to Me); the case picked, the figure that builds itself: cases.ts; the cards: CardCarousel.tsx, carouselMove.ts (`useCardRow`, the dragging, PyrCarousel's too). **xx**: af Algebraic Fractions, fc Factoring, fm Short Formulas, iq Inequalities, iv Intervals, lt Like Terms, qd Quadratic, rd Square Roots, un Union. On the older board: eq Equations, fn Functions, py Pythagoras, sys Systems |
@@ -352,6 +353,14 @@ mai facem, unde e în cod. Cele mai noi sus.
 - **The child moves it itself**: the arm, the crossing line, the line across (steps of 5°), the triangle's top (whole degrees). The gold dot is what can be taken (`useGrab`, `Knob`; the finger as in R41).
 - A size stands in its angle where there is room for it (`Wedge` works out how far from the corner); a small triangle's sizes stand around it; "180°" keeps away from the arms. A flat triangle is drawn wider (`baseOf`).
 - Vertical, complementary, supplementary, corresponding, alternate interior, similar: the American words, each said once, after what it means.
+
+### R43 — ⚠ SCALE DRAWINGS, grade 7, and TRANSFORMATIONS, grade 8 (it. 1228, 1229, 31 Dec 2026)
+- **Scale Drawings** (op `scaledraw`, tests `sd`; 7.G.1), six tabs: A plan, Onto paper, The factor, The area, Another scale, A map. After Percent Change in the grade 7 list. **Transformations** (op `moves`, tests `mo`; 8.G.1–8.G.4), six tabs: Slide, Mirror, Turn, Grow, Two moves, Same shape. After Parallel Lines in the grade 8 list.
+- **Colours**: the drawing, or the first shape, blue; the real thing, or the image, warm; the scale, the mirror and the center gold; an area, the way and the shape in between lilac; the answer green. Words in colour: `NlEl` (R41).
+- **Nothing written lies over anything else** (Julian): at a shape's corners only letters (A, A′), away from the shape; their coordinates are in the sentence; an axis leaves out the number where a letter stands; a map's names keep away from the length between them. In the questions an image never lies over its first shape, and no corner A stands next to its mirror.
+- A move is said by the school's word once, after what it does: translation, reflection, rotation, dilation; congruent, similar; counterclockwise.
+- The child moves it: the image (Slide), the first shape (Mirror), around the origin (Turn, steps of 90°), along its line (Grow, halves), the big rectangle's corner (The factor, halves).
+- **A lesson's line of working comes at its word also when that word begins a sentence** (`useWritten` in LearnPages.tsx: a sentence said to its end counted the next one's first word; all lessons). Measured in the app: 130–290 ms after the word, never before.
 
 ### R39 — ⚠ BOXES, grade 6, and PRISMS, grade 7: one engine (it. 1220, 1221, 31 Dec 2026)
 - Op `boxes` (6.G.2, 6.G.4), icon ▣, after Flat Shapes. Tabs: Fill it (a row, a layer, all of it), Half cubes (whole ones leave a gap; 8 small ones make one), Open a box, A tent, A pyramid (their nets), How high? (water in a tank). Op `prisms` (7.G.3, 7.G.6), icon ◭, the last of grade 7. Tabs: Any base (it lies, stands up, is filled), Two parts (a house), Around it (the sides unrolled: P · h + 2 · B), Cut it (flat, upright; a prism beside a pyramid), Back to h. Grade 8's Volume and Areas of Solids are not touched.
@@ -958,8 +967,8 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Open items
 - **(Julian, 29 Dec 2026, "maybe, in the future")** no texts to read in grades 1 and 2 anywhere, only the voice; reading from grade 3 on. Not decided for the rest; today: Write it, and Explain to Me in grade 1's Addition and Subtraction (it. 1175, `heard`).
-- **⚠ The American curriculum, grades 6–8 (31 Dec 2026; Common Core; proposed to Julian, he begins with what he picks).** Step 1, what we have, at the right grade: **Two-Step Equations in grade 7: done (it. 1209, R33); One-Step Equations in grade 6: done (it. 1210, R34); Two-Step Inequalities in grade 7: done (it. 1217, R36); Like Terms in grade 7, as Simplify Expressions: done (it. 1218, R37); Circles in grade 7: done (it. 1219, R38; grade 6's Flat Shapes keeps its circle, said to be an extra); Volume and Areas of boxes and prisms, as Boxes (6) and Prisms (7): done (it. 1220, 1221, R39). Step 1 is done. Step 2: Percents (6) and Percent Change (7): done (it. 1222, 1223, R40); Number Line and Coordinate Plane (6): done (it. 1224, 1225, R41); Angles (7) and Parallel Lines (8): done (it. 1226, 1227, R42). Next: Transformations with scale drawings (7, 8).** Step 2, new boards, in this order: Percents (6, 7), Number Line & Coordinate Plane (6), Angles (7, 8), Transformations with scale drawings (7, 8), Powers & Scientific Notation (6, 8), Data (6, 7), Scatter Plots (8), GCF & LCM (6). Quadratics, algebraic fractions, factoring and geometry in space are high school there: also to be shown in 9–10. Grade 8's Equations: done (it. 1207, 1208); its Pro test can still be made harder, as grade 7's: 3(2x − 1) − 2(x + 4) = 5. After step 1: Write it for equations (first x with every left and right side, number or expression, then parentheses and fractions, then systems; about 10 x and 10 y drawn by Julian). The Romanian grade 8 subjects and lessons stay as they are.
-- **Write it for equations: all that Julian asked for is done (it. 1211–1216, R35): one letter, parentheses, fractions, decimals, ÷, systems with x and y (grade 8).** Left for him: a finger on a real phone, the real voice. His signs: https://claude.ai/artifact/PxrH7owkDB214aZ1xDW3nG (`claude-tools/refactor/signs-xy.json`; leave out `open-04`). Next = step 2 of the American curriculum above (Transformations …).
+- **⚠ The American curriculum, grades 6–8 (31 Dec 2026; Common Core; proposed to Julian, he begins with what he picks).** Step 1, what we have, at the right grade: **Two-Step Equations in grade 7: done (it. 1209, R33); One-Step Equations in grade 6: done (it. 1210, R34); Two-Step Inequalities in grade 7: done (it. 1217, R36); Like Terms in grade 7, as Simplify Expressions: done (it. 1218, R37); Circles in grade 7: done (it. 1219, R38; grade 6's Flat Shapes keeps its circle, said to be an extra); Volume and Areas of boxes and prisms, as Boxes (6) and Prisms (7): done (it. 1220, 1221, R39). Step 1 is done. Step 2: Percents (6) and Percent Change (7): done (it. 1222, 1223, R40); Number Line and Coordinate Plane (6): done (it. 1224, 1225, R41); Angles (7) and Parallel Lines (8): done (it. 1226, 1227, R42); Scale Drawings (7) and Transformations (8): done (it. 1228, 1229, R43). Next: Powers & Scientific Notation (6, 8).** Step 2, new boards, in this order: Percents (6, 7), Number Line & Coordinate Plane (6), Angles (7, 8), Transformations with scale drawings (7, 8), Powers & Scientific Notation (6, 8), Data (6, 7), Scatter Plots (8), GCF & LCM (6). Quadratics, algebraic fractions, factoring and geometry in space are high school there: also to be shown in 9–10. Grade 8's Equations: done (it. 1207, 1208); its Pro test can still be made harder, as grade 7's: 3(2x − 1) − 2(x + 4) = 5. After step 1: Write it for equations (first x with every left and right side, number or expression, then parentheses and fractions, then systems; about 10 x and 10 y drawn by Julian). The Romanian grade 8 subjects and lessons stay as they are.
+- **Write it for equations: all that Julian asked for is done (it. 1211–1216, R35): one letter, parentheses, fractions, decimals, ÷, systems with x and y (grade 8).** Left for him: a finger on a real phone, the real voice. His signs: https://claude.ai/artifact/PxrH7owkDB214aZ1xDW3nG (`claude-tools/refactor/signs-xy.json`; leave out `open-04`). Next = step 2 of the American curriculum above (Powers & Scientific Notation …).
 - **Write it, the next steps (Julian, 29 Dec 2026), only when he asks:** more grades; ×, ÷; then equations (degree 1 and 2, systems with 2 or 3 unknowns, functions), letters in print and cursive. The reader takes a new sign as a few models (`reader.ts` `M`).
 - **The data on a server, with a database (Julian, 27 Dec 2026): planned, not begun; SQL or not is NOT decided.** Kept for it: lib/api.ts, axios, server/index.ts (port 4000). Only lib/testStore.ts would change (notes/reference.md, 6c: the
   browser's copy stays as the offline buffer). To decide with him first: SQL or not, whose results (accounts are only in the browser today: lib/accounts.ts), where the server runs (GitHub Pages can't).
@@ -994,6 +1003,17 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
+
+### 1229 — Transformations, grade 8: a shape slides, folds over, turns and grows; 12 lessons, tests
+Julian: "the notations never over each other, the motion in step with the voice, fine on every device". The rules: R43.
+- Six tabs, 12 lessons, 16 kinds of questions in four levels (slide, over an axis, which move, half and quarter turns, a dilation, what stays, the way back, the factor, rules with x and y, congruent or similar, two moves, find the mistake).
+- Seen: every tab and step at 320, 390, 820, 844 on its side, 1280, 1440; the shape moved with a finger and with the mouse; Explain to Me to its end on all tabs; the lessons, tests at all four levels, How to use, the Roadmap. 500 questions of each kind worked out again from their words.
+
+### 1228 — Scale Drawings, grade 7: plans, maps, the factor, the area; 12 lessons, tests; a lesson's working at its word
+The rules: R43.
+- Six tabs, 12 lessons, 16 kinds of questions (to the real thing and back, a map, the factor, find the scale, a missing side, area, another scale, around a garden, half inches, a model, find the mistake).
+- Found on the way: in every lesson a line of working could come in the pause before its word, when that word began a sentence.
+- Seen: as 1229.
 
 ### 1227 — Parallel Lines, grade 8: angles at two parallels and in a triangle, 12 lessons, tests
 Julian: "calm, matte, complementary colours; the motion and the voice together; it has to be perfect". The rules: R42.
@@ -1071,15 +1091,3 @@ Julian: "go on with what we planned, strict rules: tablet, phone, laptop, keys, 
 
 ### 1215 — Write it: ÷, x ÷ 3 = 4
 Julian: "x ÷ 3, then systems". The rules: R35. Seen: x ÷ 3 + 2 = 6 (390), x ÷ 4 = 2.5 (844), (x + 2) ÷ 3 = 4 (1280).
-
-### 1214 — Write it with decimals: 0.5x + 3 = 7, the answer in the way the child writes
-Julian: "go on with decimals, and the answer in the way the child wrote it; perfect on desktop, tablet, mobile, all the rules, motion, diction". The rules: R35.
-- Found: a 4 right after a point was asked about (+ or x cannot stand there: no more); a 4 read as + after „0.” is asked about now.
-- Seen: 0.5x + 3 = 7 (390), 2x + 1.5 = 4.5 (844, 1280), 1.2x + 0.5 = 0.7x + 3 and 0.5(y + 2) = 4 (1280), the child's own good lines (820), a wrong one (390), 0.5x + ½ = 3 (390), a real touch as the point and one by mistake (390), the keys (844); « ? » to its end at 390.
-- Not seen: a real finger, a real phone, a real voice.
-
-### 1213 — Write it with fractions, their line lying: ½x + 3 = 7, x + ½ = ¾
-Julian: "not 1/2: 1, a horizontal line, 2; or 0.5, which is better?" (the lying line; 0.5 is the next step); "perfect on phone, tablet, motion, voice, all". The rules: R35.
-- Found: the roof of a 5 under another row was taken for a fraction's line (« ? » part 2 said a wrong thing); a 5 in two strokes, its roof apart; the digits touched the line on a small phone.
-- Seen: ½x + 3 = 7 (390), (x + 2)/3 = 4 and ½(y + 2) = 5 (844), x + ½ = ¾ and y/5 − ½ = y/10 (1280), ⅔x + ⅙ = 5/2 (390), (x + 1)/2 + x/3 = 4 (360), the child's own good lines (820), a wrong one (390), Stop, the keys (390); « ? » at 390, 844.
-- Not seen: a real finger, a real phone, a real voice.
