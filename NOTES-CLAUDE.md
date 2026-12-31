@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 30 Dec 2026, after iteration 1204) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 30 Dec 2026, after iteration 1205) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -343,7 +343,8 @@ Copilul scrie cu degetul, pe un rând sau în coloană, câți digiți încap; t
 - **⚠ Mai mult de două semne nesigure = nu ghicim** (it. 1185, cerut de Julian: „noi nu suntem o aplicație de corect writing”; `dim` și `halt` în `pad.ts`, `unread`): „I cannot read this. Can you please write it again?”, apoi pulsează guma. Unul sau două = cartonașele, ca înainte. La fel un șir din care nu iese o sumă, deși fiecare semn pare clar. La toate cele trei operații.
 - **Cifrele cu coada ruptă** (it. 1185): 2 cu liniuța de jos separată, 3 cu cel de sus separat au modelele lor (`reader.ts`); la × un minus nu există, deci o linie culcată lipită de o cifră e a cifrei (`loose` în `sums.ts`).
 - **⚠ Foaia se micșorează treptat, apoi se derulează** (it. 1185, cerut de Julian; `roomy`, `fit` în `pad.ts`): când scrisul ajunge aproape de marginea dreaptă, tot ce e scris se face lin puțin mai mic (cel mult până la `LEAST` = 0,28); pe înălțime până la 0,62, apoi foaia urcă și apare o tijă pe marginea ei (`paperBar.ts`, `.wr .ebar`): aceeași cu a cardurilor din Testing (R30), în culoarea materiei; tijă, rotiță, trackpad. **Cât e loc, nimic nu se mișcă sub mână.** Pentru toate cele trei operații.
-- **Un rând lung cu semne inegale se scrie drept și egal** (it. 1185; `level` în `neat.ts`, doar la peste 4 semne și diferență peste 1,3): înălțimea de mijloc, distanțe egale. Rezultatul, dacă nu încape lângă =, se scrie pe rândul următor.
+- **⚠ Ce e scris pe mai multe rânduri vine pe ACELAȘI rând** (it. 1205, cerut de Julian; înlocuiește `level` din it. 1185; `inLine`, `WORTH`, `apartFrom` în `neat.ts`, `room` / `inLine` în `pad.ts`): numere, semn, egal și rezultat, oriunde ar fi scrise, alunecă pe o linie, la mijlocul foii, cu distanțe egale. Întâi « Let’s bring them all in line. », apoi rezultatul. Se alege câte rânduri lasă cifrele cele mai mari: tot pe unul; rezultatul pe rândul următor, sfârșit sub sfârșitul sumei; `=` și rezultatul; cel mult 4. Un rând face cât două cu cifre de 1,5 ori mai mari. La fel și un rând deja scris, dacă un semn stă mai sus sau mai jos (peste 0,17 din cifră) ori distanțele sunt inegale. O coloană CU linie rămâne coloană. Undo aduce scrisul copilului înapoi, neatins.
+- **Semnul scris mai jos, între numere, se citește corect** (it. 1205; `forward` în `sums.ts`): după un semn, mâna poate urca iar la numărul următor. 23 + 45 = se citea 23 + 4 = 5. Pe bancă („op low”, „op, = low”, „stairs” în `write-bench.cjs`): de la 37–73 % la 98 %, restul neschimbat.
 - **⚠ Fără numere negative** (it. 1183, cerut de Julian: „2 minus 1, nu 1 minus 2”): dacă se scade mai mult decât este, tabla nu dă răspuns și nu verifică; vocea spune de ce („We cannot take 5 away from 2”, „The first number must be the bigger one: 5 minus 2”), numerele se aprind pe foaie, apoi pulsează guma. La steluță, la difuzor sau singură, când copilul așteaptă. `less` în `pad.ts`, `tooFew` în `say.ts`, `warn` în `WriteBoard.tsx`. Egale (2 − 2 = 0) e bine. La fel și dacă scrie minus la Addition. Regula e spusă și în „?” / How to use la Subtraction (partea 1).
 - **Sub 95 % sigur, ÎNTREABĂ** (`SURE`): semnul e încercuit pe foaie, vocea spune „Did you mean 7, or 1?”, 2–3 cartonașe mari, fiecare cu culoarea lui, se aprind când sunt numite, apoi creionul (niciunul: îl scrie din nou pe o foaie curată, `AgainSheet.tsx`). Ce răspunde se ține minte pe dispozitiv (`math-explorer-write-signs`). Semnele prea strâmbe se îndreaptă puțin (`neat.ts`), cel întrebat se scrie din nou.
 - **⚠ Toate semnele se îndreaptă până la capăt** (it. 1175, cerut de Julian: „fiecare cifră și semn, așa cum ar trebui să se facă”; `tidy` în `neat.ts`, `neaten` / `settled` în `pad.ts`): pe rând, albastru cât se mișcă. `better` = liniile copilului alunecă în forma corectă („Let’s draw this better”); `other` = forma nu e bună sau semnul a fost întrebat: dispare și se scrie din nou („Let’s draw this in a different way”). Abia se mișcă (sub 0,04 din înălțime) = se îndreaptă fără vorbă. Și linia coloanei.
@@ -872,6 +873,11 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1205 — Write it: everything on one line, large, in the middle
+Julian: numbers, sign and equals written on several rows come onto one line, else the next line too; balanced, on every screen. The rules: R31.
+- Found: 23, a + lower, 45, an = lower still was read as 23 + 4 = 5; « 68 » cut at the top on a phone on its side (six signs and the answer: now narrow at once, `is-many`).
+- Seen: +, −, ×, one to four digits, three numbers, a right and a wrong answer at 390, 844, 820, 1180, 1280, 1440; Undo, « Step by step », a column with its line, « ? » at 390 and 844.
+
 ### 1204 — « Put it back together » away from the ✕, in line with the first piece
 Julian: "too near the ✕; its end where One circle begins, at the top, out of the way of the turning". The rules: R27.
 - Found: turned by hand, a solid came up to 69 px under it on a laptop; now it keeps to its own room.
@@ -934,10 +940,3 @@ Julian: a child knows what a view is; the second press as Back to the start. The
 ### 1191 — Volume, Areas: « Spin slowly » bevelled; a round solid's edges no longer tremble while it turns
 Julian: it does something (start, stop), it is not a choice. Icons, words, width and what it does unchanged. Seen at 390, 844, 820, 1440 (Volume), 390, 1440 (Areas).
 The edges: R27 (`limb`). Measured frame by frame while turning: the cylinder's, the cone's, the cut cone's and the ball's outline stand still (0.00 px); the cube and the pyramids move evenly, as before.
-
-### 1190 — Multiplication explained in fewer words from its second row; four small things on a phone and a tablet
-Julian asked what was still to be put right, and wanted all of it done.
-- The rules: R32 (the explanation, the bar). A phone on its side: Volume's floating Stop stands at the picture's corner, not over the sliders (`FloatStop`); the explanation's balloon counts Step delay as a thing not to cover (`balloonPlace.ts`).
-- 4 × 4 digits on the bench: 196 s, over 330 before (a voice made much faster: a real one takes longer).
-- Volume's base cards seemed cut at the top: only the test's own scrolling (`scrollIntoView`), nothing to put right.
-- Seen: 4 × 4 at 1024 to the end; 3 × 3 at 1024, 390, 667 to the end; 3D Print at 844, 667, 1440.

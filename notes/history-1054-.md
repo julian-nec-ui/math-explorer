@@ -1,5 +1,12 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1190 — Multiplication explained in fewer words from its second row; four small things on a phone and a tablet
+Julian asked what was still to be put right, and wanted all of it done.
+- The rules: R32 (the explanation, the bar). A phone on its side: Volume's floating Stop stands at the picture's corner, not over the sliders (`FloatStop`); the explanation's balloon counts Step delay as a thing not to cover (`balloonPlace.ts`).
+- 4 × 4 digits on the bench: 196 s, over 330 before (a voice made much faster: a real one takes longer).
+- Volume's base cards seemed cut at the top: only the test's own scrolling (`scrollIntoView`), nothing to put right.
+- Seen: 4 × 4 at 1024 to the end; 3 × 3 at 1024, 390, 667 to the end; 3D Print at 844, 667, 1440.
+
 ### 1189 — Volume: « 3D Print », and its layers called after the base: hexagon 1 of 10, not coin
 Julian: a coin is right for the cylinder and the cone, not for a cube or a pyramid; the key « 3D Print » instead of « Print », on every screen.
 - The rule: R27. The label beside a layer keeps its place for a longer word (`textW`).

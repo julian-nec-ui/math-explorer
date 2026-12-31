@@ -57,29 +57,62 @@ const crook = (t: Sign): boolean => {
 /** (it. 1175, Julian: "every digit and every sign put right, as it should be made") each sign goes all the way to its neat form, at its turn, one after
  *  the other. `better`: the child's own lines slide into it; `other`: a shape that is not the one, or one the board had to ask about: it goes, and is written anew */
 export type Way = 'better' | 'other';
-export type Tidy = { /** a stroke's way to its neat form (without `to`: it goes, `fresh` comes) */ neat: Record<number, { way: Way; at: number; from?: Line; to?: Line }>; fresh: { p: Line; way: Way; at: number; for: number; id: number }[]; /** how many signs are seen to change: said */ seen: Record<Way, number>; /** how long each way takes */ long: Record<Way, number>; /** the row was made even: where it ends up, and how high its digits are */ row: (Box & { S: number }) | null; /** (it. 1186) the child's own right answer, spread a little: where it ends up; the commas it has not */ own: Box | null; commas: Line[] };
+export type Tidy = { /** a stroke's way to its neat form (without `to`: it goes, `fresh` comes) */ neat: Record<number, { way: Way; at: number; from?: Line; to?: Line; /** (a sign written anew, in a sum brought in line: first it goes there as the child made it, at `on`) */ via?: Line; on?: number }>; fresh: { p: Line; way: Way; at: number; for: number; id: number }[]; /** how many signs are seen to change: said */ seen: Record<Way, number>; /** how long each way takes */ long: Record<Way, number>; /** (it. 1205) the sum was brought in line: where the answer goes */ laid: Laid | null; /** the child's own answer, when it goes elsewhere: where it ends up; the commas it has not */ own: Box | null; commas: Line[] };
 export const SLIDE = 800;
-// (it. 1185) a long row whose signs grew or shrank while it was written: each one's place on an even row, all as high, evenly apart; null when it is even enough
 type Spot = { cx: number; cy: number; h: number };
 const highs = (l: Sign[]): number[] => l.map(t => Math.max(t.b.h, t.b.w * 0.8)).sort((a, b) => a - b), uneven = (hs: number[]): boolean => hs.length > 2 && hs[hs.length - 1] > 1.3 * hs[0];
-const rowOf = (l: Sign[], h: number, cy: number, comma: Set<Sign>): Map<Sign, Spot> => {
-  const out = new Map<Sign, Spot>(); let x = Math.min(...l.map(t => t.b.x)), more = 0;
-  l.forEach((t, i) => { const m = boxOf(NEAT[t.s][0]), w = /[−=]/.test(t.s) ? h * 0.6 : /[+×]/.test(t.s) ? h * 0.62 : (m.w * h) / m.h; if (i) x += (0.31 + more) * h; more = comma.has(t) ? ROOM : 0; out.set(t, { cx: x + w / 2, cy, h }); x += w; }); return out;
+/** how wide a sign is, `h` high; a row of them, one after the other, from `x` on */
+const wide = (t: Sign, h: number): number => { const m = boxOf(NEAT[t.s][0]); return /[−=]/.test(t.s) ? h * 0.6 : /[+×]/.test(t.s) ? h * 0.62 : (m.w * h) / m.h; }, between = (a: Sign, b: Sign, comma: Set<Sign>): number => 0.31 + (/\d/.test(a.s) && /\d/.test(b.s) ? 0 : 0.12) + (comma.has(a) ? ROOM : 0); // (a number stands a little apart from its signs)
+const rowOf = (l: Sign[], h: number, cy: number, comma: Set<Sign>, x = Math.min(...l.map(t => t.b.x))): Map<Sign, Spot> => {
+  const out = new Map<Sign, Spot>();
+  l.forEach((t, i) => { const w = wide(t, h); if (i) x += between(l[i - 1], t, comma) * h; out.set(t, { cx: x + w / 2, cy, h }); x += w; }); return out;
 };
-const level = (r: Sum, comma: Set<Sign>, right: boolean): Map<Sign, Spot> | null => {
-  // (a right answer on the same row goes with it)
-  const base = r.items.filter(t => !r.mine.includes(t) && /\d/.test(t.s)), at = base.reduce((s, t) => s + t.b.cy, 0) / Math.max(1, base.length), whole = right && r.mine.every(t => Math.abs(t.b.cy - at) < 0.6 * Math.max(...highs(base), t.b.h)), l = whole ? r.items : r.items.filter(t => !r.mine.includes(t)), d = l.filter(t => /\d/.test(t.s)), hs = highs(d); if (r.rule || l.length < 5 || !uneven(hs)) return null;
-  const cy = d.reduce((s, t) => s + t.b.cy, 0) / d.length; if (l.some((t, i) => Math.abs(t.b.cy - cy) > 0.6 * hs[hs.length - 1] || r.mine.some(q => !whole && Math.abs(q.b.cy - cy) < 0.7 * hs[hs.length - 1]) || (i > 0 && t.b.cx <= l[i - 1].b.cx))) return null;
-  return rowOf(l, hs[hs.length >> 1], cy, comma);
+// ——— (it. 1205, Julian: "the numbers, the sign, the equals are too far apart, on other rows: bring them on one line where there is room, where there is not on the next, in
+// proportion to the screen; then we say it") the whole sum in line ———
+/** the part of the paper that is seen, and how high its digits should be there */
+export type Room = { x: number; y: number; r: number; b: number; h: number };
+/** where the answer goes: its left end, the middle of its row, how high */
+export type Laid = { x: number; cy: number; S: number };
+// is it written all over the place? (one row, evenly: it stays where the child wrote it)
+const apartFrom = (l: Sign[], S: number): { turns: boolean; loose: boolean } => {
+  const cy = l.reduce((s, t) => s + t.b.cy, 0) / l.length, turns = l.some((t, i) => (i > 0 && t.b.cx <= l[i - 1].b.cx) || Math.abs(t.b.cy - cy) > 0.62 * S), signs = l.slice(1).flatMap((t, i) => (/\d/.test(t.s) && /\d/.test(l[i].s) ? [] : [t.b.x - l[i].b.r])); // (the gaps round the signs: even ones)
+  return { turns, loose: turns || uneven(highs(l.filter(t => /\d/.test(t.s)))) || l.some((t, i) => Math.abs(t.b.cy - cy) > (/\d/.test(t.s) ? 0.24 : 0.17) * S || (i > 0 && t.b.x - l[i - 1].b.r > 1.15 * S)) || (signs.length > 1 && (Math.min(...signs) < 0.12 * S || Math.max(...signs) - Math.min(...signs) > 0.4 * S)) };
 };
-export const tidy = (r: Sum, asked: (t: Sign) => boolean): Tidy => {
+// (a longer sum takes more rows: which rows, so that its digits are as large as they can be; one row is worth more than two)
+const WORTH = [1, 0.68, 0.5, 0.4, 0.34];
+const inLine = (r: Sum, comma: Set<Sign>, tail: { w: number; gap: number }, room: Room): { spots: Map<Sign, Spot>; laid: Laid } | null => {
+  const l = [...r.toks.flatMap(k => k.by), ...r.same, ...r.mine]; if (r.rule || !r.same.length || l.length !== r.items.length) return null;
+  const { turns, loose } = apartFrom(l, Math.max(r.S, 1)); if (!loose) return null;
+  const len = (s: Sign[]): number => s.reduce((w, t, i) => w + wide(t, 1) + (i ? between(s[i - 1], t, comma) : 0), 0);
+  type Row = { l: Sign[]; ans?: boolean }; const full = (q: Row): number => len(q.l) + (q.ans ? (q.l.length ? tail.gap : 0) + tail.w : 0);
+  // its parts: the first number, then every sign with its number; `n` rows of them, the widest as narrow as can be
+  const parts: Sign[][] = []; r.toks.forEach(k => { if (k.n === undefined || !parts.length || r.toks[r.toks.indexOf(k) - 1]?.n !== undefined) parts.push([...k.by]); else parts[parts.length - 1].push(...k.by); });
+  const split = (p: Sign[][], n: number): Sign[][] => { if (n <= 1) return [p.flat()]; let best = null as Sign[][] | null; for (let i = 1; i <= p.length - n + 1; i++) { const c = [p.slice(0, i).flat(), ...split(p.slice(i), n - 1)]; if (!best || Math.max(...c.map(len)) < Math.max(...best.map(len))) best = c; } return best!; };
+  let top = null as { rows: Row[]; h: number; worth: number } | null;
+  for (let n = 1; n <= Math.min(4, parts.length); n++) {
+    const rows = split(parts, n), first = rows.slice(0, -1).map((q): Row => ({ l: q })), last = rows[rows.length - 1];
+    // all of it; the answer on the next row; the = with it (only when that makes everything larger)
+    for (const [o, k] of [[[...first, { l: [...last, ...r.same, ...r.mine], ans: true }], 1], [[...first, { l: [...last, ...r.same] }, { l: r.mine, ans: true }], 1], [[...first, { l: last }, { l: [...r.same, ...r.mine], ans: true }], 0.88]] as [Row[], number][]) {
+      const h = Math.min(room.h, (room.r - room.x) / Math.max(...o.map(full)), (room.b - room.y) / (o.length * 1.45 - 0.45)), worth = h * k * (WORTH[o.length - 1] ?? 0.3); if (!top || worth > top.worth * 1.001) top = { rows: o, h, worth };
+    }
+  }
+  const { rows, h } = top!, W = Math.max(...rows.map(full)) * h, H = (rows.length * 1.45 - 0.45) * h, ink = boxOf(l.flatMap(t => t.strokes)), held = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
+  const x0 = turns || rows.length > 1 ? (room.x + room.r - W) / 2 : held(ink.x, room.x, room.r - W), y0 = held(ink.cy - H / 2, room.y, room.b - H), spots = new Map<Sign, Spot>(); let laid: Laid = { x: x0, cy: y0, S: h }, end = x0;
+  // (an answer on a row of its own ends under the end of the sum)
+  rows.forEach((q, i) => { const cy = y0 + h * (0.5 + 1.45 * i), w = full(q) * h, own = i > 0 && !q.l.some(t => !r.mine.includes(t)), x = own ? Math.max(x0, end - w) : x0; rowOf(q.l, h, cy, comma, x).forEach((s, t) => spots.set(t, s)); if (q.ans) laid = { x: x + w - tail.w * h, cy, S: h }; end = x + w; });
+  return { spots, laid };
+};
+/** `txt`: the right answer, `room`: the paper that is seen */
+export const tidy = (r: Sum, asked: (t: Sign) => boolean, txt: string, room: Room): Tidy => {
   // (it. 1186) where commas go: the child's own ones in the right place; in its own right answer all of them, its digits a little apart for them
   const right = r.given !== null && r.given === r.sum, good = right && r.mine.length > 3, may = new Set([...r.toks.map(k => (k.n !== undefined ? k.by : [])), r.mine].flatMap(l => l.filter((_, i) => thousands(l.length, i)))), due = new Set([...may].filter(t => t.commas || (good && r.mine.includes(t)))), commas: Line[] = [];
   const mid = r.mine.reduce((s, t) => s + t.b.cy, 0) / Math.max(1, r.mine.length), tall = highs(r.mine), apart = good && !r.rule && r.mine.every((t, i, l) => /\d/.test(t.s) && Math.abs(t.b.cy - mid) < 0.5 * tall[0] && (!i || t.b.cx > l[i - 1].b.cx)) ? rowOf(r.mine, tall[tall.length >> 1], mid, due) : null;
-  const row = level(r, due, right), own1 = uneven(highs(r.items.filter(t => /\d/.test(t.s)))) && r.items.length > 4; // (`own1`: too uneven for one size: each keeps its own)
+  const tail = right ? { w: 0.72, gap: 0.45 } : { w: written(txt, 0, 0, 100, false, 0).w / 100, gap: r.given === null ? 0.44 : 0.55 }, line1 = inLine(r, due, tail, room), row = line1?.spots, own1 = uneven(highs(r.items.filter(t => /\d/.test(t.s)))) && r.items.length > 4; // (`own1`: too uneven for one size: each keeps its own)
   const neat: Tidy['neat'] = {}, fresh: Tidy['fresh'] = [], seen = { better: 0, other: 0 }, long = { better: 0, other: 0 }; let turn = 0;
   for (const t of r.items) {
-    const n = t.strokes.length, spot = row?.get(t) ?? apart?.get(t), b = spot ? { ...t.b, cx: spot.cx, cy: spot.cy, h: spot.h, w: /\d/.test(t.s) ? 0 : spot.h * 0.62 } : t.b, S0 = spot?.h ?? (own1 && /\d/.test(t.s) ? Math.max(b.h, b.w * 0.8) : r.S), own = t.strokes.map(even), S = Math.max(r.S, 1);
+    const n = t.strokes.length, spot = row?.get(t) ?? apart?.get(t), b = spot ? { ...t.b, cx: spot.cx, cy: spot.cy, h: spot.h, w: /\d/.test(t.s) ? 0 : spot.h * 0.62 } : t.b, S0 = spot?.h ?? (own1 && /\d/.test(t.s) ? Math.max(b.h, b.w * 0.8) : r.S), own0 = t.strokes.map(even), S = Math.max(line1 ? S0 : r.S, 1);
+    // (in line: the child's own lines there, as large as they will be: what its neat form is measured against)
+    const z = spot ? (/\d/.test(t.s) ? spot.h / Math.max(t.b.h, t.b.w * 0.8, 1) : (spot.h * 0.62) / Math.max(t.b.w, /[−=]/.test(t.s) ? 1 : t.b.h, 1)) : 1, own = spot ? own0.map(l => l.map(q => [spot.cx + (q[0] - t.b.cx) * z, spot.cy + (q[1] - t.b.cy) * z])) : own0;
     const put = (ls: Line[]): Line[] => { const m = boxOf(ls), k = /[−=]/.test(t.s) ? Math.min(b.w, S0 * 0.75) / m.w : /[+×]/.test(t.s) ? Math.min(Math.max(b.w, spot ? 0 : b.h), S0 * 0.8) / m.w : Math.max(S0 * 0.85, Math.min(Math.max(b.h, b.w * 0.8), S0 * 1.15)) / m.h; return ls.map(l => l.map(q => [b.cx + (q[0] - m.cx) * k, b.cy + (q[1] - m.cy) * k])); };
     const roof = n === 1 && t.s === '1' && !lineOf(t.strokes[0]), forms = NEAT[t.s].filter(ls => ls.length === n && (t.s !== '1' || n > 1 || roof === ls[0].length > 2)).map(put);
     let best = null as { d: number; to: Line[] } | null;
@@ -87,11 +120,11 @@ export const tidy = (r: Sum, asked: (t: Sign) => boolean): Tidy => {
     for (const ls of forms) for (const o of n === 2 ? [[0, 1], [1, 0]] : [[0]]) { let d = 0; const to = own.map((p, i) => { const a = even(ls[o[i]]), z = [...a].reverse(), x = gap(p, a), y = gap(p, z); d += Math.min(x, y) / p.length; return x <= y ? a : z; }); if (!best || d < best.d) best = { d: d / n, to }; }
     if (best && !asked(t)) {
       const at = turn, off = best.d / S; // (hardly anything to put right: it is done without a word)
-      if (off > 0.04 || crook(t)) { seen.better++; turn += 300; }
-      t.ids.forEach((id, i) => { neat[id] = { way: 'better', at, from: own[i], to: best.to[i] }; }); long.better = Math.max(long.better, at + SLIDE);
+      if (off > 0.04 || crook(t)) seen.better++; if (line1) turn += 110; else if (off > 0.04 || crook(t)) turn += 300;
+      t.ids.forEach((id, i) => { neat[id] = { way: 'better', at, from: own0[i], to: best.to[i] }; }); long.better = Math.max(long.better, at + SLIDE);
     } else {
       seen.other++; const at = long.other; let w = at + 380;
-      t.ids.forEach(id => { neat[id] = { way: 'other', at }; });
+      t.ids.forEach((id, i) => { neat[id] = line1 ? { way: 'other', at, from: own0[i], via: own[i], on: turn } : { way: 'other', at }; }); if (line1) { long.better = Math.max(long.better, turn + SLIDE); turn += 110; }
       for (const p of put(NEAT[t.s][t.s === '1' ? 1 : 0])) { const time = 260 + lenOf(p) * 1.6; fresh.push({ p: even(p), way: 'other', at: w, for: time, id: t.ids[0] }); w += time + 90; }
       long.other = w + 150;
     }
@@ -102,6 +135,5 @@ export const tidy = (r: Sum, asked: (t: Sign) => boolean): Tidy => {
     if (due.has(t) && !t.commas) commas.push(p);
   }
   const own = r.mine.length && (apart || row?.has(r.mine[0])) ? boxOf(r.mine.flatMap(t => [...t.ids.flatMap(id => { const l = neat[id].to; return l ? [l] : []; }), ...fresh.filter(f => f.id === t.ids[0]).map(f => f.p)])) : null;
-  const all = row && boxOf([...Object.values(neat).flatMap(z => (z.to ? [z.to] : [])), ...fresh.map(f => f.p)]);
-  return { neat, fresh, seen, long, own, commas, row: all && { ...all, S: [...row!.values()][0].h } };
+  return { neat, fresh, seen, long, own, commas, laid: line1?.laid ?? null };
 };

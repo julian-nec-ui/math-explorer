@@ -94,7 +94,7 @@ const make = (lay, big) => {
     rule = true;
     given = c;
   }
-  if (lay === "late op" || lay === "late digit") {
+  if (lay === "late op" || lay === "late digit" || lay === "op low" || lay === "op, = low" || lay === "stairs") {
     rows = [[...A, op, ...B, "="]];
   }
   const strokes = [], signs = [];
@@ -121,6 +121,12 @@ const make = (lay, big) => {
       if (process.env.COM && /\d/.test(q.s)) { let n = 0; for (let i = r.indexOf(q) + 1; i < r.length && /\d/.test(r[i].s); i++) n++; if (n && n % 3 === 0) { const L = S * U(0.14, 0.3), a = U(-0.5, 0.15) * L, y0 = dy + S * U(0.38, 0.5), x0 = x - S * U(0.02, 0.14); cells[cells.length - 1].com = Array.from({ length: 8 }, (_, i) => [x0 + a * (i / 7) ** 2 + S * 0.03 * Math.sin(i / 7 * 3), y0 + L * i / 7]); x += S * U(0.1, 0.25); } }
     }
   });
+  // (it. 1205) the sign between the numbers but lower (or higher), the = lower still; or every part a step down
+  if (lay === "op low" || lay === "op, = low" || lay === "stairs") {
+    const move = (c, dx, dy) => c.ls.forEach((l) => l.forEach((p) => { p[0] += dx; p[1] += dy; })), oi = cells.findIndex((q) => /[+−×]/.test(q.s)), ei = cells.length - 1;
+    if (lay === "stairs") { const st = U(0.5, 0.9) * S; cells.forEach((c, i) => move(c, 0, i < oi ? 0 : i === oi ? st : i < ei ? 2 * st : 3 * st)); }
+    else { const d = U(0.55, 1.4) * S; move(cells[oi], 0, d); if (lay === "op, = low") move(cells[ei], -U(0, 1.6) * S, d + U(0.5, 1.3) * S); }
+  }
   let ord = cells.map((_, i) => i);
   if (lay === "late op") {
     const i = cells.findIndex((q) => /[+−×]/.test(q.s));
@@ -160,7 +166,7 @@ const play = (m) => {
   }
   return { k: "stuck", asks, r: null };
 };
-const LAY = (process.env.LAY ?? "row|row+ans|=below|=close|=beside|=below,bare|ans below|ans anywhere below|ans close|ans split|a+/b=c|a/+b=c|a/+b/=c|a wraps|b wraps|each own row|column|column+ans|late op|late digit").split("|"), N = +(process.env.N ?? 150);
+const LAY = (process.env.LAY ?? "row|row+ans|=below|=close|=beside|=below,bare|ans below|ans anywhere below|ans close|ans split|a+/b=c|a/+b=c|a/+b/=c|a wraps|b wraps|each own row|column|column+ans|late op|late digit|op low|op, = low|stairs").split("|"), N = +(process.env.N ?? 150);
 let tot = { right: 0, n: 0 };
 for (const l of LAY) {
   seed = +(process.env.SEED ?? 7) * 1e3 + l.length;

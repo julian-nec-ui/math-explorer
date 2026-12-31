@@ -26,14 +26,16 @@ export const question = (near: string[]): { t: string; at: number[] } => {
 export type Cue = [word: number, does: () => void];
 type Line = { t: string; cues: Cue[] };
 /** (it. 1175, Julian) said while the child's signs are put right */
-const BETTER = { one: 'Let’s draw this better.', many: 'Let’s draw these better.' }, OTHERWISE = { one: 'Let’s draw this in a different way.', many: 'Let’s draw these in a different way.' };
+const BETTER = { one: 'Let’s draw this better.', many: 'Let’s draw these better.' }, IN_LINE = 'Let’s bring them all in line.', OTHERWISE = { one: 'Let’s draw this in a different way.', many: 'Let’s draw these in a different way.' };
 type On = { neaten: (way: Way) => void; glow: (n: number | null) => void; judge: (ok: boolean) => void; reveal: () => void; move: () => void; count: (n: number) => void; balls: () => void };
 const upTo = (from: number, to: number): number[] => Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
 /** a sum, said: each number and sign lights up at its word, the answer is written as it is said; a wrong answer: counted together first */
 export const story = (o: Told, on: On): Line[] => {
   const n = o.says.length, words = o.says.join(' '), lights: Cue[] = [...upTo(0, n).map((i): Cue => [i, () => on.glow(i)])], out: Line[] = [];
+  // (it. 1205) in line first, all of it; a sign that is written anew after that, in its place
+  if (o.laid) out.push({ t: IN_LINE, cues: [[1, () => on.neaten('better')]] });
   if (o.seen.other) out.push({ t: OTHERWISE[o.seen.other > 1 ? 'many' : 'one'], cues: [[1, () => on.neaten('other')]] });
-  if (o.seen.better) out.push({ t: BETTER[o.seen.better > 1 ? 'many' : 'one'], cues: [[1, () => on.neaten('better')]] });
+  if (o.seen.better && !o.laid) out.push({ t: BETTER[o.seen.better > 1 ? 'many' : 'one'], cues: [[1, () => on.neaten('better')]] });
   const total: Line = { t: `${words} equals ${o.total}.`, cues: [...lights, [n + 1, () => { on.glow(null); on.reveal(); }]] };
   const { small } = o;
   // the balls, counted: all of them up to ten; more: on from the first number

@@ -42,11 +42,13 @@ export function paintPaper(g: CanvasRenderingContext2D, { W, H, rem, scroll, cal
   for (const s of strokes) {
     const own = paint(s.id); g.strokeStyle = own; g.lineWidth = thick() * (lit.has(s.id) ? 1.35 : 1);
     const z = a?.neat[s.id]; if (!a || !z) { path(s.p); continue; }
-    const go = a.go[z.way]; if (go === null) { path(s.p); continue; }
+    // (it. 1205: on its way to its place in the line, as the child made it)
+    const t0 = z.via && a.go.better !== null ? since(a.go.better + (z.on ?? 0), SLIDE) : 0, p0 = t0 > 0 ? z.from!.map((q, i) => { const e = glide(t0), v = z.via![i]; return [q[0] + (v[0] - q[0]) * e, q[1] + (v[1] - q[1]) * e]; }) : s.p; if (t0 > 0 && t0 < 1) { more = true; g.strokeStyle = BLUE; }
+    const go = a.go[z.way]; if (go === null) { path(p0); continue; }
     const t = since(go + z.at, z.to ? SLIDE : 420), e = z.to ? glide(t) : ease(t); if (t < 1) more = true;
     g.strokeStyle = t > 0 && t < 1 ? BLUE : own; if (gone && mine.has(s.id)) g.globalAlpha = gone.alpha;
     const x = gone && mine.has(s.id) ? gone.x : 0; if (gone && mine.has(s.id) && !gone.alpha) { g.globalAlpha = 1; continue; }
-    if (z.from && z.to) { const { to } = z; path(z.from.map((q, i) => [q[0] + (to[i][0] - q[0]) * e - x, q[1] + (to[i][1] - q[1]) * e])); } else { g.globalAlpha = 1 - e; path(s.p); }
+    if (z.from && z.to) { const { to } = z; path(z.from.map((q, i) => [q[0] + (to[i][0] - q[0]) * e - x, q[1] + (to[i][1] - q[1]) * e])); } else { g.globalAlpha = 1 - e; path(p0); }
     g.globalAlpha = 1;
   }
   g.strokeStyle = INK; g.lineWidth = thick();
@@ -65,7 +67,7 @@ export function paintPaper(g: CanvasRenderingContext2D, { W, H, rem, scroll, cal
     g.stroke(); g.lineWidth = thick();
   }
   // the wrong answer crossed, softly; the right one written by the board
-  if (a?.verdict === 'no' && res.mine.length) { const b = boxOf(res.mine.flatMap(t => t.strokes)), x = gone?.x ?? 0; g.globalAlpha = gone?.alpha ?? 1; g.strokeStyle = NO; g.lineWidth = thick() * 0.8; path([[b.x - 8 - x, b.cy + 6], [b.r + 8 - x, b.cy - 6]]); g.lineWidth = thick(); g.globalAlpha = 1; }
+  if (a?.verdict === 'no' && res.mine.length) { const b = a.own ?? boxOf(res.mine.flatMap(t => t.strokes)), x = gone?.x ?? 0; g.globalAlpha = gone?.alpha ?? 1; g.strokeStyle = NO; g.lineWidth = thick() * 0.8; path([[b.x - 8 - x, b.cy + 6], [b.r + 8 - x, b.cy - 6]]); g.lineWidth = thick(); g.globalAlpha = 1; }
   if (dots.length) { g.strokeStyle = LIT; g.globalAlpha = calm.matches ? 0.75 : 0.5 + 0.35 * Math.sin(now / 260); g.setLineDash([1, thick() * 2]); dots.forEach(p => path(p)); g.setLineDash([]); g.globalAlpha = 1; more = !calm.matches; }
   if (a && a.shown !== null) { const from = a.shown; g.save(); if (a.swap && sw > 0) g.translate(a.swap.dx * glide(sw), a.swap.dy * glide(sw)); g.strokeStyle = OK; for (const l of a.lines) { const t = since(from + l.at, l.for); if (t < 1) more = true; if (t > 0) path(l.p, t); } g.restore(); }
   g.restore();

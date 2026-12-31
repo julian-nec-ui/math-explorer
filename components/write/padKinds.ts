@@ -16,7 +16,7 @@ export type Halt = Less | { why: 'long' | 'many'; at: number } | /** (it. 1185, 
 /** a digit on its way to the big board: where its lines are on the page (px) */
 export type Flying = { s: string; of: 0 | 1; lines: Line[]; thick: number };
 /** a sum to be said: its numbers and signs in order; the child's answer, if there is one */
-export type Told = { says: string[]; total: string; given: string | null; right: boolean; /** two numbers up to ten: counted with balls */ small: { a: number; b: number; plus: boolean } | null; /** (it. 1175) signs put right: how many of the child's own slide into their neat form, how many are written in another way */ seen: Record<Way, number> };
+export type Told = { says: string[]; total: string; given: string | null; right: boolean; /** two numbers up to ten: counted with balls */ small: { a: number; b: number; plus: boolean } | null; /** (it. 1175) signs put right: how many of the child's own slide into their neat form, how many are written in another way */ seen: Record<Way, number>; /** (it. 1205) the sum, written here and there, goes in line */ laid: boolean };
 export type Pad = {
   undo: () => void; clear: () => void; star: () => void; pick: (s: string) => void; leave: () => void;
   /** the child says what a sign is; the sign asked about, drawn once more */

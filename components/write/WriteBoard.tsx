@@ -56,14 +56,14 @@ export function WriteBoard({ panelRef, viewRef, color, op, silent, onExplain, on
   const turn = useRef(0);
   const told = useRef<Told | null>(null);
   const say = useCallback(async (o: Told) => {
-    told.current = { ...o, seen: { better: 0, other: 0 } };
+    told.current = { ...o, seen: { better: 0, other: 0 }, laid: false };
     const me = ++turn.current, on = () => me === turn.current, wait = (ms: number) => new Promise(r => setTimeout(r, ms)), { small } = o; setBalls(null);
     const still = async () => { for (let i = 0; i < 80 && on() && !pad.current?.settled(); i++) await wait(90); };
     const put = (f: (c: Count) => Count) => setBalls(c => c && f(c));
     if (playing.current || live.current.silent) {
-      pad.current?.neaten('other'); await still(); if (!on()) return; pad.current?.neaten('better'); await still(); await wait(300); if (!on()) return; if (o.given !== null) pad.current?.judge(o.right ? 'ok' : 'no'); pad.current?.reveal(); return;
+      pad.current?.neaten(o.laid ? 'better' : 'other'); await still(); if (!on()) return; pad.current?.neaten(o.laid ? 'other' : 'better'); await still(); await wait(300); if (!on()) return; if (o.given !== null) pad.current?.judge(o.right ? 'ok' : 'no'); pad.current?.reveal(); return;
     }
-    if (!o.seen.better) pad.current?.neaten('better'); // (almost right already: without a word)
+    if (!o.seen.better && !o.laid) pad.current?.neaten('better'); // (almost right already: without a word)
     const lines = story(o, { neaten: w => pad.current?.neaten(w), glow: n => pad.current?.glow(n), judge: ok => pad.current?.judge(ok ? 'ok' : 'no'), reveal: () => pad.current?.reveal(), balls: () => { if (small) setBalls({ ...small, moved: false, n: 0 }); }, move: () => put(c => ({ ...c, moved: true })), count: n => put(c => ({ ...c, n })) });
     for (const l of lines) { if (!(await live.current.teller.tell(l.t, l.cues)) || !on()) return; await still(); if (!on()) return; await wait(l === lines[lines.length - 1] ? 0 : 260); if (!on()) return; }
     pad.current?.glow(null);

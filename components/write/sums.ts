@@ -90,8 +90,9 @@ const cut = (q: Cell[], S: number, fixed: Said, fresh: (row: number) => boolean,
   const end = (best[q.length] ?? []).map(z => ({ ...z, c: z.c + (z.k === 'O' ? 0.02 : 0) })).sort((a, b) => a.c - b.c)[0];
   return { c: end?.c ?? 1e9, l: (end?.l ?? []).map(({ g, k, s, d, said, row }) => { const o = k.filter(x => x.s !== s)[0]; const close = [s, ...k.filter(x => x.s !== s && x.d < d + 0.035).map(x => x.s)].slice(0, 3); return { s, near: close.length > 1 ? close : [s, ...k.filter(x => x.s !== s).map(x => x.s)].slice(0, 2), alts: [s, ...k.map(x => x.s).filter(x => x !== s)], d, sure: !!said || (d < 0.115 && (!o || o.d - d >= SURE)), ids: g.map(x => x.id), strokes: g.map(x => x.p), b: boxOf(g.map(x => x.p)), row }; }) };
 };
-// the order of the hand can be trusted when it never goes back: each sign to the right of the one before, or under it
-const forward = (l: Sign[], S: number): boolean => l.every((t, i) => { const p = l[i - 1]; return !p || t.b.cy > p.b.cy + 0.4 * S || (t.b.cx > p.b.cx && t.b.b > p.b.y - 0.1 * S); });
+// the order of the hand can be trusted when it never goes back: each sign to the right of the one before, or under it. (it. 1205: after
+// a + written lower, between the numbers, the hand goes up again to the next number)
+const forward = (l: Sign[], S: number): boolean => l.every((t, i) => { const p = l[i - 1]; return !p || t.b.cy > p.b.cy + 0.4 * S || (t.b.cx > p.b.cx && (t.b.b > p.b.y - 0.1 * S || !/\d/.test(p.s))); });
 // `fixed`: what the child said a sign is (by the ids of its strokes)
 const read = (written: Stroke[], fixed: Said, not: string): Sum => {
   const strokes = CROSS === '×' ? finished(written) : written, all = strokes.filter(s => s.p.length > 1 && lenOf(s.p) > 6).map(s => ({ ...s, b: boxOf([s.p]), l: lineOf(s.p) })); if (!all.length) return { rows: [], items: [], S: 0, rule: null, eq: false, column: false, state: 'empty', toks: [], sum: null, given: null, mine: [], same: [] };
