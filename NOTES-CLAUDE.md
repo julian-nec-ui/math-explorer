@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 31 Dec 2026, after iteration 1213) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 31 Dec 2026, after iteration 1214) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -322,7 +322,7 @@ nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu 
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
 
-### R35 — ⚠ „Write it” FOR EQUATIONS, grades 6, 7, 8 (One-Step, Two-Step, Equations; it. 1211–1213, 31 Dec 2026)
+### R35 — ⚠ „Write it” FOR EQUATIONS, grades 6, 7, 8 (One-Step, Two-Step, Equations; it. 1211–1214, 31 Dec 2026)
 - The same window as R31 (`op: 'x'` in `ctl.ts`; everything there still holds: one place, Stop, « ? », cards, sheet). The child writes 2x + 3 = 11; the star: it is put in line and solved, a line for every step, the voice first, the line written from its first word on; the `=` one under the other. Or the child goes on alone, line by line, or only x = 4: each line is looked at (does it keep the same x?), good ones green, the first wrong one pink and crossed, gone, and done together from the last good one; at the end x is put back in („both sides make 11”).
 - **Reading**, `eqRead.ts` (on `units`, `group` of `sums.ts`): each row is an equation; one that ends with a sign, or whose next row begins with = or +, goes on there. Two crossing lines: standing = +, leaning = x (`dev`, 24° between them, both near it = asked); never ×. The letters are compared only when they are asked for (`withLetters`, `signs(ss, only)`): sums read exactly as before (400 random ones, the same letter by letter).
 - `NEAT_XY`, `HAND_XY` in `reader.ts` = the letters, Julian's 10 x and 10 y among them (two lines, two arcs, a bar across; y in one stroke or two). x is two thirds of a digit high, y goes under the line (`FORMS`, `eqLaid` in `neat.ts`).
@@ -336,7 +336,11 @@ mai facem, unde e în cod. Cele mai noi sus.
 - Solving them: one letter only = the last thing done is undone first, then times the number under the line („Multiply both sides by 2.”); more fractions = every part times one number („No fraction is left.”); x + ½ = ¾: first x = ¾ − ½, then „3 fourths minus 2 fourths”, x = ¼. All sums are exact (`Q`).
 - Neat: its numbers are 0.7 of the row's (`SMALL`), a row with a fraction is taller (`half` in `eqLaid`), more room by the line when the pen is thick for so small a writing (`LEAN`). `eqWords.ts` = the words of a row, and what each step is about (moved out of `pad.ts`).
 - Fractions measured: 1100 equations (400 of them in rows close together), 93 % read at once, 5 % with a question, the rest read wrong but asked about, 2 wrong without a question; without fractions the same as before.
-- Choosing a sign: 17 keys, 6 on a row, 9 on a phone on its side (`.is-x`).
+- **⚠ Decimals (it. 1214): the answer in the way the child writes (Julian).** Decimals on the page and no fraction = every line and the answer in decimals (`inDecimals`, `dec` in `solve`); fractions stay fractions; both together: first „Let’s write every number as a fraction.”; one that never ends (0.3x = 1) or has more than 4 places: a fraction, and why. Inside, a decimal is an exact fraction (`Term.dec`), nothing is rounded.
+- 0.5x = 4: „Multiply both sides by 10. No decimals are left.” 5x = 40, x = 8 (by 100 for 0.25x). Said digit by digit: „0 point 2 5” (`decWords`).
+- The point (`pointed` in `eqRead.ts`): a touch of the finger or a very small line, low, between two digits or before one (.5). A touch anywhere else goes by itself (`stray`); 0. waits for its digit; a sign after a point that is no digit is asked about. In `pad.ts` a touch counts only for equations (`tiny`).
+- Decimals measured: 1100 equations, 92 % read at once, 8 % with a question, 2 wrong without one; the rest as before.
+- Choosing a sign: 18 keys, 6 on a row, 9 on a phone on its side (`.is-x`): full rows.
 - Parentheses measured: 600 equations, 90 % read at once, 10 % with a question, 0 wrong without a question; sums as before (400 of 400).
 - Measured on handwriting made crooked by the computer from Julian's signs: 1000 equations, 90 % read at once, 9–10 % with a question, 1 wrong without a question; twice as crooked: 98 %, 3 wrong in 400. Not measured: a finger, a child.
 
@@ -881,7 +885,7 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 ## Open items
 - **(Julian, 29 Dec 2026, "maybe, in the future")** no texts to read in grades 1 and 2 anywhere, only the voice; reading from grade 3 on. Not decided for the rest; today: Write it, and Explain to Me in grade 1's Addition and Subtraction (it. 1175, `heard`).
 - **⚠ The American curriculum, grades 6–8 (31 Dec 2026; Common Core; proposed to Julian, he begins with what he picks).** Step 1, what we have, at the right grade: **Two-Step Equations in grade 7: done (it. 1209, R33); One-Step Equations in grade 6: done (it. 1210, R34). Next:** Inequalities as a subject of grade 7 (no interval notation); Like Terms in 7 (without x · x); the circle in 7; Volume and Areas of boxes and prisms in 6 and 7. Step 2, new boards, in this order: Percents (6, 7), Number Line & Coordinate Plane (6), Angles (7, 8), Transformations with scale drawings (7, 8), Powers & Scientific Notation (6, 8), Data (6, 7), Scatter Plots (8), GCF & LCM (6). Quadratics, algebraic fractions, factoring and geometry in space are high school there: also to be shown in 9–10. Grade 8's Equations: done (it. 1207, 1208); its Pro test can still be made harder, as grade 7's: 3(2x − 1) − 2(x + 4) = 5. After step 1: Write it for equations (first x with every left and right side, number or expression, then parentheses and fractions, then systems; about 10 x and 10 y drawn by Julian). The Romanian grade 8 subjects and lessons stay as they are.
-- **Write it for equations: one letter, + and −, on both sides (it. 1211), parentheses (it. 1212), fractions (it. 1213): done, R35.** Next, in this order (Julian): **decimals (0.5; the answer in the way the child writes: 0.5x or ½x)**, x ÷ 3, then systems with x and y. The page where he wrote his signs: https://claude.ai/artifact/PxrH7owkDB214aZ1xDW3nG (`claude-tools/refactor/signs-xy.json`; leave out `open-04`, an almost straight line = 1).
+- **Write it for equations: one letter, + and −, on both sides (it. 1211), parentheses (1212), fractions (1213), decimals (1214): done, R35.** Next, in this order (Julian): x ÷ 3, then systems with x and y. The page where he wrote his signs: https://claude.ai/artifact/PxrH7owkDB214aZ1xDW3nG (`claude-tools/refactor/signs-xy.json`; leave out `open-04`, an almost straight line = 1).
 - **Write it, the next steps (Julian, 29 Dec 2026), only when he asks:** more grades; ×, ÷; then equations (degree 1 and 2, systems with 2 or 3 unknowns, functions), letters in print and cursive. The reader takes a new sign as a few models (`reader.ts` `M`).
 - **The data on a server, with a database (Julian, 27 Dec 2026): planned, not begun; SQL or not is NOT decided.** Kept for it: lib/api.ts, axios, server/index.ts (port 4000). Only lib/testStore.ts would change (notes/reference.md, 6c: the
   browser's copy stays as the offline buffer). To decide with him first: SQL or not, whose results (accounts are only in the browser today: lib/accounts.ts), where the server runs (GitHub Pages can't).
@@ -916,6 +920,12 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
+
+### 1214 — Write it with decimals: 0.5x + 3 = 7, the answer in the way the child writes
+Julian: "go on with decimals, and the answer in the way the child wrote it; perfect on desktop, tablet, mobile, all the rules, motion, diction". The rules: R35.
+- Found: a 4 right after a point was asked about (+ or x cannot stand there: no more); a 4 read as + after „0.” is asked about now.
+- Seen: 0.5x + 3 = 7 (390), 2x + 1.5 = 4.5 (844, 1280), 1.2x + 0.5 = 0.7x + 3 and 0.5(y + 2) = 4 (1280), the child's own good lines (820), a wrong one (390), 0.5x + ½ = 3 (390), a real touch as the point and one by mistake (390), the keys (844); « ? » to its end at 390.
+- Not seen: a real finger, a real phone, a real voice.
 
 ### 1213 — Write it with fractions, their line lying: ½x + 3 = 7, x + ½ = ¾
 Julian: "not 1/2: 1, a horizontal line, 2; or 0.5, which is better?" (the lying line; 0.5 is the next step); "perfect on phone, tablet, motion, voice, all". The rules: R35.
@@ -987,7 +997,3 @@ Julian: "from the full, complicated figure the child presses it and it splits in
 ### 1200 — Volume: a frustum always shows its slant, worked out; no line on another; one circle's radii in one colour
 Julian: the diagonal was there, the side's own slope was not; "no lines stuck together, still or turning"; "not one radius white and one green". The rules: R27.
 - Seen: cut cone (D, l) and cut pyramid (e, l) on every base at 1440, 1280, 1180, 820, 844, 390, 320; seven turns of six solids; Explain to Me to its end at 390, 820, 844, 1280; Areas opened. Lessons and tests give their own lines (`show`): the same as before but for the colour and the 18°.
-
-### 1199 — The speaker pulses only while a sound is heard
-Julian: it went on in the pauses and after the end. The rule: R28 (`useVoiceSound`).
-- Seen: a voice whose end is told 1.5 s late, sampled every 85 ms: still between the sentences and after the last word.

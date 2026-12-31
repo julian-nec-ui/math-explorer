@@ -184,7 +184,7 @@
 .wr-pick { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; padding: 0.875rem; background: rgba(4, 8, 12, 0.72); }
 .wr-pick > div { position: relative; width: min(26rem, 100%); padding: 3rem 1rem 1rem; border: 1px solid #3f3f46; border-radius: var(--r); background: #15181f; }
 .wr-pick > div > div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.56rem; }
-/* (it. 1212) an equation's 17 signs: no lonely key on the last row */
+/* (it. 1212, 1214) an equation's 18 signs: full rows */
 .wr-pick > .is-x > div { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .wr-pick > div > div button { height: 3.5rem; border: 1px solid #3a4656; border-radius: 0.75rem; background: #19212c; font-size: 1.625rem; font-weight: 800; line-height: 1; cursor: pointer; }
 .wr-pick .is-like { border-color: #45d0ff; }
@@ -316,3 +316,7 @@ body:has([data-write-board]:not(.is-out)) > [data-mode-out]:has([data-times]) { 
 .wr[data-way='side'] .wr-fr .wr-chip { font-size: 1rem; }
 .wr:is([data-way='tab'], [data-way='desk']) .wr-fr { height: 3rem; }
 .wr:is([data-way='tab'], [data-way='desk']) .wr-fr .wr-chip { font-size: 1.25rem; }
+
+/* (it. 1214) the point of a decimal: narrow, no box, near its numbers */
+.wr .wr-read .wr-chip.is-dot { flex: none; min-width: 0.625rem; padding: 0; margin: 0 -0.1875rem; border-color: transparent; background: none; }
+.wr .wr-read.is-many .wr-chip.is-dot { min-width: 0.4375rem; margin: 0 -0.125rem; }

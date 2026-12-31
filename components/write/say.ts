@@ -6,9 +6,9 @@ import type { Way } from './neat';
 import type { WriteOp } from './ctl';
 import type { Halt, Told, Ui } from './pad';
 import type { ToldEq } from './padKinds';
-import { qText, said, type Answer } from './eqSolve';
+import { said } from './eqSolve';
 
-const WORDS: Record<string, string> = { '+': 'plus', '−': 'minus', '×': 'times', '=': 'equals', '(': 'open parenthesis', ')': 'close parenthesis', '/': 'over' };
+const WORDS: Record<string, string> = { '+': 'plus', '−': 'minus', '×': 'times', '=': 'equals', '(': 'open parenthesis', ')': 'close parenthesis', '/': 'over', '.': 'point' };
 export const spoken = (s: string): string => WORDS[s] ?? s;
 export const hello = (op: WriteOp): string => (op === 'x' ? 'Write an equation with your finger. For example: 2x plus 3 equals 11.' : op === '×' ? 'Write with your finger: a number, times, one more number, and then equals.' : op === '−' ? 'Write with your finger: a number, minus, a smaller number, and then equals.' : 'Write a sum with your finger, and then equals.');
 export const SHOWS = 'Press the question mark, and let’s see how.', AGAIN = 'Write it again, nice and big. Then press OK.', WHICH = 'Which one is it?', PRESS = 'Press the one that you meant.', OTHER = 'Or take the pencil, and write it again.';
@@ -49,7 +49,7 @@ const eqTold = (o: Told, e: ToldEq, on: On): Line[] => {
   if (e.plain) return [...out, { t: 'Here x stands alone already: there is nothing more to do.'.replace(' x ', ` ${e.letter} `), cues: [[0, () => on.glow(null)]] }];
   e.rows.forEach((r, i) => { if (!i || !r.ok) return; out.push({ t: `${Cap(r.words.join(' '))}. ${i % 2 ? 'Yes.' : 'Right.'}`, cues: [...lights(r), [r.words.length, () => { on.glow(null); on.mark(i, true); }]] }); });
   if (wrong) { const i = e.rows.indexOf(wrong); out.push({ t: `${Cap(wrong.words.join(' '))}?`, cues: lights(wrong) }, { t: 'Not yet.', cues: [[0, () => { on.glow(null); on.mark(i, false); }]] }, { t: 'Let’s do this line together.', cues: [[1, () => on.step(-1)]] }); }
-  const n = (x: Answer): string => (typeof x === 'string' ? '' : said(qText(x))), check: Line[] = e.makes === null ? [] : [{ t: `Let’s see: with ${e.letter} equals ${n(e.answer)}, both sides make ${said(e.makes)}.`, cues: [[3, () => on.glow(e.letters)], [5 + n(e.answer).split(' ').length, () => on.glow(null)]] }];
+  const is = said(e.is), check: Line[] = e.makes === null ? [] : [{ t: `Let’s see: with ${e.letter} equals ${is}, both sides make ${said(e.makes)}.`, cues: [[3, () => on.glow(e.letters)], [5 + is.split(' ').length, () => on.glow(null)]] }];
   if (e.done) return [...out, ...check, { t: 'It is right. Well done!', cues: [[0, () => { on.glow(null); on.step(-1); }]], free: true }];
   if (good.length && !wrong) out.push({ t: 'Right so far. Let’s go on.', cues: [[0, () => on.glow(null)]] });
   e.steps.forEach((s, i) => { const does = s.say.split(' '), line = said(s.line), at = does.length; out.push({ t: `${s.say} ${Cap(line)}.`, cues: [[1, () => on.glow(e.hits[i]?.length ? e.hits[i] : null)], [at, () => { on.glow(null); on.step(i); }]] }); });

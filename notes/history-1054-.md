@@ -1,5 +1,9 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1199 — The speaker pulses only while a sound is heard
+Julian: it went on in the pauses and after the end. The rule: R28 (`useVoiceSound`).
+- Seen: a voice whose end is told 1.5 s late, sampled every 85 ms: still between the sentences and after the last word.
+
 ### 1198 — Draw it: the graph takes in the whole line, the starting point is there, Stop / Play, the speaker's waves
 Julian: −x − 1 and −x − 6 began at −4; "give me a starting point, else one guesses"; a square Stop by the words, a matt green Play; the speaker pulses again. The rules: R28.
 - Fixed on the way: the board could stop for good at a frame earlier than its clock; the second line's end now waits for the line itself; on 320 px New Numbers was cut.

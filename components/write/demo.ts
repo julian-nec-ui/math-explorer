@@ -18,6 +18,8 @@ const demoEq = (): Part[] => [
     { say: 'Press the star. Here we divide first, and the parentheses are gone.', at: [star(1)], until: done },
     { say: 'With fractions, too. Draw the line lying, like this.', at: [], act: c => c.write('frac') },
     { say: 'Press the star. We multiply both sides by 2, and the fraction is gone.', at: [star(1)], until: done },
+    { say: 'And with decimals. The point is a small dot, low, between the numbers.', at: [], act: c => c.write('dec') },
+    { say: 'Press the star, and let’s look.', at: [star(1)], until: done },
     { say: 'And with y, with x on both sides, and with a minus.', at: [] },
   ] },
   { intro: 'Write it, once more. Now you solve it yourself. Let us open it.', first: c => c.write('ready'), steps: [
