@@ -39,6 +39,12 @@ export const REEL_WORDS: Record<string, readonly ReelShield[]> = {
     s('Rectangles on the plane, and somebody’s mistake.', 'square|The last corner|same row, same column|(−5, −2)', 'around|Around it|how long, how high?|2 · (8 + 5) = 26', 'pencil|Find the mistake|which line is wrong?|(2, 5): 2 up, 5 right?'),
     s('Now the point moves, and the plane is a map.', 'inside|Inside it|count the squares at once|8 · 5 = 40', 'story|A map|how much is one square?|7 squares of 100 yards', 'pencil|Find the mistake|which line is wrong?|x changes, or y?'),
   ],
+  angles: [
+    s('How far has the arm turned? And what is still missing?', 'around|What kind is it?|look at 90 and at 180|130°: obtuse', 'plus|What is missing?|to 90, or to 180 degrees|90 − 35 = 55', 'cross|Across|two lines cross|50° = 50°'),
+    s('More than two angles, and what we call them.', 'line|Three on a line|all together 180 degrees|40 + 75 + 65', 'circle|Around a point|all together 360 degrees|100 + 120 + 140', 'story|Their names|complementary, supplementary|35° and 55°'),
+    s('An x in an angle, three sides, and somebody’s mistake.', 'eqs|Find x|first the picture, then solve|2x + 10 + 70 = 180', 'tri|Do they close?|look at the two shorter ones|7, 4 and 2 inches', 'pencil|Find the mistake|which line is wrong?|complementary: 180 − 40?'),
+    s('Two angles with an x, and how long a side can be.', 'fx|x in both|put all the x together|x + 3x = 180', 'ruler|The third side|how long can it be?|7 and 4: less than 11', 'pencil|Find the mistake|which line is wrong?|8 + 2 > 3, so yes?'),
+  ],
   percents: [
     s('A percent is one of a hundred. How many are green?', 'grid|Out of 100|count the green squares|35 of 100: 35%', 'compare|Three names|percent, fraction, decimal|35% = 35/100 = 0.35', 'bar|A part|first 10%, then count|30% of 40 = 12'),
     s('From a fraction to a percent, and the other way around.', 'frac|From a fraction|make it out of 100|3/4 = 75/100 = 75%', 'segment|What percent is it?|the part over the whole|12 of 40: 30%', 'scale|Which is the most?|make them all percents|3/5, 0.55 or 58%?'),
