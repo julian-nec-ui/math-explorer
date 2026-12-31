@@ -4,7 +4,7 @@
 // to tough: read the crossing point; is a point a solution; how many solutions (from the graph, then from the
 // equations); substitution for x, then y; elimination with x + y and x − y; a story (two plans costing the same)
 import { type ReactNode } from 'react';
-import { type ProbQ, type Rng, freshRng } from './probModel';
+import { type ProbQ, type Rng, belowZero, freshRng } from './probModel';
 import { SGraph, SY_A, SY_B, SysCard, SysCards as Cards, co, makeSys, n, tail, type Sys } from '../../operations/grade8/sysGeo';
 import { Ok, hlOf } from './askUi';
 
@@ -18,7 +18,8 @@ const L2 = ({ children }: { children: ReactNode }) => <b style={{ color: SY_B }}
 const kindOf = (r: Rng): Sys['kind'] => { const v = r.int(0, 2); return v === 0 ? 'one' : v === 1 ? 'none' : 'many'; };
 const word = (k: Sys['kind']) => (k === 'one' ? ONE : k === 'none' ? NONE : MANY);
 
-export function makeSy(kind: SyKind, r: Rng = freshRng(), lv = 1): ProbQ {
+export const makeSy = (kind: SyKind, r: Rng = freshRng(), lv = 1): ProbQ => belowZero(askSy(kind, r, lv));
+function askSy(kind: SyKind, r: Rng, lv: number): ProbQ {
   const big = lv >= 3;
   switch (kind) {
     case 'read': {

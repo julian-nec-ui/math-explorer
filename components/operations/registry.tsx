@@ -40,6 +40,7 @@ const B = {
   LikeTermsBoard: () => import('./grade8/LikeTermsBoard'),
   ShapesBoard: () => import('./grade6/ShapesBoard'),
   WavesBoard: () => import('./grade11/WavesBoard'),
+  TwoStepBoard: () => import('./grade7/TwoStepBoard'),
   FractionBoard: () => import('./fractions/FractionBoard'),
 };
 const ProbabilityBoard = lazy(B.ProbabilityBoard);
@@ -67,10 +68,11 @@ const FormulasBoard = lazy(B.FormulasBoard);
 const LikeTermsBoard = lazy(B.LikeTermsBoard);
 const ShapesBoard = lazy(B.ShapesBoard);
 const WavesBoard = lazy(B.WavesBoard);
+const TwoStepBoard = lazy(B.TwoStepBoard);
 const FractionBoard = lazy(B.FractionBoard);
 export const preloadBoards = (): void => { Object.values(B).forEach(f => { void f(); }); };
 // (the topic the page opens on: its board fetched at once, before the page draws — so it shows as soon as before)
-const OP_BOARD: Record<string, keyof typeof B> = { fractions: 'FractionBoard', probability: 'ProbabilityBoard', lines: 'LinesBoard', placevalue: 'PlaceValueBoard', moneytime: 'MoneyTimeBoard', equalfrac: 'EqualFractionsBoard', tenths: 'TenthsBoard', ratios: 'RatiosBoard', proportions: 'ProportionsBoard', pythagoras: 'PythagorasBoard', functions: 'FunctionsBoard', equations: 'EquationsBoard', systems: 'SystemsBoard', volume: 'VolumeBoard', areas: 'AreasBoard', intervals: 'IntervalsBoard', unions: 'UnionBoard', inequal: 'InequalBoard', radicals: 'RadicalsBoard', quadratic: 'QuadraticBoard', algfrac: 'AlgFracBoard', factoring: 'FactoringBoard', formulas: 'FormulasBoard', liketerms: 'LikeTermsBoard', shapes: 'ShapesBoard', waves: 'WavesBoard' };
+const OP_BOARD: Record<string, keyof typeof B> = { fractions: 'FractionBoard', probability: 'ProbabilityBoard', lines: 'LinesBoard', placevalue: 'PlaceValueBoard', moneytime: 'MoneyTimeBoard', equalfrac: 'EqualFractionsBoard', tenths: 'TenthsBoard', ratios: 'RatiosBoard', proportions: 'ProportionsBoard', pythagoras: 'PythagorasBoard', functions: 'FunctionsBoard', equations: 'EquationsBoard', systems: 'SystemsBoard', volume: 'VolumeBoard', areas: 'AreasBoard', intervals: 'IntervalsBoard', unions: 'UnionBoard', inequal: 'InequalBoard', radicals: 'RadicalsBoard', quadratic: 'QuadraticBoard', algfrac: 'AlgFracBoard', factoring: 'FactoringBoard', formulas: 'FormulasBoard', liketerms: 'LikeTermsBoard', shapes: 'ShapesBoard', waves: 'WavesBoard', twostep: 'TwoStepBoard' };
 export const preloadBoard = (op: string | null | undefined): void => { const k = op ? OP_BOARD[op] : undefined; if (k) void B[k](); };
 if (typeof window !== 'undefined') {
   try { preloadBoard(new URLSearchParams(window.location.search).get('op') ?? window.sessionStorage.getItem('mx-grade-op')); } catch { /* storage unavailable */ }
@@ -234,4 +236,7 @@ export const OPERATIONS: OperationConfig[] = [
     board: c => <ShapesBoard key={`shapes-${c.boardKey}`} {...props(c)} /> },
   { id: 'waves', label: 'Sine & Cosine', short: 'Waves', icon: '∿', color: '#c3a8ff', category: 'algebra', framed: true,
     board: c => <WavesBoard key={`waves-${c.boardKey}`} {...props(c)} /> },
+  // (it. 1209) grade 7: ax + b = c, a(x + b) = c, below zero, fractions of x
+  { id: 'twostep', label: 'Two-Step Equations', short: '2 steps', icon: 'x', color: '#a78bfa', category: 'algebra', framed: true,
+    board: c => <TwoStepBoard key={`twostep-${c.boardKey}`} {...props(c)} /> },
 ];

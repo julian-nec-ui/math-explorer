@@ -18,10 +18,12 @@ export const PROB_KINDS: { k: ProbKind; label: string }[] = [
 ];
 export const LIKELY = ['impossible', 'unlikely', 'even', 'likely', 'certain'] as const;
 // (it. 903) `exact`: only this very fraction counts (Equal Fractions' simplest form — an equal one is not the answer)
-export type Ans = { t: 'frac'; n: number; d: number; exact?: boolean } | { t: 'choice'; v: string; opts: readonly string[] } | { t: 'num'; v: number; about?: boolean };
+export type Ans = { t: 'frac'; n: number; d: number; exact?: boolean } | { t: 'choice'; v: string; opts: readonly string[] } | { t: 'num'; v: number; about?: boolean; /** (it. 1209) this subject's answers can be below zero: the keypad has a minus, on every question, so that it gives nothing away */ signed?: boolean };
 export type Step = { text: ReactNode; pic: ReactNode; work?: Work[] };
 // (`answerStep`: the step that gives the answer — Try it's reason — when more steps follow it; else the last one)
 export interface ProbQ { kind: ProbKind | string; ask: ReactNode; pic: ReactNode; ans: Ans; answer: string; steps: Step[]; allWork?: boolean; answerStep?: number }
+
+export const belowZero = (q: ProbQ): ProbQ => (q.ans.t === 'num' ? { ...q, ans: { ...q.ans, signed: true } } : q);
 
 // a small seeded random source (the board's problem from its numbers)
 export type Rng = { int: (lo: number, hi: number) => number; shuffle: <T>(xs: T[]) => T[]; pick: <T>(xs: readonly T[]) => T };

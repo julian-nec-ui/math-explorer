@@ -24,6 +24,7 @@ const ICONS = {
   flag: line(<path d="M5.5 21V4M5.5 4.5h12l-2.6 4 2.6 4h-12" />),
   download: line(<path d="M12 4v11M7.2 10.6L12 15.4l4.8-4.8M4.5 20h15" />),
   minus: line(<><circle cx="12" cy="12" r="8.5" /><path d="M8 12h8" /></>),
+  plus: line(<><circle cx="12" cy="12" r="8.5" /><path d="M8 12h8M12 8v8" /></>),
   share: line(<><rect x="3" y="8" width="4.6" height="8" rx="1.2" /><rect x="9.7" y="8" width="4.6" height="8" rx="1.2" /><rect x="16.4" y="8" width="4.6" height="8" rx="1.2" /></>),
   box: line(<path d="M12 3l8 4.4v9.2L12 21l-8-4.400V7.400zM4.300 7.600L12 12l7.700-4.400M12 12v8.600" />),
   net: line(<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6zM9 9h6v6H9z" />),

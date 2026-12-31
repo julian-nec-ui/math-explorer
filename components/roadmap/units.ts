@@ -26,7 +26,7 @@ export const UNITS: Record<string, Unit> = {
       ['/', 'Algebraic fractions', 'Made simpler, added, multiplied.', '(x² − 1) : (x − 1) = x + 1', 'algfrac'],
     ] },
     { name: 'Equations', subs: [
-      ['x', 'Equations', 'Solving for x, like a balance.', '2x + 3 = 11 → x = 4', 'equations'],
+      ['x', 'Equations', 'x on both sides, parentheses, fractions, no solution.', '5x + 2 = 3x + 10 → x = 4', 'equations'],
       ['∩', 'Systems of Equations', 'Two lines, one point on both.', 'y = 2x + 1, y = −x + 7', 'systems'],
       ['x²', 'Quadratic equations', 'x squared: two answers, one or none.', 'x² − 5x + 6 = 0', 'quadratic'],
     ] },

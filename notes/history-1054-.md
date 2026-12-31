@@ -1,5 +1,17 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1194 — Write it: a hand on the paper doesn't stop « ? »
+Julian: only a click outside the drawing surface stops what is being shown. The rule: R31.
+- Seen: taps and drags all through « ? » at 390 (Addition), 820 (Multiplication); clicks, drags and the wheel at 1440 (Subtraction). A click between the keys stops it.
+
+### 1193 — Write it: « Step by step » as tall as the keys beside it, and for Addition and Subtraction too
+Julian: the key was lower than Undo and the arrows; the sum and the difference explained as the product is. The rules: R31.
+- Seen: 23 + 14 at 1440, 3 + 1 at 390 and 360, 15 − 4 = 12 at 820, 23 × 45 at 844 and 320: the three keys measured, the flight, the explanation begun.
+
+### 1192 — Volume, Areas: « Top view », « Side view »: lit while on, once more = back to where it began
+Julian: a child knows what a view is; the second press as Back to the start. The rule: R27. How to use says and does it too (`voStops.ts`; not played to its end).
+- Seen at 1440, 390, 844, 820: top, off, side, top, side, spinning, stopped, back to the start.
+
 ### 1191 — Volume, Areas: « Spin slowly » bevelled; a round solid's edges no longer tremble while it turns
 Julian: it does something (start, stop), it is not a choice. Icons, words, width and what it does unchanged. Seen at 390, 844, 820, 1440 (Volume), 390, 1440 (Areas).
 The edges: R27 (`limb`). Measured frame by frame while turning: the cylinder's, the cone's, the cut cone's and the ball's outline stand still (0.00 px); the cube and the pyramids move evenly, as before.

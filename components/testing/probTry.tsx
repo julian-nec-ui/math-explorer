@@ -108,18 +108,20 @@ function Answer({ ans, done, mark, onCheck, next, late }: { ans: Ans; done: bool
   const [box, setBox] = useState<'n' | 'd'>('n');
   const [chosen, setChosen] = useState<string | null>(null);
   const frac = ans.t === 'frac';
-  const ready = frac ? n !== '' && d !== '' : n !== '';
+  const ready = frac ? n !== '' && d !== '' : /\d/.test(n), signed = ans.t === 'num' && (ans.signed || ans.v < 0);
   const check = useCallback(() => {
     if (done || !ready) return;
     if (ans.t === 'frac') onCheck(fracRight(Number(n), Number(d), ans), `${n}/${d}`);
-    else if (ans.t === 'num') onCheck(Number(n) === ans.v, n);
+    else if (ans.t === 'num') onCheck(Number(n.replace('−', '-')) === ans.v, n);
   }, [done, ready, ans, n, d, onCheck]);
   const type = useCallback((c: string) => {
     if (done) return;
     const set = frac && box === 'd' ? setD : setN;
     if (c === '⌫') { set(x => x.slice(0, -1)); return; }
-    set(x => (x.length >= 4 ? x : (x === '0' ? c : x + c)));
-  }, [done, frac, box]);
+    // (it. 1209) the minus: before the number, whenever it is pressed; once more = away
+    if (c === '−') { if (signed) set(x => (x.startsWith('−') ? x.slice(1) : `−${x}`)); return; }
+    set(x => (x.replace('−', '').length >= 4 ? x : (x === '0' ? c : x + c)));
+  }, [done, frac, box, signed]);
   // (a keyboard too: digits, Backspace, Enter — Enter on the numerator goes down to the denominator first)
   const keyRef = useRef({ type, check, frac, box, n, d });
   keyRef.current = { type, check, frac, box, n, d };
@@ -129,6 +131,7 @@ function Answer({ ans, done, mark, onCheck, next, late }: { ans: Ans; done: bool
       const k = keyRef.current;
       if (/^\d$/.test(e.key)) { k.type(e.key); e.preventDefault(); }
       else if (e.key === 'Backspace') { k.type('⌫'); e.preventDefault(); }
+      else if (e.key === '-' || e.key === '−') { k.type('−'); e.preventDefault(); }
       else if (e.key === 'Enter') { if (k.frac && k.box === 'n' && !k.d) setBox('d'); else k.check(); e.preventDefault(); }
       else if (k.frac && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Tab')) { setBox(b => (b === 'n' ? 'd' : 'n')); e.preventDefault(); }
     };
@@ -160,7 +163,7 @@ function Answer({ ans, done, mark, onCheck, next, late }: { ans: Ans; done: bool
         </span>
       ) : <span className="flex items-center gap-2 text-[1.1rem] font-black text-zinc-300">{ans.t === 'num' && ans.about ? 'about ' : ''}<NumBox v={n} on={!done} mark={mark} label="Your answer" /></span>}
       <div data-try-keypad data-expect={String(ans.t === 'frac' ? ans.n : ans.v)} className="grid grid-cols-4 gap-1.5 side:gap-1 w-[13.5rem] side:w-[10.5rem]">
-        {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '⌫'].map(c => <button key={c} type="button" disabled={done} className={`${KEY} ${c === '⌫' ? 'col-span-2' : ''}`} onClick={() => type(c)}>{c}</button>)}
+        {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', ...(signed ? ['−'] : []), '⌫'].map(c => <button key={c} type="button" disabled={done} aria-label={c === '−' ? 'minus: below zero' : undefined} className={`${KEY} ${c === '⌫' && !signed ? 'col-span-2' : ''}`} onClick={() => type(c)}>{c}</button>)}
         <button type="button" disabled={done || !ready} onClick={check} className={`${late ? NEXT : CHECK} ${WIDE}`}>{late ? <KeyWords n="list" t={late} /> : <KeyWords n="check" t="Check" />}</button>
         {next}
       </div>

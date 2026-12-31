@@ -33,7 +33,8 @@ const ABOUT: Record<string, string> = {
   'Slope & Lines': 'y = mx + b: draw a line, read a graph.',
   'Proportions': 'y = kx: a line through 0.',
   'Pythagoras': 'Right triangles: the squares on the sides, a² + b² = c².',
-  'Equations': 'Solving for x on a balance: the same to both sides.',
+  'Two-Step Equations': 'Two moves to find x: on a balance, below zero, with fractions, in stories.',
+  'Equations': 'x on both sides, parentheses, fractions of x, one solution or none: on a balance.',
   'Functions': 'A machine with a rule: tables, graphs, linear or not.',
   'Systems of Equations': 'Two lines and the point on both: graph, substitution, elimination.',
   Volume: 'How much cylinders, cones, spheres, cubes and pyramids hold — turn them in 3D, see how they are built.',
@@ -65,8 +66,8 @@ const SCHOOLS: School[] = [
   ] },
   { name: 'Middle School', span: '6–8', c: '#f43f5e', grades: [
     { g: 6, text: 'Dividing fractions, longer decimals, ratios and rates.', topics: [['/', 'Fractions', 10], ['.', 'Decimals', 0], [':', 'Ratios', 8]] },
-    { g: 7, text: 'Negative numbers, probability, slopes and proportions.', topics: [['/', 'Fractions', 10], ['P', 'Probability', 9], ['±', 'Negative numbers', 0], ['y', 'Slope & Lines', 15], ['∝', 'Proportions', 8]] },
-    { g: 8, text: 'Equations, Pythagoras, functions.', topics: [['x', 'Equations', 8], ['△', 'Pythagoras', 8], ['f', 'Functions', 8], ['∩', 'Systems of Equations', 8], ['⬡', 'Volume', 8]] },
+    { g: 7, text: 'Negative numbers, equations, probability, slopes.', topics: [['/', 'Fractions', 10], ['P', 'Probability', 9], ['±', 'Negative numbers', 0], ['y', 'Slope & Lines', 15], ['∝', 'Proportions', 8], ['x', 'Two-Step Equations', 12]] },
+    { g: 8, text: 'Equations, Pythagoras, functions.', topics: [['x', 'Equations', 12], ['△', 'Pythagoras', 8], ['f', 'Functions', 8], ['∩', 'Systems of Equations', 8], ['⬡', 'Volume', 8]] },
   ] },
   { name: 'High School', span: '9–12', c: '#38bdf8', grades: [
     { g: 9, text: 'Functions and inequalities.', topics: null },

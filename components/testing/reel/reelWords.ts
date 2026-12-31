@@ -8,10 +8,17 @@ const s = (say: string, ...k: string[]): ReelShield => ({ say, k: k.map(x => x.s
 export const REEL_WORDS: Record<string, readonly ReelShield[]> = {
   // ——— grade 8 ———
   equations: [
-    s('A balance first, then equations with only one move.', 'balance|The balance|how much is one x?|2x + 1 = 9', 'minus|Take away, or add|one move, and x is alone|x + 9 = 13', 'div|Times, divided by|share it in equal parts|6x = 24'),
-    s('Two moves now, and you check if an answer is right.', 'steps|Two steps|the number first, then divide|4x + 3 = 19', 'back|One step|undo what was done to x|x + 9 = 13', 'check|Check an answer|put it in, and see|4x + 2 = 18: is x = 4?'),
-    s('Bigger numbers, and a minus in the way.', 'steps|Two steps|with bigger numbers|6x + 3 = 51', 'minus|With a minus|add it back first|4x − 2 = 30', 'check|Check an answer|put it in, and see|4x + 2 = 34: is x = 8?'),
-    s('x on both sides, and stories that you turn into equations.', 'sides|x on both sides|bring them all to one side|5x + 7 = x + 39', 'story|Stories|you write the equation|4 books and $3 shipping: $35', 'all|Two steps, mixed|with a plus or a minus|4x − 2 = 30'),
+    s('To warm up: a balance, then one move, then two.', 'balance|The balance|how much is one x?|2x + 1 = 9', 'div|Times, divided by|share it in equal parts|6x = 24', 'steps|Two steps|the number first, then divide|4x + 3 = 19'),
+    s('Two moves, a minus in the way, and the first parentheses.', 'minus|With a minus|add it back first|4x − 2 = 30', 'brackets|Parentheses|the number multiplies all inside|3(x + 2) = 18', 'check|Check an answer|put it in, and see|4x + 2 = 18: is x = 4?'),
+    s('x on both sides, parentheses, and only a part of x.', 'sides|x on both sides|bring them all to one side|5x + 7 = x + 39', 'frac|A fraction of x|make the x whole|3/4 x + 2 = 11', 'count|How many solutions|one, none, or every x|2x + 3 = 2x + 5'),
+    s('All of it with bigger numbers, and stories that you turn into equations.', 'sides|x on both sides|bring them all to one side|7x + 5 = 2x + 60', 'frac|Fractions, decimals|make the x whole|0.4x + 1.5 = 4.3', 'story|Stories|you write the equation|4 books and $3 shipping: $35'),
+  ],
+  // ——— grade 7 ———
+  twostep: [
+    s('One move, then two. And you see by yourself if it is right.', 'back|One move|undo what was done to x|x − 7 = 5', 'steps|Two steps|undo the last one first|3x + 2 = 14', 'check|Is it right?|put it in, and see|3x − 4 = 11: is x = 5?'),
+    s('A minus, parentheses, and numbers below zero.', 'minus|With a minus|undo it with a plus|4x − 2 = 10', 'brackets|Parentheses|share first, or open them|3(x + 2) = 12', 'below|Below zero|the sign belongs to it|−2x + 5 = 11'),
+    s('Longer ones: put them in order first. And somebody made a mistake!', 'steps|Three steps|from the outside in|2(x − 3) + 5 = 17', 'frac|A fraction of x|make the x whole|2/3 x + 1 = 5', 'pencil|Find the mistake|which line is wrong?|3(x + 2) = 3x + 2?'),
+    s('Now you find the equation yourself, and then you solve it.', 'taxi|Taxis and bills|paid once, or for each?|$4, then $2.50 a mile: $19', 'around|Rectangles|one x for all the sides|3 inches longer, 26 around', 'pencil|Find the mistake|three traps to look for|−3x = 12, so x = 4?'),
   ],
   pythagoras: [
     s('Squares and roots first: the theorem is made of them.', 'square|Squares|how many little squares?|6 × 6 = 36', 'root|Square roots|which number times itself?|√36 = 6', 'plus|a² + b²|add the two squares|36 + 64 = 100'),

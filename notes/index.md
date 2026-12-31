@@ -1,5 +1,8 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1209 — Two-Step Equations, grade 7: a board, 12 lessons, tests; the voice first, the motion at its word; a minus on the keypad — – — NOTES-CLAUDE.md
+- 1208 — Equations, grade 8: fractions and decimals before x; the voice reads the equations in lessons and tests — – — NOTES-CLAUDE.md
+- 1207 — Equations, grade 8: x on both sides, parentheses, no solution, every x — – — NOTES-CLAUDE.md
 - 1206 — Write it: while it explains only Stop works, where the star was; then the first line begins a new sum — – — NOTES-CLAUDE.md
 - 1205 — Write it: everything on one line, large, in the middle — – — NOTES-CLAUDE.md
 - 1204 — « Put it back together » away from the ✕, in line with the first piece — – — NOTES-CLAUDE.md
@@ -12,9 +15,9 @@
 - 1197 — Roadmap: what is there goes out softly before the next comes in — – — NOTES-CLAUDE.md
 - 1196 — Back from a lesson: straight to the grade, no motion; Roadmap = its first page — – — NOTES-CLAUDE.md
 - 1195 — Write it: whiter, sharper signs on the metal keys — – — NOTES-CLAUDE.md
-- 1194 — Write it: a hand on the paper doesn't stop « ? » — – — NOTES-CLAUDE.md
-- 1193 — Write it: « Step by step » as tall as the keys beside it, and for Addition and Subtraction too — – — NOTES-CLAUDE.md
-- 1192 — Volume, Areas: « Top view », « Side view »: lit while on, once more = back to where it began — voStops.ts — NOTES-CLAUDE.md
+- 1194 — Write it: a hand on the paper doesn't stop « ? » — – — notes/history-1054-.md
+- 1193 — Write it: « Step by step » as tall as the keys beside it, and for Addition and Subtraction too — – — notes/history-1054-.md
+- 1192 — Volume, Areas: « Top view », « Side view »: lit while on, once more = back to where it began — voStops.ts — notes/history-1054-.md
 - 1191 — Volume, Areas: « Spin slowly » bevelled; a round solid's edges no longer tremble while it turns — – — notes/history-1054-.md
 - 1190 — Multiplication explained in fewer words from its second row; four small things on a phone and a tablet — balloonPlace.ts — notes/history-1054-.md
 - 1189 — Volume: « 3D Print », and its layers called after the base: hexagon 1 of 10, not coin — – — notes/history-1054-.md

@@ -4,7 +4,7 @@
 // to tough: put a number in; a missing output in a table; function or not; read the graph; linear or not; the slope;
 // where it crosses the y-axis; the rule from a table
 import { type ReactNode } from 'react';
-import { type ProbQ, type Rng, freshRng } from './probModel';
+import { type ProbQ, type Rng, belowZero, freshRng } from './probModel';
 import { FGraph, FN_F, FTable, Fx, Machine, RuleText, linRule, neg, putIn, sqRule, type FnRule } from '../../operations/grade8/fnGeo';
 import { Ok, hlOf } from './askUi';
 
@@ -24,7 +24,8 @@ const Pairs = ({ ps }: { ps: [number, number][] }) => (
   </span>
 );
 
-export function makeFn(kind: FnKind, r: Rng = freshRng(), lv = 1): ProbQ {
+export const makeFn = (kind: FnKind, r: Rng = freshRng(), lv = 1): ProbQ => belowZero(askFn(kind, r, lv));
+function askFn(kind: FnKind, r: Rng, lv: number): ProbQ {
   switch (kind) {
     case 'evaluate': {
       const f = lv >= 3 && r.int(0, 2) === 0 ? sqRule() : rule(r, lv), x = lv < 1 ? r.int(1, 5) : r.int(-3, 6), y = f.f(x);
