@@ -43,7 +43,7 @@ export const demo = (op: WriteOp): Part[] => { const minus = op === '−', times
     { say: 'Up here you see what I read.', at: [{ el: WR.read, word: 1 }] },
     { say: 'Is one of them wrong? Press it, and choose the right sign.', at: [{ el: WR.chip, word: 5, tap: true, does: c => c.signs(true) }, { el: WR.signs, word: 8 }], act: c => { c.signs(false); c.star(); }, until: done },
     { say: times ? 'The blue key: your numbers fly to the big board, and we multiply there, step by step.' : 'The blue key: your numbers fly to the big board, and we work it out there, step by step.', at: [{ el: WR.why, word: 1 }] },
-    { say: 'The green arrows give you a new page.', at: [{ ...star(1) }] },
+    { say: 'The green arrows give you a new page. Or just start to write.', at: [{ ...star(1) }] },
     { say: 'The speaker says it again.', at: [{ el: WR.horn, word: 0 }] },
     { say: 'And with the little arrow you choose the voice that you like.', at: [{ el: WR.voice, word: 3, tap: true, does: c => c.voices(true) }], act: c => c.voices(false) },
     { say: 'The question mark shows you all this again. The red key closes the window.', at: [{ el: WR.help, word: 0 }, { el: WR.close, word: 8 }] },

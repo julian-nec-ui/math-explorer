@@ -1,5 +1,9 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1191 — Volume, Areas: « Spin slowly » bevelled; a round solid's edges no longer tremble while it turns
+Julian: it does something (start, stop), it is not a choice. Icons, words, width and what it does unchanged. Seen at 390, 844, 820, 1440 (Volume), 390, 1440 (Areas).
+The edges: R27 (`limb`). Measured frame by frame while turning: the cylinder's, the cone's, the cut cone's and the ball's outline stand still (0.00 px); the cube and the pyramids move evenly, as before.
+
 ### 1190 — Multiplication explained in fewer words from its second row; four small things on a phone and a tablet
 Julian asked what was still to be put right, and wanted all of it done.
 - The rules: R32 (the explanation, the bar). A phone on its side: Volume's floating Stop stands at the picture's corner, not over the sliders (`FloatStop`); the explanation's balloon counts Step delay as a thing not to cover (`balloonPlace.ts`).

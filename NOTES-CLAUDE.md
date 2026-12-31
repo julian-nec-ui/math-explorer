@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 30 Dec 2026, after iteration 1205) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 30 Dec 2026, after iteration 1206) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -344,6 +344,8 @@ Copilul scrie cu degetul, pe un rând sau în coloană, câți digiți încap; t
 - **Cifrele cu coada ruptă** (it. 1185): 2 cu liniuța de jos separată, 3 cu cel de sus separat au modelele lor (`reader.ts`); la × un minus nu există, deci o linie culcată lipită de o cifră e a cifrei (`loose` în `sums.ts`).
 - **⚠ Foaia se micșorează treptat, apoi se derulează** (it. 1185, cerut de Julian; `roomy`, `fit` în `pad.ts`): când scrisul ajunge aproape de marginea dreaptă, tot ce e scris se face lin puțin mai mic (cel mult până la `LEAST` = 0,28); pe înălțime până la 0,62, apoi foaia urcă și apare o tijă pe marginea ei (`paperBar.ts`, `.wr .ebar`): aceeași cu a cardurilor din Testing (R30), în culoarea materiei; tijă, rotiță, trackpad. **Cât e loc, nimic nu se mișcă sub mână.** Pentru toate cele trei operații.
 - **⚠ Ce e scris pe mai multe rânduri vine pe ACELAȘI rând** (it. 1205, cerut de Julian; înlocuiește `level` din it. 1185; `inLine`, `WORTH`, `apartFrom` în `neat.ts`, `room` / `inLine` în `pad.ts`): numere, semn, egal și rezultat, oriunde ar fi scrise, alunecă pe o linie, la mijlocul foii, cu distanțe egale. Întâi « Let’s bring them all in line. », apoi rezultatul. Se alege câte rânduri lasă cifrele cele mai mari: tot pe unul; rezultatul pe rândul următor, sfârșit sub sfârșitul sumei; `=` și rezultatul; cel mult 4. Un rând face cât două cu cifre de 1,5 ori mai mari. La fel și un rând deja scris, dacă un semn stă mai sus sau mai jos (peste 0,17 din cifră) ori distanțele sunt inegale. O coloană CU linie rămâne coloană. Undo aduce scrisul copilului înapoi, neatins.
+- **⚠ Cât se explică, merg doar Stop, ✕ și vocea** (it. 1206, cerut de Julian; `held`, `hold`, `cut` în `WriteBoard.tsx`): Undo, guma, « ? » și foaia sunt stinse. **Steluța însăși devine Stop (`.is-ruby`), apoi săgețile verzi**: aceeași tastă, același colț, pe toate ecranele. Stop (sau Escape) = vocea tace, semnele se îndreaptă și rezultatul se scrie, fără vorbă (`mute`). Tastele revin când rezultatul e scris tot (`written` în `pad.ts`); « Step by step » apare abia atunci, când vocea vorbește despre el (`free` în `say.ts`). O a doua apăsare în 0,6 s nu face nimic (steluță → Stop, Stop → foaie nouă). În demonstrație și în How to use nu se blochează nimic.
+- **⚠ După explicație, prima linie scrisă = o sumă nouă** (it. 1206, cerut de Julian; `fresh`, `prev`, `ghost` în `pad.ts`): foaia veche se stinge în 0,42 s, linia copilului rămâne unde a făcut-o și e prima din suma nouă; « Let’s write a new one. », netăiată de linia următoare. O atingere (sub 12 px) nu șterge nimic. Undo imediat după prima linie aduce suma dinainte înapoi. Săgețile verzi rămân, pentru o foaie goală.
 - **Semnul scris mai jos, între numere, se citește corect** (it. 1205; `forward` în `sums.ts`): după un semn, mâna poate urca iar la numărul următor. 23 + 45 = se citea 23 + 4 = 5. Pe bancă („op low”, „op, = low”, „stairs” în `write-bench.cjs`): de la 37–73 % la 98 %, restul neschimbat.
 - **⚠ Fără numere negative** (it. 1183, cerut de Julian: „2 minus 1, nu 1 minus 2”): dacă se scade mai mult decât este, tabla nu dă răspuns și nu verifică; vocea spune de ce („We cannot take 5 away from 2”, „The first number must be the bigger one: 5 minus 2”), numerele se aprind pe foaie, apoi pulsează guma. La steluță, la difuzor sau singură, când copilul așteaptă. `less` în `pad.ts`, `tooFew` în `say.ts`, `warn` în `WriteBoard.tsx`. Egale (2 − 2 = 0) e bine. La fel și dacă scrie minus la Addition. Regula e spusă și în „?” / How to use la Subtraction (partea 1).
 - **Sub 95 % sigur, ÎNTREABĂ** (`SURE`): semnul e încercuit pe foaie, vocea spune „Did you mean 7, or 1?”, 2–3 cartonașe mari, fiecare cu culoarea lui, se aprind când sunt numite, apoi creionul (niciunul: îl scrie din nou pe o foaie curată, `AgainSheet.tsx`). Ce răspunde se ține minte pe dispozitiv (`math-explorer-write-signs`). Semnele prea strâmbe se îndreaptă puțin (`neat.ts`), cel întrebat se scrie din nou.
@@ -873,6 +875,11 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1206 — Write it: while it explains only Stop works, where the star was; then the first line begins a new sum
+Julian: "while it explains, only close and the voice; a Stop; after it, a hand on the paper = what was there goes, the line stays". The rules: R31.
+- His question, is there room for Stop on a phone: the star itself becomes Stop, then the green arrows.
+- Seen: explained to the end, stopped, pressed twice, touched, written on, Undo at 390, 844, 820, 1180, 1280 (+, −, ×, a wrong answer); « ? » at 390.
+
 ### 1205 — Write it: everything on one line, large, in the middle
 Julian: numbers, sign and equals written on several rows come onto one line, else the next line too; balanced, on every screen. The rules: R31.
 - Found: 23, a + lower, 45, an = lower still was read as 23 + 4 = 5; « 68 » cut at the top on a phone on its side (six signs and the answer: now narrow at once, `is-many`).
@@ -936,7 +943,3 @@ Julian: the key was lower than Undo and the arrows; the sum and the difference e
 ### 1192 — Volume, Areas: « Top view », « Side view »: lit while on, once more = back to where it began
 Julian: a child knows what a view is; the second press as Back to the start. The rule: R27. How to use says and does it too (`voStops.ts`; not played to its end).
 - Seen at 1440, 390, 844, 820: top, off, side, top, side, spinning, stopped, back to the start.
-
-### 1191 — Volume, Areas: « Spin slowly » bevelled; a round solid's edges no longer tremble while it turns
-Julian: it does something (start, stop), it is not a choice. Icons, words, width and what it does unchanged. Seen at 390, 844, 820, 1440 (Volume), 390, 1440 (Areas).
-The edges: R27 (`limb`). Measured frame by frame while turning: the cylinder's, the cone's, the cut cone's and the ball's outline stand still (0.00 px); the cube and the pyramids move evenly, as before.

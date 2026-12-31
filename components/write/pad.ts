@@ -21,6 +21,7 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
   /** the paper as it was before it became smaller: it gets there softly */ let from = null as Paper['from'];
   let writing = 0, lit = new Set<number>(), dots: Line[] = [], box0 = { x: 0, y: 0, k: 1 };
   let bits: Bit[] = [], raf = 0, over = false, timer = 0, demo: { was: Stroke[]; said: Said; odd: string; zoom: number } | null = null;
+  /** (it. 1206) the page before a new line began a new one: Undo brings it back; `ghost`: its picture, going out */ let prev = null as { strokes: Stroke[]; fixed: Said; zoom: number } | null, ghost = null as Paper['ghost'];
   const asked = new Set<string>(), later = new Set<number>();
   const after = (ms: number, f: () => void): void => { const id = window.setTimeout(() => { later.delete(id); f(); }, ms); later.add(id); };
   const drop = (): void => { later.forEach(window.clearTimeout); later.clear(); };
@@ -51,7 +52,7 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
   const size = (): void => { const d = Math.min(window.devicePixelRatio || 1, 3); W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return; cv.width = Math.round(W * d); cv.height = Math.round(H * d); g.setTransform(d, 0, 0, d, 0, 0); fit(); draw(); };
   const redraw = (): void => { if (!raf && !over) raf = requestAnimationFrame(draw); };
   function draw(): void {
-    raf = 0; const left = paintPaper(g, { W, H, rem: call.k, scroll, calm, view: eye(), from, strokes, pen, res, ans, quiz, lit, dots, bits });
+    raf = 0; const left = paintPaper(g, { W, H, rem: call.k, scroll, calm, view: eye(), from, strokes, pen, res, ans, quiz, lit, dots, bits, ghost });
     from = left.from; bits = left.bits; if (left.more) redraw();
   }
 
@@ -128,23 +129,31 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
   const down = (e: PointerEvent): void => {
     if (pen || demo || (e.pointerType === 'mouse' && e.button)) return; e.preventDefault();
     if (quiz) { const q = at(e), b = quiz.t.b, m = 26 / view.k; if (q[0] > b.x - m && q[0] < b.r + m && q[1] > b.y - m && q[1] < b.b + m) call.redo(); else leave(); return; }
-    call.quiet(); dots = []; lit = new Set(); if (ans) { const was = inLine; away(); if (was) fit(); look(); }
-    from = null; window.clearTimeout(timer); try { cv.setPointerCapture(e.pointerId); } catch { /* the pointer is gone */ }
+    if (ans) { if (call.busy()) return; const was = document.createElement('canvas'); was.width = cv.width; was.height = cv.height; was.getContext('2d')!.drawImage(cv, 0, 0); ghost = { cv: was, t: 0 }; }
+    else { call.quiet(); dots = []; lit = new Set(); from = null; }
+    window.clearTimeout(timer); try { cv.setPointerCapture(e.pointerId); } catch { /* the pointer is gone */ }
     pen = { id: uid++, by: e.pointerId, p: [at(e)] }; redraw();
   };
-  const move = (e: PointerEvent): void => { if (!pen || e.pointerId !== pen.by) return; const l = e.getCoalescedEvents?.() ?? []; for (const q of l.length ? l : [e]) { const p = at(q), z = pen.p[pen.p.length - 1]; if (Math.hypot(p[0] - z[0], p[1] - z[1]) > 1.6) pen.p.push(p); } redraw(); };
-  const up = (e: PointerEvent): void => { if (!pen || e.pointerId !== pen.by) return; if (e.type === 'pointerup' && pen.p.length > 1 && lenOf(pen.p) > 6) strokes.push({ id: pen.id, p: pen.p }); pen = null; redraw(); if (strokes.length) { window.clearTimeout(timer); timer = window.setTimeout(look, 260); } };
+  // (it. 1206, Julian: "once the hand is put down again, what was there goes, and the line that was begun stays") a finished page: the new line is the first of a
+  // new sum. Only a real line does it, never a touch
+  const fresh = (): void => {
+    if (!pen || !ans) return; prev = { strokes, fixed, zoom }; if (ghost) ghost.t = performance.now();
+    pen.p = pen.p.map(q => [q[0] * view.k + view.x, q[1] * view.k + view.y - scroll]);
+    away(); strokes = []; fixed = {}; asked.clear(); from = null; fit(); look(); call.quiet(); call.fresh();
+  };
+  const move = (e: PointerEvent): void => { if (!pen || e.pointerId !== pen.by) return; const l = e.getCoalescedEvents?.() ?? []; for (const q of l.length ? l : [e]) { const p = at(q), z = pen.p[pen.p.length - 1]; if (Math.hypot(p[0] - z[0], p[1] - z[1]) > 1.6) pen.p.push(p); if (ans && lenOf(pen.p) * view.k > 12 * call.k) fresh(); } redraw(); };
+  const up = (e: PointerEvent): void => { if (!pen || e.pointerId !== pen.by) return; if (ans) { pen = null; redraw(); return; } if (e.type === 'pointerup' && pen.p.length > 1 && lenOf(pen.p) > 6) { if (strokes.length) prev = null; strokes.push({ id: pen.id, p: pen.p }); } pen = null; redraw(); if (strokes.length) { window.clearTimeout(timer); timer = window.setTimeout(look, 260); } };
   const wheel = (e: WheelEvent): void => { if (long <= H + 1 || pen) return; e.preventDefault(); scrollTo(scroll + e.deltaY * (e.deltaMode === 1 ? 30 : 1)); };
   const still = (e: Event): void => e.preventDefault();
   cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('touchstart', still, { passive: false }); cv.addEventListener('touchmove', still, { passive: false }); cv.addEventListener('wheel', wheel, { passive: false });
   const ro = new ResizeObserver(size); ro.observe(cv); size(); tell();
 
-  const clear = (): void => { away(); quiz = null; strokes = []; fixed = {}; asked.clear(); call.quiet(); fit(); look(); redraw(); };
+  const clear = (): void => { away(); prev = null; quiz = null; strokes = []; fixed = {}; asked.clear(); call.quiet(); fit(); look(); redraw(); };
   const pick = (s: string): void => { if (!quiz) return; const { t } = quiz, k = keyOf(t); fixed[k] = s; asked.add(k); if (!demo) teach(s, t.strokes); quiz = null; call.quiet(); look(); go(); };
   return {
     clear, pick, leave, scroll: scrollTo,
-    undo: () => { if (ans) away(); else strokes.pop(); call.quiet(); fit(); look(); redraw(); },
+    undo: () => { if (ans) away(); else if (prev && strokes.length === 1) { ({ strokes, fixed, zoom } = prev); prev = null; } else strokes.pop(); call.quiet(); fit(); look(); redraw(); },
     star: () => { if (ans) clear(); else { look(); go(); } },
     glow: n => { const l = n === null ? [] : n < res.toks.length ? res.toks[n].by : n === res.toks.length ? res.same : res.mine; lit = new Set(l.flatMap(inkOf)); redraw(); },
     neaten: way => { if (!ans || ans.go[way] !== null) return; ans.go[way] = performance.now(); if (ans.laid && !inLine) { const was = eye(); inLine = true; fit(); glideTo(was); } redraw(); },
@@ -177,7 +186,7 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
       const r = cv.getBoundingClientRect(), on = (l: Line): Line => l.map(q => [r.left + q[0] * view.k + view.x, r.top + q[1] * view.k + view.y - scroll]);
       return [0, 1].flatMap(of => (res.toks[of * 2]?.by ?? []).map(t => ({ s: t.s, of: of as 0 | 1, thick: Math.max(4, thickOf(W, H) * view.k), lines: (ans ? [...t.ids.flatMap(id => { const l = ans!.neat[id]?.to; return l ? [l] : []; }), ...ans.fresh.filter(f => f.id === t.ids[0]).map(f => f.p)] : t.strokes).map(on) })));
     },
-    begin: () => { if (demo) return; demo = { was: strokes, said: fixed, odd: '', zoom }; away(); quiz = null; strokes = []; fixed = {}; asked.clear(); fit(); look(); redraw(); },
+    begin: () => { if (demo) return; prev = null; demo = { was: strokes, said: fixed, odd: '', zoom }; away(); quiz = null; strokes = []; fixed = {}; asked.clear(); fit(); look(); redraw(); },
     // (the demonstration writes, a stroke after the other, as big as the paper lets it)
     write: async what => {
       if (!demo) return; const me = ++writing, off = () => !demo || over || me !== writing; // (another part of the demonstration began: this hand stops)
@@ -192,6 +201,7 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
       }
       if (off()) return; look(); redraw();
     },
+    written: () => !ans || calm.matches || (ans.shown !== null && performance.now() - ans.shown > ans.end),
     ended: () => !!ans && ans.shown !== null && performance.now() - ans.shown > ans.end + 1300,
     back: () => { if (!demo) return; const { was, said, zoom: z } = demo; demo = null; writing++; pen = null; away(); quiz = null; asked.clear(); strokes = was; fixed = said; zoom = z; fit(); look(); redraw(); },
     end: () => { over = true; drop(); window.clearTimeout(timer); cancelAnimationFrame(raf); ro.disconnect(); cv.removeEventListener('pointerdown', down); cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up); cv.removeEventListener('touchstart', still); cv.removeEventListener('touchmove', still); cv.removeEventListener('wheel', wheel); },

@@ -31,9 +31,9 @@ export type Pad = {
   digits: () => Flying[];
   /** the paper is drawn up or down, to this many px from its top */
   scroll: (to: number) => void;
-  begin: () => void; write: (what: Shown) => Promise<void>; ended: () => boolean; back: () => void;
+  begin: () => void; write: (what: Shown) => Promise<void>; ended: () => boolean; /** the answer stands there, all of it */ written: () => boolean; back: () => void;
   end: () => void;
 };
 /** how long the paper is, how much of it is seen, how far down that begins (px) */
 export type Page = { long: number; seen: number; top: number };
-export type Calls = { /** px per rem / 16 */ k: number; /** the subject's sign */ op: () => WriteOp; /** (it. 1185) the paper is longer than its window: the bar on its edge */ page: (p: Page) => void; ui: (u: Ui) => void; /** the voice */ ask: (near: string[]) => void; told: (t: Told) => void; quiet: () => void; /** the star was pressed too early */ missing: () => void; /** … or this grade does not do it */ halt: (h: Halt) => void; /** the circled sign itself was pressed */ redo: () => void };
+export type Calls = { /** px per rem / 16 */ k: number; /** the subject's sign */ op: () => WriteOp; /** (it. 1185) the paper is longer than its window: the bar on its edge */ page: (p: Page) => void; ui: (u: Ui) => void; /** the voice */ ask: (near: string[]) => void; told: (t: Told) => void; quiet: () => void; /** (it. 1206) the explanation goes on: the paper takes nothing */ busy: () => boolean; /** a new line on a finished page: the old sum went, this one is the first of a new one */ fresh: () => void; /** the star was pressed too early */ missing: () => void; /** … or this grade does not do it */ halt: (h: Halt) => void; /** the circled sign itself was pressed */ redo: () => void };

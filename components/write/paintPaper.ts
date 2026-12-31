@@ -9,7 +9,7 @@ const INK = '#ffffff', LIT = '#ffd45e', NO = '#ff86ac', OK = '#46e08a', BLUE = '
 export const BITS = [OK, BLUE, '#ffa552', '#ffc93c', '#ff86ac'];
 const ease = (t: number): number => 1 - (1 - t) ** 3;
 const glide = (t: number): number => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
-export const SWAP = 1000;
+export const SWAP = 1000, FADE = 420;
 
 export type View = { k: number; x: number; y: number };
 /** the answer: `shown`: from when it is being written; `verdict`: the child's own answer */
@@ -18,13 +18,13 @@ export type Asked = { t: Sign; near: string[]; t0: number };
 export type Bit = { t: number; life: number; x: number; y: number; vx: number; vy: number; a: number; w: number; s: number; c: string };
 export type Paper = {
   W: number; H: number; /** px per rem / 16 */ rem: number; /** how far down the paper is drawn up (px) */ scroll: number; calm: MediaQueryList; view: View; /** the paper as it was before it became smaller: it gets there softly */ from: (View & { t: number }) | null;
-  strokes: Stroke[]; pen: Stroke | null; res: ReturnType<typeof readSum>; ans: Answer | null; quiz: Asked | null; lit: Set<number>; dots: Line[]; bits: Bit[];
+  strokes: Stroke[]; pen: Stroke | null; res: ReturnType<typeof readSum>; ans: Answer | null; quiz: Asked | null; lit: Set<number>; dots: Line[]; bits: Bit[]; /** (it. 1206) the page before this one, going out */ ghost: { cv: HTMLCanvasElement; t: number } | null;
 };
 
 /** how thick a line is on a paper this big */
 export const thickOf = (W: number, H: number): number => Math.max(5, Math.min(9, Math.min(W, H) / 62));
 /** `more`: something still moves; `from`, `bits`: what is left of them */
-export function paintPaper(g: CanvasRenderingContext2D, { W, H, rem, scroll, calm, view, from, strokes, pen, res, ans, quiz, lit, dots, bits }: Paper): { more: boolean; from: Paper['from']; bits: Bit[] } {
+export function paintPaper(g: CanvasRenderingContext2D, { W, H, rem, scroll, calm, view, from, strokes, pen, res, ans, quiz, lit, dots, bits, ghost }: Paper): { more: boolean; from: Paper['from']; bits: Bit[] } {
   const thick = (): number => Math.max(thickOf(W, H), 4 / view.k); // (never thinner than 4px, however small the writing has become)
   const path = (p: Line, part = 1): void => {
     const n = Math.max(1, Math.ceil(p.length * part)); g.beginPath(); g.moveTo(p[0][0], p[0][1]);
@@ -71,6 +71,7 @@ export function paintPaper(g: CanvasRenderingContext2D, { W, H, rem, scroll, cal
   if (dots.length) { g.strokeStyle = LIT; g.globalAlpha = calm.matches ? 0.75 : 0.5 + 0.35 * Math.sin(now / 260); g.setLineDash([1, thick() * 2]); dots.forEach(p => path(p)); g.setLineDash([]); g.globalAlpha = 1; more = !calm.matches; }
   if (a && a.shown !== null) { const from = a.shown; g.save(); if (a.swap && sw > 0) g.translate(a.swap.dx * glide(sw), a.swap.dy * glide(sw)); g.strokeStyle = OK; for (const l of a.lines) { const t = since(from + l.at, l.for); if (t < 1) more = true; if (t > 0) path(l.p, t); } g.restore(); }
   g.restore();
+  if (ghost) { const t = since(ghost.t, FADE); if (t < 1) { more = true; g.save(); g.globalCompositeOperation = 'destination-over'; g.globalAlpha = (1 - t) ** 1.6; g.drawImage(ghost.cv, 0, 0, W, H); g.restore(); } }
   bits = bits.filter(b => now - b.t < b.life);
   for (const b of bits) { const t = (now - b.t) / 1000; g.save(); g.globalAlpha = Math.min(1, (b.life / 1000 - t) * 2); g.translate(b.x + b.vx * t, b.y + b.vy * t + 330 * t * t); g.rotate(b.a + b.w * t); g.fillStyle = b.c; g.fillRect(-b.s / 2, -b.s / 3, b.s, b.s / 1.5); g.restore(); }
   return { more: more || bits.length > 0, from, bits };

@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1206 — Write it: while it explains only Stop works, where the star was; then the first line begins a new sum — – — NOTES-CLAUDE.md
 - 1205 — Write it: everything on one line, large, in the middle — – — NOTES-CLAUDE.md
 - 1204 — « Put it back together » away from the ✕, in line with the first piece — – — NOTES-CLAUDE.md
 - 1203 — « Take it apart »: a piece comes in its own ways, three or four, at random — – — NOTES-CLAUDE.md
@@ -14,7 +15,7 @@
 - 1194 — Write it: a hand on the paper doesn't stop « ? » — – — NOTES-CLAUDE.md
 - 1193 — Write it: « Step by step » as tall as the keys beside it, and for Addition and Subtraction too — – — NOTES-CLAUDE.md
 - 1192 — Volume, Areas: « Top view », « Side view »: lit while on, once more = back to where it began — voStops.ts — NOTES-CLAUDE.md
-- 1191 — Volume, Areas: « Spin slowly » bevelled; a round solid's edges no longer tremble while it turns — – — NOTES-CLAUDE.md
+- 1191 — Volume, Areas: « Spin slowly » bevelled; a round solid's edges no longer tremble while it turns — – — notes/history-1054-.md
 - 1190 — Multiplication explained in fewer words from its second row; four small things on a phone and a tablet — balloonPlace.ts — notes/history-1054-.md
 - 1189 — Volume: « 3D Print », and its layers called after the base: hexagon 1 of 10, not coin — – — notes/history-1054-.md
 - 1188 — Multiplication on a phone: the + between the rows seen on its side; « × Table » off a long answer — – — notes/history-1054-.md

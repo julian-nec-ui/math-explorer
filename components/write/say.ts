@@ -15,6 +15,8 @@ export const missing = (u: Ui, op: WriteOp): string => {
   const sign = WORDS[op];
   return u.state === 'empty' ? hello(op) : u.state === 'one' ? `Now write ${sign}, and one more number.` : u.state === 'more' ? 'And one more number.' : u.state === 'op' ? `Write ${op === '+' ? 'plus or minus' : sign}, between the numbers.` : u.state === 'odd' ? 'I cannot read this yet.' : u.column ? 'Now draw a line under the numbers.' : 'Now write equals.';
 };
+/** (it. 1206) a finished page, and the hand begins to write */
+export const FRESH = 'Let’s write a new one.';
 export const READY = { tell: 'Press the star, and I say how much it is. Or write it yourself.', check: 'Press the star, and I see if it is right.' };
 /** "Did you mean 7, 4, or 1?" and which of its words each sign is */
 export const question = (near: string[]): { t: string; at: number[] } => {
@@ -24,7 +26,7 @@ export const question = (near: string[]): { t: string; at: number[] } => {
 
 /** what happens at a word (counted from 0) */
 export type Cue = [word: number, does: () => void];
-type Line = { t: string; cues: Cue[] };
+type Line = { t: string; cues: Cue[]; /** (it. 1206) the explanation is over: the keys are the child's again */ free?: boolean };
 /** (it. 1175, Julian) said while the child's signs are put right */
 const BETTER = { one: 'Let’s draw this better.', many: 'Let’s draw these better.' }, IN_LINE = 'Let’s bring them all in line.', OTHERWISE = { one: 'Let’s draw this in a different way.', many: 'Let’s draw these in a different way.' };
 type On = { neaten: (way: Way) => void; glow: (n: number | null) => void; judge: (ok: boolean) => void; reveal: () => void; move: () => void; count: (n: number) => void; balls: () => void };
@@ -47,7 +49,7 @@ export const story = (o: Told, on: On): Line[] => {
   };
   // (it. 1185, Julian: "not straight into the explanation: the result first, and a key, step by step") Multiplication: its digits fly to the big board at that key
   // (it. 1193: Addition and Subtraction too)
-  const steps: Line[] = [{ t: 'Press the blue key, and let’s see it step by step.', cues: [] }];
+  const steps: Line[] = [{ t: 'Press the blue key, and let’s see it step by step.', cues: [], free: true }];
   if (o.given === null) return [...out, total, ...counted(), ...steps];
   const asked: Line = { t: `${words} equals ${o.given}${o.right ? '.' : '?'}`, cues: [...lights, [n + 1, () => on.glow(n + 1)]] };
   if (o.right) return [...out, asked, { t: 'It is right. Well done!', cues: [[0, () => { on.judge(true); on.reveal(); }]] }, ...counted()]; // (and why: counted too)

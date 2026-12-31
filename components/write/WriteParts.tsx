@@ -28,12 +28,12 @@ export function WriteCards({ quiz, lit, pad, onAgain }: { quiz: string[]; lit: n
   );
 }
 
-export function WriteFoot({ any, rub, star, sum, pad, onExplain }: { any: boolean; /** the rubber shows itself */ rub: boolean; star: Ui['star']; sum: ReturnType<Pad['sum']>; pad: PadRef; onExplain: () => void }): ReactElement {
+export function WriteFoot({ any, held, rub, star, sum, pad, onExplain, onStar }: { any: boolean; /** (it. 1206) it explains: only Stop works, where the star was */ held: boolean; onStar: () => void; /** the rubber shows itself */ rub: boolean; star: Ui['star']; sum: ReturnType<Pad['sum']>; pad: PadRef; onExplain: () => void }): ReactElement {
   return (
     <div className="wr-foot">
-      <div className="wr-left"><button type="button" className="wr-metal" aria-label="Undo: take away the last thing written" title="Take away the last thing written" disabled={!any} onClick={() => pad.current?.undo()}><Undo /><b className="wr-w">Undo</b></button><button type="button" className={`wr-metal${rub ? ' is-asked' : ''}`} aria-label="Clear" title="Clear" disabled={!any} onClick={() => pad.current?.clear()}><Rubber /></button></div>
-      {sum && <button type="button" className="wr-metal is-cobalt wr-why" onClick={onExplain} aria-label="Step by step: explain it" title="Explain it"><KeyIcon n="explain" /><b>Step by step</b></button>}
-      <button type="button" data-wr-star className={`wr-metal wr-star ${star === 'next' ? 'is-moss' : 'is-cobalt'} ${star === 'tell' || star === 'check' ? 'is-ready' : star === 'wait' ? 'is-asleep' : ''}`} aria-label={star === 'next' ? 'A new sum' : star === 'check' ? 'Is it right?' : 'How much is it?'} disabled={!any} onClick={() => pad.current?.star()}>{star === 'next' ? <KeyIcon n="next" /> : <><Star />{star === 'check' ? <KeyIcon n="check" /> : <b>= ?</b>}</>}</button>
+      <div className="wr-left"><button type="button" className="wr-metal" aria-label="Undo: take away the last thing written" title="Take away the last thing written" disabled={!any || held} onClick={() => pad.current?.undo()}><Undo /><b className="wr-w">Undo</b></button><button type="button" className={`wr-metal${rub ? ' is-asked' : ''}`} aria-label="Clear" title="Clear" disabled={!any || held} onClick={() => pad.current?.clear()}><Rubber /></button></div>
+      {sum && !held && <button type="button" className="wr-metal is-cobalt wr-why" onClick={onExplain} aria-label="Step by step: explain it" title="Explain it"><KeyIcon n="explain" /><b>Step by step</b></button>}
+      <button type="button" data-wr-star className={`wr-metal wr-star ${held ? 'is-ruby' : star === 'next' ? 'is-moss' : 'is-cobalt'} ${star === 'tell' || star === 'check' ? 'is-ready' : star === 'wait' ? 'is-asleep' : ''}`} aria-label={held ? 'Stop the explanation' : star === 'next' ? 'A new sum' : star === 'check' ? 'Is it right?' : 'How much is it?'} disabled={!any} onClick={onStar}>{held ? <><KeyIcon n="stop" /><b>Stop</b></> : star === 'next' ? <KeyIcon n="next" /> : <><Star />{star === 'check' ? <KeyIcon n="check" /> : <b>= ?</b>}</>}</button>
     </div>
   );
 }
