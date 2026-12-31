@@ -27,6 +27,12 @@ export const REEL_WORDS: Record<string, readonly ReelShield[]> = {
     s('Longer ones: put them in order first. And somebody made a mistake!', 'steps|Three steps|from the outside in|2(x − 3) + 5 = 17', 'frac|A fraction of x|make the x whole|2/3 x + 1 = 5', 'pencil|Find the mistake|which line is wrong?|3(x + 2) = 3x + 2?'),
     s('Now you find the equation yourself, and then you solve it.', 'taxi|Taxis and bills|paid once, or for each?|$4, then $2.50 a mile: $19', 'around|Rectangles|one x for all the sides|3 inches longer, 26 around', 'pencil|Find the mistake|three traps to look for|−3x = 12, so x = 4?'),
   ],
+  boxes: [
+    s('How many cubes fit in a box? Count a layer, then the layers.', 'cube|Little cubes|rows, layers, all of it|3 layers of 12: 36', 'product|The volume|long times wide times high|V = 5 · 3 · 2 = 30', 'square|One face|how big is the top?|5 by 3: 15'),
+    s('Now you open the box, and you pour water into tanks.', 'net|Nets|six faces, two and two alike|2 · 15 + 2 · 10 + 2 · 6', 'height|How high?|divide by the bottom|60 ÷ 15 = 4', 'story|Volume or surface?|fill it, or cover it?|sand, or paper?'),
+    s('Sides with a fraction, tents, and pyramids.', 'half|Halves|multiply just the same|2 1/2 · 2 = 5', 'pyramid|Tents, pyramids|a triangle is half|36 + 4 · 15 = 96', 'pencil|Find the mistake|which line is wrong?|only three faces?'),
+    s('Look twice: which faces are there, and what fits in?', 'net|No lid|only five faces|52 − 12 = 40', 'cube|Boxes in a box|along every side|12 ÷ 3 = 4 in a row', 'height|Pools|only the water counts|8 · 5 · 3 = 120'),
+  ],
   circles: [
     s('The radius, the diameter, and a number called pi.', 'check|Radius and diameter|one is twice the other|r = 5, d = 10', 'around|Around it|pi times the diameter|C = 3.14 · 10', 'taxi|Around, or inside?|a fence, or paint?|a ribbon around a cake'),
     s('Around a circle, and inside it. Look: is it r or d?', 'around|Around it|also from the radius|C = 2 · π · r', 'check|Inside it|pi times r times r|A = 3.14 · 5 · 5', 'pencil|With pi|the number in front of it|A = 25π'),

@@ -36,6 +36,7 @@ import { tsStops } from './tours/tsStops';
 import { tiStops } from './tours/tiStops';
 import { sxStops } from './tours/sxStops';
 import { ciStops } from './tours/ciStops';
+import { bxStops } from './tours/bxStops';
 import { osStops } from './tours/osStops';
 import { drawStop } from './tours/drawStop';
 import { writeStops } from './tours/writeStop';
@@ -82,6 +83,7 @@ export const TOURS: Partial<Record<MathOp, Stop[]>> = {
   twoineq: tiStops(),
   simplify: sxStops(),
   circles: ciStops(),
+  boxes: bxStops(),
   onestep: osStops(),
   // (it. 1061) Short formulas' own tour
   formulas: fmStops(),
