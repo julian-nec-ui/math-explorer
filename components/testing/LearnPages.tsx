@@ -59,7 +59,7 @@ function useWritten(work: Work[], plain: string, key: number, o: { voice: boolea
   let n = best.key === key ? best.n : 0;
   if (o.heard || o.now) n = work.length;
   else if (o.voice && pg && pg.key === key) {
-    const lens = sayParts(plain).map(t => t.split(/\s+/).filter(Boolean).length), w = lens.slice(0, pg.s).reduce((a, b) => a + b, 0) + Math.min(pg.w, lens[pg.s] ?? 0);
+    const lens = sayParts(plain).map(t => t.split(/\s+/).filter(Boolean).length), w = lens.slice(0, pg.s).reduce((a, b) => a + b, 0) + Math.min(pg.w, lens[pg.s] ?? 0) - (pg.w === Infinity ? 1 : 0); // (it. 1228: a sentence said to its end is its own last word, not the next one's first — as useReached)
     n = Math.max(n, at.filter(i => i <= w).length);
   }
   useEffect(() => { if (best.key !== key || best.n < n) setBest({ key, n }); }, [key, n, best]);

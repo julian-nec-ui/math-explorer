@@ -26,17 +26,17 @@ function Wedge({ x, y, from, to, r, c, t = '', f, o = 1 }: { x: number; y: numbe
     : <><path d={`M${x} ${y} L${x0} ${y0} A${r} ${r} 0 ${d > 180 ? 1 : 0} 0 ${x1} ${y1}Z`} fill={c} opacity={0.26} /><path d={`M${x0} ${y0} A${r} ${r} 0 ${d > 180 ? 1 : 0} 0 ${x1} ${y1}`} fill="none" stroke={c} strokeWidth={3} strokeLinecap="round" /></>}
     {t && <T x={tx} y={ty + f * 0.36} f={f} c={c} t={t} />}</g>;
 }
-const Arm = ({ p, q, c = LINE, w = 3.8, dash, o = 1 }: { p: readonly [number, number]; q: readonly [number, number]; c?: string; w?: number; dash?: boolean; o?: number }): ReactElement | null => (o < 0.01 ? null : <line x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke={c} strokeWidth={w} strokeLinecap="round" strokeDasharray={dash ? '6 7' : undefined} opacity={o} />);
+export const Arm = ({ p, q, c = LINE, w = 3.8, dash, o = 1 }: { p: readonly [number, number]; q: readonly [number, number]; c?: string; w?: number; dash?: boolean; o?: number }): ReactElement | null => (o < 0.01 ? null : <line x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke={c} strokeWidth={w} strokeLinecap="round" strokeDasharray={dash ? '6 7' : undefined} opacity={o} />);
 
 /** the child takes a dot of the picture and moves it: a finger ON the dot moves it, beside it the page scrolls (as in nlGeo.tsx) */
-type Grab = { svg: Record<string, unknown>; dot: Record<string, unknown> };
-function useGrab(w: number, move?: (x: number, y: number) => void): Grab {
+export type Grab = { svg: Record<string, unknown>; dot: Record<string, unknown> };
+export function useGrab(w: number, move?: (x: number, y: number) => void): Grab {
   const ref = useRef<SVGSVGElement>(null), held = useRef(false), on = !!move;
   useEffect(() => { const el = ref.current; if (!el || !on) return; const stay = (ev: TouchEvent): void => { if ((ev.target as Element).hasAttribute('data-drag')) ev.preventDefault(); }; el.addEventListener('touchstart', stay, { passive: false }); return () => el.removeEventListener('touchstart', stay); }, [on]);
   const put = (ev: Ptr<SVGElement>): void => { const b = ref.current?.getBoundingClientRect(); if (b && move) move(((ev.clientX - b.left) * w) / b.width, ((ev.clientY - b.top) * w) / b.width); };
   return { svg: { ref: ref as RefObject<SVGSVGElement> }, dot: { 'data-drag': true, onPointerDown: (ev: Ptr<SVGElement>) => { held.current = true; ev.currentTarget.setPointerCapture(ev.pointerId); }, onPointerMove: (ev: Ptr<SVGElement>) => { if (held.current) put(ev); }, onPointerUp: () => { held.current = false; }, onPointerCancel: () => { held.current = false; } } };
 }
-const Knob = ({ x, y, g, o = 1 }: { x: number; y: number; g: Grab; o?: number }): ReactElement => <g opacity={o}><circle cx={x} cy={y} r={14} fill={Z_C} opacity={0.18} /><Ball x={x} y={y} r={8.5} c={Z_C} /><circle cx={x} cy={y} r={25} fill="transparent" style={{ cursor: 'grab' }} {...g.dot} /></g>;
+export const Knob = ({ x, y, g, o = 1 }: { x: number; y: number; g: Grab; o?: number }): ReactElement => <g opacity={o}><circle cx={x} cy={y} r={14} fill={Z_C} opacity={0.18} /><Ball x={x} y={y} r={8.5} c={Z_C} /><circle cx={x} cy={y} r={25} fill="transparent" style={{ cursor: 'grab' }} {...g.dot} /></g>;
 const degOf = (x: number, y: number, cx: number, cy: number): number => (Math.atan2(cy - y, x - cx) / RAD + 360) % 360;
 
 // ════════ 1. arms from one point ════════

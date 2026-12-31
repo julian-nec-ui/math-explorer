@@ -51,6 +51,12 @@ export const REEL_WORDS: Record<string, readonly ReelShield[]> = {
     s('An x at the parallels, similar triangles, somebody’s mistake.', 'eqs|Find x|equal, or together 180?|2x + 15 = 65', 'scale|The same shape|two equal angles are enough|50° and 70° in both', 'pencil|Find the mistake|which line is wrong?|360 − 110 = 250?'),
     s('An x in a triangle, and lines that may be parallel or not.', 'tri|x in a triangle|all together 180 degrees|x + 2x + 3x = 180', 'para|Are they parallel?|the angles tell us|60° above, 54° below', 'pencil|Find the mistake|which line is wrong?|a Z: 180 − 55?'),
   ],
+  scaledraw: [
+    s('Small on paper, big in real life. How long is it really?', 'height|How long is it?|from paper to real|4 in, 1 in = 5 ft: 20 ft', 'story|A map|how many miles is it?|4 in, 1 in = 20 miles: 80', 'scale|The factor|how many times as long?|6 ÷ 3 = 2'),
+    s('Find the scale, and the side that is missing.', 'ruler|Find the scale|1 inch is how many feet?|20 ÷ 4 = 5', 'compare|Bigger or smaller|more than 1, or less than 1|factor 0.5: smaller', 'segment|A missing side|times the same factor|1 · 3 = 3'),
+    s('What does the area do? And somebody’s mistake.', 'inside|The area|factor times factor|3 · 3 = 9 times', 'swap|Another scale|first the real length|12 m ÷ 4 = 3 cm', 'pencil|Find the mistake|which line is wrong?|40 ft · 5 = 200 in?'),
+    s('Fences, models, and half inches.', 'around|Around a garden|first the real sides|2 · (50 + 20) = 140', 'share|Models|so many times as long|15 cm · 20 = 3 m', 'pencil|Find the mistake|which line is wrong?|area: 4 times?'),
+  ],
   percents: [
     s('A percent is one of a hundred. How many are green?', 'grid|Out of 100|count the green squares|35 of 100: 35%', 'compare|Three names|percent, fraction, decimal|35% = 35/100 = 0.35', 'bar|A part|first 10%, then count|30% of 40 = 12'),
     s('From a fraction to a percent, and the other way around.', 'frac|From a fraction|make it out of 100|3/4 = 75/100 = 75%', 'segment|What percent is it?|the part over the whole|12 of 40: 30%', 'scale|Which is the most?|make them all percents|3/5, 0.55 or 58%?'),
