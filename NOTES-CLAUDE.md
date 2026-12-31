@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 31 Dec 2026, after iteration 1212) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 31 Dec 2026, after iteration 1213) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -96,7 +96,7 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 | the numbers of an exercise, New Numbers | explorer/useProblem.ts, problem.ts, useGradeNumbers.ts; math/numbers.ts |
 | **Explain to Me**: steps, pause, Back / Next | explorer/useExplanation.ts; math/explain.ts (what a board says), math/timing.ts (pauses); PauseNav.tsx, PlayerBar.tsx, ResumeHold.tsx |
 | the balloon | explorer/ExplainBalloon.tsx (what is drawn); its hooks: useBalloonGlide.ts (it moves), useBalloonFit.ts (width, place), useBalloonVoice.ts, useBalloonMenu.ts; balloonPlace.ts, balloonHold.ts, AddStrip.tsx |
-| **Write it**, a sum written by hand (R31) | write/: WriteBoard.tsx (the window; its pieces WriteParts.tsx, its place useWritePlace.ts, « ? » useWriteShow.ts), pad.ts (the paper: its state, the hand; padKinds.ts its types, paintPaper.ts its drawing, paperBar.ts the rod on its edge, ownSigns.ts the child's own signs, showStrokes.ts), reader.ts + sums.ts (what is read), neat.ts, say.ts (all its words), demo.ts (« ? » and How to use); its stop: explorer/tours/writeStop.ts |
+| **Write it**, a sum written by hand (R31) | write/: WriteBoard.tsx (the window; its pieces WriteParts.tsx, its place useWritePlace.ts, « ? » useWriteShow.ts), pad.ts (the paper: its state, the hand; padKinds.ts its types, paintPaper.ts its drawing, paperBar.ts the rod on its edge, ownSigns.ts the child's own signs, showStrokes.ts), reader.ts + sums.ts (what is read), neat.ts, eqRead.ts + eqSolve.ts + eqWords.ts (equations, R35), say.ts (all its words), demo.ts (« ? » and How to use); its stop: explorer/tours/writeStop.ts |
 | **Draw it**, the drawing board | draw/ (R28): DrawBoard.tsx, pad.ts, subjects.ts, one file a subject; its stop in How to use: explorer/tours/drawStop.ts |
 | the explanation's window on a computer, its size (R29) | operations/grade8/fullWindow.ts, boardShell.tsx; explorer/css/volume.css, app/css/keys-rows.css (`--k-solids-*`) |
 | a graph's points, how thick its lines are | operations/grade8/graphPoint.tsx (`GraphPoint`, `MEET`), fnGeo.tsx (`thin`); the drawing board: draw/pad.ts (`dot`, `THIN`) |
@@ -322,7 +322,7 @@ nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu 
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
 
-### R35 — ⚠ „Write it” FOR EQUATIONS, grades 6, 7, 8 (One-Step, Two-Step, Equations; it. 1211–1212, 31 Dec 2026)
+### R35 — ⚠ „Write it” FOR EQUATIONS, grades 6, 7, 8 (One-Step, Two-Step, Equations; it. 1211–1213, 31 Dec 2026)
 - The same window as R31 (`op: 'x'` in `ctl.ts`; everything there still holds: one place, Stop, « ? », cards, sheet). The child writes 2x + 3 = 11; the star: it is put in line and solved, a line for every step, the voice first, the line written from its first word on; the `=` one under the other. Or the child goes on alone, line by line, or only x = 4: each line is looked at (does it keep the same x?), good ones green, the first wrong one pink and crossed, gone, and done together from the last good one; at the end x is put back in („both sides make 11”).
 - **Reading**, `eqRead.ts` (on `units`, `group` of `sums.ts`): each row is an equation; one that ends with a sign, or whose next row begins with = or +, goes on there. Two crossing lines: standing = +, leaning = x (`dev`, 24° between them, both near it = asked); never ×. The letters are compared only when they are asked for (`withLetters`, `signs(ss, only)`): sums read exactly as before (400 random ones, the same letter by letter).
 - `NEAT_XY`, `HAND_XY` in `reader.ts` = the letters, Julian's 10 x and 10 y among them (two lines, two arcs, a bar across; y in one stroke or two). x is two thirds of a digit high, y goes under the line (`FORMS`, `eqLaid` in `neat.ts`).
@@ -331,6 +331,11 @@ mai facem, unde e în cod. Cele mai noi sus.
 - **Parentheses (it. 1212):** 3(x + 2) = 12, −2(x − 3) = 10, 5 + 2(x + 1) = 3x + 4; no parentheses inside others. One stroke that bends one way = `paren` in `sums.ts` (only for equations); its bend tells it from a 1. Its pair decides (`cut` in `eqRead.ts`): a 1 that bends a little is asked about only where a pair makes sense; a `(` alone stays `(` and the voice says „And close the parentheses.” (`state: 'close'`).
 - Solving them: alone on their side and the number divides = **divide first** („Divide both sides by 3.” x + 2 = 4); else **open them** („The 3 multiplies everything inside.”), then alike together. Said: „3 times the quantity x plus 2, equals 12”. While it is said, the number before and both parentheses are lit (`of: 'p'`).
 - Neat: a parenthesis is 1.22 of a digit high, closer to what is inside (`between`; next to a 1 more room). **The signs slide in line without going over one another**: those that go right begin with the last one, those that go left with the first (`when` in `tidy`).
+- **⚠ Fractions (it. 1213): ALWAYS with the line lying, never „/” (Julian: "1, a horizontal line, 2"), on the paper, among the signs read, in the answer.** ½x + 3 = 7, x/3, (x + 2)/3, ½(x + 2), x + ½ = ¾, x/2 + x/3 = 5 (written lying). In the code a fraction is `{1|2}` (`rawText`, `qText` in `eqSolve.ts`); `said` makes its words („one half”, „3 fourths”, „x over 3”, „x plus 2, all over 3”; over 10: „9 over 12”).
+- Reading them: `fractions` in `eqRead.ts`, before the rows: a lying line with something close over it and close under it; no minus between two rows, no roof of a 5, no line of an =. Top and bottom are read by themselves (`cut` with `bare`), the whole is one sign of its row; its signs carry `fr`, `part`. Nothing under the line: „And what is under the line?” (`state: 'under'`).
+- Solving them: one letter only = the last thing done is undone first, then times the number under the line („Multiply both sides by 2.”); more fractions = every part times one number („No fraction is left.”); x + ½ = ¾: first x = ¾ − ½, then „3 fourths minus 2 fourths”, x = ¼. All sums are exact (`Q`).
+- Neat: its numbers are 0.7 of the row's (`SMALL`), a row with a fraction is taller (`half` in `eqLaid`), more room by the line when the pen is thick for so small a writing (`LEAN`). `eqWords.ts` = the words of a row, and what each step is about (moved out of `pad.ts`).
+- Fractions measured: 1100 equations (400 of them in rows close together), 93 % read at once, 5 % with a question, the rest read wrong but asked about, 2 wrong without a question; without fractions the same as before.
 - Choosing a sign: 17 keys, 6 on a row, 9 on a phone on its side (`.is-x`).
 - Parentheses measured: 600 equations, 90 % read at once, 10 % with a question, 0 wrong without a question; sums as before (400 of 400).
 - Measured on handwriting made crooked by the computer from Julian's signs: 1000 equations, 90 % read at once, 9–10 % with a question, 1 wrong without a question; twice as crooked: 98 %, 3 wrong in 400. Not measured: a finger, a child.
@@ -876,7 +881,7 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 ## Open items
 - **(Julian, 29 Dec 2026, "maybe, in the future")** no texts to read in grades 1 and 2 anywhere, only the voice; reading from grade 3 on. Not decided for the rest; today: Write it, and Explain to Me in grade 1's Addition and Subtraction (it. 1175, `heard`).
 - **⚠ The American curriculum, grades 6–8 (31 Dec 2026; Common Core; proposed to Julian, he begins with what he picks).** Step 1, what we have, at the right grade: **Two-Step Equations in grade 7: done (it. 1209, R33); One-Step Equations in grade 6: done (it. 1210, R34). Next:** Inequalities as a subject of grade 7 (no interval notation); Like Terms in 7 (without x · x); the circle in 7; Volume and Areas of boxes and prisms in 6 and 7. Step 2, new boards, in this order: Percents (6, 7), Number Line & Coordinate Plane (6), Angles (7, 8), Transformations with scale drawings (7, 8), Powers & Scientific Notation (6, 8), Data (6, 7), Scatter Plots (8), GCF & LCM (6). Quadratics, algebraic fractions, factoring and geometry in space are high school there: also to be shown in 9–10. Grade 8's Equations: done (it. 1207, 1208); its Pro test can still be made harder, as grade 7's: 3(2x − 1) − 2(x + 4) = 5. After step 1: Write it for equations (first x with every left and right side, number or expression, then parentheses and fractions, then systems; about 10 x and 10 y drawn by Julian). The Romanian grade 8 subjects and lessons stay as they are.
-- **Write it for equations: one letter, + and −, on both sides (it. 1211), parentheses (it. 1212): done, R35.** Next, in this order (Julian): fractions (½x; a bar with something over it and under it), x ÷ 3, decimals, then systems with x and y. The page where he wrote his signs: https://claude.ai/artifact/PxrH7owkDB214aZ1xDW3nG (`claude-tools/refactor/signs-xy.json`; leave out `open-04`, an almost straight line = 1).
+- **Write it for equations: one letter, + and −, on both sides (it. 1211), parentheses (it. 1212), fractions (it. 1213): done, R35.** Next, in this order (Julian): **decimals (0.5; the answer in the way the child writes: 0.5x or ½x)**, x ÷ 3, then systems with x and y. The page where he wrote his signs: https://claude.ai/artifact/PxrH7owkDB214aZ1xDW3nG (`claude-tools/refactor/signs-xy.json`; leave out `open-04`, an almost straight line = 1).
 - **Write it, the next steps (Julian, 29 Dec 2026), only when he asks:** more grades; ×, ÷; then equations (degree 1 and 2, systems with 2 or 3 unknowns, functions), letters in print and cursive. The reader takes a new sign as a few models (`reader.ts` `M`).
 - **The data on a server, with a database (Julian, 27 Dec 2026): planned, not begun; SQL or not is NOT decided.** Kept for it: lib/api.ts, axios, server/index.ts (port 4000). Only lib/testStore.ts would change (notes/reference.md, 6c: the
   browser's copy stays as the offline buffer). To decide with him first: SQL or not, whose results (accounts are only in the browser today: lib/accounts.ts), where the server runs (GitHub Pages can't).
@@ -911,6 +916,12 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
+
+### 1213 — Write it with fractions, their line lying: ½x + 3 = 7, x + ½ = ¾
+Julian: "not 1/2: 1, a horizontal line, 2; or 0.5, which is better?" (the lying line; 0.5 is the next step); "perfect on phone, tablet, motion, voice, all". The rules: R35.
+- Found: the roof of a 5 under another row was taken for a fraction's line (« ? » part 2 said a wrong thing); a 5 in two strokes, its roof apart; the digits touched the line on a small phone.
+- Seen: ½x + 3 = 7 (390), (x + 2)/3 = 4 and ½(y + 2) = 5 (844), x + ½ = ¾ and y/5 − ½ = y/10 (1280), ⅔x + ⅙ = 5/2 (390), (x + 1)/2 + x/3 = 4 (360), the child's own good lines (820), a wrong one (390), Stop, the keys (390); « ? » at 390, 844.
+- Not seen: a real finger, a real phone, a real voice.
 
 ### 1212 — Write it with parentheses: 3(x + 2) = 12
 Julian: "the next step; excellent, on every device, everything explained nicely, all the rules". The rules: R35.
@@ -980,8 +991,3 @@ Julian: the diagonal was there, the side's own slope was not; "no lines stuck to
 ### 1199 — The speaker pulses only while a sound is heard
 Julian: it went on in the pauses and after the end. The rule: R28 (`useVoiceSound`).
 - Seen: a voice whose end is told 1.5 s late, sampled every 85 ms: still between the sentences and after the last word.
-
-### 1198 — Draw it: the graph takes in the whole line, the starting point is there, Stop / Play, the speaker's waves
-Julian: −x − 1 and −x − 6 began at −4; "give me a starting point, else one guesses"; a square Stop by the words, a matt green Play; the speaker pulses again. The rules: R28.
-- Fixed on the way: the board could stop for good at a frame earlier than its clock; the second line's end now waits for the line itself; on 320 px New Numbers was cut.
-- Seen: Systems (parallel below −5, the same line, any two that meet at x = 30) at 1440, 390, 844, 820; Functions, Quadratic, Sine, Slope & Lines at 1440 and a phone; Volume at 390, 844; Stop held 2.5 s in the words and in Show me's hand, then on from there.

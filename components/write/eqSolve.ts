@@ -1,52 +1,82 @@
 // (it. 1211) Write it, an equation of the first degree in one letter: 2x + 3 = 11, 5x + 2 = 3x + 10, 12 = x + 4. What a side makes, and how it is solved, a line at a time,
 // as the boards do it (eqBoard.tsx): the same on both sides, the last thing done undone first
-/** a number and a sign before it, or so many letters */
-export type Term = { n: number; x: boolean; /** (it. 1212) so many times what is in the parentheses */ in?: Term[] };
+/** a number and a sign before it, or so many letters. (it. 1213) `d`: it is a fraction, over this number; `over`: the letter, or the parentheses, stand on its line too
+ *  (x over 3, not one third x) */
+export type Term = { n: number; x: boolean; d?: number; over?: boolean; /** (it. 1212) so many times what is in the parentheses */ in?: Term[] };
 export type Side = Term[];
 export type Eq = { l: Side; r: Side };
 export type Q = { n: number; d: number };
 /** ax + b */
-export type Lin = { a: number; b: number };
-/** without parentheses: 3(x + 2) = 3x + 6 */
-export const open = (s: Side): Side => s.flatMap(t => (t.in ? open(t.in).map(u => ({ n: u.n * t.n, x: u.x })) : [t]));
-export const lin = (s: Side): Lin => { const o = open(s); return { a: o.filter(t => t.x).reduce((v, t) => v + t.n, 0), b: o.filter(t => !t.x).reduce((v, t) => v + t.n, 0) }; };
-const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
+export type Lin = { a: Q; b: Q };
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a)), lcm = (a: number, b: number): number => (a / gcd(a, b)) * b;
 export const q = (n: number, d: number): Q => { const g = gcd(n, d) || 1, s = d < 0 ? -1 : 1; return { n: (s * n) / g, d: (s * d) / g }; };
+const add = (a: Q, b: Q): Q => q(a.n * b.d + b.n * a.d, a.d * b.d), mul = (a: Q, b: Q): Q => q(a.n * b.n, a.d * b.d), minus = (a: Q): Q => ({ n: -a.n, d: a.d }), of = (t: Term): Q => q(t.n, t.d ?? 1), term = (v: Q, x: boolean, over = false): Term => (v.d === 1 ? { n: v.n, x } : { n: v.n, d: v.d, x, over });
+/** without parentheses: 3(x + 2) = 3x + 6 */
+export const open = (s: Side): Side => s.flatMap(t => (t.in ? open(t.in).map(u => term(mul(of(u), of(t)), u.x)) : [t]));
+export const lin = (s: Side): Lin => { const o = open(s), all = (x: boolean): Q => o.filter(t => t.x === x).reduce((v, t) => add(v, of(t)), q(0, 1)); return { a: all(true), b: all(false) }; };
 export type Answer = Q | 'none' | 'all';
-export const answerOf = (e: Eq): Answer => { const l = lin(e.l), r = lin(e.r), a = l.a - r.a, b = r.b - l.b; return a ? q(b, a) : b ? 'none' : 'all'; };
+export const answerOf = (e: Eq): Answer => { const l = lin(e.l), r = lin(e.r), a = add(l.a, minus(r.a)), b = add(r.b, minus(l.b)); return a.n ? mul(b, q(a.d, a.n)) : b.n ? 'none' : 'all'; };
 export const same = (a: Answer, b: Answer): boolean => (typeof a === 'string' || typeof b === 'string' ? a === b : a.n === b.n && a.d === b.d);
 /** it says what x is: x = 4, 4 = x */
-export const isDone = (e: Eq): boolean => { const [l, r] = [e.l, e.r].map(s => (s.length === 1 && !s[0].in ? s[0] : null)); return !!l && !!r && ((l.x && l.n === 1 && !r.x) || (r.x && r.n === 1 && !l.x)); };
+export const isDone = (e: Eq): boolean => { const [l, r] = [e.l, e.r].map(s => (s.length === 1 && !s[0].in ? s[0] : null)), one = (t: Term): boolean => t.x && t.n === 1 && !t.d; return !!l && !!r && ((one(l) && !r.x) || (one(r) && !l.x)); };
 
+// ——— how a line is written: a fraction is {1|2}, always with its line lying (neat.ts, WriteParts.tsx draw it, `said` says it) ———
 const num = (n: number): string => (n < 0 ? `−${-n}` : `${n}`);
-export const qText = (v: Q): string => (v.d === 1 ? num(v.n) : `${num(v.n)}/${v.d}`);
-/** a side as it is written: 2x + 3 */
-export const sideText = ({ a, b }: Lin, x: string): string => { const t = a ? (a === 1 ? x : a === -1 ? `−${x}` : `${num(a)}${x}`) : ''; return !t ? num(b) : b ? `${t} ${b < 0 ? '−' : '+'} ${Math.abs(b)}` : t; };
+export const qText = (v: Q): string => (v.d === 1 ? num(v.n) : `${v.n < 0 ? '−' : ''}{${Math.abs(v.n)}|${v.d}}`);
+const body = (t: Term, x: string): string => {
+  const m = Math.abs(t.n), k = t.in ? `(${rawText(t.in, x)})` : t.x ? x : '';
+  if (!t.d) return `${m === 1 && k ? '' : m}${k}`; if (t.over) return `{${m === 1 ? (t.in ? rawText(t.in, x) : k) : `${m}${k}`}|${t.d}}`; return `{${m}|${t.d}}${k}`;
+};
 /** every number as it stands, nothing put together */
-export const rawText = (s: Side, x: string): string => s.map((t, i) => { const m = Math.abs(t.n), k = t.in ? `${m === 1 ? '' : m}(${rawText(t.in, x)})` : t.x ? `${m === 1 ? '' : m}${x}` : `${m}`; return i ? ` ${t.n < 0 ? '−' : '+'} ${k}` : t.n < 0 ? `−${k}` : k; }).join('');
+export const rawText = (s: Side, x: string): string => s.map((t, i) => (i ? ` ${t.n < 0 ? '−' : '+'} ${body(t, x)}` : `${t.n < 0 ? '−' : ''}${body(t, x)}`)).join('');
+/** a side put together: 2x + 3; `over`: its letter stands on the fraction's line */
+export const sideText = ({ a, b }: Lin, x: string, over = false): string => rawText([...(a.n ? [term(a, true, over)] : []), ...(b.n || !a.n ? [term(b, false)] : [])], x);
+const PARTS = ['', '', 'half', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+/** a fraction in words, the words of its top, and those of its line and its bottom: one half, 3 fourths, x over 3, x plus 2, all over 3 */
+export const fracWords = (top: string, d: number): { top: string; low: string } => (/^\d+$/.test(top) ? (d >= 2 && d <= 10 ? { top: top === '1' ? 'one' : top, low: top === '1' ? PARTS[d] : d === 2 ? 'halves' : `${PARTS[d]}s` } : { top, low: `over ${d}` }) : /[+−]/.test(top) ? { top: `${top},`, low: `all over ${d},` } : { top, low: `over ${d}` });
 /** … and as it is said */
-export const said = (t: string): string => t.replace(/(\d+)\/(\d+)/g, '$1 over $2').replace(/−\s*/g, 'minus ').replace(/\+/g, 'plus').replace(/=/g, 'equals');
-export type Step = { /** the line that is written */ line: string; /** said before it: what is done */ say: string; /** what it is about, in the line before: so many letters, a number alone, or the number before a letter */ hit: { n: number; of: 'x' | 'n' | 'k' | /** the parentheses, and the numbers before them */ 'p' } | null };
+export const said = (t: string): string => t.replace(/\{([^{}|]*)\|(\d+)\}(?=([xy(])?)/g, (_, a: string, d: string, k?: string) => { const w = fracWords(a, +d); return `${w.top} ${w.low}${k ? ' ' : ''}`; }).replace(/(\d|\w )\(/g, (_, k: string) => `${k.trim()} times the quantity `).replace(/\(/g, 'the quantity ').replace(/\)/g, ',').replace(/−\s*/g, 'minus ').replace(/\+/g, 'plus').replace(/=/g, 'equals').replace(/,,/g, ',').trim();
+const sayQ = (v: Q): string => said(qText(v));
+export type Step = { /** the line that is written */ line: string; /** said before it: what is done */ say: string; /** what it is about, in the line before: so many letters, a number alone, or the number before a letter */ hit: { n: number; d?: number; of: 'x' | 'n' | 'k' | /** the parentheses, and the numbers before them */ 'p' | /** (it. 1213) the fractions' lines, and what is under them */ 'd' } | null };
 /** the lines after the equation, until x stands alone */
 export function solve(e: Eq, x: string): Step[] {
-  const out: Step[] = [], groups = (s: Side): Term[] => s.filter(t => t.in);
+  const out: Step[] = [], line = (): string => `${rawText(e.l, x)} = ${rawText(e.r, x)}`, D: Step['hit'] = { n: 0, of: 'd' }; let over = [...e.l, ...e.r].some(t => t.x && t.over);
   // (it. 1212) the parentheses: shared first, when they stand alone and the other side can be shared (as the bags on the balance); opened otherwise
-  for (let n = 0; n < 4 && groups([...e.l, ...e.r]).length; n++) {
-    const [g, o] = e.l.length === 1 && e.l[0].in ? [e.l[0], e.r] : e.r.length === 1 && e.r[0].in ? [e.r[0], e.l] : [null, null], k = g?.n ?? 1, whole = !!g && !!o && o.length === 1 && !o[0].in && !o[0].x && Math.abs(k) > 1 && o[0].n % k === 0;
-    if (g && o && whole) { const side = [{ n: o[0].n / k, x: false }]; e = g === e.l[0] ? { l: g.in!, r: side } : { l: side, r: g.in! }; out.push({ line: `${rawText(e.l, x)} = ${rawText(e.r, x)}`, say: `Divide both sides by ${num(k)}.`, hit: { n: Math.abs(k), of: 'k' } }); continue; }
-    const all = groups([...e.l, ...e.r]), one = all.length === 1 ? all[0].n : 0; e = { l: open(e.l), r: open(e.r) };
-    out.push({ line: `${rawText(e.l, x)} = ${rawText(e.r, x)}`, say: one === 1 ? 'Open the parentheses. Nothing changes inside.' : one === -1 ? 'Open the parentheses. The minus changes every sign inside.' : one ? `Open the parentheses. ${one < 0 ? `Minus ${-one}` : `The ${one}`} multiplies everything inside.` : 'Open the parentheses. The number before them multiplies everything inside.', hit: { n: 0, of: 'p' } });
+  // (it. 1213) the fractions: both sides times the number under the line; where there are more of them, or beside other things, every part times one number, and no fraction is left
+  for (let n = 0; n < 6; n++) {
+    const all = [...e.l, ...e.r], groups = all.filter(t => t.in), fr = all.some(t => t.d), [g, o] = e.l.length === 1 && e.l[0].in ? [e.l[0], e.r] : e.r.length === 1 && e.r[0].in ? [e.r[0], e.l] : [null, null], alone = !!g && !!o && o.length === 1 && !o[0].in && !o[0].x, k = g?.n ?? 1;
+    const both = (mine: Side, other: Side): void => { e = g === e.l[0] ? { l: mine, r: other } : { l: other, r: mine }; };
+    if (alone && g?.d) { const m = k === -1 ? -g.d : g.d, v = mul(of(o[0]), q(m, 1)); both(Math.abs(k) === 1 ? g.in! : [{ n: k, x: false, in: g.in }], [term(v, false)]); out.push({ line: line(), say: `Multiply both sides by ${num(m)}.`, hit: D }); continue; }
+    if (alone && g && !o[0].d && Math.abs(k) > 1 && o[0].n % k === 0) { both(g.in!, [{ n: o[0].n / k, x: false }]); out.push({ line: line(), say: `Divide both sides by ${num(k)}.`, hit: { n: Math.abs(k), of: 'k' } }); continue; }
+    if (fr) {
+      const xs = all.filter(t => t.x), home = e.l.some(t => t.x) ? e.l : e.r, away = home === e.l ? e.r : e.l, own = home.filter(t => !t.x), c = xs[0] ? of(xs[0]) : null;
+      // (one letter only: what was done last is undone first; it goes without multiplying everything)
+      if (!groups.length && c && xs.length === 1 && home.length < 3 && away.length === 1 && (!own.length || Math.abs(c.n / c.d) === 1 || (!own[0].d && !away[0].d))) break;
+      const m = all.reduce((v, t) => lcm(v, t.d ?? 1), 1), up = (s: Side): Side => s.map(t => { const v = mul(of(t), q(m, 1)); return { n: v.n, x: t.x, ...(t.in ? { in: t.in } : {}) }; });
+      e = { l: up(e.l), r: up(e.r) }; over = false; out.push({ line: line(), say: all.length > 2 ? `Multiply every part by ${m}. No fraction is left.` : `Multiply both sides by ${m}.`, hit: D }); continue;
+    }
+    if (!groups.length) break;
+    const one = groups.length === 1 ? groups[0].n : 0; e = { l: open(e.l), r: open(e.r) };
+    out.push({ line: line(), say: one === 1 ? 'Open the parentheses. Nothing changes inside.' : one === -1 ? 'Open the parentheses. The minus changes every sign inside.' : one ? `Open the parentheses. ${one < 0 ? `Minus ${-one}` : `The ${one}`} multiplies everything inside.` : 'Open the parentheses. The number before them multiplies everything inside.', hit: { n: 0, of: 'p' } });
   }
-  let L = lin(e.l), R = lin(e.r); const put = (say: string, hit: Step['hit'] = null): void => { out.push({ line: `${sideText(L, x)} = ${sideText(R, x)}`, say, hit }); };
+  let L = lin(e.l), R = lin(e.r); const zero = q(0, 1), put = (say: string, hit: Step['hit'] = null): void => { out.push({ line: `${sideText(L, x, over)} = ${sideText(R, x, over)}`, say, hit }); };
   if (isDone(e) && out.length && (e.l[0].x || !e.r[0].x)) return out;
   if ([e.l, e.r].some(s => s.filter(t => t.x).length > 1 || s.filter(t => !t.x).length > 1)) put('Let’s put together what is alike.');
   // (the letters all on the left; where there are more of them, so that there is no minus before them)
-  if (R.a && R.a > L.a) { [L, R] = [R, L]; put('Let’s turn it around.'); }
-  if (R.a) { const k = R.a, t = sideText({ a: Math.abs(k), b: 0 }, x); L = { a: L.a - k, b: L.b }; R = { a: 0, b: R.b }; put(k > 0 ? `Take ${t} from both sides.` : `Add ${t} to both sides.`, { n: Math.abs(k), of: 'x' }); if (!L.a) return out; }
-  if (!L.a) return out;
-  if (L.b) { const k = L.b; L = { a: L.a, b: 0 }; R = { a: 0, b: R.b - k }; put(k > 0 ? `Take ${k} from both sides.` : `Add ${-k} to both sides.`, { n: Math.abs(k), of: 'n' }); }
-  if (L.a !== 1) { const k = L.a, v = q(R.b, k); out.push({ line: `${x} = ${qText(v)}`, say: k === -1 ? 'Change the sign on both sides.' : `Divide both sides by ${num(k)}.`, hit: { n: Math.abs(k), of: 'k' } }); }
+  if (R.a.n && R.a.n / R.a.d > L.a.n / L.a.d) { [L, R] = [R, L]; put('Let’s turn it around.'); }
+  if (R.a.n) { const k = R.a, m = { n: Math.abs(k.n), d: k.d }, t = said(sideText({ a: m, b: zero }, x)); L = { a: add(L.a, minus(k)), b: L.b }; R = { a: zero, b: R.b }; put(k.n > 0 ? `Take ${t} from both sides.` : `Add ${t} to both sides.`, { n: m.n, of: 'x' }); if (!L.a.n) return out; }
+  if (!L.a.n) return out;
+  if (L.b.n) {
+    const k = L.b, m = { n: Math.abs(k.n), d: k.d }, was = R.b, does = k.n > 0 ? `Take ${sayQ(m)} from both sides.` : `Add ${sayQ(m)} to both sides.`, hit: Step['hit'] = { n: m.n, ...(m.d > 1 ? { d: m.d } : {}), of: 'n' }; L = { a: L.a, b: zero }; R = { a: zero, b: add(was, minus(k)) };
+    // (it. 1213) with fractions: first as it stands, then both in the same parts
+    if ((m.d > 1 || was.d > 1) && was.n) {
+      const d = lcm(m.d, was.d), a = (was.n * d) / was.d, b = (m.n * d) / m.d, c = k.n > 0 ? a - b : a + b, w = (n: number): string => said(`${n < 0 ? '−' : ''}{${Math.abs(n)}|${d}}`), first = `${w(a)} ${k.n > 0 ? 'minus' : 'plus'} ${w(b)}`; out.push({ line: `${sideText(L, x, over)} = ${rawText([term(was, false), term(k.n > 0 ? minus(m) : m, false)], x)}`, say: does, hit });
+      put(`${first.charAt(0).toUpperCase()}${first.slice(1)}${c && gcd(c, d) > 1 ? ` is ${w(c)}` : ''}.`);
+    } else put(does, hit);
+  }
+  if (L.a.d > 1) { const k = Math.abs(L.a.n) === 1 ? L.a.n * L.a.d : L.a.d; L = { a: mul(L.a, q(k, 1)), b: zero }; R = { a: zero, b: mul(R.b, q(k, 1)) }; put(`Multiply both sides by ${num(k)}.`, D); }
+  if (L.a.n !== 1) { const k = L.a.n, v = mul(R.b, q(1, k)); out.push({ line: `${x} = ${qText(v)}`, say: k === -1 ? 'Change the sign on both sides.' : `Divide both sides by ${num(k)}.`, hit: { n: Math.abs(k), of: 'k' } }); }
   return out;
 }
 /** what both sides make with that number */
-export const makes = (s: Side, v: Q): Q => { const { a, b } = lin(s); return q(a * v.n + b * v.d, v.d); };
+export const makes = (s: Side, v: Q): Q => { const { a, b } = lin(s); return add(mul(a, v), b); };

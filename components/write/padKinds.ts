@@ -2,10 +2,10 @@
 import type { Shown, WriteOp } from './ctl';
 import type { Line } from './reader';
 import type { Way } from './neat';
-import type { Sum } from './sums';
+import type { Part, Sum } from './sums';
 import type { Answer, Step } from './eqSolve';
 
-export type Chip = { s: string; sure: boolean; key: string; /** the first of the row under */ under: boolean; /** (it. 1186) a comma after it */ comma: boolean; like: string[]; /** the child's own answer, looked at */ verdict: Verdict };
+export type Chip = { /** (it. 1213) in which fraction, and where in it */ fr?: number; part?: Part; s: string; sure: boolean; key: string; /** the first of the row under */ under: boolean; /** (it. 1186) a comma after it */ comma: boolean; like: string[]; /** the child's own answer, looked at */ verdict: Verdict };
 export type Verdict = 'ok' | 'no' | null;
 /** what the star does now: nothing yet (something is missing), says how much it is, checks the child's answer, a new page */
 export type Star = 'wait' | 'tell' | 'check' | 'next';

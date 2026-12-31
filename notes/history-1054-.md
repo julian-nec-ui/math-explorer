@@ -1,5 +1,10 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1198 — Draw it: the graph takes in the whole line, the starting point is there, Stop / Play, the speaker's waves
+Julian: −x − 1 and −x − 6 began at −4; "give me a starting point, else one guesses"; a square Stop by the words, a matt green Play; the speaker pulses again. The rules: R28.
+- Fixed on the way: the board could stop for good at a frame earlier than its clock; the second line's end now waits for the line itself; on 320 px New Numbers was cut.
+- Seen: Systems (parallel below −5, the same line, any two that meet at x = 30) at 1440, 390, 844, 820; Functions, Quadratic, Sine, Slope & Lines at 1440 and a phone; Volume at 390, 844; Stop held 2.5 s in the words and in Show me's hand, then on from there.
+
 ### 1197 — Roadmap: what is there goes out softly before the next comes in
 Julian: 12th Grade open, High School pressed in the path: the grades came in nicely, the rest vanished at once. The rule: R6.
 - The same for a grade → another, a school → another, a chapter, back to the three schools; the formulas behind stay still.

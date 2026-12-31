@@ -16,6 +16,8 @@ const demoEq = (): Part[] => [
     { say: 'Take 3 from both sides, then divide both sides by 2. So x equals 4. A line for every step, and the equals signs one under the other.', at: [], until: done },
     { say: 'It works with parentheses too.', at: [], act: c => c.write('paren') },
     { say: 'Press the star. Here we divide first, and the parentheses are gone.', at: [star(1)], until: done },
+    { say: 'With fractions, too. Draw the line lying, like this.', at: [], act: c => c.write('frac') },
+    { say: 'Press the star. We multiply both sides by 2, and the fraction is gone.', at: [star(1)], until: done },
     { say: 'And with y, with x on both sides, and with a minus.', at: [] },
   ] },
   { intro: 'Write it, once more. Now you solve it yourself. Let us open it.', first: c => c.write('ready'), steps: [

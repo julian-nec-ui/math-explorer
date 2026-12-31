@@ -8,13 +8,13 @@ import type { Halt, Told, Ui } from './pad';
 import type { ToldEq } from './padKinds';
 import { qText, said, type Answer } from './eqSolve';
 
-const WORDS: Record<string, string> = { '+': 'plus', '−': 'minus', '×': 'times', '=': 'equals', '(': 'open parenthesis', ')': 'close parenthesis' };
+const WORDS: Record<string, string> = { '+': 'plus', '−': 'minus', '×': 'times', '=': 'equals', '(': 'open parenthesis', ')': 'close parenthesis', '/': 'over' };
 export const spoken = (s: string): string => WORDS[s] ?? s;
 export const hello = (op: WriteOp): string => (op === 'x' ? 'Write an equation with your finger. For example: 2x plus 3 equals 11.' : op === '×' ? 'Write with your finger: a number, times, one more number, and then equals.' : op === '−' ? 'Write with your finger: a number, minus, a smaller number, and then equals.' : 'Write a sum with your finger, and then equals.');
 export const SHOWS = 'Press the question mark, and let’s see how.', AGAIN = 'Write it again, nice and big. Then press OK.', WHICH = 'Which one is it?', PRESS = 'Press the one that you meant.', OTHER = 'Or take the pencil, and write it again.';
 /** what is missing, said when the child waits, or presses the star too early */
 export const missing = (u: Ui, op: WriteOp): string => {
-  if (op === 'x') return u.state === 'empty' ? hello(op) : u.state === 'letter' ? 'And where is x? It is the number that we look for.' : u.state === 'more' ? (u.eq ? 'And what is after the equals?' : 'And one more number.') : u.state === 'close' ? 'And close the parentheses.' : u.state === 'odd' ? 'I cannot read this yet.' : 'Now write equals.';
+  if (op === 'x') return u.state === 'empty' ? hello(op) : u.state === 'letter' ? 'And where is x? It is the number that we look for.' : u.state === 'more' ? (u.eq ? 'And what is after the equals?' : 'And one more number.') : u.state === 'close' ? 'And close the parentheses.' : u.state === 'under' ? 'And what is under the line?' : u.state === 'odd' ? 'I cannot read this yet.' : 'Now write equals.';
   const sign = WORDS[op];
   return u.state === 'empty' ? hello(op) : u.state === 'one' ? `Now write ${sign}, and one more number.` : u.state === 'more' ? 'And one more number.' : u.state === 'op' ? `Write ${op === '+' ? 'plus or minus' : sign}, between the numbers.` : u.state === 'odd' ? 'I cannot read this yet.' : u.column ? 'Now draw a line under the numbers.' : 'Now write equals.';
 };
