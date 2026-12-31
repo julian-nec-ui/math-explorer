@@ -27,7 +27,8 @@ export type EqCase = {
   /** the sentence, `at` that step */ said: (at: number) => ReactNode;
   /** a balance: 640 × 296 (460 on a phone), `k` times */ fig: (s: EqLook, k: number, near: boolean) => ReactNode;
   /** how it stands before anything */ from?: EqLook;
-  /** any x tried: what both sides make; `back`: the step where the boxes are all there */ tries?: { sides: (x: number) => [number, number]; back: number; note: string };
+  /** any x tried: what both sides make (or `plate`: what is said of it, and whether it is right); `back`: the step where the boxes are all there; `look` (it. 1210): how the picture stands with it; `start`: the first one, there from the beginning */
+  tries?: { sides: (x: number) => [number, number]; back?: number; note: string | ((x: number) => string); plate?: (x: number) => [boolean, string]; look?: (x: number) => EqLook; lo?: number; hi?: number; step?: number; start?: number };
 };
 
 export function EqBoard({ cases, mem, run, onStatus, onDone, availableWidth, availableHeight }: BoardProps & { cases: EqCase[]; mem: ShellMem }): ReactElement {
@@ -37,8 +38,8 @@ export function EqBoard({ cases, mem, run, onStatus, onDone, availableWidth, ava
   useEffect(() => () => window.clearTimeout(wait.current), []);
   const go = () => { window.clearTimeout(wait.current); const to = st + 1 < steps.length ? st + 1 : 0; setXv(null); setSt(to); if (steps[to].then) wait.current = window.setTimeout(() => setSt(to + 1), 1100); };
   const pick = (t: number) => pickCase(t, () => { window.clearTimeout(wait.current); setSt(0); setXv(null); });
-  const tryX = (v: number) => { window.clearTimeout(wait.current); setXv(v); if (tries && me.s.bx) setSt(tries.back); };
-  const S: EqLook = run2 ? { ...e.from, ...p } : { ...me.s, xv: xv ?? undefined }, at = run2 ? p.eq ?? 0 : me.at;
+  const tryX = (v: number) => { window.clearTimeout(wait.current); setXv(v); if (tries?.back !== undefined && (me.s.bx || tries.look)) setSt(tries.back); };
+  const S: EqLook = run2 ? { ...e.from, ...p }   : xv === null ? { ...me.s, ...(tries?.start !== undefined && me.s.xv === undefined ? { xv: tries.start } : {}) } : { ...me.s, xv, ...tries?.look?.(xv) }, at = run2 ? p.eq ?? 0 : me.at;
   const figure = (w: number, h: number, { low, phone, r: rk }: ShellLook) => {
     const near = w < 480 * rk, eh = low ? 30 : phone ? 44 : 60 * rk, k = Math.min(w / (near ? 460 : 640), (h - eh) / 296);
     return (
@@ -48,11 +49,11 @@ export function EqBoard({ cases, mem, run, onStatus, onDone, availableWidth, ava
       </div>
     );
   };
-  const ctrls = ({ small }: ShellLook) => { const v = xv ?? 1, [L, R] = tries?.sides(v) ?? [0, 0]; return (
+  const ctrls = ({ small }: ShellLook) => { const v = xv ?? me.s.xv ?? tries?.start ?? 1, [L, R] = tries?.sides(v) ?? [0, 0], [ok, said] = tries?.plate?.(v) ?? [L === R, `${L} ${L === R ? '=' : '≠'} ${R}`]; return (
     <div className={`w-full flex flex-col items-center pt-1 ${small ? 'gap-3' : 'gap-2'}`} style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
-      {tries && <TryBar x={v} lo={1} hi={9} step={1} c={L === R ? '#4ade80' : '#f87171'} small={small} label="the x tried" onX={tryX}><Plate ok={L === R} w="6.2em">{L} {L === R ? '=' : '≠'} {R}</Plate></TryBar>}
+      {tries && <TryBar x={v} lo={tries.lo ?? 1} hi={tries.hi ?? 9} step={tries.step ?? 1} c={ok ? '#4ade80' : '#f87171'} small={small} label="the x tried" onX={tryX}><Plate ok={ok} w="6.2em">{said}</Plate></TryBar>}
       <div className="w-full flex justify-center"><BigKey c={me.c} icon={me.icon} small={small} onClick={go}>{me.key}</BigKey></div>
-      <p className={`text-center text-slate-400 font-semibold ${small ? 'text-[0.74rem]' : 'text-[0.85rem]'}`}>{xv !== null && tries ? tries.note : me.note}</p>
+      <p className={`text-center text-slate-400 font-semibold ${small ? 'text-[0.74rem]' : 'text-[0.85rem]'}`}>{xv !== null && tries ? (typeof tries.note === 'string' ? tries.note : tries.note(xv)) : me.note}</p>
     </div>
   ); };
   return <BoardShell mem={mem} tabs={cases.map(q => [q.name, q.c] as const)} tab={tab} onPick={pick} run={run2} lines={lines} f={f} figure={figure} ctrls={ctrls} numRef={numRef} enter={enter} ratio={{ wide: 0.62, phone: 0.76, low: 200 }} availableWidth={availableWidth} availableHeight={availableHeight} />;

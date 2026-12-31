@@ -13,7 +13,7 @@ export const SWAP = 1000, FADE = 420;
 
 export type View = { k: number; x: number; y: number };
 /** the answer: `shown`: from when it is being written; `verdict`: the child's own answer */
-export type Answer = Tidy & { lines: Drawn[]; txt: string; pause: number; shown: number | null; verdict: Verdict; right: boolean; end: number; go: Record<Way, number | null>; /** a wrong answer slides away to the left, the right one into its place: how far this one goes */ swap: { dx: number; dy: number; off: number } | null; swapped: boolean };
+export type Answer = Tidy & { lines: Drawn[]; txt: string; pause: number; shown: number | null; verdict: Verdict; right: boolean; end: number; go: Record<Way, number | null>; /** a wrong answer slides away to the left, the right one into its place: how far this one goes */ swap: { dx: number; dy: number; off: number } | null; swapped: boolean; /** (it. 1211) an equation: the lines that the board writes, each from its moment on; the rows looked at, by their strokes */ more?: { lines: Drawn[]; end: number; shown: number | null; /** never true: 3 = 5 */ no?: boolean }[]; marks?: Map<number, Verdict> };
 export type Asked = { t: Sign; near: string[]; t0: number };
 export type Bit = { t: number; life: number; x: number; y: number; vx: number; vy: number; a: number; w: number; s: number; c: string };
 export type Paper = {
@@ -36,7 +36,7 @@ export function paintPaper(g: CanvasRenderingContext2D, { W, H, rem, scroll, cal
   const row = Math.max(64, Math.min(110 * rem, H / 4)); g.strokeStyle = RULE; g.lineWidth = 2; for (let y = row - (scroll % row); y < H - 12; y += row) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
   const tv = from ? since(from.t, 650) : 1, m = (a: number, b: number) => a + (b - a) * glide(tv), v = from && tv < 1 ? { k: m(from.k, view.k), x: m(from.x, view.x), y: m(from.y, view.y) } : view; if (tv < 1) more = true; else from = null;
   g.save(); g.translate(v.x, v.y); g.scale(v.k, v.k); g.lineCap = g.lineJoin = 'round'; g.lineWidth = thick(); g.strokeStyle = INK;
-  const a = ans, mine = new Set(a ? res.mine.flatMap(inkOf) : []), paint = (id: number) => (lit.has(id) ? LIT : a?.verdict && mine.has(id) ? (a.verdict === 'ok' ? OK : NO) : INK);
+  const a = ans, mine = new Set(a ? res.mine.flatMap(inkOf) : []), paint = (id: number) => (lit.has(id) ? LIT : a?.marks?.has(id) ? (a.marks.get(id) === 'ok' ? OK : NO) : a?.verdict && mine.has(id) ? (a.verdict === 'ok' ? OK : NO) : INK);
   // (it. 1175, Julian) the wrong answer: once the right one is written, it slides away to the left and is gone, the right one slides into its place
   const sw = a?.swap && a.shown !== null ? since(a.shown + a.pause, SWAP) : 0, gone = a?.swap && sw > 0 ? { x: a.swap.off * glide(sw), alpha: Math.max(0, 1 - sw * 1.75) } : null; if (a?.swap && a.shown !== null && sw < 1) more = true;
   for (const s of strokes) {
@@ -70,6 +70,7 @@ export function paintPaper(g: CanvasRenderingContext2D, { W, H, rem, scroll, cal
   if (a?.verdict === 'no' && res.mine.length) { const b = a.own ?? boxOf(res.mine.flatMap(t => t.strokes)), x = gone?.x ?? 0; g.globalAlpha = gone?.alpha ?? 1; g.strokeStyle = NO; g.lineWidth = thick() * 0.8; path([[b.x - 8 - x, b.cy + 6], [b.r + 8 - x, b.cy - 6]]); g.lineWidth = thick(); g.globalAlpha = 1; }
   if (dots.length) { g.strokeStyle = LIT; g.globalAlpha = calm.matches ? 0.75 : 0.5 + 0.35 * Math.sin(now / 260); g.setLineDash([1, thick() * 2]); dots.forEach(p => path(p)); g.setLineDash([]); g.globalAlpha = 1; more = !calm.matches; }
   if (a && a.shown !== null) { const from = a.shown; g.save(); if (a.swap && sw > 0) g.translate(a.swap.dx * glide(sw), a.swap.dy * glide(sw)); g.strokeStyle = OK; for (const l of a.lines) { const t = since(from + l.at, l.for); if (t < 1) more = true; if (t > 0) path(l.p, t); } g.restore(); }
+  if (a?.more) { g.lineWidth = thick(); for (const m of a.more) if (m.shown !== null) { g.strokeStyle = m.no ? NO : OK; for (const l of m.lines) { const t = since(m.shown + l.at, l.for); if (t < 1) more = true; if (t > 0) path(l.p, t); } } }
   g.restore();
   if (ghost) { const t = since(ghost.t, FADE); if (t < 1) { more = true; g.save(); g.globalCompositeOperation = 'destination-over'; g.globalAlpha = (1 - t) ** 1.6; g.drawImage(ghost.cv, 0, 0, W, H); g.restore(); } }
   bits = bits.filter(b => now - b.t < b.life);

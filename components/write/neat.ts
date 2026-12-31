@@ -14,7 +14,10 @@ const FORMS: Record<string, string[]> = {
   7: ['M0 0 L68 0 L24 100', 'M0 0 L68 0 L26 100|M16 50 L62 50'],
   8: ['M60 12 C44 -8 6 0 10 24 C14 48 62 50 62 76 C62 106 0 106 2 76 C6 50 62 44 60 12', 'M32 0 C4 0 4 44 32 44 C60 44 60 0 32 0|M32 44 C-4 44 -4 100 32 100 C68 100 68 44 32 44'],
   9: ['M62 14 C50 -8 2 -2 2 28 C4 56 56 54 62 18 L58 100', 'M30 0 C-6 0 -8 50 26 50 C62 50 62 0 30 0|M58 12 L54 100'],
-  '+': ['M40 0 L40 80|M0 40 L80 40'], '×': ['M0 0 L70 76|M70 0 L0 76'], '−': ['M0 0 L100 0'], '=': ['M0 0 L90 0|M0 38 L90 38'],
+  // (it. 1211) the letters: x as high as two thirds of a digit, y with its tail under the line
+  x: ['M0 0 L58 66|M58 0 L0 66', 'M0 6 C24 -8 26 14 28 34 C30 56 36 74 60 60|M58 4 C36 -6 32 16 28 34 C24 54 20 74 0 62', 'M0 4 C18 -4 24 10 25 33 C25 56 16 70 0 62|M58 4 C40 -4 33 10 32 33 C32 56 42 70 58 62', 'M0 4 C18 -4 24 10 25 33 C25 56 16 70 0 62|M58 4 C40 -4 33 10 32 33 C32 56 42 70 58 62|M10 33 L48 33', 'M0 6 C24 -8 26 14 28 34 C30 56 36 74 60 60 C40 40 74 0 58 4 C36 -6 32 16 28 34 C24 54 20 74 0 62'],
+  y: ['M0 0 L28 60|M56 0 L14 95', 'M0 0 L28 34|M56 0 L28 34 L28 95', 'M0 0 L30 50|M56 0 L36 76 C30 98 10 98 2 86', 'M0 0 C0 30 6 40 24 40 C42 40 50 24 54 0 C56 40 56 66 46 82 C38 98 14 98 4 84', 'M0 0 L28 60 L56 0 L14 95'],
+  '+': ['M40 0 L40 80|M0 40 L80 40'], '×': ['M0 0 L70 76|M70 0 L0 76'], '−': ['M0 0 L100 0'], /* (the one that an equation's lines have, not longer than its +) */ '–': ['M0 0 L62 0'], '=': ['M0 0 L90 0|M0 38 L90 38'],
 };
 const NEAT: Record<string, Line[][]> = Object.fromEntries(Object.entries(FORMS).map(([s, l]) => [s, l.map(d => d.split('|').map(line))]));
 
@@ -32,11 +35,11 @@ export type Drawn = { p: Line; at: number; for: number };
 /** the answer, written as a hand would: from `x` on, or ending there (`right`), `S` high, from the moment `t0` (ms) */
 export const written = (txt: string, x: number, y: number, S: number, right: boolean, t0: number, column = false): { lines: Drawn[]; end: number; w: number } => {
   const k = S / 100; let w = 0, t = t0;
-  const signs = [...txt].map(c => { if (c === ',') { const o = { ls: [] as Line[], b: boxOf([[[0, 0]]]), x: w + (column ? -0.13 : ROOM / 2 - 0.13) * S }; if (!column) w += ROOM * S; return o; } /* (in a column the digits keep their places) */ const ls = NEAT[c][0], b = boxOf(ls), o = { ls, b, x: w }; w += b.w * k + S * 0.26; return o; });
+  const signs = [...txt].map(c => { if (c === ' ') { w += S * 0.13; return { ls: [] as Line[], b: boxOf([[[0, 0]]]), x: -1 }; } if (c === ',') { const o = { ls: [] as Line[], b: boxOf([[[0, 0]]]), x: w + (column ? -0.13 : ROOM / 2 - 0.13) * S }; if (!column) w += ROOM * S; return o; } /* (in a column the digits keep their places) */ const ls = NEAT[c][0], b = boxOf(ls), o = { ls, b, x: w }; w += b.w * k + S * 0.26; return o; });
   w -= S * 0.26;
   const x0 = right ? x - w : x, lines: Drawn[] = [];
-  for (const o of signs) { if (!o.ls.length) { lines.push({ p: comma(x0 + o.x, y + S, S), at: t, for: 150 }); t += 220; } for (const l of o.ls) {
-    const time = 170 + lenOf(l) * 1.1, low = o.b.h < 60 ? S / 2 - (o.b.h * k) / 2 : 0;
+  for (const [n, o] of signs.entries()) { if (o.x === -1) continue; if (!o.ls.length) { lines.push({ p: comma(x0 + o.x, y + S, S), at: t, for: 150 }); t += 220; } for (const l of o.ls) {
+    const time = 170 + lenOf(l) * 1.1, low = /[xy]/.test(txt[n]) ? S * 0.34 : o.b.h < 60 ? S / 2 - (o.b.h * k) / 2 : 0;
     lines.push({ p: cloud([l], 60).map(q => [x0 + o.x + (q[0] - o.b.x) * k, y + low + (q[1] - o.b.y) * k]), at: t, for: time });
     t += time + 70;
   } }
@@ -60,9 +63,11 @@ export type Way = 'better' | 'other';
 export type Tidy = { /** a stroke's way to its neat form (without `to`: it goes, `fresh` comes) */ neat: Record<number, { way: Way; at: number; from?: Line; to?: Line; /** (a sign written anew, in a sum brought in line: first it goes there as the child made it, at `on`) */ via?: Line; on?: number }>; fresh: { p: Line; way: Way; at: number; for: number; id: number }[]; /** how many signs are seen to change: said */ seen: Record<Way, number>; /** how long each way takes */ long: Record<Way, number>; /** (it. 1205) the sum was brought in line: where the answer goes */ laid: Laid | null; /** the child's own answer, when it goes elsewhere: where it ends up; the commas it has not */ own: Box | null; commas: Line[] };
 export const SLIDE = 800;
 type Spot = { cx: number; cy: number; h: number };
+/** a digit or a letter: it keeps its shape, whatever its place */
+const LETTER = /[xy]/, SHAPE = /[\dxy]/;
 const highs = (l: Sign[]): number[] => l.map(t => Math.max(t.b.h, t.b.w * 0.8)).sort((a, b) => a - b), uneven = (hs: number[]): boolean => hs.length > 2 && hs[hs.length - 1] > 1.3 * hs[0];
 /** how wide a sign is, `h` high; a row of them, one after the other, from `x` on */
-const wide = (t: Sign, h: number): number => { const m = boxOf(NEAT[t.s][0]); return /[−=]/.test(t.s) ? h * 0.6 : /[+×]/.test(t.s) ? h * 0.62 : (m.w * h) / m.h; }, between = (a: Sign, b: Sign, comma: Set<Sign>): number => 0.31 + (/\d/.test(a.s) && /\d/.test(b.s) ? 0 : 0.12) + (comma.has(a) ? ROOM : 0); // (a number stands a little apart from its signs)
+const wide = (t: { s: string }, h: number): number => { const m = boxOf(NEAT[t.s][0]); return /[−=]/.test(t.s) ? h * 0.6 : /[+×]/.test(t.s) ? h * 0.62 : t.s === 'x' ? h * 0.58 : t.s === 'y' ? h * 0.56 : (m.w * h) / m.h; }, between = (a: { s: string }, b: { s: string }, comma?: Set<unknown>): number => 0.31 + (/\d/.test(a.s) && /\d/.test(b.s) ? 0 : 0.12) + (comma?.has(a) ? ROOM : 0) - (LETTER.test(b.s) && /\d/.test(a.s) ? 0.12 : 0); // (a number stands a little apart from its signs)
 const rowOf = (l: Sign[], h: number, cy: number, comma: Set<Sign>, x = Math.min(...l.map(t => t.b.x))): Map<Sign, Spot> => {
   const out = new Map<Sign, Spot>();
   l.forEach((t, i) => { const w = wide(t, h); if (i) x += between(l[i - 1], t, comma) * h; out.set(t, { cx: x + w / 2, cy, h }); x += w; }); return out;
@@ -102,22 +107,45 @@ const inLine = (r: Sum, comma: Set<Sign>, tail: { w: number; gap: number }, room
   rows.forEach((q, i) => { const cy = y0 + h * (0.5 + 1.45 * i), w = full(q) * h, own = i > 0 && !q.l.some(t => !r.mine.includes(t)), x = own ? Math.max(x0, end - w) : x0; rowOf(q.l, h, cy, comma, x).forEach((s, t) => spots.set(t, s)); if (q.ans) laid = { x: x + w - tail.w * h, cy, S: h }; end = x + w; });
   return { spots, laid };
 };
+// ——— (it. 1211) an equation and the lines under it: their = one under the other, as on a good page ———
+/** a line that the board writes: 2x = 8, x = 7/2 (a fraction with its bar) */
+const partsOf = (txt: string): { l: string; r: string; n: string; d: string } => { const [l, r] = txt.replace(/−/g, '–').split(' = '), f = r.match(/^(.*?)(\d+)\/(\d+)$/); return f ? { l, r: f[1], n: f[2], d: f[3] } : { l, r, n: '', d: '' }; };
+const W1 = (t: string): number => (t ? written(t, 0, 0, 100, false, 0).w / 100 : 0), EQ_W = 0.62, SMALL = 0.62;
+/** how wide its two sides are, a digit 1 high */
+const widths = (txt: string): { l: number; r: number } => { const p = partsOf(txt), f = p.n ? Math.max(W1(p.n), W1(p.d)) * SMALL + 0.16 : 0; return { l: W1(p.l), r: (p.r ? W1(p.r) + (f ? 0.2 : 0) : 0) + f }; };
+/** `x`: where its = begins, `cy`: the middle of its row */
+export const eqWritten = (txt: string, x: number, cy: number, S: number, t0: number): { lines: Drawn[]; end: number } => {
+  const p = partsOf(txt), y = cy - S / 2, a = written(p.l, x - S * 0.42, y, S, true, t0), e = { lines: [-0.14, 0.14].map((d, i): Drawn => ({ p: cloud([[[x, cy + d * S], [x + EQ_W * S, cy + d * S]]], 30), at: a.end + i * 260, for: 200 })), end: a.end + 520 }, b = p.r ? written(p.r, x + S * (EQ_W + 0.42), y, S, false, e.end) : { lines: [], end: e.end, w: 0 }, out = [...a.lines, ...e.lines, ...b.lines];
+  if (!p.n) return { lines: out, end: b.end };
+  const s = S * SMALL, w = Math.max(W1(p.n), W1(p.d)) * s, fx = x + S * (EQ_W + 0.42) + (p.r ? b.w + S * 0.2 : 0) + S * 0.08, n = written(p.n, fx + (w - W1(p.n) * s) / 2, cy - s - S * 0.13, s, false, b.end), t = n.end, d = written(p.d, fx + (w - W1(p.d) * s) / 2, cy + S * 0.13, s, false, t + 260);
+  return { lines: [...out, ...n.lines, { p: cloud([[[fx - S * 0.08, cy], [fx + w + S * 0.08, cy]]], 30), at: t, for: 200 }, ...d.lines], end: d.end };
+};
+type EqLine = { l: Sign[]; e: Sign | null; r: Sign[] };
+/** the child's rows and the board's lines, each in its place. `over`: from this row on the child's are wrong: the board's lines take their places. `tick`: room for a ✓ */
+export const eqLaid = (rows: EqLine[], over: number, lines: string[], tick: boolean, room: Room): { spots: Map<Sign, Spot>; laid: Laid; S: number; x: number; cy: (row: number) => number; end: (row: number) => number } => {
+  const len = (s: Sign[]): number => s.reduce((w, t, i) => w + wide(t, 1) + (i ? between(s[i - 1], t) : 0), 0), mine = rows.map(q => ({ l: len(q.l), r: len(q.r) })), ours = lines.map(widths), good = Math.min(over, rows.length), n = Math.max(rows.length, good + ours.length), all = [...mine, ...ours];
+  const L = Math.max(...all.map(q => q.l)), R = Math.max(...all.map(q => q.r)), wideAll = L + R + EQ_W + 0.84 + (tick ? 1 : 0), tall = n * 1.5 - 0.35, h = Math.min(room.h, (room.r - room.x) / wideAll, Math.max((room.b - room.y) / tall, room.h * 0.5)), H = tall * h, spots = new Map<Sign, Spot>();
+  const x0 = room.x + Math.max(0, (room.r - room.x - wideAll * h) / 2), xe = x0 + (L + 0.42) * h, y0 = Math.max(room.y, Math.min(boxOf(rows[0].l.flatMap(t => t.strokes)).cy - h / 2, room.b - H)), cy = (row: number): number => y0 + h * (0.5 + 1.5 * row);
+  const put = (l: Sign[], x: number, row: number): void => { l.forEach((t, i) => { if (i) x += between(l[i - 1], t) * h; const w = wide(t, h); spots.set(t, t.s === 'x' ? { cx: x + w / 2, cy: cy(row) + 0.17 * h, h: 0.66 * h } : t.s === 'y' ? { cx: x + w / 2, cy: cy(row) + 0.315 * h, h: 0.95 * h } : { cx: x + w / 2, cy: cy(row), h }); x += w; }); };
+  rows.forEach((q, i) => { put(q.l, xe - 0.42 * h - mine[i].l * h, i); if (q.e) spots.set(q.e, { cx: xe + (EQ_W * h) / 2, cy: cy(i), h }); put(q.r, xe + (EQ_W + 0.42) * h, i); });
+  return { spots, laid: { x: x0, cy: cy(0), S: h }, S: h, x: xe, cy, end: row => xe + (EQ_W + 0.42 + (mine[row]?.r ?? 0)) * h };
+};
 /** `txt`: the right answer, `room`: the paper that is seen */
-export const tidy = (r: Sum, asked: (t: Sign) => boolean, txt: string, room: Room): Tidy => {
+export const tidy = (r: Sum, asked: (t: Sign) => boolean, txt: string, room: Room, /** (it. 1211) an equation: its places */ own2?: { spots: Map<Sign, Spot>; laid: Laid }): Tidy => {
   // (it. 1186) where commas go: the child's own ones in the right place; in its own right answer all of them, its digits a little apart for them
   const right = r.given !== null && r.given === r.sum, good = right && r.mine.length > 3, may = new Set([...r.toks.map(k => (k.n !== undefined ? k.by : [])), r.mine].flatMap(l => l.filter((_, i) => thousands(l.length, i)))), due = new Set([...may].filter(t => t.commas || (good && r.mine.includes(t)))), commas: Line[] = [];
   const mid = r.mine.reduce((s, t) => s + t.b.cy, 0) / Math.max(1, r.mine.length), tall = highs(r.mine), apart = good && !r.rule && r.mine.every((t, i, l) => /\d/.test(t.s) && Math.abs(t.b.cy - mid) < 0.5 * tall[0] && (!i || t.b.cx > l[i - 1].b.cx)) ? rowOf(r.mine, tall[tall.length >> 1], mid, due) : null;
-  const tail = right ? { w: 0.72, gap: 0.45 } : { w: written(txt, 0, 0, 100, false, 0).w / 100, gap: r.given === null ? 0.44 : 0.55 }, line1 = inLine(r, due, tail, room), row = line1?.spots, own1 = uneven(highs(r.items.filter(t => /\d/.test(t.s)))) && r.items.length > 4; // (`own1`: too uneven for one size: each keeps its own)
+  const tail = right ? { w: 0.72, gap: 0.45 } : { w: written(txt, 0, 0, 100, false, 0).w / 100, gap: r.given === null ? 0.44 : 0.55 }, line1 = own2 ?? inLine(r, due, tail, room), row = line1?.spots, own1 = uneven(highs(r.items.filter(t => /\d/.test(t.s)))) && r.items.length > 4; // (`own1`: too uneven for one size: each keeps its own)
   const neat: Tidy['neat'] = {}, fresh: Tidy['fresh'] = [], seen = { better: 0, other: 0 }, long = { better: 0, other: 0 }; let turn = 0;
   for (const t of r.items) {
-    const n = t.strokes.length, spot = row?.get(t) ?? apart?.get(t), b = spot ? { ...t.b, cx: spot.cx, cy: spot.cy, h: spot.h, w: /\d/.test(t.s) ? 0 : spot.h * 0.62 } : t.b, S0 = spot?.h ?? (own1 && /\d/.test(t.s) ? Math.max(b.h, b.w * 0.8) : r.S), own0 = t.strokes.map(even), S = Math.max(line1 ? S0 : r.S, 1);
+    const n = t.strokes.length, spot = row?.get(t) ?? apart?.get(t), b = spot ? { ...t.b, cx: spot.cx, cy: spot.cy, h: spot.h, w: SHAPE.test(t.s) ? 0 : spot.h * 0.62 } : t.b, S0 = spot?.h ?? (own1 && /\d/.test(t.s) ? Math.max(b.h, b.w * 0.8) : r.S), own0 = t.strokes.map(even), S = Math.max(line1 ? S0 : r.S, 1);
     // (in line: the child's own lines there, as large as they will be: what its neat form is measured against)
-    const z = spot ? (/\d/.test(t.s) ? spot.h / Math.max(t.b.h, t.b.w * 0.8, 1) : (spot.h * 0.62) / Math.max(t.b.w, /[−=]/.test(t.s) ? 1 : t.b.h, 1)) : 1, own = spot ? own0.map(l => l.map(q => [spot.cx + (q[0] - t.b.cx) * z, spot.cy + (q[1] - t.b.cy) * z])) : own0;
+    const z = spot ? (SHAPE.test(t.s) ? spot.h / Math.max(t.b.h, t.b.w * 0.8, 1) : (spot.h * 0.62) / Math.max(t.b.w, /[−=]/.test(t.s) ? 1 : t.b.h, 1)) : 1, own = spot ? own0.map(l => l.map(q => [spot.cx + (q[0] - t.b.cx) * z, spot.cy + (q[1] - t.b.cy) * z])) : own0;
     const put = (ls: Line[]): Line[] => { const m = boxOf(ls), k = /[−=]/.test(t.s) ? Math.min(b.w, S0 * 0.75) / m.w : /[+×]/.test(t.s) ? Math.min(Math.max(b.w, spot ? 0 : b.h), S0 * 0.8) / m.w : Math.max(S0 * 0.85, Math.min(Math.max(b.h, b.w * 0.8), S0 * 1.15)) / m.h; return ls.map(l => l.map(q => [b.cx + (q[0] - m.cx) * k, b.cy + (q[1] - m.cy) * k])); };
     const roof = n === 1 && t.s === '1' && !lineOf(t.strokes[0]), forms = NEAT[t.s].filter(ls => ls.length === n && (t.s !== '1' || n > 1 || roof === ls[0].length > 2)).map(put);
     let best = null as { d: number; to: Line[] } | null;
     // (its strokes in either order, each drawn either way)
-    for (const ls of forms) for (const o of n === 2 ? [[0, 1], [1, 0]] : [[0]]) { let d = 0; const to = own.map((p, i) => { const a = even(ls[o[i]]), z = [...a].reverse(), x = gap(p, a), y = gap(p, z); d += Math.min(x, y) / p.length; return x <= y ? a : z; }); if (!best || d < best.d) best = { d: d / n, to }; }
+    for (const ls of forms) for (const o of n === 3 ? [[0, 1, 2], [1, 0, 2], [0, 2, 1], [2, 0, 1], [1, 2, 0], [2, 1, 0]] : n === 2 ? [[0, 1], [1, 0]] : [[0]]) { let d = 0; const to = own.map((p, i) => { const a = even(ls[o[i]]), z = [...a].reverse(), x = gap(p, a), y = gap(p, z); d += Math.min(x, y) / p.length; return x <= y ? a : z; }); if (!best || d < best.d) best = { d: d / n, to }; }
     if (best && !asked(t)) {
       const at = turn, off = best.d / S; // (hardly anything to put right: it is done without a word)
       if (off > 0.04 || crook(t)) seen.better++; if (line1) turn += 110; else if (off > 0.04 || crook(t)) turn += 300;

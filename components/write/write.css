@@ -289,3 +289,9 @@ body:has([data-write-board]:not(.is-out)) > [data-mode-out]:has([data-times]) { 
 .wr-read.is-many .wr-chip { flex-basis: 2rem; min-width: 1.0625rem; padding: 0 0.125rem; border-radius: 0.5rem; font-size: min(1.35rem, 5.2vw); }
 .wr-read.is-many .wr-chip.is-ans { flex-basis: auto; padding: 0 0.25rem; font-size: min(1.35rem, 4.5vw); }
 @media (width < 23.4rem) { .wr-read.is-many { gap: 0.125rem; } .wr-read.is-many .wr-chip.is-ans { font-size: 0.85rem; padding: 0 0.1875rem; } }
+/* (it. 1211) an equation's letters: x and y as in a book */
+.wr-chip.is-letter, .wr-star b.is-x > i, .wr-pick button.is-letter { font-family: Georgia, 'Times New Roman', serif; font-style: italic; color: #c4b5fd; }
+.wr-star b.is-x > i { color: inherit; font-size: 1.12em; font-weight: 700; }
+.wr-star b.is-x { white-space: nowrap; }
+.wr-chip.is-letter.is-unsure { color: #ffc24d; }
+.wr-chip.is-ans.is-never { border-color: #ff86ac; color: #ff86ac; }

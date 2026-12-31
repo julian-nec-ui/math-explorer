@@ -53,7 +53,7 @@ export async function eqStory(e: EqEx, { say, tell, put, next, line }: StoryKit)
   await say(k === 2 ? 'Done! The same boxes on both sides, but different weights: no solution.' : 'Done! The same boxes and the same weights on both sides: every x is a solution.', true);
 }
 
-const SLICE: Record<number, [string, string]> = { 2: ['half', 'halves'], 3: ['third', 'thirds'], 4: ['fourth', 'fourths'] };
+export const SLICE: Record<number, [string, string]> = { 2: ['half', 'halves'], 3: ['third', 'thirds'], 4: ['fourth', 'fourths'] };
 /** (it. 1208) a part of a box: the weights off, its slices apart, one of them, then the box made whole */
 export async function partStory(e: PartEx, { say, tell, put, next, line }: StoryKit): Promise<boolean | void> {
   const { p, q, b, c, w, x, dec } = e, [one, more] = SLICE[q], m = p * w, a = one === 'half' ? 'half' : `a ${one}`, B = num(b), C = num(c), many = p === 2 ? 'two' : 'three', are = p === 1 ? 'weighs' : 'weigh', box = p === 1 ? `only ${a} of a box` : p < q ? `only ${many} ${more} of a box` : 'one box and a half', part = p === 1 ? `${a} of x` : `${many} ${more} of x`;

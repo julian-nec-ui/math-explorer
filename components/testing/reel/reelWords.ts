@@ -13,6 +13,13 @@ export const REEL_WORDS: Record<string, readonly ReelShield[]> = {
     s('x on both sides, parentheses, and only a part of x.', 'sides|x on both sides|bring them all to one side|5x + 7 = x + 39', 'frac|A fraction of x|make the x whole|3/4 x + 2 = 11', 'count|How many solutions|one, none, or every x|2x + 3 = 2x + 5'),
     s('All of it with bigger numbers, and stories that you turn into equations.', 'sides|x on both sides|bring them all to one side|7x + 5 = 2x + 60', 'frac|Fractions, decimals|make the x whole|0.4x + 1.5 = 4.3', 'story|Stories|you write the equation|4 books and $3 shipping: $35'),
   ],
+  // ——— grade 6 ———
+  onestep: [
+    s('What is x? One move finds it, and you can try numbers too.', 'plus|A plus|undo it with a minus|x + 5 = 12', 'times|Boxes, all the same|share into equal parts|3x = 12', 'check|Which one works?|put it in, and see|x + 6 = 14: 7, 8 or 9?'),
+    s('All four signs. Which move undoes each of them?', 'minus|A minus|undo it with a plus|x − 8 = 15', 'div|Divided by|undo it with times|x ÷ 4 = 9', 'back|The right move|the same on both sides|x − 7 = 20: add 7'),
+    s('Bigger numbers, a fraction of x, and stories.', 'story|Stories|say it with an x|x + 5 = 18', 'frac|A fraction of x|one slice, then all|3/4 x = 9', 'numline|More or less|which numbers work?|x > 4'),
+    s('Stories with a trap, decimals, and two equations in a row.', 'compare|5 fewer? 3 times as many?|who has more?|x − 5 = 12', 'coin|Decimals|the same moves|x + 2.50 = 8.50', 'steps|First x, then y|one leads to the other|x + 4 = 10, y = 3x'),
+  ],
   // ——— grade 7 ———
   twostep: [
     s('One move, then two. And you see by yourself if it is right.', 'back|One move|undo what was done to x|x − 7 = 5', 'steps|Two steps|undo the last one first|3x + 2 = 14', 'check|Is it right?|put it in, and see|3x − 4 = 11: is x = 5?'),

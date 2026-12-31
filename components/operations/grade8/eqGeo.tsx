@@ -21,7 +21,7 @@ export function EqText({ a, b, c, big = false }: { a: number; b: number; c: numb
 // (it. 1208) an equation inside a sentence, from its words ("5x + 2 = 12", "1/2 x = 4"): coloured, and still words, so the voice reads it (a component without
 // children is silent there: said.tsx, `nodeText`)
 export const eqW = (a: number, b: number, c: number | string): string => `${a === 1 ? '' : a}x${b ? ` + ${b}` : ''} = ${c}`;
-export const eqEl = (t: string): ReactElement => <span className="whitespace-nowrap font-bold italic" style={{ fontFamily: serif }}>{t.split(/(x|[\d./]+)/).map((p, i) => (p === 'x' ? <span key={i} style={{ color: EQ_X }}>x</span> : /\d/.test(p) ? <span key={i} style={{ color: EQ_N }}>{p}</span> : p))}</span>;
+export const eqEl = (t: string): ReactElement => <span className="whitespace-nowrap font-bold italic" style={{ fontFamily: serif }}>{t.split(/(x|y|[\d./]+)/).map((p, i) => (p === 'x' || p === 'y' ? <span key={i} style={{ color: EQ_X }}>{p}</span> : /\d/.test(p) ? <span key={i} style={{ color: EQ_N }}>{p}</span> : p))}</span>;
 
 export const box = 'grid place-items-center rounded-[7px] text-[17px] font-extrabold italic text-white transition-all duration-500';
 export const unit = 'rounded-[5px] transition-all duration-500';

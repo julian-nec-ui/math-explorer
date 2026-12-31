@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 31 Dec 2026, after iteration 1209) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 31 Dec 2026, after iteration 1211) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -115,7 +115,7 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 | Place Value · Money & Time · Probability · Slope & Lines | operations/placevalue, moneytime, probability, lines: LinesBoard.tsx, linesScript.tsx (Explain to Me), linesGraph.tsx (the drawing), linesFit.ts (sizes), linesGeo, linesFx, LinesUpload |
 | Equal Fractions, Tenths · Ratios · Proportions | operations/grade4, grade6, grade7 |
 | **Volume, Areas of Solids** | operations/grade8/VolumeBoard.tsx (the board), volScript.ts (Explain to Me), volExamples.ts (the numbers), volLines.tsx + volWords.tsx (the worked lines), areaWork.tsx (Areas' lines), volEnter.ts (how a solid comes in), volState.ts; VolSpin.tsx (the solid in 3D: volSolid.tsx draws it, useSolidTurn.ts turns it), VolSpinControls.tsx, CalcWindow.tsx (a phone, a tablet: the window of the sums), volSpace.ts (turns, sizes, colours); volPlay.tsx (how it is built: the player), volWays.ts, volDraw.ts, volPrint.ts, volPieces.ts; volGeo.tsx, solNets.ts + NetCtrl.tsx (nets), areaLines.tsx + areaStory.ts, TriFly.tsx, frTurn.ts, LinesScroll.tsx, ShapeCarousel.tsx, PyrCarousel.tsx, pyrBases.ts; « Take it apart »: SolidTree.tsx (the window) + solidTree.css, solidPieces.tsx (what each solid is made of, worked out and said), FlatPiece.tsx (a piece laid flat), usePieceWay.ts (the ways a piece comes in) |
-| **Equations (8), Two-Step Equations (7)** (R33) | operations/grade8/eqBoard.tsx (the board of both: tabs, steps, Explain to Me), eqBoth.tsx, eqPart.tsx, eqGeo.tsx (balances), eqStory.ts; operations/grade7/: TwoStepBoard.tsx, twoGeo.ts, chain.tsx (the road), twoStory.ts; testing/EqMoves.tsx, model/eqModel.tsx, model/twoModel.tsx, lessons/lessonsEquations.tsx, lessonsTwoStep.tsx |
+| **Equations (8), Two-Step Equations (7), One-Step Equations (6)** (R33, R34) | operations/grade8/eqBoard.tsx (the board of both: tabs, steps, Explain to Me), eqBoth.tsx, eqPart.tsx, eqGeo.tsx (balances), eqStory.ts; operations/grade7/: TwoStepBoard.tsx, twoGeo.ts, chain.tsx (the road), twoStory.ts; operations/grade6/: OneStepBoard.tsx, oneGeo.tsx (numbers, the line), oneStory.ts; testing/EqMoves.tsx, model/eqModel.tsx, twoModel.tsx, oneModel.tsx, lessons/lessonsEquations.tsx, lessonsTwoStep.tsx, lessonsOneStep.tsx |
 | a grade 8 subject on the common board | operations/grade8/boardShell.tsx + `<Name>Board.tsx`, `<xx>Geo.tsx` (the figure), `<xx>Story.ts` (Explain to Me); the case picked, the figure that builds itself: cases.ts; the cards: CardCarousel.tsx, carouselMove.ts (`useCardRow`, the dragging, PyrCarousel's too). **xx**: af Algebraic Fractions, fc Factoring, fm Short Formulas, iq Inequalities, iv Intervals, lt Like Terms, qd Quadratic, rd Square Roots, un Union. On the older board: eq Equations, fn Functions, py Pythagoras, sys Systems |
 | **Lessons**: the list, a lesson, its words | testing/Lessons.tsx, LearnPages.tsx, LessonDock.tsx, lessonHold.ts, useLessons.tsx; a subject's lessons: testing/lessons/lessons<Subject>.tsx (the five of Algebra: lessonsG8.tsx); pictures: testing/pics/, picFit.ts |
 | Try it | testing/TryIt.tsx, tryDivFrac.tsx, tryMul2.tsx; question subjects: probTry.tsx |
@@ -321,6 +321,22 @@ Aici intră numai schimbările mari, la care ne putem întoarce când depanăm c
 nouă, o animație nouă sau schimbată, o arhitectură schimbată, un bug greu de găsit (cauză + soluție). NU intră retușurile
 (o culoare, câțiva pixeli, un text). Fiecare reper: data, iterațiile, ce s-a schimbat / ce era greșit, soluția, ce să nu
 mai facem, unde e în cod. Cele mai noi sus.
+
+### R35 — ⚠ „Write it” FOR EQUATIONS, grades 6, 7, 8 (One-Step, Two-Step, Equations; it. 1211, 31 Dec 2026)
+- The same window as R31 (`op: 'x'` in `ctl.ts`; everything there still holds: one place, Stop, « ? », cards, sheet). The child writes 2x + 3 = 11; the star: it is put in line and solved, a line for every step, the voice first, the line written from its first word on; the `=` one under the other. Or the child goes on alone, line by line, or only x = 4: each line is looked at (does it keep the same x?), good ones green, the first wrong one pink and crossed, gone, and done together from the last good one; at the end x is put back in („both sides make 11”).
+- **Reading**, `eqRead.ts` (on `units`, `group` of `sums.ts`): each row is an equation; one that ends with a sign, or whose next row begins with = or +, goes on there. Two crossing lines: standing = +, leaning = x (`dev`, 24° between them, both near it = asked); never ×. The letters are compared only when they are asked for (`withLetters`, `signs(ss, only)`): sums read exactly as before (400 random ones, the same letter by letter).
+- `NEAT_XY`, `HAND_XY` in `reader.ts` = the letters, Julian's 10 x and 10 y among them (two lines, two arcs, a bar across; y in one stroke or two). x is two thirds of a digit high, y goes under the line (`FORMS`, `eqLaid` in `neat.ts`).
+- **Solving**, `eqSolve.ts` (`solve`: alike together, the letters where there are more of them, the number away, divide; fractions, below zero, no x, every x: 3 = 5 in pink). At most 4 digits a number; x and y together: „let’s use just one letter”.
+- `eqTold` in `say.ts` = what is said; `solved`, `mark`, `step`, `finish` in `pad.ts`; the demonstration: `demoEq` in `demo.ts`, `writeEq` in `pad.ts`; How to use: `writes: true` in `boardTour`.
+- Measured on handwriting made crooked by the computer from Julian's signs: 1000 equations, 90 % read at once, 9–10 % with a question, 1 wrong without a question; twice as crooked: 98 %, 3 wrong in 400. Not measured: a finger, a child.
+
+### R34 — ⚠ ONE-STEP EQUATIONS, grade 6, on the same board (it. 1210, 31 Dec 2026)
+- Op `onestep`, grade 6 (6.EE.5–8). Tabs: Try a number (x is put in the box, the balance tips or is level; a slider), Plus, Minus (balloons), Times (3x means 3 times x), Divide (x ÷ 3, also written x over 3: one slice of a box, made whole), Fractions (3/4 x = 6; also 6 ÷ 3/4 = 6 · 4/3), More or less (x > 4 on the line from 0 to 10: an empty ring, what works in colour; no brackets, they come in grade 8).
+- `EqBoard`'s `tries` (eqBoard.tsx): a slider for any case: `look(x)` = how the picture stands, `plate(x)` = what is said of it, `start`, `lo`, `hi`, `step`. `PartEx.div` = x ÷ q; `b: 0` = no weights beside it.
+- **The number line is drawn at the size it is seen** (`LineFig`, `lineRoom` in oneGeo.tsx: 440 × 260, on a phone 350 × 216), never stretched: sharp, and its numbers stay big on a phone. `LineMove` (EqMoves.tsx) moves it by the words.
+- Check: x is put back in the box and what was taken off comes back, so the child sees both sides level.
+- The numbers tried are never the ones in the equation (`makeTry`).
+- **Stories as bars** (`Tapes` in oneModel.tsx): a row for each child, as long as its number, x violet, numbers gold, what is missing dashed. Pro: "5 fewer than Mia" (who has more?), x then y, decimals, who is right? (sometimes neither), more than / less than in a story. Answers whole and above zero: no minus on the keypad.
 
 ### R33 — ⚠ TWO-STEP EQUATIONS, grade 7, and the ONE equations board (it. 1209, 31 Dec 2026)
 - Op `twostep`, grade 7 (7.EE.4a, 7.EE.3). Tabs: Two steps (2x + 3 = 11), With a minus (2x − 3 = 7: red balloons pull up as much as a weight pushes down; weights are added, balloon and weight go away two by two), Parentheses (3(x + 2) = 12: bags, share FIRST), Below zero (no balance: a road x → times → plus → the number, walked back with the opposite moves), Fractions, Decimals.
@@ -854,7 +870,8 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Open items
 - **(Julian, 29 Dec 2026, "maybe, in the future")** no texts to read in grades 1 and 2 anywhere, only the voice; reading from grade 3 on. Not decided for the rest; today: Write it, and Explain to Me in grade 1's Addition and Subtraction (it. 1175, `heard`).
-- **⚠ The American curriculum, grades 6–8 (31 Dec 2026; Common Core; proposed to Julian, he begins with what he picks).** Step 1, what we have, at the right grade: **Two-Step Equations in grade 7: done (it. 1209, R33). Next: Equations in grade 6 (one step: x + 5 = 12, 3x = 12; x > 4 on the line), on the same engine;** Inequalities as a subject of grade 7 (no interval notation); Like Terms in 7 (without x · x); the circle in 7; Volume and Areas of boxes and prisms in 6 and 7. Step 2, new boards, in this order: Percents (6, 7), Number Line & Coordinate Plane (6), Angles (7, 8), Transformations with scale drawings (7, 8), Powers & Scientific Notation (6, 8), Data (6, 7), Scatter Plots (8), GCF & LCM (6). Quadratics, algebraic fractions, factoring and geometry in space are high school there: also to be shown in 9–10. Grade 8's Equations: done (it. 1207, 1208); its Pro test can still be made harder, as grade 7's: 3(2x − 1) − 2(x + 4) = 5. After step 1: Write it for equations (first x with every left and right side, number or expression, then parentheses and fractions, then systems; about 10 x and 10 y drawn by Julian). The Romanian grade 8 subjects and lessons stay as they are.
+- **⚠ The American curriculum, grades 6–8 (31 Dec 2026; Common Core; proposed to Julian, he begins with what he picks).** Step 1, what we have, at the right grade: **Two-Step Equations in grade 7: done (it. 1209, R33); One-Step Equations in grade 6: done (it. 1210, R34). Next:** Inequalities as a subject of grade 7 (no interval notation); Like Terms in 7 (without x · x); the circle in 7; Volume and Areas of boxes and prisms in 6 and 7. Step 2, new boards, in this order: Percents (6, 7), Number Line & Coordinate Plane (6), Angles (7, 8), Transformations with scale drawings (7, 8), Powers & Scientific Notation (6, 8), Data (6, 7), Scatter Plots (8), GCF & LCM (6). Quadratics, algebraic fractions, factoring and geometry in space are high school there: also to be shown in 9–10. Grade 8's Equations: done (it. 1207, 1208); its Pro test can still be made harder, as grade 7's: 3(2x − 1) − 2(x + 4) = 5. After step 1: Write it for equations (first x with every left and right side, number or expression, then parentheses and fractions, then systems; about 10 x and 10 y drawn by Julian). The Romanian grade 8 subjects and lessons stay as they are.
+- **Write it for equations: the first part is done (it. 1211, R35): one letter, + and −, on both sides.** Next, in this order (Julian): parentheses (his 8 are in `claude-tools/refactor/signs-xy.json`, `open-…`, `close-…`; leave out `open-04`, an almost straight line = 1; a `)` needs its `(`), then fractions (½x; a bar with something over it and under it), x ÷ 3, decimals, then systems with x and y. The page where he wrote them: https://claude.ai/artifact/PxrH7owkDB214aZ1xDW3nG.
 - **Write it, the next steps (Julian, 29 Dec 2026), only when he asks:** more grades; ×, ÷; then equations (degree 1 and 2, systems with 2 or 3 unknowns, functions), letters in print and cursive. The reader takes a new sign as a few models (`reader.ts` `M`).
 - **The data on a server, with a database (Julian, 27 Dec 2026): planned, not begun; SQL or not is NOT decided.** Kept for it: lib/api.ts, axios, server/index.ts (port 4000). Only lib/testStore.ts would change (notes/reference.md, 6c: the
   browser's copy stays as the offline buffer). To decide with him first: SQL or not, whose results (accounts are only in the browser today: lib/accounts.ts), where the server runs (GitHub Pages can't).
@@ -889,6 +906,16 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
+
+### 1211 — Write it for equations: read, solved line by line, the child's own lines looked at
+Julian: "let's finish Write it for equations; 10 x and 10 y so that you learn them well; complete, excellent on every device". The rules: R35.
+- Seen: 2x + 3 = 11 (390, 1280), the child's own good lines (390), a wrong one (1280, 390), 2y + 9 = 4 with a fraction below zero (844), 20 − 3x = 2 (820), no solution (390, 1280), x and y together (390), a sign asked about; « ? » to its end at 390; How to use through Write it at 1280. Reading on a computer four times slower: under 0.7 s at worst.
+- Not seen: a real finger, a real phone, a real voice.
+
+### 1210 — One-Step Equations, grade 6: seven tabs, 12 lessons, tests; x > 4 on a line
+Julian: correct explanations, the voice in step with the animation, good on every screen, sharp pictures, a number line exactly as big as it should be. The rules: R34.
+- Seen: every tab and step at 1440, 844, 820, 390; the word at which each move starts, measured on six tabs; Explain to Me to its end on More or less (1280, 390) and Try a number (844, 390); the 12 lessons at 1280, five at 390; Advanced and Pro tests to their end (390, 1280), Medium begun at 844; How to use to its end; the roadmap's card; 500 questions of each kind worked back to their answer. Grade 7's and 8's boards looked at again.
+- Not seen: a real phone, a real voice.
 
 ### 1209 — Two-Step Equations, grade 7: a board, 12 lessons, tests; the voice first, the motion at its word; a minus on the keypad
 Julian: "raise the bar": strong lessons and tests, for Advanced and Pro too; the animation never before the voice, one to three words after it at most. The rules: R33, §4.
@@ -953,11 +980,3 @@ Julian: 12th Grade open, High School pressed in the path: the grades came in nic
 - The same for a grade → another, a school → another, a chapter, back to the three schools; the formulas behind stay still.
 - Found on the way: on a busy computer the road stopped before the cards and the chosen school stood over its grades (−42 px at 1180, before; now 127, as on a free one).
 - Seen at 1440, 1180, 820, 390, 844: scroll and opacity measured frame by frame.
-
-### 1196 — Back from a lesson: straight to the grade, no motion; Roadmap = its first page
-Julian: the three schools, then the school chosen again, "a step too many", most of all on a phone. The rule: R6.
-- Seen: 2nd Grade at 390 and 1440, 5th (Decimals) at 390, 8th (Geometry's chapter) at 390 and 820; the grade in the path, the browser's Back, Roadmap: the same places and scroll as when the lesson was opened.
-
-### 1195 — Write it: whiter, sharper signs on the metal keys
-Julian: he likes the keys' colour; Undo's and the rubber's sign and text whiter, crisper. Chosen from a before / after. The numbers: R31.
-- Seen at 1440 (Subtraction), 390 (Addition), 844 (Multiplication).

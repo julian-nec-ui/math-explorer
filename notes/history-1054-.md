@@ -1,5 +1,13 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1196 — Back from a lesson: straight to the grade, no motion; Roadmap = its first page
+Julian: the three schools, then the school chosen again, "a step too many", most of all on a phone. The rule: R6.
+- Seen: 2nd Grade at 390 and 1440, 5th (Decimals) at 390, 8th (Geometry's chapter) at 390 and 820; the grade in the path, the browser's Back, Roadmap: the same places and scroll as when the lesson was opened.
+
+### 1195 — Write it: whiter, sharper signs on the metal keys
+Julian: he likes the keys' colour; Undo's and the rubber's sign and text whiter, crisper. Chosen from a before / after. The numbers: R31.
+- Seen at 1440 (Subtraction), 390 (Addition), 844 (Multiplication).
+
 ### 1194 — Write it: a hand on the paper doesn't stop « ? »
 Julian: only a click outside the drawing surface stops what is being shown. The rule: R31.
 - Seen: taps and drags all through « ? » at 390 (Addition), 820 (Multiplication); clicks, drags and the wheel at 1440 (Subtraction). A click between the keys stops it.

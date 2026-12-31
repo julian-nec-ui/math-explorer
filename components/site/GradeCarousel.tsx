@@ -33,6 +33,7 @@ const ABOUT: Record<string, string> = {
   'Slope & Lines': 'y = mx + b: draw a line, read a graph.',
   'Proportions': 'y = kx: a line through 0.',
   'Pythagoras': 'Right triangles: the squares on the sides, a² + b² = c².',
+  'One-Step Equations': 'One move to find x: on a balance, in stories, and x > 4 on a line.',
   'Two-Step Equations': 'Two moves to find x: on a balance, below zero, with fractions, in stories.',
   'Equations': 'x on both sides, parentheses, fractions of x, one solution or none: on a balance.',
   'Functions': 'A machine with a rule: tables, graphs, linear or not.',
@@ -65,7 +66,7 @@ const SCHOOLS: School[] = [
     { g: 5, text: 'Fractions with any denominator, decimals with all four operations.', topics: [['/', 'Fractions', 10], ['.', 'Decimals', 0]] },
   ] },
   { name: 'Middle School', span: '6–8', c: '#f43f5e', grades: [
-    { g: 6, text: 'Dividing fractions, longer decimals, ratios and rates.', topics: [['/', 'Fractions', 10], ['.', 'Decimals', 0], [':', 'Ratios', 8]] },
+    { g: 6, text: 'Dividing fractions, decimals, ratios, first equations.', topics: [['/', 'Fractions', 10], ['.', 'Decimals', 0], [':', 'Ratios', 8], ['x', 'One-Step Equations', 12]] },
     { g: 7, text: 'Negative numbers, equations, probability, slopes.', topics: [['/', 'Fractions', 10], ['P', 'Probability', 9], ['±', 'Negative numbers', 0], ['y', 'Slope & Lines', 15], ['∝', 'Proportions', 8], ['x', 'Two-Step Equations', 12]] },
     { g: 8, text: 'Equations, Pythagoras, functions.', topics: [['x', 'Equations', 12], ['△', 'Pythagoras', 8], ['f', 'Functions', 8], ['∩', 'Systems of Equations', 8], ['⬡', 'Volume', 8]] },
   ] },

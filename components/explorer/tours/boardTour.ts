@@ -4,6 +4,7 @@ import type { MathOp } from '../../math/types';
 import { explainHold, explainSpoken } from '../../math/shared';
 import { byText, drum, els, one, type Stop, TOUR_SPOKEN_MS } from '../tourHelpers';
 import { DRAWN } from '../../draw/asked';
+import { writeStops } from './writeStop';
 import { drawStop } from './drawStop';
 import { STOPS } from './addStops';
 import { DELAY, balloonText, newNumbersStop, short, tabsStop } from './shared';
@@ -17,9 +18,10 @@ export type BoardTour = {
   look: string; first: string; then: [RegExp, string];
   explain: string; example: number[];
   last: string;
+  /** (it. 1211) its own « Write it » */ writes?: boolean;
 };
 
-export const boardTour = ({ op, name, board: sel, tabs, look, first, then, explain, example, last }: BoardTour): Stop[] => {
+export const boardTour = ({ op, name, board: sel, tabs, look, first, then, explain, example, last, writes }: BoardTour): Stop[] => {
   const board = () => one(`[data-${sel}-board]`), num = () => one(`[data-${sel}-num]`), own = sel !== 'vo';
   return [
     { ...tabsStop(op, tabs), skip: () => !byText(name) },
@@ -36,7 +38,7 @@ export const boardTour = ({ op, name, board: sel, tabs, look, first, then, expla
         a.caption(null);
         return a.wait(700);
       } },
-    ...(DRAWN.has(op) ? [drawStop(op)] : []),
+    ...(DRAWN.has(op) ? [drawStop(op)] : []), ...(writes ? writeStops('x') : []),
     { ...short(STOPS[5], DELAY), find: () => els(drum(/^Step delay/)) },
     { find: STOPS[6].find, said: true,
       kid: explain,

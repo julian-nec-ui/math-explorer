@@ -1,5 +1,7 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1211 — Write it for equations: read, solved line by line, the child's own lines looked at — – — NOTES-CLAUDE.md
+- 1210 — One-Step Equations, grade 6: seven tabs, 12 lessons, tests; x > 4 on a line — – — NOTES-CLAUDE.md
 - 1209 — Two-Step Equations, grade 7: a board, 12 lessons, tests; the voice first, the motion at its word; a minus on the keypad — – — NOTES-CLAUDE.md
 - 1208 — Equations, grade 8: fractions and decimals before x; the voice reads the equations in lessons and tests — – — NOTES-CLAUDE.md
 - 1207 — Equations, grade 8: x on both sides, parentheses, no solution, every x — – — NOTES-CLAUDE.md
@@ -13,8 +15,8 @@
 - 1199 — The speaker pulses only while a sound is heard — – — NOTES-CLAUDE.md
 - 1198 — Draw it: the graph takes in the whole line, the starting point is there, Stop / Play, the speaker's waves — – — NOTES-CLAUDE.md
 - 1197 — Roadmap: what is there goes out softly before the next comes in — – — NOTES-CLAUDE.md
-- 1196 — Back from a lesson: straight to the grade, no motion; Roadmap = its first page — – — NOTES-CLAUDE.md
-- 1195 — Write it: whiter, sharper signs on the metal keys — – — NOTES-CLAUDE.md
+- 1196 — Back from a lesson: straight to the grade, no motion; Roadmap = its first page — – — notes/history-1054-.md
+- 1195 — Write it: whiter, sharper signs on the metal keys — – — notes/history-1054-.md
 - 1194 — Write it: a hand on the paper doesn't stop « ? » — – — notes/history-1054-.md
 - 1193 — Write it: « Step by step » as tall as the keys beside it, and for Addition and Subtraction too — – — notes/history-1054-.md
 - 1192 — Volume, Areas: « Top view », « Side view »: lit while on, once more = back to where it began — voStops.ts — notes/history-1054-.md

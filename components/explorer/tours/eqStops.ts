@@ -3,7 +3,7 @@
 import { boardTour } from './boardTour';
 
 export const eqStops = () => boardTour({
-  op: 'equations', name: /^Equations$/, board: 'vo',
+  op: 'equations', writes: true, name: /^Equations$/, board: 'vo',
   tabs: 'First, the tabs on top. Now we are in Equations: finding the number x.',
   look: 'Here is the equation as a balance. Next to it, the working.', first: 'The balance', then: [/the working/, 'The working'],
   explain: 'Now the big button. Let us solve an equation with x on both sides. Watch the balance!', example: [0],

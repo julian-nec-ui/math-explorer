@@ -16,7 +16,7 @@ import type { Work } from '../lessons/work';
 export type TwoKind = 'one' | 'two' | 'minus' | 'paren' | 'neg' | 'check' | 'write' | 'story' | 'like' | 'multi' | 'frac' | 'dec' | 'taxi' | 'peri' | 'consec' | 'slip';
 const Hl = hlOf('bg-[#a78bfa]/[0.2] shadow-[inset_0_-0.14em_0_rgba(167,139,250,0.8)]');
 export const Big = ({ children }: { children: ReactNode }): ReactElement => <span className="inline-flex flex-col items-center gap-1 text-[1.45rem] max-w-full">{children}</span>;
-const Say = ({ t }: { t: string }): ReactElement => <Big><span className="text-[1.6rem]">{eqEl(t)}</span></Big>;
+export const Say = ({ t }: { t: string }): ReactElement => <Big><span className="text-[1.6rem]">{eqEl(t)}</span></Big>;
 /** a line of the working, written at its word */
 export const ln = (t: string, at: string, big = false): Work => ({ l: fracNodes(eqEl(t)), at, big });
 const xs = (n: number) => (n === 1 ? 'x' : n === -1 ? '−x' : `${num(n)}x`), pm = (n: number) => (n < 0 ? `− ${-n}` : `+ ${n}`), usd = (v: number) => `$${Number.isInteger(v) ? v : v.toFixed(2)}`;
@@ -29,8 +29,8 @@ export const Bill = ({ rows, all }: { rows: [string, string][]; all: string }): 
   </span>
 );
 /** a rectangle and what its sides are called */
-export const Rect = ({ w, l }: { w: string; l: string }): ReactElement => (
-  <svg viewBox="0 0 300 170" width={300} height={170} className="max-w-full" role="img" aria-label={`a rectangle, ${w} and ${l}`}><rect x={70} y={22} width={200} height={100} rx={5} fill="rgba(56,189,248,.14)" stroke="#38bdf8" strokeWidth={3} />
+export const Rect = ({ w, l, inside }: { w: string; l: string; inside?: string }): ReactElement => (
+  <svg viewBox="0 0 300 170" width={300} height={170} className="max-w-full" role="img" aria-label={`a rectangle, ${w} and ${l}`}><rect x={70} y={22} width={200} height={100} rx={5} fill="rgba(56,189,248,.14)" stroke="#38bdf8" strokeWidth={3} />{inside && <text x={170} y={80} textAnchor="middle" fontSize={20} fontWeight={800} fontFamily="Inter, system-ui, sans-serif" fill="#7dd3fc">{inside}</text>}
     <text x={170} y={150} textAnchor="middle" fontSize={24} fontWeight={800} fontStyle="italic" fontFamily="Georgia, serif" fill="#fde68a">{l}</text><text x={52} y={80} textAnchor="middle" fontSize={24} fontWeight={800} fontStyle="italic" fontFamily="Georgia, serif" fill="#c4b5fd">{w}</text></svg>
 );
 /** the numbers in a row */
