@@ -39,5 +39,5 @@ export function WriteFoot({ op, any, held, rub, star, sum, pad, onExplain, onSta
 }
 
 export function WritePick({ pick, op, pad, onDone }: { pick: Chip; op: WriteOp; pad: PadRef; onDone: () => void }): ReactElement {
-  return <div className="wr-pick" role="dialog" aria-label="Which one is it?" onClick={e => { if (e.target === e.currentTarget) onDone(); }}><div><div>{[...(op === 'x' ? '0123456789xy+−=' : op === '×' ? '0123456789×=' : '0123456789+−=')].map(s => <button key={s} type="button" className={`${pick.like.includes(s) ? 'is-like' : ''} ${/[xy]/.test(s) ? 'is-letter' : ''}`} aria-label={spoken(s)} onClick={() => { pad.current?.name(pick.key, s); onDone(); }}>{s}</button>)}</div><CloseX corner radius="var(--r)" onClick={onDone} /></div></div>;
+  return <div className="wr-pick" role="dialog" aria-label="Which one is it?" onClick={e => { if (e.target === e.currentTarget) onDone(); }}><div className={op === 'x' ? 'is-x' : ''}><div>{[...(op === 'x' ? '0123456789xy()+−=' : op === '×' ? '0123456789×=' : '0123456789+−=')].map(s => <button key={s} type="button" className={`${pick.like.includes(s) ? 'is-like' : ''} ${/[xy]/.test(s) ? 'is-letter' : ''}`} aria-label={spoken(s)} onClick={() => { pad.current?.name(pick.key, s); onDone(); }}>{s}</button>)}</div><CloseX corner radius="var(--r)" onClick={onDone} /></div></div>;
 }

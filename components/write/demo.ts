@@ -14,7 +14,9 @@ const demoEq = (): Part[] => [
     { say: 'Write an equation with your finger. Here: 2x plus 3 equals 11.', at: [], act: c => c.write('sum') },
     { say: 'Press the star, and let’s find x.', at: [star(1)] },
     { say: 'Take 3 from both sides, then divide both sides by 2. So x equals 4. A line for every step, and the equals signs one under the other.', at: [], until: done },
-    { say: 'It works with y too, with x on both sides, and with a minus.', at: [] },
+    { say: 'It works with parentheses too.', at: [], act: c => c.write('paren') },
+    { say: 'Press the star. Here we divide first, and the parentheses are gone.', at: [star(1)], until: done },
+    { say: 'And with y, with x on both sides, and with a minus.', at: [] },
   ] },
   { intro: 'Write it, once more. Now you solve it yourself. Let us open it.', first: c => c.write('ready'), steps: [
     { say: 'Go on, on the next line. You can write every step, or only what x is.', at: [], act: c => c.write('answer') },

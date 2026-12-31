@@ -7,7 +7,7 @@ export type Stroke = { id: number; p: Line };
 export type Said = Record<string, string>;
 export type Sign = { s: string; near: string[]; alts: string[]; d: number; sure: boolean; ids: number[]; strokes: Line[]; b: Box; /** (it. 1186) the comma that the child wrote after it: 1,784 */ commas?: Stroke[] };
 export type Tok = { n?: string; o?: string; /** the signs it is written with */ by: Sign[] };
-export type Sum = { rows: Sign[][]; items: Sign[]; /** how tall its digits are */ S: number; rule: Box | null; eq: boolean; /** one number under the other: its line is waited for, not an = */ column: boolean; state: 'empty' | 'one' | 'more' | 'op' | 'odd' | 'ok' | /** (it. 1211) an equation: no x yet */ 'letter'; toks: Tok[]; sum: bigint | null; /** the answer the child wrote itself */ given: bigint | null; mine: Sign[]; /** its = */ same: Sign[] };
+export type Sum = { rows: Sign[][]; items: Sign[]; /** how tall its digits are */ S: number; rule: Box | null; eq: boolean; /** one number under the other: its line is waited for, not an = */ column: boolean; state: 'empty' | 'one' | 'more' | 'op' | 'odd' | 'ok' | /** (it. 1211) an equation: no x yet; (it. 1212) a parenthesis not closed */ 'letter' | 'close'; toks: Tok[]; sum: bigint | null; /** the answer the child wrote itself */ given: bigint | null; mine: Sign[]; /** its = */ same: Sign[] };
 export type Ink = Stroke & { b: Box; l: Straight | null };
 export type Unit = { s: string | null; foot?: boolean; /** (it. 1211) two crossing lines: how far they are from a standing + (degrees) */ dev?: number; g: Ink[]; b: Box };
 export type Straight = { a: number[]; b: number[]; L: number; t: number; k: 'bar' | 'stem' | 'slant'; arc?: boolean };
@@ -53,6 +53,14 @@ export const units = (all: Ink[], S: number, not: string): Unit[] => {
   l.sort((a, b) => a.q - b.q); const used = new Set<Ink>(), out: Unit[] = []; for (const b of l) if (!b.g.some(s => used.has(s))) { b.g.forEach(s => used.add(s)); out.push({ s: b.s, foot: b.foot, dev: b.dev, g: b.g, b: boxOf(b.g.map(s => s.p)) }); }
   for (const s of all) if (!used.has(s)) out.push({ s: s.l?.k === 'bar' && !s.l.arc ? '−' : null, g: [s], b: s.b }); return out;
 };
+/** (it. 1212) one stroke that bends one way, from top to bottom: a parenthesis. How much it bends tells it from a 1; a roof (it goes up first) or a corner at the very
+ *  top (a 7) is no parenthesis */
+export const paren = (p: Line): { s: '(' | ')'; bend: number; d: number } | null => {
+  const c = cloud([p], 30), q = c[0][1] <= c[29][1] ? c : [...c].reverse(), a = q[0], z = q[29], L = Math.hypot(z[0] - a[0], z[1] - a[1]), b = boxOf([q]); if (L < 0.55 * lenOf(p) || b.h < 1.25 * b.w || L < 1) return null;
+  let up = 0, r = 0, l = 0, at = 0; q.forEach((e, i) => { if (i) up += Math.max(0, q[i - 1][1] - e[1]); const o = ((e[0] - a[0]) * (z[1] - a[1]) - (e[1] - a[1]) * (z[0] - a[0])) / L; if (o > r) { r = o; if (r > l) at = e[1]; } if (-o > l) { l = -o; if (l > r) at = e[1]; } });
+  const big = Math.max(r, l) / L, small = Math.min(r, l) / L, y = (at - b.y) / b.h; if (up > 0.1 * b.h || big < 0.035 || small > 0.3 * big + 0.012 || y < 0.1 || y > 0.95) return null;
+  return { s: r > l ? ')' : '(', bend: big, d: 0.022 + Math.max(0, 0.125 - big) * 0.6 + small * 0.4 };
+};
 const memo = new Map<string, Guess[] | null>();
 // one group of strokes: its signs, nearest first
 export const group = (us: Unit[], S: number): Guess[] | null => {
@@ -76,6 +84,8 @@ export const group = (us: Unit[], S: number): Guess[] | null => {
   } else if (g.length === 2 && l.some(Boolean)) { // a bent line and a straight one: the stem of a 4 or 9 stands at the right, a lying line is the top of a 5 or a 3, the tail of a 2, the bar of a 7 or the foot of a 1
     const s = g[l[0] ? 0 : 1], t = g[l[0] ? 1 : 0], k = s.l!.k, right = s.b.cx > t.b.x + 0.3 * t.b.w; out = by((k === 'bar' ? '12357' : k === 'stem' ? (right ? '49' : '') || '~' : right ? '4579' : '57') + xy); if (!out.length) out = null;
   } else out = by((g.length === 1 ? `0123456789${CROSS}=` : '0123456789') + xy).filter(x => x.s === '=' ? b.h > 0.28 * b.w && lenOf(p[0]) > 2.2 * b.w : x.s !== CROSS || lenOf(p[0]) > 1.7 * Math.max(b.w, b.h));
+  // (a line that bends a little: a 1, or a parenthesis)
+  if (LETTERS && g.length === 1) { const c = paren(g[0].p); if (c) out = [...(out ?? []).map(x => (x.s === '1' && l[0] ? { s: '1', d: x.d + Math.max(0, c.bend - 0.05) * 0.6 } : x)), { s: c.s, d: c.d }]; }
   if (out) out.sort((x, y) => x.d - y.d); if (memo.size > 4000) memo.clear(); memo.set(key, out); return out;
 };
 // what may follow what (0 = usual, more = strange). (it. 1182, Julian: "accept every digit until the plus; then all until the equals; then the child's answer; not on the same line") the

@@ -17,6 +17,8 @@ const FORMS: Record<string, string[]> = {
   // (it. 1211) the letters: x as high as two thirds of a digit, y with its tail under the line
   x: ['M0 0 L58 66|M58 0 L0 66', 'M0 6 C24 -8 26 14 28 34 C30 56 36 74 60 60|M58 4 C36 -6 32 16 28 34 C24 54 20 74 0 62', 'M0 4 C18 -4 24 10 25 33 C25 56 16 70 0 62|M58 4 C40 -4 33 10 32 33 C32 56 42 70 58 62', 'M0 4 C18 -4 24 10 25 33 C25 56 16 70 0 62|M58 4 C40 -4 33 10 32 33 C32 56 42 70 58 62|M10 33 L48 33', 'M0 6 C24 -8 26 14 28 34 C30 56 36 74 60 60 C40 40 74 0 58 4 C36 -6 32 16 28 34 C24 54 20 74 0 62'],
   y: ['M0 0 L28 60|M56 0 L14 95', 'M0 0 L28 34|M56 0 L28 34 L28 95', 'M0 0 L30 50|M56 0 L36 76 C30 98 10 98 2 86', 'M0 0 C0 30 6 40 24 40 C42 40 50 24 54 0 C56 40 56 66 46 82 C38 98 14 98 4 84', 'M0 0 L28 60 L56 0 L14 95'],
+  // (it. 1212) parentheses: a little taller than the digits between them
+  '(': ['M26 0 C-4 34 -4 88 26 122'], ')': ['M0 0 C30 34 30 88 0 122'],
   '+': ['M40 0 L40 80|M0 40 L80 40'], '×': ['M0 0 L70 76|M70 0 L0 76'], '−': ['M0 0 L100 0'], /* (the one that an equation's lines have, not longer than its +) */ '–': ['M0 0 L62 0'], '=': ['M0 0 L90 0|M0 38 L90 38'],
 };
 const NEAT: Record<string, Line[][]> = Object.fromEntries(Object.entries(FORMS).map(([s, l]) => [s, l.map(d => d.split('|').map(line))]));
@@ -35,11 +37,11 @@ export type Drawn = { p: Line; at: number; for: number };
 /** the answer, written as a hand would: from `x` on, or ending there (`right`), `S` high, from the moment `t0` (ms) */
 export const written = (txt: string, x: number, y: number, S: number, right: boolean, t0: number, column = false): { lines: Drawn[]; end: number; w: number } => {
   const k = S / 100; let w = 0, t = t0;
-  const signs = [...txt].map(c => { if (c === ' ') { w += S * 0.13; return { ls: [] as Line[], b: boxOf([[[0, 0]]]), x: -1 }; } if (c === ',') { const o = { ls: [] as Line[], b: boxOf([[[0, 0]]]), x: w + (column ? -0.13 : ROOM / 2 - 0.13) * S }; if (!column) w += ROOM * S; return o; } /* (in a column the digits keep their places) */ const ls = NEAT[c][0], b = boxOf(ls), o = { ls, b, x: w }; w += b.w * k + S * 0.26; return o; });
+  const signs = [...txt].map(c => { if (c === ' ') { w += S * 0.13; return { ls: [] as Line[], b: boxOf([[[0, 0]]]), x: -1 }; } if (c === ',') { const o = { ls: [] as Line[], b: boxOf([[[0, 0]]]), x: w + (column ? -0.13 : ROOM / 2 - 0.13) * S }; if (!column) w += ROOM * S; return o; } /* (in a column the digits keep their places) */ const ls = NEAT[c][0], b = boxOf(ls), o = { ls, b, x: w }; w += b.w * k + S * (c === '(' ? 0.15 : 0.26); return o; });
   w -= S * 0.26;
   const x0 = right ? x - w : x, lines: Drawn[] = [];
   for (const [n, o] of signs.entries()) { if (o.x === -1) continue; if (!o.ls.length) { lines.push({ p: comma(x0 + o.x, y + S, S), at: t, for: 150 }); t += 220; } for (const l of o.ls) {
-    const time = 170 + lenOf(l) * 1.1, low = /[xy]/.test(txt[n]) ? S * 0.34 : o.b.h < 60 ? S / 2 - (o.b.h * k) / 2 : 0;
+    const time = 170 + lenOf(l) * 1.1, low = /[xy]/.test(txt[n]) ? S * 0.34 : /[()]/.test(txt[n]) ? S * -0.11 : o.b.h < 60 ? S / 2 - (o.b.h * k) / 2 : 0;
     lines.push({ p: cloud([l], 60).map(q => [x0 + o.x + (q[0] - o.b.x) * k, y + low + (q[1] - o.b.y) * k]), at: t, for: time });
     t += time + 70;
   } }
@@ -64,10 +66,10 @@ export type Tidy = { /** a stroke's way to its neat form (without `to`: it goes,
 export const SLIDE = 800;
 type Spot = { cx: number; cy: number; h: number };
 /** a digit or a letter: it keeps its shape, whatever its place */
-const LETTER = /[xy]/, SHAPE = /[\dxy]/;
+const LETTER = /[xy]/, SHAPE = /[\dxy()]/;
 const highs = (l: Sign[]): number[] => l.map(t => Math.max(t.b.h, t.b.w * 0.8)).sort((a, b) => a - b), uneven = (hs: number[]): boolean => hs.length > 2 && hs[hs.length - 1] > 1.3 * hs[0];
 /** how wide a sign is, `h` high; a row of them, one after the other, from `x` on */
-const wide = (t: { s: string }, h: number): number => { const m = boxOf(NEAT[t.s][0]); return /[−=]/.test(t.s) ? h * 0.6 : /[+×]/.test(t.s) ? h * 0.62 : t.s === 'x' ? h * 0.58 : t.s === 'y' ? h * 0.56 : (m.w * h) / m.h; }, between = (a: { s: string }, b: { s: string }, comma?: Set<unknown>): number => 0.31 + (/\d/.test(a.s) && /\d/.test(b.s) ? 0 : 0.12) + (comma?.has(a) ? ROOM : 0) - (LETTER.test(b.s) && /\d/.test(a.s) ? 0.12 : 0); // (a number stands a little apart from its signs)
+const wide = (t: { s: string }, h: number): number => { const m = boxOf(NEAT[t.s][0]); return /[−=]/.test(t.s) ? h * 0.6 : /[+×]/.test(t.s) ? h * 0.62 : t.s === 'x' ? h * 0.58 : t.s === 'y' ? h * 0.56 : /[()]/.test(t.s) ? h * 0.23 : (m.w * h) / m.h; }, between = (a: { s: string }, b: { s: string }, comma?: Set<unknown>): number => 0.31 + (/\d/.test(a.s) && /\d/.test(b.s) ? 0 : 0.12) + (comma?.has(a) ? ROOM : 0) - (LETTER.test(b.s) && /\d/.test(a.s) ? 0.12 : 0) - (a.s === '(' || b.s === ')' ? (a.s === '1' || b.s === '1' ? 0.1 : 0.2) : b.s === '(' && /\d/.test(a.s) ? 0.17 : 0); // (a number stands a little apart from its signs)
 const rowOf = (l: Sign[], h: number, cy: number, comma: Set<Sign>, x = Math.min(...l.map(t => t.b.x))): Map<Sign, Spot> => {
   const out = new Map<Sign, Spot>();
   l.forEach((t, i) => { const w = wide(t, h); if (i) x += between(l[i - 1], t, comma) * h; out.set(t, { cx: x + w / 2, cy, h }); x += w; }); return out;
@@ -126,7 +128,7 @@ export const eqLaid = (rows: EqLine[], over: number, lines: string[], tick: bool
   const len = (s: Sign[]): number => s.reduce((w, t, i) => w + wide(t, 1) + (i ? between(s[i - 1], t) : 0), 0), mine = rows.map(q => ({ l: len(q.l), r: len(q.r) })), ours = lines.map(widths), good = Math.min(over, rows.length), n = Math.max(rows.length, good + ours.length), all = [...mine, ...ours];
   const L = Math.max(...all.map(q => q.l)), R = Math.max(...all.map(q => q.r)), wideAll = L + R + EQ_W + 0.84 + (tick ? 1 : 0), tall = n * 1.5 - 0.35, h = Math.min(room.h, (room.r - room.x) / wideAll, Math.max((room.b - room.y) / tall, room.h * 0.5)), H = tall * h, spots = new Map<Sign, Spot>();
   const x0 = room.x + Math.max(0, (room.r - room.x - wideAll * h) / 2), xe = x0 + (L + 0.42) * h, y0 = Math.max(room.y, Math.min(boxOf(rows[0].l.flatMap(t => t.strokes)).cy - h / 2, room.b - H)), cy = (row: number): number => y0 + h * (0.5 + 1.5 * row);
-  const put = (l: Sign[], x: number, row: number): void => { l.forEach((t, i) => { if (i) x += between(l[i - 1], t) * h; const w = wide(t, h); spots.set(t, t.s === 'x' ? { cx: x + w / 2, cy: cy(row) + 0.17 * h, h: 0.66 * h } : t.s === 'y' ? { cx: x + w / 2, cy: cy(row) + 0.315 * h, h: 0.95 * h } : { cx: x + w / 2, cy: cy(row), h }); x += w; }); };
+  const put = (l: Sign[], x: number, row: number): void => { l.forEach((t, i) => { if (i) x += between(l[i - 1], t) * h; const w = wide(t, h); spots.set(t, t.s === 'x' ? { cx: x + w / 2, cy: cy(row) + 0.17 * h, h: 0.66 * h } : t.s === 'y' ? { cx: x + w / 2, cy: cy(row) + 0.315 * h, h: 0.95 * h } : /[()]/.test(t.s) ? { cx: x + w / 2, cy: cy(row), h: 1.22 * h } : { cx: x + w / 2, cy: cy(row), h }); x += w; }); };
   rows.forEach((q, i) => { put(q.l, xe - 0.42 * h - mine[i].l * h, i); if (q.e) spots.set(q.e, { cx: xe + (EQ_W * h) / 2, cy: cy(i), h }); put(q.r, xe + (EQ_W + 0.42) * h, i); });
   return { spots, laid: { x: x0, cy: cy(0), S: h }, S: h, x: xe, cy, end: row => xe + (EQ_W + 0.42 + (mine[row]?.r ?? 0)) * h };
 };
@@ -137,7 +139,10 @@ export const tidy = (r: Sum, asked: (t: Sign) => boolean, txt: string, room: Roo
   const mid = r.mine.reduce((s, t) => s + t.b.cy, 0) / Math.max(1, r.mine.length), tall = highs(r.mine), apart = good && !r.rule && r.mine.every((t, i, l) => /\d/.test(t.s) && Math.abs(t.b.cy - mid) < 0.5 * tall[0] && (!i || t.b.cx > l[i - 1].b.cx)) ? rowOf(r.mine, tall[tall.length >> 1], mid, due) : null;
   const tail = right ? { w: 0.72, gap: 0.45 } : { w: written(txt, 0, 0, 100, false, 0).w / 100, gap: r.given === null ? 0.44 : 0.55 }, line1 = own2 ?? inLine(r, due, tail, room), row = line1?.spots, own1 = uneven(highs(r.items.filter(t => /\d/.test(t.s)))) && r.items.length > 4; // (`own1`: too uneven for one size: each keeps its own)
   const neat: Tidy['neat'] = {}, fresh: Tidy['fresh'] = [], seen = { better: 0, other: 0 }, long = { better: 0, other: 0 }; let turn = 0;
+  // (it. 1212) an equation's signs go in the order in which none goes over another: those that go right from the last one, those that go left from the first
+  const when = new Map<Sign, number>(); if (own2) { const rows = new Map<number, Sign[]>(), way = (t: Sign): number => own2.spots.get(t)!.cx - t.b.cx; for (const t of r.items) { const s = own2.spots.get(t); if (s) { const y = [...rows.keys()].find(k => Math.abs(k - s.cy) < 0.6 * own2.laid.S) ?? s.cy; rows.set(y, [...(rows.get(y) ?? []), t]); } } let k = 0; for (const l of [...rows.values()]) { const s = [...l].sort((a, b) => a.b.cx - b.b.cx); s.filter(t => way(t) > 0).reverse().forEach((t, i) => when.set(t, (k + i) * 110)); s.filter(t => way(t) <= 0).forEach((t, i) => when.set(t, (k + i) * 110)); k += 2; } }
   for (const t of r.items) {
+    if (when.has(t)) turn = when.get(t)!;
     const n = t.strokes.length, spot = row?.get(t) ?? apart?.get(t), b = spot ? { ...t.b, cx: spot.cx, cy: spot.cy, h: spot.h, w: SHAPE.test(t.s) ? 0 : spot.h * 0.62 } : t.b, S0 = spot?.h ?? (own1 && /\d/.test(t.s) ? Math.max(b.h, b.w * 0.8) : r.S), own0 = t.strokes.map(even), S = Math.max(line1 ? S0 : r.S, 1);
     // (in line: the child's own lines there, as large as they will be: what its neat form is measured against)
     const z = spot ? (SHAPE.test(t.s) ? spot.h / Math.max(t.b.h, t.b.w * 0.8, 1) : (spot.h * 0.62) / Math.max(t.b.w, /[−=]/.test(t.s) ? 1 : t.b.h, 1)) : 1, own = spot ? own0.map(l => l.map(q => [spot.cx + (q[0] - t.b.cx) * z, spot.cy + (q[1] - t.b.cy) * z])) : own0;

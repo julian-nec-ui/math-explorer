@@ -1,5 +1,11 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1197 — Roadmap: what is there goes out softly before the next comes in
+Julian: 12th Grade open, High School pressed in the path: the grades came in nicely, the rest vanished at once. The rule: R6.
+- The same for a grade → another, a school → another, a chapter, back to the three schools; the formulas behind stay still.
+- Found on the way: on a busy computer the road stopped before the cards and the chosen school stood over its grades (−42 px at 1180, before; now 127, as on a free one).
+- Seen at 1440, 1180, 820, 390, 844: scroll and opacity measured frame by frame.
+
 ### 1196 — Back from a lesson: straight to the grade, no motion; Roadmap = its first page
 Julian: the three schools, then the school chosen again, "a step too many", most of all on a phone. The rule: R6.
 - Seen: 2nd Grade at 390 and 1440, 5th (Decimals) at 390, 8th (Geometry's chapter) at 390 and 820; the grade in the path, the browser's Back, Roadmap: the same places and scroll as when the lesson was opened.
