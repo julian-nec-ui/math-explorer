@@ -399,7 +399,11 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
   }, [under, side, beside, own]);
   // (it. 1137) while it explains they rest, dimmed, under the window
   const busyKeys = !!run && !over;
-  const ctrls = <div ref={ctrlRef} data-vo-ctrls={full ? '' : undefined} data-vo-tight={full && (stack || wn >= 800) && wn < 1122 ? '' : undefined} inert={hand && busyKeys} className={hand ? `${stack ? 'mt-3 gap-3' : 'gap-2'} flex flex-col transition-opacity duration-500 ${busyKeys ? 'opacity-40' : ''}` : 'mt-3 flex flex-col gap-3'}>{area && <NetCtrl u={over && !netBy ? (opened ? 1 : 0) : net} onU={openTo} c={NET_COL[S.t][0]} small={tall || low} />}<VolSpinControls c={area ? NET_COL[S.t][0] : VO_COL[S.t][0]} turn={turn} onTurn={setTurn} small={phone || low} wide={hand ? stack : (!tall && !low) || stack} touch={hand && !stack} low={low} start={home(S.t, pb)} busy={!!frame} />{!area && <VolBuild key={`${S.t}-${r}-${h}-${A6}-${B6}-${pbIx}-${frIx}`} t={S.t} r={r} h={h} a={A6} b={B6 ?? 0} onFrame={setFrame} small={tall || low} pb={S.t === 4 || S.t === 6 ? pb : undefined} turn={turn} onHome={goHome} c={VO_COL[S.t][0]} />}</div>;
+  // (it. 1201, Julian: "the child presses the figure and it splits into its pieces") « Take it apart »: a tap on the figure, or its key. (it. 1202, Julian: "it lies
+  // under the arrow, and on a computer I can't see it") the key stands with the ones that turn the shape, first of them, never over the figure or the bases
+  const splits = !area && !!S.sel && !run && !frame && !gone, takeApart = () => { const el = rootRef.current; panelOf.current = el?.closest<HTMLDivElement>('[data-panel]') ?? null; viewOf.current = el?.closest<HTMLDivElement>('.steps-scroll') ?? null; if (panelOf.current) setApart(true); };
+  const apartKey = area ? undefined : <button type="button" data-vo-apart className="mxk mxh" style={{ '--m': '#1d4f7d', '--t': '#286497' } as CSSProperties} disabled={!splits} title="The solid comes apart into its pieces" onClick={takeApart}><KeyIcon n="box" />Take it apart</button>;
+  const ctrls = <div ref={ctrlRef} data-vo-ctrls={full ? '' : undefined} data-vo-tight={full && (stack || wn >= 800) && wn < 1122 ? '' : undefined} inert={hand && busyKeys} className={hand ? `${stack ? 'mt-3 gap-3' : 'gap-2'} flex flex-col transition-opacity duration-500 ${busyKeys ? 'opacity-40' : ''}` : 'mt-3 flex flex-col gap-3'}>{area && <NetCtrl u={over && !netBy ? (opened ? 1 : 0) : net} onU={openTo} c={NET_COL[S.t][0]} small={tall || low} />}<VolSpinControls lead={apartKey} c={area ? NET_COL[S.t][0] : VO_COL[S.t][0]} turn={turn} onTurn={setTurn} small={phone || low} wide={hand ? stack : (!tall && !low) || stack} touch={hand && !stack} low={low} start={home(S.t, pb)} busy={!!frame} />{!area && <VolBuild key={`${S.t}-${r}-${h}-${A6}-${B6}-${pbIx}-${frIx}`} t={S.t} r={r} h={h} a={A6} b={B6 ?? 0} onFrame={setFrame} small={tall || low} pb={S.t === 4 || S.t === 6 ? pb : undefined} turn={turn} onHome={goHome} c={VO_COL[S.t][0]} />}</div>;
   // (it. 1137) the window: what is left of the screen under the shape (beside it: the shape's own height, the keys still in sight on a tablet)
   const [opens] = useState(() => !!run && !fromRun);
   const [winH] = useState(() => { const H = typeof window === 'undefined' ? 800 : window.innerHeight, a = own ? avH * R : H; return Math.round(low ? Math.min(300, H * 0.7) : tall ? Math.max(a * 0.3, Math.min(a * 0.5, a - figH - VOICE_ROOM - 24)) : Math.max(240, Math.min(figH, a - 120 - (mem.keys || 220)))); });
@@ -455,15 +459,10 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
             })()}
           </div>
   );
-  // (it. 1201, Julian: "the child presses the figure and it splits into its pieces") « Take it apart »: a key at the figure's corner (a phone on its side: beside the
-  // tabs, the figure is small there), or a tap on the figure itself
-  const splits = !area && !!S.sel && !run && !frame && !gone, takeApart = () => { const el = rootRef.current; panelOf.current = el?.closest<HTMLDivElement>('[data-panel]') ?? null; viewOf.current = el?.closest<HTMLDivElement>('.steps-scroll') ?? null; if (panelOf.current) setApart(true); };
-  const apartKey = splits && <button type="button" data-vo-apart className="mxk mxk-mini mxk-sm absolute right-0 z-[4]" style={{ top: phone && !low ? '2.3rem' : 0 }} title="The solid comes apart into its pieces" onClick={takeApart}><KeyIcon n="box" />Take it apart</button>;
   return (
     <div ref={rootRef} data-vo-full={full ? '' : undefined} data-say-left data-say-wand className={`flex flex-col items-center gap-2 ${phone ? 'pt-3' : 'pt-4'} ${lay ? 'desk:pt-[26px] desk:pb-3' : 'desk:pt-[52px]'} ${lay ? 'pb-4' : 'pb-28'}`} style={{ width: w, ...(out ? { marginLeft: -out, marginRight: -out } : {}) }}>
       <div ref={cardRef} style={{ minHeight: kept && !under && sameW(mem.w, w) && mem.card ? mem.card : full && fill && cardT ? cardT : undefined, ...(reach[0] || reach[1] ? { marginLeft: -reach[0], marginRight: -reach[1], width: 'auto', alignSelf: 'stretch' } : {}) }} data-vo-board data-draw-here data-tour-avoid className={`${reach[0] || reach[1] ? '' : 'w-full'} rounded-[1.3rem] border border-[#5a2a36] bg-[linear-gradient(160deg,#141a22,#0d1117_70%)] shadow-[0_3px_0_#9b3a4c,0_6px_0_#843042,0_9px_0_#6c2637,0_12px_0_#541d2b,0_15px_0_#3d1520,0_30px_48px_rgba(0,0,0,0.55)] ${low ? 'p-2' : 'p-3'}`}>
         <div ref={innerRef} className="relative flow-root">
-        {(low || phone) && apartKey}
         {/* (it. 1057, Julian) the shape tabs on a round carousel (ShapeCarousel): 5 seen at a time, 3 on a phone */}
         <div ref={tabsRef}>
           <ShapeCarousel order={area ? [0, 1, 2, 3, 4] : TAB_ORDER} cur={S.t} onPick={i => pick(i as VolT)} show={phone || low ? 3 : 5} gone={gone} locked={!!run} small={phone || low} gap={phone || low ? 6 : 9 * R} k={R}
@@ -495,7 +494,6 @@ export function SolidsBoard({ num1, run, onStatus, onDone, availableWidth, avail
               : S.sel && !run ? <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={turn} onTurn={setTurn} frame={frame} pb={pb} anchors={anchors} vals={valsOf(S.t, e, pb)} dots />
               : S.t >= 3 || S.py ? <VolSpin t={S.t} r={r} h={h} a={A6} b={B6} pyK={K6} px={figH} turn={over && hand ? turn : home(S.t, pb)} still={!over || !hand} onTurn={over && hand ? setTurn : undefined} frame={over && hand ? frame : undefined} show={reveal} pb={pb} anchors={anchors} vals={valsOf(S.t, e, pb)} cut={Object.keys(tris)} />
               : <VolFig t={S.t} r={r} h={h} id="vob" fill={S.fill} disk={S.disk} cyl={S.cyl} pour={S.pour} narrow={tall || low} px={Math.round(figH * 0.85)} fit show={reveal} />}
-            {!low && !phone && apartKey}
             {/* (it. 1114) an upright phone or tablet: the figure is almost as wide as the screen — its right edge moves the page (not where the bases stand at its right) */}
             {tall && !liftS && <FigStrip />}
           </div>

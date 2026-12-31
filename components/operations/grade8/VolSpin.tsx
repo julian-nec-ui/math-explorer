@@ -9,6 +9,7 @@
 // outside the triangle; a label whose line points at you (too short to read) is left out
 import { remK } from '../../math/remK';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
+import { flushSync } from 'react-dom';
 import { type PyrBase } from './pyrBases';
 import { FR_DIST } from './frTurn';
 import { RIGHT, marksOf, type Mark, type VolT } from './volGeo';
@@ -21,7 +22,8 @@ const SMALL = 'not ((min-width: 48rem) and (min-height: 37.5rem)), (orientation:
 
 const toLine = (q: number[], [a, b]: number[][]): number => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(q[0] - a[0] - dx * t, q[1] - a[1] - dy * t); };
 /** (it. 1201) which faces are lit, in what colour (« Take it apart »: a side, a base, all of it) */
-export type Lit = { on: 'side' | 'base' | 'top' | 'whole'; c: string } | undefined;
+// (it. 1203) `k` of it so far: `by` all the way round (a face after another) or from the floor up
+export type Lit = { on: 'side' | 'base' | 'top' | 'whole'; c: string; k?: number; by?: 'round' | 'up' } | undefined;
 // (it. 1201, Julian: "the edges a little sharper") a solid's own edges: a little brighter, a little firmer than they were
 const CRISP = 1.14;
 // `edge`: the section stands on the outline as it is seen (Julian: "why not use the edge already drawn?"): the radii go straight to it, a slant IS the edge.
@@ -219,16 +221,33 @@ export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTu
   const ends: Record<string, Mark[]> = {};
   const end = (p: V3, ...cr: [V3, V3][]): Mark => ({ p: pr(p), cross: cr.map(c => [pr(c[0]), pr(c[1])]) });
   const glow = lit, Lt: V3 = [-0.45, 0.6, 0.65];
+  // (it. 1203) what of a face lies under a height: how full the solid is so far
+  const H1 = t === 2 ? R : t === 3 ? A : H / 2;
+  const under = (p: V3[], y: number): V3[] => p.flatMap((q, i) => { const n = p[(i + 1) % p.length], a = q[1] <= y, b = n[1] <= y, cut = (): V3 => mix(q, n, (y - q[1]) / (n[1] - q[1])); return a ? (b ? [q] : [q, cut()]) : b ? [cut()] : []; });
   const glass = (F: { p: V3[]; n: V3; cap?: boolean; o?: number; c?: string; two?: number }[]) => F.map(f => ({ f, rn: rot(f.n), z: f.p.reduce((s, p) => s + rot(p)[2], 0) / f.p.length })).sort((x, y) => x.z - y.z).forEach(({ f, rn }) => {
     const lit = Math.max(0, rn[0] * Lt[0] + rn[1] * Lt[1] + rn[2] * Lt[2]), front = rn[2] > 0, edge = Math.min(1, Math.abs(rn[2]) * 3);
     const op = (f.cap ? 0.16 : front ? 0.12 + lit * 0.22 : 0.06 + (f.two ?? 0) * (0.06 + 0.22 * Math.max(0, -(rn[0] * Lt[0] + rn[1] * Lt[1] + rn[2] * Lt[2])))) * (f.cap ? 1 : 0.35 + 0.65 * edge) * (f.o ?? 1);
     // (it. 1201) lit: these faces in the piece's colour, the others fainter
-    const cap = f.cap || Math.abs(f.n[1]) > 0.99, me = !!glow && !frame && (glow.on === 'whole' || (t === 2 ? false : glow.on === 'side' ? !cap : cap && (glow.on === 'top') === f.n[1] > 0));
-    out.push(<polygon key={pen.key++} points={pts(f.p)} fill={me ? glow!.c : f.c ?? c0} fillOpacity={me ? (cap ? 0.3 : 0.1 + op * 0.95) : glow && !frame ? op * 0.6 : op} stroke="none" />);
+    const cap = t !== 2 && (f.cap || Math.abs(f.n[1]) > 0.99), me = !!glow && !frame && (glow.on === 'whole' || (t === 2 ? false : glow.on === 'side' ? !cap : cap && (glow.on === 'top') === f.n[1] > 0));
+    const full = cap ? 0.3 : 0.1 + op * 0.95, gk = glow?.k ?? 1;
+    if (!me || gk >= 1) { out.push(<polygon key={pen.key++} points={pts(f.p)} fill={me ? glow!.c : f.c ?? c0} fillOpacity={me ? full : glow && !frame ? op * 0.6 : op} stroke="none" />); return; }
+    out.push(<polygon key={pen.key++} points={pts(f.p)} fill={f.c ?? c0} fillOpacity={op * 0.6} stroke="none" />);
+    if (glow!.by === 'up') { const q = under(f.p, -H1 + 2 * H1 * gk); if (q.length > 2) out.push(<polygon key={pen.key++} points={pts(q)} fill={glow!.c} fillOpacity={full} stroke="none" />); return; }
+    // (all of it: the side first, then the ends; an end alone: a circle's slice growing, a straight-sided one coming up)
+    const side = glow!.on === 'whole' ? gk / 0.75 : gk, end01 = glow!.on === 'whole' ? (gk - 0.7) / 0.3 : gk, slice = cap && glow!.on !== 'whole' && f.p.length > 12;
+    if (slice) { const m = Math.max(2, Math.round(f.p.length * gk)), y = f.p[0][1]; out.push(<polygon key={pen.key++} points={pts([[0, y, 0], ...f.p.slice(0, m + 1)])} fill={glow!.c} fillOpacity={full} stroke="none" />); return; }
+    const turnAt = (((Math.atan2(f.n[2], f.n[0]) / (2 * Math.PI) + 0.5 + ay / (2 * Math.PI)) % 1) + 1) % 1, on = Math.max(0, Math.min(1, cap ? end01 : (side * 1.12 - turnAt) / 0.12));
+    if (on > 0) out.push(<polygon key={pen.key++} points={pts(f.p)} fill={glow!.c} fillOpacity={full * on} stroke="none" />);
   });
   // (the outline's right-hand edge: where the circle reaches furthest right)
   const eA = edge && t !== 3 && t !== 4 && t !== 6 ? (limb.length ? limb.map(q => ({ q, x: pr([R * Math.cos(q), -H / 2, R * Math.sin(q)])[0] })).sort((x, y) => y.x - x.x)[0].q : level(t === 2 ? 0 : -H / 2)) : null;
   drawSolid({ eA, lit, edge, frame, glass, curve, seen, c1, out, pen, pts, k, pr, fs, vals, t, R, RB, H, circ, level, SEC30, secStart, segs, ends, end, show, sv, tri, clearOf, mix, corner, away, hl, h, r, rl, b, nv, putAll, pb, a, A, right, al, pyK, rotAt, st, seg, faint, rim, wait, placed, put, beside, water, disk, dia, dl, DIST, rot, limb, A0 });
+  // (…its top, as water stands in a glass)
+  if (lit?.by === 'up' && (lit.k ?? 1) > 0.01 && (lit.k ?? 1) < 1 && !frame) {
+    const u = lit.k!, y = -H1 + 2 * H1 * u, rr = t === 0 ? R : t === 1 ? R * (1 - u) : t === 5 ? R + (RB - R) * u : Math.sqrt(Math.max(0, R * R - y * y));
+    const f = t === 6 ? 1 + (RB / A - 1) * u : 1 - u, top: V3[] = t === 3 ? [[-A, y, -A], [A, y, -A], [A, y, A], [-A, y, A]] : t === 4 || t === 6 ? pyrPts(pb, a, A).map(q => [q[0] * f, y, q[1] * f] as V3) : ring(rr, y);
+    out.push(<polygon key={pen.key++} points={pts(top)} fill={lit.c} fillOpacity={0.42} stroke="#fff" strokeOpacity={0.55} strokeWidth={1.4 * k} />);
+  }
   if (!frame && secAt >= 0 && appear < 1) out.splice(secAt, out.length - secAt, <g key="sec" opacity={appear}>{out.slice(secAt)}</g>);
 
   // dragging; inertia after letting go
@@ -238,9 +257,10 @@ export function VolSpin({ t, r, h, a = 4, b = 0, pyK = 'g', px = 300, turn, onTu
     const el = ref.current; if (!el) return;
     const m = () => { const w = el.clientWidth, h = el.clientHeight; if (w && h) setBox(b => (Math.abs(b[0] - w) < 1 && Math.abs(b[1] - h) < 1 ? b : [w, h])); };
     m();
-    const ro = new ResizeObserver(m); ro.observe(el);
+    // (it. 1202) in « Take it apart » the room changes while it is looked at: fitted before it is painted, or it is seen small for a moment
+    const ro = new ResizeObserver(edge ? () => flushSync(m) : m); ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [edge]);
   // (it. 993) the triangles' corners, for TriFly (every render: they move as the shape turns)
   useLayoutEffect(() => { if (anchors) anchors.current = pen.tris ? { svg: ref.current, ...pen.tris } : null; });
   const { zoom } = useSolidTurn({ turn, onTurn, frame, ref, still });

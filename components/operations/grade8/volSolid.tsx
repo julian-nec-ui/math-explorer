@@ -71,7 +71,7 @@ export type DrawSolidIn = {
   A0: number;
   /** (it. 1201) the section stands on the outline, at this angle (null: at its own fixed one) */
   eA: number | null;
-  lit: { on: string; c: string } | undefined;
+  lit: { on: string; c: string; k?: number } | undefined;
   /** « Take it apart »: the height drawn whole, not dashed — the line the others are measured by */
   edge: boolean;
 };
@@ -415,7 +415,7 @@ export function drawSolid({ eA, lit, edge, frame, glass, curve, seen, c1, out, p
     out.push(<circle key={pen.key++} cx={c[0]} cy={c[1]} r={(R * DIST) / (DIST - rot([0, 0, 0])[2])} fill="none" stroke={c1} strokeWidth={2.2 * k} />);
     const eq = circ(0, R), mer: V3[] = [...Array(N)].map((_, i) => { const a = (i / N) * 2 * Math.PI; return [0, R * Math.sin(a), R * Math.cos(a)]; });
     const mid = (ps: V3[], i: number): V3 => ps[i].map((v, j) => (v + ps[(i + 1) % N][j]) / 2 / R) as V3;
-    if (lit?.on === 'base') out.push(<polygon key={pen.key++} points={pts(eq)} fill={lit.c} fillOpacity={0.34} />);
+    if (lit?.on === 'base') out.push(<polygon key={pen.key++} points={pts((lit.k ?? 1) >= 1 ? eq : [[0, 0, 0], ...eq.slice(0, Math.max(3, Math.round(eq.length * lit.k!)))])} fill={lit.c} fillOpacity={0.34} />);
     curve(eq, i => seen(mid(eq, i)), c1, 1.8); curve(mer, i => seen(mid(mer, i)), c1, 1.4);
     const lv = level(0), ea = eA ?? SEC30, ec = Math.cos(ea), es = Math.sin(ea);
     secStart();

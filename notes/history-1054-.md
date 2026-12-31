@@ -1,5 +1,16 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1188 — Multiplication on a phone: the + between the rows seen on its side; « × Table » off a long answer
+Julian: is the long result cut on a phone too? It is not (4 × 4 digits to the end at 390, 360 × 640, 844 on its side). Two small things found there and put right: R32.
+- Seen: 844 and 667 on their side (the board slides), 360 × 640 and 320 × 568 (the key's place). To look at a phone's end quickly: 1 × 1 digit; a 4 × 4 explanation takes some 10 minutes on the bench.
+
+### 1187 — Multiplication: the times table under the drums, and beside the numbers while it is explained
+Julian: "too far to the right"; under the drums, 30 px under the grey line, in line with Learning; at Explain to Me it goes, turning, and comes as a square from Step delay to Back, its cells bigger; it stays there until New Numbers or Stop; the phone not touched.
+- The rules: R32. New: `TimesSeat.tsx`. `TimesTable.tsx` no longer measures its room on a computer; `ControlsColumn`'s `under` is gone (nothing used it).
+- Found on the way, older: the beginning of a long result was cut at the left (R32). A 2 × 2 one slides a little too now: its + and the line under the rows were cut.
+- After Julian's first look: 13 % bigger under the drums, the turn slower (1.2 → 2.1 s).
+- Seen at 1440, 1280 × 720, 2056 at 22 px, 1180 × 820, 1024, 820, 768: idle, explained, Stop, New Numbers, again; 4 × 4 digits to the end at 1024 and 820; How to use at 1440 and 820; Step by step from Write it at 1440; the phone (390, 844 on its side) as before.
+
 ### 1186 — Write it: the answer with its comma for the thousands; the child's own comma is read
 Julian: "show the answer with the comma, when the child asks for it; and when the child writes the answer, do it again and put the comma".
 - The rules: R31. New: `withCommas`, `comma`, `rowOf` in `neat.ts`; `commas`, `thousands`, `inkOf` in `sums.ts`.

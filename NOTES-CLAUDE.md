@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 30 Dec 2026, after iteration 1201) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 30 Dec 2026, after iteration 1203) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -114,7 +114,7 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 | Fractions board | operations/fractions/ (FractionBoard, script, scriptMulDiv, FractionLcm, FractionMixed, useFractionFit) |
 | Place Value · Money & Time · Probability · Slope & Lines | operations/placevalue, moneytime, probability, lines: LinesBoard.tsx, linesScript.tsx (Explain to Me), linesGraph.tsx (the drawing), linesFit.ts (sizes), linesGeo, linesFx, LinesUpload |
 | Equal Fractions, Tenths · Ratios · Proportions | operations/grade4, grade6, grade7 |
-| **Volume, Areas of Solids** | operations/grade8/VolumeBoard.tsx (the board), volScript.ts (Explain to Me), volExamples.ts (the numbers), volLines.tsx + volWords.tsx (the worked lines), areaWork.tsx (Areas' lines), volEnter.ts (how a solid comes in), volState.ts; VolSpin.tsx (the solid in 3D: volSolid.tsx draws it, useSolidTurn.ts turns it), VolSpinControls.tsx, CalcWindow.tsx (a phone, a tablet: the window of the sums), volSpace.ts (turns, sizes, colours); volPlay.tsx (how it is built: the player), volWays.ts, volDraw.ts, volPrint.ts, volPieces.ts; volGeo.tsx, solNets.ts + NetCtrl.tsx (nets), areaLines.tsx + areaStory.ts, TriFly.tsx, frTurn.ts, LinesScroll.tsx, ShapeCarousel.tsx, PyrCarousel.tsx, pyrBases.ts; « Take it apart »: SolidTree.tsx (the window) + solidTree.css, solidPieces.tsx (what each solid is made of, worked out and said), FlatPiece.tsx (a piece laid flat) |
+| **Volume, Areas of Solids** | operations/grade8/VolumeBoard.tsx (the board), volScript.ts (Explain to Me), volExamples.ts (the numbers), volLines.tsx + volWords.tsx (the worked lines), areaWork.tsx (Areas' lines), volEnter.ts (how a solid comes in), volState.ts; VolSpin.tsx (the solid in 3D: volSolid.tsx draws it, useSolidTurn.ts turns it), VolSpinControls.tsx, CalcWindow.tsx (a phone, a tablet: the window of the sums), volSpace.ts (turns, sizes, colours); volPlay.tsx (how it is built: the player), volWays.ts, volDraw.ts, volPrint.ts, volPieces.ts; volGeo.tsx, solNets.ts + NetCtrl.tsx (nets), areaLines.tsx + areaStory.ts, TriFly.tsx, frTurn.ts, LinesScroll.tsx, ShapeCarousel.tsx, PyrCarousel.tsx, pyrBases.ts; « Take it apart »: SolidTree.tsx (the window) + solidTree.css, solidPieces.tsx (what each solid is made of, worked out and said), FlatPiece.tsx (a piece laid flat), usePieceWay.ts (the ways a piece comes in) |
 | a grade 8 subject on the common board | operations/grade8/boardShell.tsx + `<Name>Board.tsx`, `<xx>Geo.tsx` (the figure), `<xx>Story.ts` (Explain to Me); the case picked, the figure that builds itself: cases.ts; the cards: CardCarousel.tsx, carouselMove.ts (`useCardRow`, the dragging, PyrCarousel's too). **xx**: af Algebraic Fractions, fc Factoring, fm Short Formulas, iq Inequalities, iv Intervals, lt Like Terms, qd Quadratic, rd Square Roots, un Union. On the older board: eq Equations, fn Functions, py Pythagoras, sys Systems |
 | **Lessons**: the list, a lesson, its words | testing/Lessons.tsx, LearnPages.tsx, LessonDock.tsx, lessonHold.ts, useLessons.tsx; a subject's lessons: testing/lessons/lessons<Subject>.tsx (the five of Algebra: lessonsG8.tsx); pictures: testing/pics/, picFit.ts |
 | Try it | testing/TryIt.tsx, tryDivFrac.tsx, tryMul2.tsx; question subjects: probTry.tsx |
@@ -417,6 +417,9 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   - Bucățile: o listă pe corp în `solidPieces.tsx` (`show` = liniile, `lit` = fețele aprinse, `need` = ce trebuie știut întâi, `tri` / `flat` = desenul plat, `rows` = calculul, `say` = o propoziție sau două pentru FIECARE rând, `v` = pe cartonaș). Corp nou = o listă nouă. Cartonașul arată „?” până e lucrată, apoi rezultatul; fără ce îi trebuie: „First we need…”, dusă acolo și înapoi („Now: …”).
   - **Aici secțiunea stă pe CONTUR** (`edge` în VolSpin, `eA` în volSolid; ideea lui Julian): la con și trunchi panta ESTE marginea desenată, razele merg drept la ea; h e linie plină. Pe tablă rămâne ca înainte (18° mai în spate).
   - Vocea aplicației, pornită / oprită ca peste tot; rândul vine când începe propoziția lui (`whenSaying`), fără voce la 0,45 s. Explain to Me, New Numbers și Draw it închid fereastra.
+  - **⚠ Locul tastei** (it. 1202, cerut de Julian: „e sub săgeată, pe calculator nu se vede”): albastră, prima dintre tastele care rotesc corpul (`lead` în `VolSpinControls`); unde nu sunt pe un singur rând (telefon, tabletă culcată): pe rândul ei, chiar sub figură. NICIODATĂ peste figură, peste taburi sau lângă baze. Cât se explică stă la locul ei, stinsă.
+  - **⚠ Nimic nu apare brusc** (it. 1202, cerut de Julian; `FLY`, `STEP`, `HOME` în SolidTree): corpul alunecă la locul lui (1,1 s) și bucățile ies din el pe rând (1,1 s, la 130 ms); înapoi întâi se strâng (0,85 s), apoi corpul vine la mijloc; de la o bucată la alta (`swap`) cea veche se stinge 0,28 s, cea nouă vine 0,56 s, din partea lui « sau »; fereastra se deschide 0,5 s și se închide 0,34 s.
+  - **⚠ O bucată vine în 3–4 feluri, la întâmplare** (it. 1203, cerut de Julian; `WAYS` în `usePieceWay.ts`), toate despre bucata însăși: o lungime = triunghiul iese din corp și se așază plat (`out`), liniile pe rând (`draw`), corpul se rotește (`spin`), zboară din cartonaș (`card`); aria laterală = se desfășoară (`unroll`), se colorează de jur împrejur (`paint`), `spin`, `card`; o bază = văzută de sus (`look`), `paint`, `card`, `flip`; tot = `paint`, `spin`, `card`, `flip`; volumul = se umple de jos în sus (`fill`), `spin`, `card`, `flip`. Fiecare o dată până se repetă vreuna. « Once more » = încă un fel. Rotit cu mâna în timpul unei rotiri, aceasta se oprește. Un corp rotund se dă peste cap (în jurul axei lui nu s-ar vedea).
   - Așezarea: `data-way` (up, side, tab, desk) și `data-lay` (cols = corpul la stânga; rows = sus). Pe telefon bucata ia locul celorlalte (‹ ›, All pieces). Figurile mici își țin doar literele (`mini`).
 - **Muchiile corpurilor +14 %, capetele galbene mai mici (0,45), capetele lui h mov** (it. 1201, cerut de Julian; `CRISP` în VolSpin, `END_S`, `H_END` în volGeo): peste tot unde e VolSpin.
 - **CULORILE** — un singur loc, `colOf(cuvânt)` în `VolSpin.tsx`; linia, litera ei, triunghiul scos și rândul din text au aceeași culoare, pe orice corp:
@@ -868,6 +871,16 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1203 — « Take it apart »: a piece comes in its own ways, three or four, at random
+Julian: "when a piece is pressed, a nicer animation, 3–4 for each, at random; phone, tablet". The rules: R27.
+- Seen: every way, filmed or picture by picture: a cut cone and a cone (1280), a cylinder and a sphere (390), a cube (844), a pyramid (820), a cut pyramid (1280); quick presses, « Once more », Escape; the simulated voice on a cone. No "Maximum update depth" at 1440 and 390.
+
+### 1202 — « Take it apart »: a key that is seen, and everything slower, nothing all at once
+Julian: "the key lies under the arrow; on a computer I can't see it; the animation is a little too fast, together too; another piece, or closing, comes all at once". The rules: R27.
+- Julian saw "Maximum update depth exceeded": « Spin slowly » asked at every frame for a view to be put out that was not lit (`VolSpinControls`); now only when one is lit. Not there any more at 1440, 1280, 820, 390: spun, dragged, slid, built, taken apart, explained.
+- Found: on a computer it was there, small, between the figure and the text, and half under the « Square » card for the pyramids.
+- Seen: the key on every tab at 1440, 1280, 1180, 1024, 820, 768, 844, 390, 320: nothing over it, it over nothing; the motion filmed at 1440 and 390; every piece again at 844, 820, 390; pieces pressed quickly one after another, closed early, Escape, Explain to Me, New Numbers; the simulated voice on a cone.
+
 ### 1201 — Volume: « Take it apart »: a solid splits, like a tree, into its pieces
 Julian: "from the full, complicated figure the child presses it and it splits into all its pieces; I press one and see its working; put it back together: divide and conquer"; the slant = the edge already drawn; the height underlined, its ends in another colour; sharper edges, smaller yellow points. The rules: R27.
 - Found on the way: in lesson 10 the little « How it is built » pictures were cut at the bottom: whole now (`volBuild.tsx`).
@@ -927,14 +940,3 @@ Julian asked what was still to be put right, and wanted all of it done.
 Julian: a coin is right for the cylinder and the cone, not for a cube or a pyramid; the key « 3D Print » instead of « Print », on every screen.
 - The rule: R27. The label beside a layer keeps its place for a longer word (`textW`).
 - Seen at 390, 320, 844, 667, 820, 1024, 1440: the keys whole on every one; cube, hexagon pyramid, rectangle frustum being printed.
-
-### 1188 — Multiplication on a phone: the + between the rows seen on its side; « × Table » off a long answer
-Julian: is the long result cut on a phone too? It is not (4 × 4 digits to the end at 390, 360 × 640, 844 on its side). Two small things found there and put right: R32.
-- Seen: 844 and 667 on their side (the board slides), 360 × 640 and 320 × 568 (the key's place). To look at a phone's end quickly: 1 × 1 digit; a 4 × 4 explanation takes some 10 minutes on the bench.
-
-### 1187 — Multiplication: the times table under the drums, and beside the numbers while it is explained
-Julian: "too far to the right"; under the drums, 30 px under the grey line, in line with Learning; at Explain to Me it goes, turning, and comes as a square from Step delay to Back, its cells bigger; it stays there until New Numbers or Stop; the phone not touched.
-- The rules: R32. New: `TimesSeat.tsx`. `TimesTable.tsx` no longer measures its room on a computer; `ControlsColumn`'s `under` is gone (nothing used it).
-- Found on the way, older: the beginning of a long result was cut at the left (R32). A 2 × 2 one slides a little too now: its + and the line under the rows were cut.
-- After Julian's first look: 13 % bigger under the drums, the turn slower (1.2 → 2.1 s).
-- Seen at 1440, 1280 × 720, 2056 at 22 px, 1180 × 820, 1024, 820, 768: idle, explained, Stop, New Numbers, again; 4 × 4 digits to the end at 1024 and 820; How to use at 1440 and 820; Step by step from Write it at 1440; the phone (390, 844 on its side) as before.

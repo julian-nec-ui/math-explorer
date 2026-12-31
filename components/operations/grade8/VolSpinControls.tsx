@@ -17,7 +17,7 @@ const IcSide = ({ s }: { s: number }) => <svg width={s} height={s} viewBox="0 0 
 // the degrees shown, -180 … 180. (it. 1141) Both ends are the same place, yet each is kept as it is: dragged to the right end, 180° was
 // written -180° and the knob jumped to the left end. Only past an end (spinning) it goes over to the other
 const wrapDeg = (a: number) => { const d = Math.round((a * 180) / Math.PI); return Math.abs(d) <= 180 ? d : ((((d + 180) % 360) + 360) % 360) - 180; };
-export function VolSpinControls({ turn, onTurn, small = false, wide = false, touch = false, low = false, start = TURN0, busy = false, c = VO_COL[0][0] }: { c?: string; turn: Turn; onTurn: (t: Turn) => void; small?: boolean; wide?: boolean; touch?: boolean; low?: boolean; start?: Turn; busy?: boolean }): ReactElement {
+export function VolSpinControls({ turn, onTurn, small = false, wide = false, touch = false, low = false, start = TURN0, busy = false, c = VO_COL[0][0], lead }: { /** (it. 1202) a key of the board's own, before the others: « Take it apart » */ lead?: ReactElement; c?: string; turn: Turn; onTurn: (t: Turn) => void; small?: boolean; wide?: boolean; touch?: boolean; low?: boolean; start?: Turn; busy?: boolean }): ReactElement {
   const [spin, setSpin] = useState<'x' | 'y' | 'z' | null>(null);
   const live = useRef({ turn, onTurn });
   live.current = { turn, onTurn };
@@ -31,7 +31,9 @@ export function VolSpinControls({ turn, onTurn, small = false, wide = false, tou
   // (it. 1192, Julian: "Top view, Side view: a child knows what a view is; pressed once more, back to where it began, without going to Back to the start") the two
   // views stay lit while the shape is seen so; it glides there and back. Turned in any other way (a finger, a slider, Spin slowly), no view is lit
   const [view, setView] = useState<'top' | 'side' | null>(null), mine = useRef(new WeakSet<Turn>()), glide = useRef(0);
-  useEffect(() => { if (!mine.current.has(turn)) { cancelAnimationFrame(glide.current); setView(null); } }, [turn]);
+  // (it. 1202: only when a view is lit — asked at every frame of a spin, React took it for an endless loop: "Maximum update depth exceeded")
+  const lit = useRef(view); lit.current = view;
+  useEffect(() => { if (!mine.current.has(turn)) { cancelAnimationFrame(glide.current); if (lit.current) setView(null); } }, [turn]);
   useEffect(() => () => cancelAnimationFrame(glide.current), []);
   const goTo = (to: Turn, v: 'top' | 'side' | null = null): void => {
     setSpin(null); void bringFigure().then(() => {
@@ -68,6 +70,8 @@ export function VolSpinControls({ turn, onTurn, small = false, wide = false, tou
   return (
     // (it. 1050: while it is being built the sliders and the keys that turn it rest — dimmed, not to be pressed)
     <div data-vo-controls aria-disabled={busy || undefined} className={`w-full flex flex-col ${wide ? 'gap-2' : 'gap-[10px]'} ${small ? 'text-[0.62rem]' : 'text-[0.82rem]'} ${over ? 'not-first:mt-1.5' : ''} transition-opacity duration-300 ${busy ? 'opacity-45 pointer-events-none' : ''}`} style={{ fontFamily: 'Inter, system-ui, sans-serif', ...keyC(c) }}>
+      {/* (it. 1202, Julian: "it lies under the arrow; find it another place, make the window bigger") not on a wide card: right under the shape, on a line of its own */}
+      {lead && !wide && <div className="flex justify-center pb-1">{lead}</div>}
       {/* (Julian) on a wide card: X, Y, Z side by side, and all the buttons on one line, in two groups */}
       {/* (it. 985, Julian) a phone: each slider a 32px finger target (the bar and knob as before), the same 18px of room between the text above, X, Y, Z and the buttons below */}
       <div className={`grid items-center gap-x-2 ${wide ? 'gap-y-1' : 'gap-y-0.5'} ${wide ? 'grid-cols-[auto_1fr_3.6rem_auto_1fr_3.6rem_auto_1fr_2.8rem]' : over ? `gap-x-1! ${low ? 'grid-cols-[max(0.5rem,calc(50%-11.25rem))_minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)]' : 'grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)]'}` : touch ? 'grid-cols-[auto_minmax(0,1fr)_2.1rem_auto_minmax(0,1fr)_2.1rem_auto_minmax(0,1fr)_1.9rem] gap-x-1!' : 'grid-cols-[auto_1fr_2.8rem]'}`}>{row('ax', 'X')}{row('ay', 'Y')}{row('az', 'Z')}</div>
@@ -76,6 +80,7 @@ export function VolSpinControls({ turn, onTurn, small = false, wide = false, tou
       {/* (Julian) a phone: the four in two equal columns, a little bigger; "Spin around:" on its own line, its three buttons
           below in three equal columns, the same width as the rows above */}
       <div className={wide ? 'flex flex-wrap justify-center gap-(--k-gap)' : 'mx-cols grid w-full max-w-[22rem] grid-cols-2 gap-(--k-gap)'}>
+        {wide && lead}
         <button type="button" className={btn} onClick={() => goTo(start)}><KeyIcon n="again" />Back to the start</button>
         <button type="button" className={btn} onClick={() => { if (spin) setSpin(null); else void bringFigure().then(() => setSpin('y')); }}>{/* (it. 1041, Julian: "Spin slowly / Stop keep the same width — no other key moves") both words stacked in one cell, the one
           not in use hidden: the key is as wide as the longer one */}<span className="inline-grid items-center justify-items-center">
