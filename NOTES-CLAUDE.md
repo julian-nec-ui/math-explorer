@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 1 Jan 2027, after iteration 1246) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 1 Jan 2027, after iteration 1247) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -134,6 +134,7 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 | Try it | testing/TryIt.tsx, tryDivFrac.tsx, tryMul2.tsx; question subjects: probTry.tsx |
 | Show me how | testing/TestDemo.tsx, demoSteps.tsx; demo/: a subject's steps, useDemoPlay.tsx (it plays), useDemoHint.ts (Press Play), demoMoves.ts, demoParts.tsx, demoControls.tsx |
 | **Tests: the levels on the drum** (what comes before a test, every subject) | testing/reel/: LevelReel.tsx (the page's part, with the real numbers and keys, `.dk`), drum.ts (the engine: the state, the motion, the gestures), drumMeasure.ts (the room, the size of the letters), drumFace.ts (a card's html), drumShape.ts (the bend, the light), drumKinds.ts, drumParts.ts, useCountSlide.ts (10 / 15 / 20 by a swipe), onePush.ts (a trackpad push = one step), reel.css, dock.css (the foot of the card: choices, questions, timer, keys), useSwitch.ts, timeBits.tsx (also RunClock, the clock of a test under way), clockOf.ts, turnCard.ts, aboutTest.ts (the words on the card's back), edgeBar.ts (its scroll bar), reelWords.ts (each subject's shields), basicWords.ts (the five operations'), reelIcons.ts, ReelOption.tsx; from one window of Testing to another (a start, a stop, the results): explorer/windowSwap.ts; who may have 15 / 20 questions: roadmap/grades.ts `manyQuestions` |
+| **Practice what you missed**, after a test (R49) | testing/model/practice.ts (`hasPractice`: where it exists; `practiceOf`, `likeIt`), `drill`, `oneWay`, `practise` in useAdditionTest.ts, `DrillSaid` in TestRunning.tsx, the key in TestDone.tsx |
 | **Tests: Custom, a test made by a parent** (R48) | testing/custom/: CustomShop.tsx (the workshop, My tests), useTiles.ts (what is dragged), HandPad.tsx (handwriting into print), customRules.ts (what each operation says: sign, answer, which numbers go, points, kinds; `hasCustom`: where the level exists), customModel.ts (a test, points, time), customShield.ts (the shield's words, its back), shop.css; `CUSTOM`, `levelOf`, `find`, `pts` in model/additionModel.ts; `FindLine` in testUi.tsx; kept by lib/testStore.ts |
 | **Tests**: set-up, running, results | testing/TestSetup.tsx, TestRunning.tsx + runningBoxes.tsx (the boxes of the answer), TestDone.tsx, ProbDone.tsx, DoneParts.tsx, ResultChart.tsx, testEnding.ts, testing/ui/dialogs.tsx, useAdditionTest.ts; question subjects: probTry.tsx |
 | the questions | testing/model/: columns additionModel, make, choices, tests; a subject <xx>Model.tsx (ar ef eq fn iq iv line mt pp prob pv py ra sy th un vo; Algebra's g8Model) |
@@ -384,6 +385,13 @@ mai facem, unde e în cod. Cele mai noi sus.
 - The child moves it: the last tower (The mean), the frame over the crowd (Fair or not?), both ends of the line (A line: how far off it is, on average); a slider for the rest.
 - The numbers are made, not free: a mean, a median and a mean distance are always whole (`UNEVEN`, `DEVS`, `AROUND`), one number comes most often (`COUNTS`), the five numbers of a box never touch (`eleven`), the good line is clearly the best of the three.
 - A percent is worked out with `pct(k, n)`, never `k / n * 100` (55.00000000000001).
+
+### R49 — PRACTICE WHAT YOU MISSED: after a test, a short one made of the mistakes; Addition and Subtraction, grade 1 (it. 1247, 1 Jan 2027)
+- A key in the results, before New test, only when something was missed: the wrong ones, and the ones the time ran out on; not the ones left by stopping early.
+- **What it asks** (`practiceOf`): each missed question again, and others like it (as many digits, with a carry or a borrow or without, the same number missing, as big), or only the answer seen in the results would be remembered. Others first, the missed ones in the middle. One missed → 5 questions, two → 6, three to six → twice as many, more → at least 12, at most 20.
+- **It is not a test**: no clock (« No clock. Take your time. » in its place), one question after the other, and each answer is said at once in that same place: « ✓ Right. » or « ✗ Not yet. 60 − 45 = 15, not 25. »; the squares go green or red. No points, and not among the results kept (`drill`).
+- At its end: « Practice 5 / 6 », and the key again for what is still missed; with nothing missed, « All of it is right now. » Closed in the middle, it is offered again, as a test.
+- **On another subject or grade**: `hasPractice`; for an operation also how « like it » is made (`likeIt`). The subjects with their own tests (probTry.tsx, ProbDone.tsx) don't have it yet.
 
 ### R48 — ⚠ TESTING: a fifth level, CUSTOM, a test made by a parent or a tutor; Addition and Subtraction, grade 1 (it. 1241, 1246, 1 Jan 2027)
 - Julian: a fifth shield, above Pro, the same behaviour and motion, a relaxing colour of its own; in it an adult makes the test: drags numbers, or writes them by hand and they turn into print; the time (a short one, too), how much each question is worth. **The example for all the other subjects.**
@@ -1025,6 +1033,7 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 - The same "blocked" rule for division (divisor 0) as for fractions.
 
 ## Open items
+- **What is missing, in the order proposed to Julian (1 Jan 2027, he asked "what else?"):** 1. real accounts on a server (everything else waits for it); 2. « What now? »: which level or subject comes next; 3. the mistakes used: done right after a test (R49), not yet kept and given again days later; 4. a page for the parent; then word problems in the lower grades, ten quiet minutes a day, the question read aloud in tests. Also proposed: a simpler Custom (Made for you first, the rest behind « Write your own » and « More options »), a test sent by a link. He has not decided on these.
 - **Custom tests (R48) go on (Julian, 1 Jan 2027: "putem să începem cu prima lecție de la clasa 1 și de acolo să urmăm un exemplu").** Done: Addition and Subtraction, grade 1. **Next, after he has looked at it:** the other subjects of grade 1, then grade by grade. Not tried: a real finger.
 - **Hosting: off GitHub Pages, soon (Julian, 1 Jan 2027: "in curând"; not begun).** Why: free Pages needs the repository public; he wants the source hidden. Proposed: Cloudflare Pages (free, private repositories, publishes on every push). Order: Cloudflare up and seen working, THEN the repository private (that takes the Pages site down). He makes the account and the link to GitHub; here: the static export's settings (today only in `.github/workflows/nextjs.yml`; no base path there). Before real users: the test accounts' password (lib/accounts.ts).
 - **(Julian, 29 Dec 2026, "maybe, in the future")** no texts to read in grades 1 and 2 anywhere, only the voice; reading from grade 3 on. Not decided for the rest; today: Write it, and Explain to Me in grade 1's Addition and Subtraction (it. 1175, `heard`).
@@ -1065,6 +1074,11 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
+
+### 1247 — Practice what you missed: after a test, the mistakes again, and others like them (Addition and Subtraction, grade 1)
+Julian: "what else are we missing?"; of the list, this one first. The rules: R49.
+- Found on the way: in the results of a column test with numbers of two digits at most, « Correct: 11 » broke in two rows.
+- Seen: 2,240 practices made, none wrong; a test with two mistakes, its practice with one, the next with none, at 412, 820, 915 × 412, 1280, in Beginner and in Custom, written, in a column and picked; closed in the middle and taken up again. Not tried: a real finger.
 
 ### 1246 — Custom for Subtraction, grade 1
 Julian: "the same as the model at addition; precision, keys, places, everything". The rules: R48.
@@ -1133,9 +1147,3 @@ Julian, asked about the iPhone SE on its side (667×375), where the balloon cove
 - **Show me of + − × ÷ and Fractions** (TestDemo, useDemoArrow `beside`; Testing's Show me how too), on every phone on its side: the balloon stood UNDER the sum and pushed the sum's first rows off the screen (844×390 too). Now it stands beside it, one pointer to the left at the height of what it speaks of; Check and the times table under it; the heading row is one row (keys, then "Example 1 of 3").
 - **« Back / Next »** under a long explanation (Volume's lesson 14, 844×390): with the figure beside the words and no line written yet the page never moved up for it (LearnPages `see`); now it does.
 - Seen: every subject's lessons at 667×375 (`lsw`: the balloon over the picture, anything out of its frame: none); 568×320, 740×360, 844×390, 390×844, 820×1180 and the tests by sample.
-
-### 1232 — What lies over what: an inventory of the last two days, and the switches that shrank
-Julian: Whole | Decimal "gets very small, and N1 decimals lies over N2"; then "an inventory of what you added in the last 2 days: overlaps, how big and how small the buttons get".
-- **N1 / N2 Decimals** (+ − × ÷, ControlsRows `.mxr-dec`): on an upright phone a row of their own under the switches, which keep their width (180 of 180 px, they fell to 86); it opens and closes softly. On a small phone on its side all four on one row.
-- Found by the inventory (`claude-tools/inventory.cjs`: every tab and step, what covers what, what is cut, what stands out of its frame, what changes its size), all of them put right: the balloon's Stop out of its box under 352px (Learning and Lessons); Draw it pushed Back on a row of its own at 320; the Draw it key without its colour until the board's styles came (drawKey.css); the two voice notes one over the other, and the note over the subject's name or Write it's words; very long names tiny on an upright phone (only the grade stays beside them, `data-tight`); Autoplay | Step by step tiny on a phone on its side; the tabs' letters there; Transformations: a corner's letter over its mirror's, and axis numbers under a shape's side or a dashed way.
-- Seen: the 18 boards of grades 6–8 made or changed in these days at 320, 390, 667, 820, 844, 1280; + − × ÷, Fractions, Volume, Areas, Slope & Lines and others; Write it; lessons and tests of five subjects. Lessons at 667×375: put right in 1233.

@@ -1,5 +1,11 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1232 — What lies over what: an inventory of the last two days, and the switches that shrank
+Julian: Whole | Decimal "gets very small, and N1 decimals lies over N2"; then "an inventory of what you added in the last 2 days: overlaps, how big and how small the buttons get".
+- **N1 / N2 Decimals** (+ − × ÷, ControlsRows `.mxr-dec`): on an upright phone a row of their own under the switches, which keep their width (180 of 180 px, they fell to 86); it opens and closes softly. On a small phone on its side all four on one row.
+- Found by the inventory (`claude-tools/inventory.cjs`: every tab and step, what covers what, what is cut, what stands out of its frame, what changes its size), all of them put right: the balloon's Stop out of its box under 352px (Learning and Lessons); Draw it pushed Back on a row of its own at 320; the Draw it key without its colour until the board's styles came (drawKey.css); the two voice notes one over the other, and the note over the subject's name or Write it's words; very long names tiny on an upright phone (only the grade stays beside them, `data-tight`); Autoplay | Step by step tiny on a phone on its side; the tabs' letters there; Transformations: a corner's letter over its mirror's, and axis numbers under a shape's side or a dashed way.
+- Seen: the 18 boards of grades 6–8 made or changed in these days at 320, 390, 667, 820, 844, 1280; + − × ÷, Fractions, Volume, Areas, Slope & Lines and others; Write it; lessons and tests of five subjects. Lessons at 667×375: put right in 1233.
+
 ### 1231 — Scientific Notation, grade 8: exponents added, subtracted, below zero; a point that hops; 12 lessons, tests
 Julian: "you do everything as until now, everything to be ok, the buttons, the colours". The rules: R44.
 - Six tabs, 12 lessons, 17 kinds of questions in four levels (one base times and divided, the exponent 0, below zero, big and small numbers, the way back, is it scientific notation, times, divided, which is greater, a power of a power, how many times as many, plus, 12 · 10⁴, a row of powers, find the mistake).

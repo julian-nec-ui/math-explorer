@@ -4,7 +4,7 @@ import { KeyWords } from '../ui/KeyIcon';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { RunClock } from './reel/timeBits';
 import { TimerBubble } from './TimerBubble';
-import { carryBoxes, carryText, decOf, dropsCarry, answerText, askText, exprText, fracOf, groupLabel, isMul2, levelOf, markBoxes, mul2Widths, showOperand, type Question } from './model/additionModel';
+import { answerRight, carryBoxes, carryExpectedText, carryText, decOf, isRight, resultOf, dropsCarry, answerText, askText, exprText, fracOf, groupLabel, isMul2, levelOf, markBoxes, mul2Widths, showOperand, type Question } from './model/additionModel';
 import { type AdditionTest } from './useAdditionTest';
 import { AnswerRow, CHECK, CarryRow, ChoicePill, Column, DivLine, FindLine, Fit, Frac, FracLine, LABEL, Mul2Column, NEXT, NavButton, Num, SFrac, Steady, colsFor, gapsOf, numFont, opWord, signOf, widestOperand, zeroShown } from './testUi';
 // (it. 494, refactor) UnansweredDialog: ./ui/dialogs.tsx
@@ -13,6 +13,11 @@ import { UnansweredDialog } from './ui/dialogs';
 import { runningBoxes } from './runningBoxes';
 export { UnansweredDialog };
 
+/** « 47 + 8 = 55 », or what it is and what was written */
+function DrillSaid({ q, v, carry }: { q: Question; v: number; carry: string[] }): ReactElement {
+  const ok = isRight(q, v, carry), res = answerRight(q, v), whole = q.find ? askText(q).replace('?', String(resultOf(q))) : `${exprText(q)} = ${answerText(q, resultOf(q))}`;
+  return <span className="animate-text-in text-[1.05rem] font-bold text-zinc-200"><b style={{ color: ok ? '#4ccf8a' : '#f2819f' }}>{ok ? '✓ Right.' : '✗ Not yet.'}</b> {whole}{ok ? '' : res ? `. The ${q.op === 'sub' ? 'borrow' : 'carry'} is ${carryExpectedText(q)}, not ${carryText(q, carry)}.` : `, not ${answerText(q, v)}.`}</span>;
+}
 export function Running({ t }: { t: AdditionTest }): ReactElement {
   const q = t.questions[t.index];
   // (it. 895) the time shown: the time left counted in whole seconds up, or the time since the start
@@ -257,20 +262,21 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
           stay in view), and under it the time left when there is a timer; each on its own line, the digits a little smaller */}
       {/* (it. 1075) on every screen now: the frame has the whole width, there is no column beside it */}
       {/* (Julian) one time only: with a timer the time left, without one the time from 0 (from md up it is in the controls) */}
-      <div className="flex flex-col gap-1">
+      {/* (it. 1247) a practice has no clock: in its place, how the last answer was, in sight on every screen */}
+      {t.drill ? <div className="flex items-center min-h-[1.9rem]" aria-live="polite">{last ? <DrillSaid key={last.n} q={last.q} v={last.value} carry={last.carry} /> : <span className="text-[1.05rem] font-bold text-zinc-400">No clock. Take your time.</span>}</div> : <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between md:justify-start gap-(--k-label)">
           <span className={`${LABEL} whitespace-nowrap`}>{t.each !== null ? 'This question' : t.remaining !== null ? 'Time left' : 'Time elapsed'}</span>
           <div className="relative"><RunClock ms={t.each !== null ? t.qLeft : t.remaining ?? t.elapsed} limit={t.each ?? (t.remaining !== null ? t.limit : null)} color={levelOf(t.level)?.color ?? '#4ade80'} /><TimerBubble sec={t.bubble} onClose={t.closeBubble} small align="end" /></div>
         </div>
-      </div>
+      </div>}
       <div className="h-1.5 rounded-full bg-zinc-800 overflow-hidden" aria-hidden="true">
-        <div className="h-full bg-amber-500 transition-[width] duration-300" style={{ width: `${((t.each !== null ? t.index : t.answered) / t.questions.length) * 100}%` }} />
+        <div className="h-full bg-amber-500 transition-[width] duration-300" style={{ width: `${((t.oneWay ? t.index : t.answered) / t.questions.length) * 100}%` }} />
       </div>
       {/* (from md up) every question: answered (amber) or not, the current one ringed; a click opens it */}
       <div className="max-md:hidden flex flex-wrap gap-1.5" role="list" aria-label="Questions">
         {t.questions.map((_, i) => (
-          <button key={i} type="button" role="listitem" disabled={t.each !== null} onClick={() => t.goTo(i)} aria-current={i === t.index || undefined}
-            className={`w-8 h-8 rounded-md text-[0.8625rem] font-black not-disabled:cursor-pointer border ${t.lost.includes(i) ? 'border-zinc-700 bg-zinc-900 text-zinc-600 line-through' : t.answers[i] !== null ? 'border-amber-600 bg-amber-500/15 text-amber-300' : 'border-zinc-700 bg-zinc-900 text-zinc-500'} ${i === t.index ? 'ring-2 ring-amber-400' : ''}`}>
+          <button key={i} type="button" role="listitem" disabled={t.oneWay} onClick={() => t.goTo(i)} aria-current={i === t.index || undefined}
+            className={`w-8 h-8 rounded-md text-[0.8625rem] font-black not-disabled:cursor-pointer border ${t.lost.includes(i) ? 'border-zinc-700 bg-zinc-900 text-zinc-600 line-through' : t.drill && t.answers[i] !== null ? (isRight(t.questions[i], t.answers[i], t.carries[i]) ? 'border-emerald-600 bg-emerald-500/15 text-emerald-300' : 'border-[#8f0339] bg-[#c80453] text-white') : t.answers[i] !== null ? 'border-amber-600 bg-amber-500/15 text-amber-300' : 'border-zinc-700 bg-zinc-900 text-zinc-500'} ${i === t.index ? 'ring-2 ring-amber-400' : ''}`}>
             {i + 1}
           </button>
         ))}
@@ -318,7 +324,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
           <button ref={checkBtn} type="submit" className={CHECK} disabled={!anyWritten || !changed}><KeyWords n="check" t="Check" /></button>
           {/* (Julian) the test ends only here (or when the time is up) */}
           {/* (Julian) "Finish test" */}
-          <button type="button" className={NEXT} onClick={() => (t.answered + t.lost.length < t.questions.length ? setAsk(true) : t.finishNow())}><KeyWords n="flag" t="Finish test" /></button>
+          <button type="button" className={NEXT} onClick={() => (!t.drill && t.answered + t.lost.length < t.questions.length ? setAsk(true) : t.finishNow())}><KeyWords n="flag" t={t.drill ? 'Finish' : 'Finish test'} /></button>
         </div>
       </form>
       {/* (Julian) every question answered: said in big letters (then 30% smaller), in the cyan of the +, under the rest — the answers can still
@@ -335,7 +341,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
       <StopTest covers onStop={() => (t.answered > 0 ? t.finishNow() : t.cancel())} />
       <div className="min-h-6 text-sm" aria-live="polite">
         {/* (only kept: whether it is right is told at Finish, the answer can still be changed) */}
-        {last && <span className="font-bold text-zinc-300">Saved: {last.n}. {last.q.op === 'frac' ? exprText(last.q) : last.q.find ? askText(last.q).replace(' = ?', '') : <>{showOperand(last.q, 'a', dense)} {signOf(last.q)} {showOperand(last.q, 'b', dense)}</>}{last.q.find === 'a' || last.q.find === 'b' ? ': ' : ' = '}<span className="text-amber-200">{answerText(last.q, last.value, dense)}</span>{carryBoxes(last.q) > 0 && <> · {isMul2(last.q) ? 'rows' : last.q.op === 'sub' ? 'borrow' : 'carry'} <span className="text-amber-200">{carryText(last.q, last.carry)}</span></>}</span>}
+        {last && !t.drill && <span className="font-bold text-zinc-300">Saved: {last.n}. {last.q.op === 'frac' ? exprText(last.q) : last.q.find ? askText(last.q).replace(' = ?', '') : <>{showOperand(last.q, 'a', dense)} {signOf(last.q)} {showOperand(last.q, 'b', dense)}</>}{last.q.find === 'a' || last.q.find === 'b' ? ': ' : ' = '}<span className="text-amber-200">{answerText(last.q, last.value, dense)}</span>{carryBoxes(last.q) > 0 && <> · {isMul2(last.q) ? 'rows' : last.q.op === 'sub' ? 'borrow' : 'carry'} <span className="text-amber-200">{carryText(last.q, last.carry)}</span></>}</span>}
       </div>
     </div>
   );

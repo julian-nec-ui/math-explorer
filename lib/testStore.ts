@@ -16,7 +16,7 @@ const UNFINISHED_KEY = 'math-explorer-test-unfinished';
 export type UnfinishedTest = {
   v: 1;
   savedAt: number;
-  level: AnyLevel; /** (it. 1241) a test made by hand */ custom?: CustomTest;
+  level: AnyLevel; /** (it. 1241) a test made by hand */ custom?: CustomTest; /** (it. 1247) not a test: what was missed in one, practised */ drill?: boolean;
   mode: AnswerMode;
   timerOn: boolean;
   minutes: number;

@@ -59,9 +59,10 @@ export function QSquares({ marks, at, onPick }: { marks: Mark[]; at: number; onP
 }
 
 // (Julian) the same keys at every test: New test (back to the setup), Again (at once), Export PDF
-export function DoneKeys({ onNew, onAgain, children }: { onNew: () => void; onAgain: () => void; children?: ReactNode }): ReactElement {
+export function DoneKeys({ onNew, onAgain, first, children }: { onNew: () => void; onAgain: () => void; /** before them */ first?: ReactNode; children?: ReactNode }): ReactElement {
   return (
     <div className="flex flex-wrap gap-(--k-gap) mb-2.5">
+      {first}
       <button type="button" className={NEW_TEST} onClick={onNew}><KeyWords n="dice" t="New test" /></button>
       <button type="button" className={START_TEST} onClick={onAgain}><KeyWords n="again" t="Again" /></button>
       {children}

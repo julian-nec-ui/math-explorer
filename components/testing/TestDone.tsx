@@ -6,6 +6,9 @@ import { type Question, carriesOf, carryExpectedText, carryRight, carryText, dec
 import { ResultChart } from './ResultChart';
 import { DoneKeys, QSquares } from './DoneParts';
 import { endingOf } from './testEnding';
+import { hasPractice } from './model/practice';
+import { useGrade } from '../roadmap/grades';
+import { KeyWords } from '../ui/KeyIcon';
 import { TestPdfButton } from './pdf/TestPdf';
 import { type TestRun } from './pdf/TestPages';
 import { LEVELS, askText, levelOf, exprText, type Op } from './model/additionModel';
@@ -38,8 +41,8 @@ const columnRun = (t: AdditionTest): TestRun => {
   const L = levelOf(t.level) ?? LEVELS[0], named = t.level === 'custom' && t.custom?.name ? `${L.label} · ${t.custom.name}` : L.label;
   const line = (s: string) => <b style={{ fontSize: '1.15em', color: '#fff' }}>{s.replace(' : ', ' ÷ ')}</b>;
   return {
-    op: OP_LABEL[t.op], level: { label: named, color: L.color }, points: pointsMade(t), total: t.questions.length, ms: t.elapsed, at: t.history[0]?.at ?? Date.now(), ending: endingOf({ answered: t.answered, total: t.questions.length, timeUp: t.timeUp, limitMs: t.limit, lost: t.lost.length }),
-    hist: t.history.filter(h => h.level === t.level && (t.level !== 'custom' || h.name === t.custom?.name)).map(h => ({ at: h.at, score: h.score, total: h.total, ms: h.ms })),
+    op: OP_LABEL[t.op], level: { label: t.drill ? `${named} · Practice` : named, color: L.color }, points: pointsMade(t), total: t.questions.length, ms: t.elapsed, at: (t.drill ? undefined : t.history[0]?.at) ?? Date.now(), ending: endingOf({ answered: t.answered, total: t.questions.length, timeUp: t.timeUp, limitMs: t.limit, lost: t.lost.length }),
+    hist: t.drill ? [] : t.history.filter(h => h.level === t.level && (t.level !== 'custom' || h.name === t.custom?.name)).map(h => ({ at: h.at, score: h.score, total: h.total, ms: h.ms })),
     rows: t.questions.map((q, i) => {
       const g = t.answers[i], ok = isRight(q, g, t.carries[i]), res = answerRight(q, g);
       const none = g === null || g === undefined, right = answerText(q, resultOf(q));
@@ -50,13 +53,15 @@ const columnRun = (t: AdditionTest): TestRun => {
   };
 };
 import { type AdditionTest } from './useAdditionTest';
-import { ANS, CarryRow, Column, DivLine, FindLine, Fit, FracLine, Mul2Column, NavButton, Num, RIGHT, SFrac, Steady, WRONG, colsFor, markColor, numFont, widestOperand, zeroShown } from './testUi';
+import { ANS, CarryRow, Column, DivLine, FindLine, Fit, FracLine, Mul2Column, NEXT, NavButton, Num, RIGHT, SFrac, Steady, WRONG, colsFor, markColor, numFont, widestOperand, zeroShown } from './testUi';
 export function Done({ t }: { t: AdditionTest }): ReactElement {
   const q = t.questions[t.review];
   const dense = widestOperand(t.questions) >= 4;
   const ending = endingOf({ answered: t.answered, total: t.questions.length, timeUp: t.timeUp, limitMs: t.limit, lost: t.lost.length });
   const given = t.answers[t.review];
   const points = pointsMade(t);
+  // (it. 1247, Julian) what was missed: the wrong ones, and the ones the time ran out on; not the ones left by stopping early
+  const canPractise = hasPractice(t.op, useGrade()), missed = canPractise ? t.questions.flatMap((x, i) => { const g = t.answers[i], none = g === null || g === undefined; return isRight(x, g, t.carries[i]) || (none && !t.timeUp && !t.lost.includes(i)) ? [] : [i]; }) : [];
   const right = (i: number) => isRight(t.questions[i], t.answers[i], t.carries[i]);
   // (the result and the carries are judged each on its own line; the question is right only with both)
   const resultRight = q !== undefined && answerRight(q, given);
@@ -68,10 +73,11 @@ export function Done({ t }: { t: AdditionTest }): ReactElement {
     // (Julian) the result after Finish: in from both sides, meeting in the middle, as Start test and Show me how (1s)
     <div className="animate-demo-in @container flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <span className="text-2xl font-black text-zinc-100">Score {t.score} / {t.questions.length}</span>
+        <span className="text-2xl font-black text-zinc-100">{t.drill ? 'Practice' : 'Score'} {t.score} / {t.questions.length}</span>
+        {t.drill && t.score === t.questions.length && <span className="text-lg font-black" style={{ color: '#4ccf8a' }}>All of it is right now.</span>}
         {ending.kind !== 'done' && <span className="text-sm font-bold text-[#f2819f]">{ending.title}</span>}
         {points && <span className="text-lg font-black" style={{ color: levelOf('custom')!.color }}>{points[0]} of {points[1]} points</span>}
-        <span className="text-xs text-zinc-400">{t.level === 'custom' && t.custom?.name ? `${t.custom.name} · ` : ''}in {formatElapsed(t.elapsed)}</span>
+        <span className="text-xs text-zinc-400">{!t.drill && t.level === 'custom' && t.custom?.name ? `${t.custom.name} · ` : ''}in {formatElapsed(t.elapsed)}</span>
       </div>
       <QSquares marks={t.questions.map((_, i) => (right(i) ? 'ok' : t.answers[i] === null || t.answers[i] === undefined ? 'none' : 'bad'))} at={t.review} onPick={t.setReview} />
       {q && (
@@ -91,13 +97,13 @@ export function Done({ t }: { t: AdditionTest }): ReactElement {
               p2={<Num text={String(partialsOf(q)[1])} dense={dense} className="block mt-[0.227rem]" style={{ color: RIGHT }} />}
               sum={<span className="flex items-baseline justify-end">
                 <span className="font-sans font-normal tracking-normal whitespace-nowrap text-zinc-300 text-[0.93rem] sm:text-[1.302rem] mr-[0.6rem]">Correct:</span>
-                <Num text={String(resultOf(q))} dense={dense} className="block" style={{ color: RIGHT }} />
+                <Num text={String(resultOf(q))} dense={dense} className="block shrink-0 whitespace-nowrap" style={{ color: RIGHT }} />
               </span>} />
           ) : (
           <Column q={q} cols={colsFor(t.questions, q)} pad={q.choice ? '0rem' : '5.4rem'} dense={dense} ghost={k => zeroShown(q, k)} answer={q.choice ? <Num text={String(resultOf(q))} dense={dense} dec={decOf(q)} className="block" style={{ color: RIGHT }} /> : (
             <span className="flex items-baseline justify-end">
               <span className="font-sans font-normal tracking-normal whitespace-nowrap text-zinc-300 text-[0.93rem] sm:text-[1.302rem] mr-[0.6rem]">Correct:</span>
-              <Num text={String(resultOf(q))} dense={dense} dec={decOf(q)} className="block" style={{ color: RIGHT }} />
+              <Num text={String(resultOf(q))} dense={dense} dec={decOf(q)} className="block shrink-0 whitespace-nowrap" style={{ color: RIGHT }} />
             </span>
           )}
             carry={<CarryRow n={markBoxes(q)} dec={decOf(q)} box={k => (
@@ -165,7 +171,7 @@ export function Done({ t }: { t: AdditionTest }): ReactElement {
         </div>
       )}
       {/* (Julian) New test: everything free (the level too); Again: the same additions at once (it. 1116: the same keys at every test) */}
-      <DoneKeys onNew={t.newTest} onAgain={t.retake}>
+      <DoneKeys onNew={t.newTest} onAgain={t.retake} first={missed.length > 0 && <button type="button" data-practise className={NEXT} onClick={() => t.practise(missed)}><KeyWords n="pencil" t={`Practice what you missed (${missed.length})`} /></button>}>
         {/* (it. 948, Julian) the results as a PDF — a finished test, or one ended early with Finish test; off for an empty one */}
         <TestPdfButton run={() => columnRun(t)} opLabel={OP_LABEL[t.op] ?? 'Test'} empty={t.answered === 0} />
       </DoneKeys>

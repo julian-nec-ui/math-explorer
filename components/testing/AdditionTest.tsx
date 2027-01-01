@@ -20,7 +20,7 @@ export { widestOperand, widestResult } from './testUi';
 export function AdditionTestView({ t: test }: { t: AdditionTest }): ReactElement {
   // (it. 1154, Julian) from one window to the other: the old one goes, then the new one comes in (windowSwap.ts)
   const t: AdditionTest = { ...test, start: () => swapToTest(test.start), retake: () => swapToTest(test.retake), newTest: () => swapWindow(test.newTest), cancel: () => swapWindow(test.cancel), finishNow: () => swapWindow(test.finishNow),
-    showMe: () => swapWindow(test.showMe, 0), endDemo: () => swapWindow(test.endDemo), setMaking: m => swapWindow(() => test.setMaking(m)), startCustom: c => swapToTest(() => test.startCustom(c)) };
+    showMe: () => swapWindow(test.showMe, 0), endDemo: () => swapWindow(test.endDemo), setMaking: m => swapWindow(() => test.setMaking(m)), startCustom: c => swapToTest(() => test.startCustom(c)), practise: m => swapToTest(() => test.practise(m)) };
   // (the set-up animated only when coming back to it — not when Testing opens: the frame has its own entrance then)
   const view = t.phase === 'setup' ? (t.demo ? 'demo' : t.making ? 'make' : 'setup') : t.phase;
   const [seen, setSeen] = useState(view);
