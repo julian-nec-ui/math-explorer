@@ -75,6 +75,24 @@ export const REEL_WORDS: Record<string, readonly ReelShield[]> = {
     s('Calculate with them, and find somebody’s mistake.', 'swap|Calculate|numbers first, then powers|(3 · 10⁴) · (2 · 10³)', 'compare|Which is greater?|look at the exponent first|2 · 10⁶ > 9 · 10⁴', 'pencil|Find the mistake|which line is wrong?|2³ · 2⁴ = 2¹²?'),
     s('How many times as many? And plus.', 'scale|How many times?|divide the two numbers|6 · 10⁶ ÷ 3 · 10⁴ = 200', 'plus|Plus|first the same power|3 · 10⁵ + 2 · 10⁴', 'pencil|Find the mistake|which line is wrong?|3⁻² = −9?'),
   ],
+  scatter: [
+    s('Two numbers make a point. Which way do they go?', 'point|Read a point|right, then up|(6, 70)', 'graph|Up or down?|or neither of them|positive, negative, none', 'apart|The one far away|not in any group|an outlier'),
+    s('A line through the cloud, and what it says.', 'line|The best line|through the middle|line A, B or C?', 'slope|The slope|one step to the right|y = 7x + 25: 7 more', 'table|A table|which number is missing?|24 + 16 = 40'),
+    s('Predict with the line, and percents of a row.', 'predict|Predict|put the x in|7 · 8 + 25 = 81', 'eqs|The equation|where it starts, how steep|y = 7x + 25', 'table|Percents of a row|is there an association?|24 of 40 = 60%'),
+    s('How far off, and why two things go together.', 'ruler|How far off?|the line, and the real one|70 − 67 = 3', 'compare|Or because?|together is not because|ice cream and sunburns', 'pencil|Find the mistake|which line is wrong?|7 + 25 = 32, 32 · 4?'),
+  ],
+  samples: [
+    s('Who is asked, and what share is it?', 'count|All, or a few?|population and sample|20 of 100 children', 'pie|The share|divide, then percent|7 of 20 = 35%', 'bars|Two groups|which one has more?|the medians: 7 and 12'),
+    s('A fair sample, and an estimate for everyone.', 'dice|Is it fair?|the same chance for all|picked by lot', 'scale|For everyone|the same share of all|35% of 400 = 140', 'many|Big or small?|bigger is closer|50 children, not 10'),
+    s('Many samples, and how different two groups are.', 'mid|The best estimate|the mean of the samples|40%, 55%, 46%: 47%', 'inside|Two box plots|how long are the boxes?|4 and 5 long', 'apart|Is it much?|in mean distances|8 ÷ 2 = 4 times'),
+    s('Fish in a pond, and somebody’s mistake.', 'back|Fish in a pond|marked, and caught again|5 of 25 have a mark', 'check|What can we say?|about, never exactly|about 40% of all 800', 'pencil|Find the mistake|which line is wrong?|0.45 · 20, or 0.45 · 300?'),
+  ],
+  data: [
+    s('Many answers to one question, and a dot for each.', 'count|One or many?|who can answer otherwise?|How tall are they?', 'dots|Dot plot|count the dots over a number|over 3: 4 children', 'ruler|The range|the greatest minus the least|15 − 3 = 12'),
+    s('The middle, the mean, and numbers in groups.', 'mid|The median|first in order|3, 5, 8, 9, 12: 8', 'share|The mean|put together, then shared|(2 + 5 + 8) ÷ 3 = 5', 'bars|Histogram|how high is the bar?|10–19 minutes: 7'),
+    s('Two in the middle, distances, and box plots.', 'two|Two in the middle|halfway between them|7 and 9: 8', 'apart|How far apart?|the mean distance|10 ÷ 5 = 2', 'inside|Box plot|four parts, one quarter each|in the box: 50%'),
+    s('A number is missing, and somebody made a mistake.', 'back|One is missing|all together first|4 · 6 = 24, 24 − 17 = 7', 'compare|Mean or median?|when one is far away|5, 6, 7, 8, 60', 'pencil|Find the mistake|which line is wrong?|9, 2, 5: the median is 2?'),
+  ],
   percents: [
     s('A percent is one of a hundred. How many are green?', 'grid|Out of 100|count the green squares|35 of 100: 35%', 'compare|Three names|percent, fraction, decimal|35% = 35/100 = 0.35', 'bar|A part|first 10%, then count|30% of 40 = 12'),
     s('From a fraction to a percent, and the other way around.', 'frac|From a fraction|make it out of 100|3/4 = 75/100 = 75%', 'segment|What percent is it?|the part over the whole|12 of 40: 30%', 'scale|Which is the most?|make them all percents|3/5, 0.55 or 58%?'),

@@ -3,7 +3,7 @@
 
 import type { ReactNode } from 'react';
 
-export type MathOp = 'addition' | 'subtraction' | 'multiplication' | 'division' | 'fractions' | 'probability' | 'lines' | 'placevalue' | 'moneytime' | 'equalfrac' | 'tenths' | 'ratios' | 'proportions' | 'pythagoras' | 'functions' | 'equations' | 'systems' | 'volume' | 'areas' | 'intervals' | 'unions' | 'inequal' | 'radicals' | 'quadratic' | 'algfrac' | 'factoring' | 'formulas' | 'liketerms' | 'shapes' | 'waves' | 'twostep' | 'twoineq' | 'simplify' | 'circles' | 'boxes' | 'prisms' | 'percents' | 'pchange' | 'numline' | 'plane' | 'angles' | 'parallels' | 'scaledraw' | 'moves' | 'powers' | 'scinot' | 'onestep';
+export type MathOp = 'addition' | 'subtraction' | 'multiplication' | 'division' | 'fractions' | 'probability' | 'lines' | 'placevalue' | 'moneytime' | 'equalfrac' | 'tenths' | 'ratios' | 'proportions' | 'pythagoras' | 'functions' | 'equations' | 'systems' | 'volume' | 'areas' | 'intervals' | 'unions' | 'inequal' | 'radicals' | 'quadratic' | 'algfrac' | 'factoring' | 'formulas' | 'liketerms' | 'shapes' | 'waves' | 'twostep' | 'twoineq' | 'simplify' | 'circles' | 'boxes' | 'prisms' | 'percents' | 'pchange' | 'numline' | 'plane' | 'angles' | 'parallels' | 'scaledraw' | 'moves' | 'powers' | 'scinot' | 'data' | 'samples' | 'scatter' | 'onestep';
 export type NumberType = 'integer' | 'float';
 export type BadgeKind = 'carry' | 'borrow';
 export type DigitVariant = 'highlight' | 'ghostHighlight' | 'result' | 'computed' | 'ghost' | 'placeholder' | 'idle' | 'input';

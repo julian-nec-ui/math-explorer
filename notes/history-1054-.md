@@ -1,5 +1,25 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1221 — Prisms, grade 7: a board, 12 lessons, tests
+Julian: "together, if you can, and more than one commit". The rules: R39.
+- Found: in thin prisms a hidden face was drawn over the others; a trapezoid had no number on its short side; « twice as long » showed two boxes one on the other.
+- Checked by a program: every kind of question of both subjects, 500 times each (21,000: the answer worked out again from its text), the cue words of every story and all 71 lesson pages.
+- Seen: the five tabs, every step, at 390, 820 and 1280, most at 320, 844, 1440; Explain to Me on Any base (390); all 12 lessons (844 or 1440); tests Medium (844) and Pro (1280); How to use; the Roadmap.
+- Not seen: a real phone, a real voice.
+
+### 1220 — Boxes, grade 6: a board, 12 lessons, tests, and the engine for bodies
+Julian: "the next step; all screens, the motion in step with the voice, keys and colours in tone with what we did". The rules: R39.
+- Seen: the six tabs, every step, at 390, 844 and 1280, most at 320; Explain to Me on Open a box (1280); all 12 lessons (390 or 1280); tests Advanced (390) and Pro (1280); the Roadmap.
+- Not seen: a real phone, a real voice.
+
+### 1219 — Circles, grade 7: a board, 12 lessons, tests
+Julian: "the next step, nothing forgotten; colours that go together, not loud; phone, tablet, desktop, laptop; the keys by our rule; the motion in step with the voice". The rules: R38.
+- Found: π in capitals became Π; « Back to r » showed the circle before it was known; a small circle had no room for its two sizes on a phone on its side (now from r = 3).
+- Grade 6's Flat Shapes: the circle is said to be an extra, on the board, in the lesson, the Pro test and the Roadmap (seen at 320, 390, 844, 1280).
+- Checked by a program: 12,600 questions (each answer worked out again from its text, the picked ones all different), the cue words of every story and lesson page.
+- Seen: the six tabs, every step, at 390 and 1280, most at 320, 820, 844, 1440; Explain to Me on Inside it (1280) and Pi (390); all 12 lessons (390, 844 or 1280); tests Beginner, Medium, Advanced, Pro; How to use; the Roadmap.
+- Not seen: a real phone, a real voice.
+
 ### 1218 — Simplify Expressions, grade 7: tiles, 12 lessons, tests
 Julian: "the next step; the colours to go well together, phone, tablet, desktop, the motion a little after the voice, no key over another, everything fits". The rules: R37.
 - Found: in lessons the tiles wobbled as a page came in (`useMoved`); 3(x + 2) was read without its parentheses; a rectangle's long name lay over its side; the last page of "Find the mistake" (both subjects) began with an empty sheet.

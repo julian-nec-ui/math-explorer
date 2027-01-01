@@ -1,5 +1,8 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1236 — Scatter Plots, grade 8: a cloud of points, a line through it, a table of two questions; 12 lessons, tests — – — NOTES-CLAUDE.md
+- 1235 — Samples, grade 7: a few for everyone, is it fair, two groups; 12 lessons, tests — – — NOTES-CLAUDE.md
+- 1234 — Data, grade 6: dots, the median, the mean, a box plot, a histogram; 12 lessons, tests — – — NOTES-CLAUDE.md
 - 1233 — The lessons on a small phone held sideways, and the sum beside its words — globals.css, media.ts — NOTES-CLAUDE.md
 - 1232 — What lies over what: an inventory of the last two days, and the switches that shrank — drawKey.css — NOTES-CLAUDE.md
 - 1231 — Scientific Notation, grade 8: exponents added, subtracted, below zero; a point that hops; 12 lessons, tests — – — NOTES-CLAUDE.md
@@ -12,9 +15,9 @@
 - 1224 — Number Line, grade 6: a board, 12 lessons, tests, and the pictures for both — – — NOTES-CLAUDE.md
 - 1223 — Percent Change, grade 7: a board, 12 lessons, tests — – — NOTES-CLAUDE.md
 - 1222 — Percents, grade 6: a board, 12 lessons, tests, and the pictures for both — – — NOTES-CLAUDE.md
-- 1221 — Prisms, grade 7: a board, 12 lessons, tests — – — NOTES-CLAUDE.md
-- 1220 — Boxes, grade 6: a board, 12 lessons, tests, and the engine for bodies — – — NOTES-CLAUDE.md
-- 1219 — Circles, grade 7: a board, 12 lessons, tests — – — NOTES-CLAUDE.md
+- 1221 — Prisms, grade 7: a board, 12 lessons, tests — – — notes/history-1054-.md
+- 1220 — Boxes, grade 6: a board, 12 lessons, tests, and the engine for bodies — – — notes/history-1054-.md
+- 1219 — Circles, grade 7: a board, 12 lessons, tests — – — notes/history-1054-.md
 - 1218 — Simplify Expressions, grade 7: tiles, 12 lessons, tests — – — notes/history-1054-.md
 - 1217 — Two-Step Inequalities, grade 7: a board, 12 lessons, tests — – — notes/history-1054-.md
 - 1216 — Write it: two equations with x and y, grade 8; Write it on Systems too — – — notes/history-1054-.md
