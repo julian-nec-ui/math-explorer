@@ -103,10 +103,10 @@ export function CustomShop({ t }: { t: AdditionTest }): ReactElement {
   };
   const sum = ready ? Number(a) + Number(b) : null;
   return (
-    <div ref={root} className="cs animate-demo-in" data-custom-shop style={{ '--c': CUSTOM.color, '--p': '#7b4a66' } as CSSProperties}>
+    <div ref={root} className="cs animate-demo-in" data-custom-shop style={{ '--c': CUSTOM.color, '--p': `color-mix(in srgb, ${CUSTOM.color} 42%, #1f242e)` } as CSSProperties}>
       <div className="cs-top">
         <div className="mxp-tray" role="tablist" aria-label="Custom tests">
-          <button type="button" role="tab" aria-selected={page === 'make'} className={`mxp ${page === 'make' ? 'is-on' : ''}`} onClick={() => setPage('make')}>Make a test</button>
+          <button type="button" role="tab" aria-selected={page === 'make'} className={`mxp ${page === 'make' ? 'is-on' : ''}`} onClick={() => setPage('make')}>Build a test</button>
           <button type="button" role="tab" aria-selected={page === 'list'} className={`mxp ${page === 'list' ? 'is-on' : ''}`} onClick={() => { setMine(loadCustom('add', grade)); setPage('list'); }}>My tests{mine.length ? ` (${mine.length})` : ''}</button>
         </div>
         {page === 'make' && <label className="cs-name"><span>Name</span><input value={test.name} maxLength={28} placeholder="Ana, Monday" autoComplete="off" onChange={e => { const v = e.target.value; put(() => ({ name: v })); }} /></label>}
@@ -120,7 +120,7 @@ export function CustomShop({ t }: { t: AdditionTest }): ReactElement {
             {ask === m.id ? <div className="cs-row"><span>Delete it?</span><button type="button" className="mxk mxk-mini mxk-cl" onClick={() => { dropCustom(m.id); setMine(loadCustom('add', grade)); setAsk(null); if (test.id === m.id) anew(); setPage('list'); }}>Yes, delete</button><button type="button" className="mxk mxk-mini mxk-dk" onClick={() => setAsk(null)}>No</button></div>
               : <div className="cs-row"><button type="button" data-start-mine className="mxk mxk-mini mxk-ck" onClick={() => start(m)}><KeyWords n="play" t="Start" /></button><button type="button" className="mxk mxk-mini mxk-nv" onClick={() => change(m)}><KeyWords n="pencil" t="Change" /></button><button type="button" className="mxk mxk-mini mxk-dk" onClick={() => setAsk(m.id)}><KeyWords n="close" t="Delete" /></button></div>}
           </li>))}</ul>
-          : <p className="cs-none">No tests kept yet. Make the first one.</p>
+          : <p className="cs-none">No tests kept yet. Build the first one.</p>
       ) : (<>
         <div className="cs-main">
           <section className="cs-bench" aria-label="Make a question">
@@ -154,7 +154,7 @@ export function CustomShop({ t }: { t: AdditionTest }): ReactElement {
               : <div className="cs-empty"><b>The test is empty</b><span>Make a question, then add it. Or let us make some for you.</span></div>}
           </section>
           <div className={`cs-time ${time.how === 'none' ? 'is-free' : ''}`}><Pick name="Time" value={time.how} set={setHow} of={[['none', 'No time'], ['all', 'Whole test'], ['each', 'Each question']]} />
-            <div className="cs-mins" inert={time.how === 'none'}><Stepper label="Less time" disabled={time.secs <= span.min} onClick={() => put(x => ({ time: { ...x.time, secs: Math.max(span.min, x.time.secs - span.by) } }))}>−</Stepper><SevenSeg text={clock(time.how === 'none' ? 0 : time.secs).padStart(5, '0')} color={time.how === 'none' ? '#54575e' : '#f0b3d2'} label={timeSay(time)} /><Stepper label="More time" disabled={time.secs >= span.max} onClick={() => put(x => ({ time: { ...x.time, secs: Math.min(span.max, x.time.secs + span.by) } }))}>+</Stepper></div></div>
+            <div className="cs-mins" inert={time.how === 'none'}><Stepper label="Less time" disabled={time.secs <= span.min} onClick={() => put(x => ({ time: { ...x.time, secs: Math.max(span.min, x.time.secs - span.by) } }))}>−</Stepper><SevenSeg text={clock(time.how === 'none' ? 0 : time.secs).padStart(5, '0')} color={time.how === 'none' ? '#54575e' : CUSTOM.color} label={timeSay(time)} /><Stepper label="More time" disabled={time.secs >= span.max} onClick={() => put(x => ({ time: { ...x.time, secs: Math.min(span.max, x.time.secs + span.by) } }))}>+</Stepper></div></div>
           <div className="cs-set">
           <Pick name="Answers" value={test.answer} set={v => put(() => ({ answer: v }))} of={[['write', 'Write it'], ['choice', 'Pick one']]} />
           <Pick name="Shown" value={test.view} set={v => put(() => ({ view: v }))} of={[['line', 'On a line', '7 + 5 ='], ['column', 'In a column', 'One number under the other, with the carries. Only where the answer is asked']]} />

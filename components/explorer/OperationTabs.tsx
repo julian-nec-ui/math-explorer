@@ -71,7 +71,7 @@ export function OperationTabs({ navRef, activeOp: realOp, color, isAnimating, ba
   const { slideRef, uRef } = useTabSlide(navRef, 'button[data-op]', ops.findIndex(o => o.id === activeOp), i => ops[i]?.color ?? color, true);
 
   return (
-    <nav ref={navRef} data-enter aria-hidden={hidden || undefined} inert={hidden} className={`${hidden ? 'invisible max-md:hidden' : ''} ${dim ? 'opacity-45 hover:opacity-100 focus-within:opacity-100' : ''} transition-opacity duration-300 relative order-2 ${bandInline ? 'lg:order-3' : ''} w-full lg:w-auto land:w-auto! px-0.5 grid gap-1 lg:flex lg:justify-end`} style={{ gridTemplateColumns: path ? '1fr' : `repeat(${ops.length}, minmax(0, 1fr))` }} aria-label="Operations">
+    <nav ref={navRef} data-enter aria-hidden={hidden || undefined} inert={hidden} className={`${hidden ? 'invisible max-md:hidden' : ''} ${dim ? 'mx-tabs-dim' : ''} relative order-2 ${bandInline ? 'lg:order-3' : ''} w-full lg:w-auto land:w-auto! px-0.5 grid gap-1 lg:flex lg:justify-end`} style={{ gridTemplateColumns: path ? '1fr' : `repeat(${ops.length}, minmax(0, 1fr))` }} aria-label="Operations">
       <SnakeLines snake={snake} color={OPERATIONS.find(o => o.id === activeOp)?.tabEdge ?? color} slideRef={slideRef} uRef={uRef} />
       {/* (it. 414, Julian: "aliniată către o bază") on a desktop, Take a Tour stands just before the tabs, its bottom on
           their bottom edge; the room for it is kept on their left (lg:ml), and counted when the header measures them */}

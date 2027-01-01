@@ -1,5 +1,10 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1227 — Parallel Lines, grade 8: angles at two parallels and in a triangle, 12 lessons, tests
+Julian: "calm, matte, complementary colours; the motion and the voice together; it has to be perfect". The rules: R42.
+- Six tabs, 12 lessons, 15 kinds of questions in four levels (the same place, the Z, the same side, all eight, the third angle, the angle outside and back, an x, similar or not, parallel or not, find the mistake).
+- Seen: every tab and step at 320, 390, 820, 844 on its side, 1280, 1440; the line and the triangle's top moved with a finger and with the mouse; Explain to Me to its end on all tabs; the lessons, tests, How to use. 500 questions of each kind worked out again from their words.
+
 ### 1226 — Angles, grade 7: a board, 12 lessons, tests, and the pictures for both
 The rules: R42.
 - Six tabs, 12 lessons, 15 kinds of questions (what kind, what is missing, across, three on a line, around a point, their names, an x, do three sides close, the third side, find the mistake).

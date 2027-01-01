@@ -19,7 +19,7 @@ export const LEVELS: { id: Level; label: string; ready: boolean; color: string }
 ];
 /** (it. 1241, Julian: "a fifth one over Pro: a test on order, that a parent or a tutor makes") its questions are made by hand (../custom/), none of the groups below */
 export type AnyLevel = Level | 'custom';
-export const CUSTOM: { id: 'custom'; label: string; ready: boolean; color: string } = { id: 'custom', label: 'Custom', ready: true, color: '#eda6cb' };
+export const CUSTOM: { id: 'custom'; label: string; ready: boolean; color: string } = { id: 'custom', label: 'Custom', ready: true, color: '#58b7b0' };
 export const levelOf = (id: string): { id: AnyLevel; label: string; ready: boolean; color: string } | undefined => (id === CUSTOM.id ? CUSTOM : LEVELS.find(l => l.id === id));
 
 // (multiplication, it. 308) `bd`: the second number's digits (1, or 2 at Advanced / Pro); `n`: how many questions of

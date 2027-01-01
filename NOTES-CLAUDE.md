@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 1 Jan 2027, after iteration 1241) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 1 Jan 2027, after iteration 1242) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -185,6 +185,7 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 - ⚠ **GENERAL RULE (Julian, 28 Dec 2026): everything always in proportion.** No card, plate, dot or line bigger than its words and its
   picture need; each label, word and field in the best free place, never on a line, an axis or an edge; the page easy to use, practical
   and good looking, on a computer, a tablet and a phone. How it is done on the boards: R29.
+- **Top right (it. 1242, Julian): at rest full colour, in Lessons and Testing too; under the pointer the user, Log out and Roadmap go 20 % DARKER, each by itself; only Take a tour lights up, a little (110 %).**
 - Hover = buttons darken. Use an overlay ::before (DIALOG_HOVER), not brightness, which dims white text; the small
   balloon Play uses brightness 0.82.
 - If a class's transition is overridden by another class (PUSH has its own transition), set
@@ -386,7 +387,7 @@ mai facem, unde e în cod. Cele mai noi sus.
 
 ### R48 — ⚠ TESTING: a fifth level, CUSTOM, a test made by a parent or a tutor; so far only Addition, grade 1 (it. 1241, 1 Jan 2027)
 - Julian: a fifth shield, above Pro, the same behaviour and motion, a relaxing colour of its own; in it an adult makes the test: drags numbers, or writes them by hand and they turn into print; the time (a short one, too), how much each question is worth. **The example for all the other subjects.**
-- **The shield**: `CUSTOM`, soft rose #eda6cb (the widest gap left between the other four colours). The drum takes any number of levels; the levels are five only where `byHand` (TestSetup.tsx) says so, the rest keep four. Its foot has words and keys of its own (`own` in LevelReel.tsx; `rest` in drumKinds.ts): Make a test, My tests; as high as the others' (`--fh`), so nothing moves as the drum stops. Two kinds of foot are measured and drawn apart (`baseOf`, `ownBase` in drum.ts).
+- **The shield**: `CUSTOM`, quiet turquoise #58b7b0 (Julian chose it out of four, it. 1242; the first, a rose, was too pink); every other shade of it is mixed from this one (`--p`, `.is-ask`). The drum takes any number of levels; the levels are five only where `byHand` (TestSetup.tsx) says so, the rest keep four. Its foot has words and keys of its own (`own` in LevelReel.tsx; `rest` in drumKinds.ts): Build a test, My tests; as high as the others' (`--fh`), so nothing moves as the drum stops. Two kinds of foot are measured and drawn apart (`baseOf`, `ownBase` in drum.ts).
 - **The workshop**: [a] + [b] = [?]. Three ways, in one place, nothing under them moves: **Digits** (dragged or tapped, or the keyboard: 7 + 5 Enter), **By hand** (Write it's reader; an unclear sign is asked about), **Made for you** (six kinds, how many). The answer is always worked out by the app. **The ? is a tile, too**: on a number it makes 7 + ? = 12; after Add it goes back to the answer. Up to 3 digits a number, 40 questions.
 - **The list**: dragged into another order, tapped to change, stars = points (1–3, given by how hard it is, tapped to change), × takes it out.
 - **The time**: none, for the whole test, or for each question (5 s – 3 min; the clock of the question; when it runs out the next one comes, no going back). Answers: written or picked. On a line or in a column. In this order or mixed.
@@ -1059,6 +1060,12 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1242 — The top right: the user and Log out go darker each by itself, never dimmed at rest; Custom turquoise
+Julian: in Lessons and Testing they looked as if already hovered over, turned round, and both together. Cause: the whole row of the subjects' tabs, with the user and Log out in it, was at 45 % until the pointer came over any of it (`dim` in OperationTabs.tsx); now only the tabs (`.mx-tabs-dim`, header.css). Log out went darker while the user lit up: now both go 20 % darker; the tour still lights up, less than before.
+- Custom's two keys: their pictures one under the other.
+- « Build a test », not « Make a test » (Julian).
+- Custom is turquoise, #58b7b0 (shown: copper, sand, silver, turquoise).
+
 ### 1241 — Testing: a fifth level, Custom: a parent or a tutor makes the test (Addition, grade 1)
 The rules: R48.
 - Seen at 320, 390, 820, 844 × 390, 1280 × 720: the shield, its back, the workshop, a test run to its end (on a line, in a column, picked, each question with its time, the time run out), the result, the PDF's window, My tests. Grade 2 and Subtraction keep their four levels.
@@ -1127,8 +1134,3 @@ The rules: R43.
 - Six tabs, 12 lessons, 16 kinds of questions (to the real thing and back, a map, the factor, find the scale, a missing side, area, another scale, around a garden, half inches, a model, find the mistake).
 - Found on the way: in every lesson a line of working could come in the pause before its word, when that word began a sentence.
 - Seen: as 1229.
-
-### 1227 — Parallel Lines, grade 8: angles at two parallels and in a triangle, 12 lessons, tests
-Julian: "calm, matte, complementary colours; the motion and the voice together; it has to be perfect". The rules: R42.
-- Six tabs, 12 lessons, 15 kinds of questions in four levels (the same place, the Z, the same side, all eight, the third angle, the angle outside and back, an x, similar or not, parallel or not, find the mistake).
-- Seen: every tab and step at 320, 390, 820, 844 on its side, 1280, 1440; the line and the triangle's top moved with a finger and with the mouse; Explain to Me to its end on all tabs; the lessons, tests, How to use. 500 questions of each kind worked out again from their words.
