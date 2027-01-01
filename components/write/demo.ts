@@ -53,12 +53,15 @@ const demoEq = (): Part[] => [
     { say: 'The question mark shows you all this again. The red key closes the window.', at: [{ el: WR.help, word: 0 }, { el: WR.close, word: 8 }] },
   ] },
 ];
-export const demo = (op: WriteOp): Part[] => { if (op === 'x') return demoEq(); const minus = op === '−', times = op === '×', what = times ? 'multiplication' : 'sum'; return [
+export const demo = (op: WriteOp): Part[] => { if (op === 'x') return demoEq(); const minus = op === '−', times = op === '×', shares = op === '÷', what = times ? 'multiplication' : shares ? 'division' : 'sum'; return [
   { intro: `Write it: here you write a ${what} with your finger, as on paper, and the board reads it. Let us open it.`, steps: [
-    { say: times ? 'Write a number, then times, then one more number. At the end, write equals.' : minus ? 'Write a number, then minus, then a smaller number. At the end, write equals.' : 'Write a sum with your finger. At the end, write equals.', at: [], act: c => c.write('sum') },
+    { say: shares ? 'Write a number, then divided by, then one more number. At the end, write equals.' : times ? 'Write a number, then times, then one more number. At the end, write equals.' : minus ? 'Write a number, then minus, then a smaller number. At the end, write equals.' : 'Write a sum with your finger. At the end, write equals.', at: [], act: c => c.write('sum') },
     { say: 'Press the star, and I say how much it is.', at: [star(1)] },
-    { say: times ? '3 times 1 equals 3.' : `${minus ? '3 minus 1' : '1 plus 1'} equals 2.`, at: [], until: done },
+    { say: shares ? '3 divided by 1 equals 3.' : times ? '3 times 1 equals 3.' : `${minus ? '3 minus 1' : '1 plus 1'} equals 2.`, at: [], until: done },
     ...(times ? [{ say: 'Each number can have up to 4 digits.', at: [] }] : []),
+    // (it. 1240) what is left over; the long division
+    ...(shares ? [{ say: 'Sometimes something is left over. Here: 7 divided by 2.', at: [], act: (c: WriteCtl) => c.write('rest') }, { say: 'Press the star. It equals 3, remainder 1. We write a big R for it.', at: [star(1)], until: done },
+      { say: 'You can write a long division too: 4, and 12 under the line.', at: [], act: (c: WriteCtl) => c.write('long') }, { say: 'Press the star. The answer comes over the line.', at: [star(1)], until: done }] : []),
     // (it. 1183) what cannot be, in grade 1
     ...(minus ? [{ say: 'But not like this: we cannot take 3 away from 1.', at: [], act: (c: WriteCtl) => c.write('less') }, { say: 'The first number must be the bigger one.', at: [{ el: WR.chip, word: 1 }] }] : []),
   ] },
@@ -67,7 +70,7 @@ export const demo = (op: WriteOp): Part[] => { if (op === 'x') return demoEq(); 
     { say: 'Now the star looks if it is right.', at: [star(1)] },
     { say: 'It is right. Well done!', at: [], until: done },
     { say: 'And if it is not right?', at: [], act: c => c.write('wrong') },
-    { say: `Press the star. I say: not yet. ${times ? 'And' : 'We count together, and'} the right one takes its place.`, at: [star(1)], until: done },
+    { say: `Press the star. I say: not yet. ${times || shares ? 'And' : 'We count together, and'} the right one takes its place.`, at: [star(1)], until: done },
   ] },
   { intro: 'Write it: and when a sign is not clear? Let us open it.', steps: [
     { say: 'Is a sign not drawn right? Let’s draw it better, together.', at: [], act: c => c.write('bent') },
@@ -87,7 +90,7 @@ export const demo = (op: WriteOp): Part[] => { if (op === 'x') return demoEq(); 
     { say: 'The rubber cleans everything.', at: [{ el: WR.rubber, word: 0, tap: true, does: c => c.clear() }], act: c => c.write('ready') },
     { say: 'Up here you see what I read.', at: [{ el: WR.read, word: 1 }] },
     { say: 'Is one of them wrong? Press it, and choose the right sign.', at: [{ el: WR.chip, word: 5, tap: true, does: c => c.signs(true) }, { el: WR.signs, word: 8 }], act: c => { c.signs(false); c.star(); }, until: done },
-    { say: times ? 'The blue key: your numbers fly to the big board, and we multiply there, step by step.' : 'The blue key: your numbers fly to the big board, and we work it out there, step by step.', at: [{ el: WR.why, word: 1 }] },
+    { say: times || shares ? `The blue key: your numbers fly to the big board, and we ${times ? 'multiply' : 'divide'} there, step by step.` : 'The blue key: your numbers fly to the big board, and we work it out there, step by step.', at: [{ el: WR.why, word: 1 }] },
     { say: 'The green arrows give you a new page. Or just start to write.', at: [{ ...star(1) }] },
     { say: 'The speaker says it again.', at: [{ el: WR.horn, word: 0 }] },
     { say: 'And with the little arrow you choose the voice that you like.', at: [{ el: WR.voice, word: 3, tap: true, does: c => c.voices(true) }], act: c => c.voices(false) },

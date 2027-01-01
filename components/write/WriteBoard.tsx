@@ -64,7 +64,7 @@ export function WriteBoard({ panelRef, viewRef, color, op, pairs = false, silent
   /** its signs put right, its answer written: without a word */
   const mute = useCallback(async (o: Told, on: () => boolean, slow = true) => {
     const wait = (ms: number) => new Promise(r => setTimeout(r, ms)), still = async () => { for (let i = 0; i < 80 && on() && !pad.current?.settled(); i++) await wait(90); };
-    pad.current?.neaten(o.laid ? 'better' : 'other'); await still(); if (!on()) return; pad.current?.neaten(o.laid ? 'other' : 'better'); await still(); await wait(300); if (!on()) return; if (o.eq) { o.eq.rows.forEach((r, i) => { if (i >= (o.eq!.pair ? 2 : 1) && (r.ok || !o.eq!.rows.slice(0, i).some(z => !z.ok))) pad.current?.mark(i, r.ok); }); await wait(500); if (on()) pad.current?.finish(slow); return; } if (o.given !== null) pad.current?.judge(o.right ? 'ok' : 'no'); pad.current?.reveal();
+    pad.current?.neaten(o.laid ? 'better' : 'other'); await still(); if (!on()) return; pad.current?.neaten(o.laid ? 'other' : 'better'); await still(); await wait(300); if (!on()) return; if (o.eq) { o.eq.rows.forEach((r, i) => { if (i >= (o.eq!.pair ? 2 : 1) && (r.ok || !o.eq!.rows.slice(0, i).some(z => !z.ok))) pad.current?.mark(i, r.ok); }); await wait(500); if (on()) pad.current?.finish(slow); return; } if (o.given !== null) pad.current?.judge(o.right || o.share?.almost ? 'ok' : 'no'); pad.current?.reveal();
   }, []);
   const cut = () => { const o = last.current, me = ++turn.current; stop(); setBalls(null); hold(false); pad.current?.glow(null); if (o) void mute(o, () => me === turn.current, false); };
   const say = useCallback(async (o: Told) => {

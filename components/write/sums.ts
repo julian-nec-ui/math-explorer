@@ -1,14 +1,15 @@
 // (it. 1172) Write it: the page of signs. Which strokes make a sign, which signs a row, what the sum is: on a row (12 + 5 =) or in a column
 // (12 over + 5 over a line). Under 95 % sure, `sure` is false and the board asks (`near`: what it may be)
 import { boxOf, cloud, lenOf, mine, signs, SURE, type Box, type Guess, type Line } from './reader';
+import type { Div } from './divRead';
 
 export type Stroke = { id: number; p: Line };
 /** what the child said a sign is, by the ids of its strokes */
 export type Said = Record<string, string>;
-export type Sign = { s: string; near: string[]; alts: string[]; d: number; sure: boolean; ids: number[]; strokes: Line[]; b: Box; /** (it. 1186) the comma that the child wrote after it: 1,784 */ commas?: Stroke[]; /** (it. 1213) in a fraction (which one of the page), and where in it */ fr?: number; part?: Part };
+export type Sign = { s: string; near: string[]; alts: string[]; d: number; sure: boolean; ids: number[]; strokes: Line[]; b: Box; /** (it. 1186) the comma that the child wrote after it: 1,784 */ commas?: Stroke[]; /** (it. 1213) in a fraction (which one of the page), and where in it */ fr?: number; part?: Part; /** (it. 1240) the arc and the line of a long division, read as ÷ */ long?: boolean };
 export type Part = 'up' | 'bar' | 'down';
 export type Tok = { n?: string; o?: string; /** the signs it is written with */ by: Sign[] };
-export type Sum = { rows: Sign[][]; items: Sign[]; /** how tall its digits are */ S: number; rule: Box | null; eq: boolean; /** one number under the other: its line is waited for, not an = */ column: boolean; state: 'empty' | 'one' | 'more' | 'op' | 'odd' | 'ok' | /** (it. 1211) an equation: no x yet; (it. 1212) a parenthesis not closed; (it. 1213) nothing under a fraction's line; (it. 1216) x and y, and only one equation */ 'letter' | 'close' | 'under' | 'second'; toks: Tok[]; sum: bigint | null; /** the answer the child wrote itself */ given: bigint | null; mine: Sign[]; /** its = */ same: Sign[] };
+export type Sum = { rows: Sign[][]; items: Sign[]; /** how tall its digits are */ S: number; rule: Box | null; eq: boolean; /** one number under the other: its line is waited for, not an = */ column: boolean; state: 'empty' | 'one' | 'more' | 'op' | 'odd' | 'ok' | /** (it. 1211) an equation: no x yet; (it. 1212) a parenthesis not closed; (it. 1213) nothing under a fraction's line; (it. 1216) x and y, and only one equation */ 'letter' | 'close' | 'under' | 'second'; toks: Tok[]; sum: bigint | null; /** the answer the child wrote itself */ given: bigint | null; mine: Sign[]; /** its = */ same: Sign[]; /** (it. 1240) a division */ div?: Div; /** points that belong to nothing */ stray?: number[] };
 export type Ink = Stroke & { b: Box; l: Straight | null };
 export type Unit = { /** (it. 1213) a whole fraction, its line in `g` */ fr?: { up: Sign[]; down: Sign[] }; s: string | null; foot?: boolean; /** (it. 1211) two crossing lines: how far they are from a standing + (degrees) */ dev?: number; g: Ink[]; b: Box };
 export type Straight = { a: number[]; b: number[]; L: number; t: number; k: 'bar' | 'stem' | 'slant'; arc?: boolean };
@@ -174,6 +175,8 @@ const commas = (strokes: Stroke[]): Map<Stroke, number> => {
     if (by && !all.some(d => d.s !== s && Math.max(d.b.w, d.b.h) < 0.6 * by.d.h && b.y < d.b.b && d.b.x > by.d.x && near(d.s.p, s.p) < 0.03 * by.d.h && d.b.cx > by.d.r)) out.set(s, by.id);
   } return out;
 };
+/** (it. 1240) the number in which a sign of the child's answer stands: 3 R 1 has two */
+export const runOf = (l: Sign[], t: Sign): Sign[] => { const i = l.indexOf(t); if (i < 0 || !/\d/.test(t.s)) return []; let a = i, b = i; while (a > 0 && /\d/.test(l[a - 1].s)) a--; while (b < l.length - 1 && /\d/.test(l[b + 1].s)) b++; return l.slice(a, b + 1); };
 /** a sign's strokes, its comma too */
 export const inkOf = (t: Sign): number[] => [...t.ids, ...(t.commas ?? []).map(c => c.id)];
 /** which of a number's digits a comma follows: 1,784 */

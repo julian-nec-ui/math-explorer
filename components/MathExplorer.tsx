@@ -218,9 +218,9 @@ export default function MathExplorer(): ReactElement {
   const askedNow = useAsked();
   const closeDrawing = useCallback(() => setDrawing(false), []);
   const drawn = drawing && !framed && !isAnimating && DRAWN.has(activeOp) && (activeOp === 'lines' || askedNow?.op === activeOp);
-  // (it. 1172) Write it (write/): grade 1's Addition and Subtraction. « Explain it »: its numbers go to the page, and once they are there Explain to Me starts
+  // (it. 1172) Write it (write/): Addition and Subtraction in the 1st grade, (it. 1239) and in the 2nd. « Explain it »: its numbers go to the page, and once they are there Explain to Me starts
   // (it. 1184) Multiplication too, in the 3rd and the 4th grade: its digits fly to the board, and its explanation starts
-  const grade = useGrade(), sign: WriteOp | null = activeOp === 'addition' ? '+' : activeOp === 'subtraction' ? '−' : activeOp === 'multiplication' ? '×' : /* (it. 1211) an equation, solved a line at a time */ activeOp === 'onestep' || activeOp === 'twostep' || activeOp === 'equations' || /* (it. 1216) two equations with x and y; its lines can be drawn too */ activeOp === 'systems' ? 'x' : null;
+  const grade = useGrade(), sign: WriteOp | null = activeOp === 'addition' ? '+' : activeOp === 'subtraction' ? '−' : activeOp === 'multiplication' ? '×' : /* (it. 1240) */ activeOp === 'division' ? '÷' : /* (it. 1211) an equation, solved a line at a time */ activeOp === 'onestep' || activeOp === 'twostep' || activeOp === 'equations' || /* (it. 1216) two equations with x and y; its lines can be drawn too */ activeOp === 'systems' ? 'x' : null;
   const writes = sign !== null && grade !== null && WRITES[sign].includes(grade), [wrote, setWrote] = useState<string | null>(null), twoKeys = writes && activeOp === 'systems', [hand, setHand] = useState<'draw' | 'write'>('draw');
   const start = useRef(startAnimation);
   start.current = startAnimation;
@@ -293,7 +293,7 @@ export default function MathExplorer(): ReactElement {
             {drawn && !(twoKeys && hand === 'write') && <Suspense fallback={null}><DrawBoard key={activeOp} panelRef={panelRef} viewRef={viewRef} op={activeOp} problem={problem} asked={askedNow} silent={!!tour} onClose={closeDrawing} onExplain={() => { giveDrawn(activeOp); setDrawing(false); startAnimation(); }}
               onNew={() => problem.regenerate(problem.digitCounts[activeOp].n1, problem.digitCounts[activeOp].n2, problem.numberTypes[activeOp])} /></Suspense>}
             {drawing && writes && !(twoKeys && hand === 'draw') && !framed && !isAnimating && <Suspense fallback={null}><WriteBoard panelRef={panelRef} viewRef={viewRef} color={activeConfig.color} op={sign!} pairs={grade === 8 ? (activeOp === 'systems' ? 'must' : 'may') : false} silent={!!tour} onClose={closeDrawing} onExplain={(s, a, b, from) => {
-              const op = s === '+' ? 'addition' : s === '−' ? 'subtraction' : 'multiplication', d = (n: string) => [...n.replace(/^0+(?=\d)/, '')].map(Number), x1 = d(a), x2 = d(b);
+              const op = s === '+' ? 'addition' : s === '−' ? 'subtraction' : s === '÷' ? 'division' : 'multiplication', d = (n: string) => [...n.replace(/^0+(?=\d)/, '')].map(Number), x1 = d(a), x2 = d(b);
               const there = () => { setDrawing(false); setWrote(`${op} ${x1.join('')} ${x2.join('')}`); }; problem.setExample(op, x1, x2);
               // (a 0 written before a number stays behind)
               void flyDigits([...from.filter(f => !f.of).slice(-x1.length), ...from.filter(f => f.of).slice(-x2.length)], () => [...(viewRef.current?.querySelectorAll<HTMLElement>('[data-operand]') ?? [])]).then(there);

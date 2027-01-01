@@ -147,7 +147,7 @@ export default function DivisionBoard({ num1, num2, run, onStatus, onDone, rende
         // shows there only for the moment it is brought down
         if (!own && wholeInputs && !hl.has(`D:${k}`)) return null;
         return (
-          <div key={`a${k}`} className={`absolute ${own && k >= num1.digits.length - slide1.n ? slide1.cls : ''}`} style={toRem({ left: x(k), top: yD })}>
+          <div key={`a${k}`} data-operand={own ? 'n1' : undefined} className={`absolute ${own && k >= num1.digits.length - slide1.n ? slide1.cls : ''}`} style={toRem({ left: x(k), top: yD })}>
             <Digit
               digit={k < D.length ? D[k] : 0}
               variant={pickVariant({ highlighted: hl.has(`D:${k}`), computed: own && usedD.has(k), ghost: !own })}
@@ -182,7 +182,7 @@ export default function DivisionBoard({ num1, num2, run, onStatus, onDone, rende
         // Zeros added when the decimal points move (equalize) are ghost cells; only N2's own digits can be turned
         const own = t + plan.vOffset < num2.digits.length;
         return (
-          <div key={`b${t}`} className={`absolute ${own && t + plan.vOffset >= num2.digits.length - slide2.n ? slide2.cls : ''}`} style={toRem({ left: xDiv(t), top: yV })}>
+          <div key={`b${t}`} data-operand={own ? 'n2' : undefined} className={`absolute ${own && t + plan.vOffset >= num2.digits.length - slide2.n ? slide2.cls : ''}`} style={toRem({ left: xDiv(t), top: yV })}>
             <Digit
               digit={v}
               variant={pickVariant({ highlighted: hl.has('V'), computed: false, ghost: !own })}

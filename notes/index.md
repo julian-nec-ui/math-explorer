@@ -1,5 +1,7 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1240 — Write it for Division, grades 3 and 4: 12 ÷ 3 =, the long one, the remainder — – — NOTES-CLAUDE.md
+- 1239 — Write it in grade 2: Addition and Subtraction — – — NOTES-CLAUDE.md
 - 1238 — Equations, grade 8: a harder Pro test, four lessons more — – — NOTES-CLAUDE.md
 - 1237 — GCF & LCM, grade 6: rows, lists, jumps, a tree, two circles, a factor pulled out; 12 lessons, tests — – — NOTES-CLAUDE.md
 - 1236 — Scatter Plots, grade 8: a cloud of points, a line through it, a table of two questions; 12 lessons, tests — – — NOTES-CLAUDE.md
@@ -13,8 +15,8 @@
 - 1228 — Scale Drawings, grade 7: plans, maps, the factor, the area; 12 lessons, tests; a lesson's working at its word — – — NOTES-CLAUDE.md
 - 1227 — Parallel Lines, grade 8: angles at two parallels and in a triangle, 12 lessons, tests — – — NOTES-CLAUDE.md
 - 1226 — Angles, grade 7: a board, 12 lessons, tests, and the pictures for both — – — NOTES-CLAUDE.md
-- 1225 — Coordinate Plane, grade 6: a board where the point is moved with a finger, 12 lessons, tests — – — NOTES-CLAUDE.md
-- 1224 — Number Line, grade 6: a board, 12 lessons, tests, and the pictures for both — – — NOTES-CLAUDE.md
+- 1225 — Coordinate Plane, grade 6: a board where the point is moved with a finger, 12 lessons, tests — – — notes/history-1054-.md
+- 1224 — Number Line, grade 6: a board, 12 lessons, tests, and the pictures for both — – — notes/history-1054-.md
 - 1223 — Percent Change, grade 7: a board, 12 lessons, tests — – — notes/history-1054-.md
 - 1222 — Percents, grade 6: a board, 12 lessons, tests, and the pictures for both — – — notes/history-1054-.md
 - 1221 — Prisms, grade 7: a board, 12 lessons, tests — – — notes/history-1054-.md

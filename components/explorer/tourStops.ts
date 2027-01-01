@@ -178,6 +178,7 @@ export const TOURS: Partial<Record<MathOp, Stop[]>> = {
         return a.wait(800);
       } },
     short(STOPS[4], 'And this switch: plain numbers, or numbers with a minus.'),
+    ...writeStops('÷'),
     short(STOPS[5], DELAY),
     fullExplainStop('Now the big button. Let us try 48 ÷ 2. Press Explain to Me, and I show you every step, to the end!', p => p.setExample('division', [4, 8], [2])),
     newNumbersStop,

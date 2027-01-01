@@ -1,10 +1,11 @@
 // (it. 1172) Write it: the paper. The child's strokes, what is read from them, the circle round a sign that is not sure, the signs that become neat,
 // the answer that writes itself. Everything is drawn on one canvas; the words, the cards and the keys are React's (WriteBoard.tsx)
 import { boxOf, cloud, lenOf, line, signs, type Box, type Line } from './reader';
-import { inkOf, readSum, thousands, type Said, type Sign, type Stroke } from './sums';
-import { braceTo, eqLaid, eqWritten, even, SLIDE, tidy, withCommas, written, type Drawn, type Room } from './neat';
+import { inkOf, readSum, runOf, thousands, type Said, type Sign, type Stroke } from './sums';
+import { braceTo, eqLaid, eqWritten, even, longLaid, SLIDE, tidy, withCommas, written, type Drawn, type Room } from './neat';
 import { remember, teach } from './ownSigns';
 import { readEq, readOne, type EqSum } from './eqRead';
+import { readDiv } from './divRead';
 import { answerOf, inDecimals, isDone, makes, qText, said, same as equal, solve, type Eq } from './eqSolve';
 import { bothOf, bothText, foundIn, holds, loneOf, makesBoth, solveBoth } from './eqPair';
 import { hitsOf, wordsOf } from './eqWords';
@@ -14,10 +15,12 @@ import { SHOW } from './showStrokes';
 
 export type { Chip, Flying, Halt, Pad, Star, Told, Ui, Verdict } from './padKinds';
 
+// (it. 1240) « 3 R 1 » is said « 3, remainder 1 »
+const said2 = (t: string): string => t.replace(' R ', ' remainder ');
 const tiny = (p: Line): boolean => p.length < 2 || lenOf(p) <= 6;
 const keyOf = (t: { ids: number[] }): string => t.ids.join('.');
 /** Multiplication: how many digits a number may have */
-const MOST = 4;
+const MOST = 4, /** (it. 1240) Division: … and the number that it is divided by */ BY = 2;
 export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
   remember();
   const g = cv.getContext('2d')!, calm = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -36,7 +39,9 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
   // (softly: `from` = what is seen now)
   const glideTo = (was: View): void => { const e = eye(); if (Math.abs(was.k - e.k) > 0.001 || Math.abs(was.x - e.x) > 0.5 || Math.abs(was.y - e.y) > 0.5) from = { ...was, t: performance.now() }; };
   /** (it. 1205) the sum is in line: the paper holds that, no longer where it was written */ let inLine = false;
-  const inked = (): Line[] => [...(inLine && ans ? [] : strokes.map(s => s.p)), ...(ans ? [...ans.lines.map(x => x.p), ...(ans.more ?? []).flatMap(m => m.lines.map(x => x.p)), ...ans.fresh.map(f => f.p), ...Object.values(ans.neat).flatMap(n => (n.to ? [n.to] : []))] : [])];
+  // (it. 1240) a long division has its answer over the line: that room is kept free
+  const sky = (): Line[] => { const l = !ans && res.div?.long; return l ? [[[l.x, l.y - 1.2 * res.S], [l.r, l.y - 1.2 * res.S]]] : []; };
+  const inked = (): Line[] => [...sky(), ...(inLine && ans ? [] : strokes.map(s => s.p)), ...(ans ? [...ans.lines.map(x => x.p), ...(ans.more ?? []).flatMap(m => m.lines.map(x => x.p)), ...ans.fresh.map(f => f.p), ...Object.values(ans.neat).flatMap(n => (n.to ? [n.to] : []))] : [])];
   const fit = (): void => {
     const l = inked(); if (!l.length) { view = { k: 1, x: 0, y: 0 }; zoom = 1; scroll = 0; long = H; call.page({ long, seen: H, top: 0 }); return; }
     const b = boxOf(l), m = 22 * call.k, wide = Math.min(zoom, (W - 2 * m) / Math.max(b.w, 1)), k = Math.min(wide, Math.max((H - 2 * m) / Math.max(b.h, 1), Math.min(wide, 0.62))), put = (a: number, w: number, z: number) => (a * k < m ? m - a * k : (a + w) * k > z - m ? z - m - (a + w) * k : 0), tall = b.h * k + 2 * m > H;
@@ -47,8 +52,9 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
   // the hand rests: the writing comes near the right edge = a little smaller; near the bottom = the paper goes up, a bar on its edge
   const roomy = (): void => {
     if (demo || ans || quiz || pen || !strokes.length || !res.items.length) return;
+    if (res.div?.long) { const was = eye(), b = boxOf(inked()), m = 22 * call.k, at = (y: number): number => y * was.k + was.y; if (at(b.y) >= 2 && at(b.b) <= H - 4 && b.r * was.k + was.x <= W - 4) return; zoom = Math.max(LEAST, Math.min(view.k, (H - 2 * m) / b.h, (W - 2 * m) / b.w)); scroll = 0; fit(); glideTo(was); redraw(); return; }
     const was = eye(), b = boxOf(strokes.map(s => s.p)), S = Math.max(res.S, 30), m = 22 * call.k, right = b.r * view.k + view.x;
-    const tight = right > W - m - 0.95 * S * view.k, under = (): number => b.b * view.k + view.y + ((times() || eq) && res.eq ? 1.45 : 0.3) * S * view.k;
+    const tight = right > W - m - 0.95 * S * view.k, under = (): number => b.b * view.k + view.y + ((many() || eq) && res.eq ? 1.45 : 0.3) * S * view.k;
     if (!tight && under() <= H && long <= H) return; // (room enough: nothing moves under the hand)
     if (tight) zoom = Math.max(LEAST, Math.min(view.k, (W - 2 * m) / (b.w + 2.1 * S)));
     fit(); const low = b.b * view.k + view.y, room = 1.45 * S * view.k; if (under() > H) { long = Math.max(long, low + room); scroll = Math.max(scroll, low + room - H); }
@@ -62,7 +68,7 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
   }
 
   // ——— what is read ———
-  const times = (): boolean => call.op() === '×', letters = (): boolean => call.op() === 'x';
+  const times = (): boolean => call.op() === '×', /** (it. 1240) a division */ shares = (): boolean => call.op() === '÷', many = (): boolean => times() || shares(), /** what is written here, read */ readNow = (l: Stroke[], f: Said = {}): ReturnType<typeof readSum> => (shares() ? readDiv(l, f) : readSum(l, f, times())), letters = (): boolean => call.op() === 'x';
   const doubt = (): Sign | undefined => (res.items.length > 2 ? res.items.find(t => !t.sure) : undefined);
   // (it. 1183) grade 1 knows no numbers under 0: such a sum gets no answer, the child is told
   const halt = (): Halt | null => {
@@ -70,6 +76,7 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
     if (demo) return null; if (dim() > 2 || (res.state === 'odd' && !doubt() && res.items.length > 2)) return { why: 'unread', at: 0 };
     if (res.state !== 'ok' || doubt()) return null;
     if (times()) { const i = res.toks.findIndex(t => (t.n?.replace(/^0+(?=\d)/, '').length ?? 0) > MOST); return i >= 0 ? { why: 'long', at: i } : res.toks.length > 3 ? { why: 'many', at: 4 } : null; }
+    if (shares()) { const long = [0, 2].find(i => (res.toks[i]?.n?.length ?? 0) > (i ? BY : MOST)); return long !== undefined ? { why: 'long', at: long, most: long ? BY : MOST } : res.div && BigInt(res.toks[2].n!) === BigInt(0) ? { why: 'zero', at: 2 } : null; }
     let have = BigInt(res.toks[0].n!);
     for (let i = 1; i < res.toks.length; i += 2) { const n = BigInt(res.toks[i + 1].n!); if (res.toks[i].o === '+') have += n; else if (n > have) return { why: 'less', a: String(have), b: String(n), at: i + 1 }; else have -= n; } return null;
   };
@@ -79,12 +86,13 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
     const mine = new Set(ans?.verdict ? res.mine : []);
     // (an equation: the row that is being written, or the one with a sign that is not clear; once it is solved, the first one)
     const rows = eq && res.rows.length > 1 ? [ans ? res.rows[0] : res.rows.find(l => l.some(t => !t.sure)) ?? res.rows[res.rows.length - 1]] : res.rows;
-    call.ui({ chips: rows.flatMap((l, r) => l.map((t, i) => ({ s: t.s, sure: t.sure, key: keyOf(t), ...(t.fr !== undefined ? { fr: t.fr, part: t.part } : {}), under: r > 0 && !i, comma: !!t.commas || (!!ans?.right && ans.verdict === 'ok' && !ans.swap && res.mine.includes(t) && thousands(res.mine.length, res.mine.indexOf(t))), like: t.alts.slice(0, 3), verdict: mine.has(t) ? ans!.verdict : null }))), state: res.state, eq: res.eq, column: res.column, any: strokes.length > 0, two: !!eq?.two, star: now(), swapped: !!ans?.swapped, ans: ans && !ans.right && (ans.more ? ans.more.every(m => m.shown !== null) : ans.shown !== null) ? ans.txt : null, never: !!ans?.more?.some(m => m.no), quiz: quiz && quiz.near, halt: ans ? null : halt() });
+    const long = res.div?.long && res.state === 'ok'; // (a long division is shown as 12 ÷ 3 =, so the = is put there)
+    call.ui({ chips: rows.flatMap((l, r) => l.map((t, i) => ({ s: t.s, sure: t.sure, key: keyOf(t), ...(t.fr !== undefined ? { fr: t.fr, part: t.part } : {}), under: r > 0 && !i, comma: !!t.commas || (!!ans?.right && ans.verdict === 'ok' && !ans.swap && res.mine.includes(t) && !res.div?.long && thousands(runOf(res.mine, t).length, runOf(res.mine, t).indexOf(t))), like: t.alts.slice(0, 3), verdict: mine.has(t) ? ans!.verdict : null }))).flatMap((c, i) => (long && i === res.items.length - res.mine.length - 1 ? [c, { s: '=', sure: true, key: '=', under: false, comma: false, like: [], verdict: null }] : [c])), need: res.div?.need, state: res.state, eq: res.eq, column: res.column, any: strokes.length > 0, two: !!eq?.two, star: now(), swapped: !!ans?.swapped, ans: ans && !ans.right && (ans.more ? ans.more.every(m => m.shown !== null) : ans.shown !== null) ? ans.txt : null, never: !!ans?.more?.some(m => m.no), quiz: quiz && quiz.near, halt: ans ? null : halt() });
   };
   let put = 0; // (when the hand was lifted)
   const look = (): void => {
-    window.clearTimeout(timer); eq = letters() ? readEq(strokes, fixed) : null; if (eq?.stray.length && !demo) { const { stray } = eq, late = performance.now() - put > 1500, was = strokes.length; strokes = strokes.filter((s, i) => !stray.includes(s.id) || (!late && i > strokes.length - 3)); if (strokes.length !== was) redraw(); if (!late && strokes.some(s => stray.includes(s.id))) timer = window.setTimeout(() => { if (!ans && !quiz && !pen) look(); }, 1600); } // (a moment longer: the first point of a ÷ comes before its line)
-    res = eq ?? readSum(strokes, fixed, times()); dots = []; lit = new Set();
+    window.clearTimeout(timer); eq = letters() ? readEq(strokes, fixed) : null; res = eq ?? readNow(strokes, fixed); if (res.stray?.length && !demo) { const stray = res.stray!, late = performance.now() - put > 1500, was = strokes.length; strokes = strokes.filter((s, i) => !stray.includes(s.id) || (!late && i > strokes.length - 3)); if (strokes.length !== was) redraw(); if (!late && strokes.some(s => stray.includes(s.id))) timer = window.setTimeout(() => { if (!ans && !quiz && !pen) look(); }, 1600); } // (a moment longer: the first point of a ÷ comes before its line)
+    res = eq ?? readNow(strokes, fixed); dots = []; lit = new Set();
     if (demo?.odd && !fixed[demo.odd]) { const t = res.items.find(x => keyOf(x) === demo!.odd); if (t) { t.s = '7'; t.near = ['7', '1']; t.sure = false; if (eq) { eq.state = 'ok'; } } }
     tell(); roomy();
   };
@@ -112,12 +120,13 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
   function answer(): void {
     if (eq) { solved(eq); return; }
     if (res.sum === null) return;
-    const txt = withCommas(String(res.sum)).replace('-', '−'), nice = tidy(res, t => asked.has(keyOf(t)), withCommas(String(res.sum)).replace('-', '−'), room()), { laid } = nice, S = laid?.S ?? Math.max(38, res.S), given = res.given === null ? null : String(res.given).replace('-', '−'), right = given !== null && res.given === res.sum;
+    const dv = res.div, left = dv?.is && dv.is.r > BigInt(0) ? String(dv.is.r) : null, /** 34, and no R: that is right, only the R is put beside it */ almost = !!left && dv!.q === dv!.is!.q && dv!.r === null, full = withCommas(String(res.sum)).replace('-', '−') + (left ? ` R ${left}` : ''), txt = almost ? `R ${left}` : full, lg = dv?.long ? longLaid(res, strokes, left, room()) : null, nice = tidy(res, t => asked.has(keyOf(t)), txt, room(), lg ?? undefined, strokes), { laid } = nice, S = laid?.S ?? Math.max(38, res.S), given = res.given === null ? null : dv ? `${dv.q}${dv.r !== null ? ` R ${dv.r}` : ''}` : String(res.given).replace('-', '−'), right = given !== null && res.given === res.sum;
     // (the line of a column is put right too)
     const { rule } = res, bar = rule && strokes.find(s => { const b = boxOf([s.p]); return b.x === rule.x && b.y === rule.y && b.r === rule.r; });
     if (rule && bar) { const from = even(bar.p), y = rule.cy, way = from[0][0] < from[from.length - 1][0] ? 1 : -1, n = from.length - 1; nice.neat[bar.id] = { way: 'better', at: 0, from, to: from.map((_, i) => [way > 0 ? rule.x + (rule.w * i) / n : rule.r - (rule.w * i) / n, y]) }; nice.long.better = Math.max(nice.long.better, SLIDE); if (rule.h > 0.12 * S && !nice.seen.better) nice.seen.better = 1; }
     let w: { lines: Drawn[]; end: number };
-    if (laid && !right) w = written(txt, laid.x, laid.cy - S / 2, S, false, 100); // (after the sum brought in line)
+    if (lg && !right) w = lg.put(almost ? '' : String(res.sum), left, almost || given === null ? 0 : Math.max(0, lg.end + S * 0.5 - (lg.spots.get(res.toks[0].by[0])?.cx ?? 0) + S * 0.5));
+    else if (laid && !right) w = written(txt, laid.x, laid.cy - S / 2, S, false, 100); // (after the sum brought in line)
     else if (right) { // a tick after the child's own answer
       const b = nice.own ?? boxOf(res.mine.flatMap(t => t.strokes)), x = b.r + S * 0.45, y = b.cy - S * 0.3, p = [[x, y + S * 0.34], [x + S * 0.24, y + S * 0.6], [x + S * 0.72, y]], t0 = 60 + nice.commas.length * 220; w = { lines: [...nice.commas.map((p, i) => ({ p, at: 60 + i * 220, for: 150 })), { p: cloud([p], 40), at: t0, for: 420 }], end: t0 + 420 }; // (its commas first)
     } else if (res.rule && !res.mine.length) { // in a column: its last digit under the last ones
@@ -128,12 +137,12 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
       w = written(txt, (res.rule ? Math.max(...res.mine.map(i => i.b.r)) : endOf(y, S)) + S * (given === null ? 0.32 : 0.55), y - S / 2, S, false, 100);
     }
     // (it. 1185) no room beside it: the answer goes on the next row, its end under the end of what is written
-    let below = false; if (!laid && !right && !res.rule && times() && w.lines.length) { const n = boxOf(w.lines.map(l => l.p)), all = boxOf(res.items.flatMap(t => t.strokes)); if (n.r * view.k + view.x > W - 22 * call.k) { below = true; w = written(txt, n.w > all.w ? all.x : all.r, all.b + S * 0.4, S, n.w <= all.w, 100); } }
+    let below = false; if (!laid && !right && !res.rule && many() && w.lines.length) { const n = boxOf(w.lines.map(l => l.p)), all = boxOf(res.items.flatMap(t => t.strokes)); if (n.r * view.k + view.x > W - 22 * call.k) { below = true; w = written(txt, n.w > all.w ? all.x : all.r, all.b + S * 0.4, S, n.w <= all.w, 100); } }
     let swap = null as { dx: number; dy: number; off: number } | null;
-    if (given !== null && !right && w.lines.length) { const m = nice.own ?? boxOf(res.mine.flatMap(t => t.strokes)), n = boxOf(w.lines.map(l => l.p)); swap = { dx: res.rule ? Math.max(...above().map(digits).map(b => b.r)) - n.r : m.x - n.x, dy: below ? m.cy - n.cy : 0, off: S * 0.85 + m.w * 0.4 }; }
+    if (given !== null && !right && !almost && w.lines.length) { const m = nice.own ?? boxOf(res.mine.flatMap(t => t.strokes)), n = boxOf(w.lines.map(l => l.p)); swap = { dx: lg ? -Math.max(0, lg.end + S * 0.5 - (lg.spots.get(res.toks[0].by[0])?.cx ?? 0) + S * 0.5) : res.rule ? Math.max(...above().map(digits).map(b => b.r)) - n.r : m.x - n.x, dy: below ? m.cy - n.cy : 0, off: S * 0.85 + m.w * 0.4 }; }
     ans = { ...nice, lines: w.lines, pause: w.end + 700, end: w.end + (swap ? 700 + SWAP : 0), go: { better: null, other: null }, swap, swapped: false, txt, shown: null, verdict: null, right }; const old = eye(), top = scroll; inLine = false; fit(); scroll = laid ? Math.min(top, Math.max(0, long - H)) : Math.max(0, long - H); call.page({ long, seen: H, top: scroll }); glideTo(old); tell(); redraw();
-    const n = res.toks.flatMap(k => (k.n !== undefined ? [Number(k.n)] : [])), plus = res.toks[1].o === '+', by = res.toks[1].o === '×';
-    call.told({ says: res.toks.map(k => (k.n !== undefined ? k.n.replace(/^0+(?=\d)/, '') : k.o === '+' ? 'plus' : k.o === '×' ? 'times' : 'minus')), total: txt.replace(/,/g, ''), given, right, small: !by && n.length === 2 && n[0] <= 10 && n[1] <= 10 && n[0] + n[1] > 0 && (plus || n[1] <= n[0]) ? { a: n[0], b: n[1], plus } : null, seen: nice.seen, laid: !!laid });
+    const n = res.toks.flatMap(k => (k.n !== undefined ? [Number(k.n)] : [])), plus = res.toks[1].o === '+', by = res.toks[1].o === '×' || !!dv;
+    call.told({ says: res.toks.map(k => (k.n !== undefined ? k.n.replace(/^0+(?=\d)/, '') : k.o === '+' ? 'plus' : k.o === '×' ? 'times' : k.o === '÷' ? 'divided by' : 'minus')), total: said2(full.replace(/,/g, '')), given: given && said2(given), right, ...(dv?.is ? { share: { q: String(dv.is.q), b: res.toks[2].n!, made: String(dv.is.q * BigInt(res.toks[2].n!)), left, almost } } : {}), small: !by && n.length === 2 && n[0] <= 10 && n[1] <= 10 && n[0] + n[1] > 0 && (plus || n[1] <= n[0]) ? { a: n[0], b: n[1], plus } : null, seen: nice.seen, laid: !!laid && !lg });
   }
 
   // (it. 1211) an equation: the child's rows one under the other, their = in line; every row of its own is looked at (does it keep the same x?), then the board goes on
@@ -178,7 +187,7 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
     away(); strokes = []; fixed = {}; asked.clear(); from = null; fit(); look(); call.quiet(); call.fresh();
   };
   const move = (e: PointerEvent): void => { if (!pen || e.pointerId !== pen.by) return; const l = e.getCoalescedEvents?.() ?? []; for (const q of l.length ? l : [e]) { const p = at(q), z = pen.p[pen.p.length - 1]; if (Math.hypot(p[0] - z[0], p[1] - z[1]) > 1.6) pen.p.push(p); if (ans && lenOf(pen.p) * view.k > 12 * call.k) fresh(); } redraw(); };
-  const up = (e: PointerEvent): void => { if (!pen || e.pointerId !== pen.by) return; if (ans) { pen = null; redraw(); return; } if (e.type === 'pointerup' && letters() && tiny(pen.p) && strokes.length) { const [q] = pen.p; strokes.push({ id: pen.id, p: [q, [q[0] + 0.8, q[1] + 0.8]] }); } // (it. 1214) a touch: the point of a decimal; when it stands by no number it goes again (`look`)
+  const up = (e: PointerEvent): void => { if (!pen || e.pointerId !== pen.by) return; if (ans) { pen = null; redraw(); return; } if (e.type === 'pointerup' && (letters() || shares()) && tiny(pen.p) && strokes.length) { const [q] = pen.p; strokes.push({ id: pen.id, p: [q, [q[0] + 0.8, q[1] + 0.8]] }); } // (it. 1214) a touch: the point of a decimal; when it stands by no number it goes again (`look`)
     else if (e.type === 'pointerup' && !tiny(pen.p)) { if (strokes.length) prev = null; strokes.push({ id: pen.id, p: pen.p }); } pen = null; put = performance.now(); redraw(); if (strokes.length) { window.clearTimeout(timer); timer = window.setTimeout(look, 260); } };
   const wheel = (e: WheelEvent): void => { if (long <= H + 1 || pen) return; e.preventDefault(); scrollTo(scroll + e.deltaY * (e.deltaMode === 1 ? 30 : 1)); };
   const still = (e: Event): void => e.preventDefault();
@@ -195,6 +204,18 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
       const p = cloud([line(d)], 24).map(q => [o.x + (q[0] * s + dx) * o.k, o.y + (q[1] * s + dy) * o.k]), id = uid++, held = { id, by: -1, p: [p[0]] }; if (what === 'odd' && n === 6) demo.odd = String(id);
       pen = held; for (const q of p.slice(1)) { if (off()) return; held.p.push([q[0], q[1]]); if (pace) { redraw(); await new Promise(r => setTimeout(r, pace)); } }
       if (off()) return; strokes.push({ id, p: held.p }); pen = null; if (pace) await new Promise(r => setTimeout(r, pace * 7));
+    }
+    if (off()) return; look(); redraw();
+  };
+  // (it. 1240) the demonstration's other divisions: 7 ÷ 2 = (something is left over), and a long one: 4, the arc and the line, 12
+  const writeShare = async (what: 'rest' | 'long', off: () => boolean): Promise<void> => {
+    const long1 = what === 'long', wide = long1 ? 300 : 330, tall = long1 ? 270 : 118, k = Math.min((W - 60 * call.k) / (wide + (long1 ? 0 : 330)), (H - 36 * call.k) / tall, 1.15 * call.k), o = { x: (W - (wide + (long1 ? 0 : 330)) * k) / 2, y: Math.max(14, (H - tall * k) * (long1 ? 0.12 : 0.3)) + (long1 ? 130 * k : 0) };
+    away(); quiz = null; strokes = []; fixed = {}; asked.clear(); if (demo) demo.odd = ''; fit(); look(); redraw(); const pace = calm.matches ? 0 : 14;
+    const list: [string[], number, number][] = long1 ? [[SHOW[4], 0, 0], [SHOW.arc, 102, -22], [SHOW.over, 110, -22], [SHOW.one, 146, 2], [SHOW[2], 196, 2]] : [[SHOW[7], 0, 0], [SHOW['÷'], 84, 0], [SHOW[2], 178, 0], [SHOW['='], 286, 0]];
+    for (const [ds, dx, dy] of list) for (const d of ds) {
+      const p = cloud([line(d)], 26).map(q => [o.x + (q[0] + dx) * k, o.y + (q[1] + dy) * k]), id = uid++, held = { id, by: -1, p: [p[0]] }; pen = held;
+      for (const q of p.slice(1)) { if (off()) return; held.p.push([q[0], q[1]]); if (pace && d.length > 14) { redraw(); await new Promise(r => setTimeout(r, pace)); } }
+      if (off()) return; strokes.push({ id, p: held.p }); pen = null; if (pace) await new Promise(r => setTimeout(r, pace * 9));
     }
     if (off()) return; look(); redraw();
   };
@@ -232,14 +253,14 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
     again: ink => {
       if (!quiz || !ink.length) return;
       // the new drawing takes the place of the old one, as big as its neighbours
-      const { t } = quiz, big = ink.map(p => ({ id: uid++, p })), r = eq ? null : readSum(big, {}, times()), one = eq ? readOne(ink) : r!.items.length === 1 ? r!.items[0] : null, a = boxOf(ink), S = Math.max(res.S, 30), k = one && /[+×−=]/.test(one.s) ? (S * 0.62) / Math.max(a.w, a.h) : (one?.s === 'x' ? 0.68 : 1) * Math.min(S / a.h, S / a.w);
+      const { t } = quiz, big = ink.map(p => ({ id: uid++, p })), r = eq ? null : shares() && signs(ink, '0123456789R')[0]?.s === 'R' ? null : readSum(big, {}, many()), one = eq ? readOne(ink) : !r ? { s: 'R', near: ['R'], sure: true } : r.items.length === 1 && !(shares() && /[×−]/.test(r.items[0].s)) ? r.items[0] : null, a = boxOf(ink), S = Math.max(res.S, 30), k = one && /[+×−=]/.test(one.s) ? (S * 0.62) / Math.max(a.w, a.h) : (one?.s === 'x' ? 0.68 : 1) * Math.min(S / a.h, S / a.w);
       const put: Stroke[] = big.map(s => ({ id: s.id, p: s.p.map(q => [t.b.cx + (q[0] - a.cx) * k, t.b.cy + (q[1] - a.cy) * k]) })), i = strokes.findIndex(s => s.id === t.ids[0]);
       strokes = strokes.filter(s => !t.ids.includes(s.id)); strokes.splice(Math.max(0, i), 0, ...put); quiz = null; call.quiet();
       if (one?.sure) { fixed[keyOf({ ids: put.map(s => s.id) })] = one.s; fixed[keyOf({ ids: put.map(s => s.id).reverse() })] = one.s; look(); go(); redraw(); return; }
-      look(); const near = signs(ink, `0123456789${times() ? '×' : '+'}=${eq ? 'xy' : ''}`).slice(0, 3).map(x => x.s), ls = put.map(s => s.p);
+      look(); const near = signs(ink, `0123456789${shares() ? 'R' : times() ? '×' : '+'}=${eq ? 'xy' : ''}`).slice(0, 3).map(x => x.s), ls = put.map(s => s.p);
       question({ s: near[0], near, alts: near, d: 1, sure: false, ids: put.map(s => s.id), strokes: ls, b: boxOf(ls) }, near);
     },
-    sum: () => { const [a, o, b] = res.toks; return !eq && ans?.shown && res.toks.length === 3 && a.n && b.n && res.sum !== null && res.sum >= BigInt(0) ? { op: o.o === '×' ? '×' : o.o === '+' ? '+' : '−', a: a.n, b: b.n } : null; },
+    sum: () => { const [a, o, b] = res.toks; return !eq && ans?.shown && res.toks.length === 3 && a.n && b.n && res.sum !== null && res.sum >= BigInt(0) ? { op: o.o === '÷' ? '÷' : o.o === '×' ? '×' : o.o === '+' ? '+' : '−', a: a.n, b: b.n } : null; },
     digits: () => {
       const r = cv.getBoundingClientRect(), on = (l: Line): Line => l.map(q => [r.left + q[0] * view.k + view.x, r.top + q[1] * view.k + view.y - scroll]);
       return [0, 1].flatMap(of => (res.toks[of * 2]?.by ?? []).map(t => ({ s: t.s, of: of as 0 | 1, thick: Math.max(4, thickOf(W, H) * view.k), lines: (ans ? [...t.ids.flatMap(id => { const l = ans!.neat[id]?.to; return l ? [l] : []; }), ...ans.fresh.filter(f => f.id === t.ids[0]).map(f => f.p)] : t.strokes).map(on) })));
@@ -249,9 +270,10 @@ export function createWritePad(cv: HTMLCanvasElement, call: Calls): Pad {
     write: async what => {
       if (!demo) return; const me = ++writing, off = () => !demo || over || me !== writing; // (another part of the demonstration began: this hand stops)
       if (letters()) { await writeEq(what, off); return; }
-      const op = call.op() as '+' | '−' | '×', first = op === '+' ? 4 : 72, wide = first + 364, low = H < 360 * call.k, k = Math.min((W - 44 * call.k) / wide, low ? (H * 0.29) / 118 : (H - 40) / 118, 1.15 * call.k), sum = [[op !== '+' && what !== 'less' ? SHOW[3] : SHOW[1], 0], [what === 'bent' ? { '+': SHOW.bent, '−': SHOW.bentMinus, '×': SHOW.bentTimes }[op] : SHOW[op], first + 22], [what === 'odd' ? SHOW.seven : what === 'bent' ? SHOW.bentOne : what === 'less' ? SHOW[3] : SHOW.one, first + 118], [what === 'bent' ? SHOW.bentEq : SHOW['='], first + (what === 'less' ? 214 : 192)]] as [string[], number][];
+      if (what === 'rest' || what === 'long') { await writeShare(what, off); return; }
+      const op = call.op() as '+' | '−' | '×' | '÷', first = op === '+' ? 4 : 72, wide = first + 364, low = H < 360 * call.k, k = Math.min((W - 44 * call.k) / wide, low ? (H * 0.29) / 118 : (H - 40) / 118, 1.15 * call.k), sum = [[op !== '+' && what !== 'less' ? SHOW[3] : SHOW[1], 0], [what === 'bent' ? { '+': SHOW.bent, '−': SHOW.bentMinus, '×': SHOW.bentTimes, '÷': SHOW.bentShare }[op] : SHOW[op], first + 22], [what === 'odd' ? SHOW.seven : what === 'bent' ? SHOW.bentOne : what === 'less' ? SHOW[3] : SHOW.one, first + 118], [what === 'bent' ? SHOW.bentEq : SHOW['='], first + (what === 'less' ? 214 : 192)]] as [string[], number][];
       if (what === 'answer') { away(); look(); redraw(); } else { away(); quiz = null; strokes = []; fixed = {}; asked.clear(); demo.odd = ''; fit(); look(); box0 = { x: Math.max(24 * call.k, (W - wide * k) / 2), y: low ? 20 * call.k : Math.max(24, Math.min(H * 0.2, H - 112 * k)), k }; } // (a low paper: small and high up, the words under it)
-      const o = box0, pace = calm.matches || what === 'ready' ? 0 : what === 'wrong' ? 7 : 15, good = op === '×' ? SHOW[3] : SHOW[2], bad = op === '×' ? SHOW[2] : SHOW[3], list = what === 'answer' ? [[good, first + 282] as [string[], number]] : what === 'wrong' ? [...sum, [bad, first + 282] as [string[], number]] : sum;
+      const o = box0, pace = calm.matches || what === 'ready' ? 0 : what === 'wrong' ? 7 : 15, good = op === '×' || op === '÷' ? SHOW[3] : SHOW[2], bad = op === '×' || op === '÷' ? SHOW[2] : SHOW[3], list = what === 'answer' ? [[good, first + 282] as [string[], number]] : what === 'wrong' ? [...sum, [bad, first + 282] as [string[], number]] : sum;
       for (const [n, [strokesOf, dx]] of list.entries()) for (const d of strokesOf) {
         const p = cloud([line(d)], 26).map(q => [o.x + (q[0] + dx) * o.k, o.y + q[1] * o.k]), id = uid++; if (what === 'odd' && n === 2) demo.odd = String(id);
         const held = { id, by: -1, p: [p[0]] }; pen = held;

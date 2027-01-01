@@ -1,5 +1,16 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1225 — Coordinate Plane, grade 6: a board where the point is moved with a finger, 12 lessons, tests
+Julian: "let's go on with the next step, exactly by the principles we talked about". The rules: R41.
+- Six tabs, 12 lessons, 15 kinds of questions in four levels (which point, the way to it, quadrants, on an axis, mirror images, how far, the last corner, around and inside, a point on the move, a map, find the mistake).
+- Found on the way: the drag stopped after one square on a phone (the page took the finger); the hand pointed at an axis' 5 when the voice said "negative 5"; three sentences were too wide at 320.
+- Seen: every tab and step at 320, 390, 820, 844 on its side, 1280, 1440; the point dragged and tapped at 390 and 1280, the page scrolled beside it; Explain to Me to its end on all tabs; all lessons; tests at two levels; How to use; the Roadmap. 500 questions of each kind worked out again from their words.
+
+### 1224 — Number Line, grade 6: a board, 12 lessons, tests, and the pictures for both
+The rules: R41.
+- Six tabs, 12 lessons, 15 kinds of questions (read and write a number, opposites, absolute value, greater or less, in order, parts of a step, how far apart, money owed, over zero, find the mistake).
+- Seen: as 1225.
+
 ### 1223 — Percent Change, grade 7: a board, 12 lessons, tests
 Julian: "in the same spirit: colours, keys, motion, drawing, all perfect; phone, tablet, desktop". The rules: R40.
 - Found: gold of the years to come lay over « + $32 »; words over the cut lines of a bar; the y of « you pay » in colour, as if it were a letter to find.

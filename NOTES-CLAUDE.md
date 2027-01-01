@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 1 Jan 2027, after iteration 1238) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 1 Jan 2027, after iteration 1240) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -97,6 +97,7 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 | **Explain to Me**: steps, pause, Back / Next | explorer/useExplanation.ts; math/explain.ts (what a board says), math/timing.ts (pauses); PauseNav.tsx, PlayerBar.tsx, ResumeHold.tsx |
 | the balloon | explorer/ExplainBalloon.tsx (what is drawn); its hooks: useBalloonGlide.ts (it moves), useBalloonFit.ts (width, place), useBalloonVoice.ts, useBalloonMenu.ts; balloonPlace.ts, balloonHold.ts, AddStrip.tsx |
 | **Write it**, a sum written by hand (R31) | write/: WriteBoard.tsx (the window; its pieces WriteParts.tsx, its place useWritePlace.ts, « ? » useWriteShow.ts), pad.ts (the paper: its state, the hand; padKinds.ts its types, paintPaper.ts its drawing, paperBar.ts the rod on its edge, ownSigns.ts the child's own signs, showStrokes.ts), reader.ts + sums.ts (what is read), neat.ts, eqRead.ts + eqSolve.ts + eqWords.ts (equations, R35), say.ts (all its words), demo.ts (« ? » and How to use); its stop: explorer/tours/writeStop.ts |
+| **Write it, a division** (R47) | write/divRead.ts (reads it: ÷, the long one, R), `longLaid` in neat.ts (its places), `answer` and `sky` in pad.ts, `share` in say.ts; claude-tools/refactor/div-bench.cjs, signs-div.json |
 | **Draw it**, the drawing board | draw/ (R28): DrawBoard.tsx, pad.ts, subjects.ts, one file a subject; its stop in How to use: explorer/tours/drawStop.ts |
 | the explanation's window on a computer, its size (R29) | operations/grade8/fullWindow.ts, boardShell.tsx; explorer/css/volume.css, app/css/keys-rows.css (`--k-solids-*`) |
 | a graph's points, how thick its lines are | operations/grade8/graphPoint.tsx (`GraphPoint`, `MEET`), fnGeo.tsx (`thin`); the drawing board: draw/pad.ts (`dot`, `THIN`) |
@@ -381,6 +382,17 @@ mai facem, unde e în cod. Cele mai noi sus.
 - The child moves it: the last tower (The mean), the frame over the crowd (Fair or not?), both ends of the line (A line: how far off it is, on average); a slider for the rest.
 - The numbers are made, not free: a mean, a median and a mean distance are always whole (`UNEVEN`, `DEVS`, `AROUND`), one number comes most often (`COUNTS`), the five numbers of a box never touch (`eleven`), the good line is clearly the best of the three.
 - A percent is worked out with `pct(k, n)`, never `k / n * 100` (55.00000000000001).
+
+### R47 — ⚠ „Write it” in grade 2 (+ and −) and for DIVISION, grades 3 and 4 (it. 1239, 1240, 1 Jan 2027)
+- All of R31 holds. Grade 2: the same window (`WRITES` in `ctl.ts`); « Step by step » shows the regrouping on the big board. Explain to Me has its words there (voice only is grade 1's).
+- **Two ways to write a division** (`divRead.ts`): a row, 12 ÷ 3 = 4; or the American long one, 3, an arc and a line over 12, the answer over the line. What is left over after a big R: 13 ÷ 4 = 3 R 1 (a small r is read, too). Up to 4 digits by up to 2; by 0: „We cannot divide by 0.”
+- **Read**: the sign first, then each number by itself (`number`: only digits stand there). ÷ = a short line with a point over or under it; a line with no points is asked about: ÷ or −. The arc and the line may be one stroke; a lying line goes with the digit it touches (roof of a 5, tail of a 2); lines under the number (the child's own work) and an = after a long one are left out of it, and move along.
+- **Put right**: each digit of the answer stands over the digit that it ends with (`longLaid`); the board writes its answer there.
+- **3, and nothing about what is left: „Almost. Something is left over.”** The child's 3 stays, green; only R 1 is put beside it (`almost`).
+- After each answer the multiplication that shows it: „3 times 4 makes 12, and 1 is left over.”
+- Over a long division there is always room for its answer: the writing becomes a little smaller for it (`sky`, `roomy`).
+- Models: Julian's R (6), his arcs, 20 digits more (signs-div.json; the squares 2-01, 2-02, 3-01 hold 1s). Root, <, >, ≤, ≥ are kept there for later.
+- Measured on made-up crooked handwriting: 83–97 % read at once, the rest asked about, about 1 in 100 wrong without a question; sums as before (98.6 %). Not measured: a finger on a phone, a child.
 
 ### R46 — ⚠ GCF & LCM, grade 6, and the harder Pro test of Equations, grade 8 (it. 1237, 1238, 1 Jan 2027)
 - **GCF & LCM** (op `gcflcm`, tests `gl`; 6.NS.4), six tabs: Factors, GCF, LCM, Prime factors, Two circles, Pull it out. After Powers in the grade 6 list. The voice says "greatest common factor", "least common multiple"; the short names once, letter by letter.
@@ -993,9 +1005,11 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 - The same "blocked" rule for division (divisor 0) as for fractions.
 
 ## Open items
+- **Hosting: off GitHub Pages, soon (Julian, 1 Jan 2027: "in curând"; not begun).** Why: free Pages needs the repository public; he wants the source hidden. Proposed: Cloudflare Pages (free, private repositories, publishes on every push). Order: Cloudflare up and seen working, THEN the repository private (that takes the Pages site down). He makes the account and the link to GitHub; here: the static export's settings (today only in `.github/workflows/nextjs.yml`; no base path there). Before real users: the test accounts' password (lib/accounts.ts).
 - **(Julian, 29 Dec 2026, "maybe, in the future")** no texts to read in grades 1 and 2 anywhere, only the voice; reading from grade 3 on. Not decided for the rest; today: Write it, and Explain to Me in grade 1's Addition and Subtraction (it. 1175, `heard`).
 - **⚠ The American curriculum, grades 6–8 (31 Dec 2026; Common Core; proposed to Julian, he begins with what he picks).** Step 1, what we have, at the right grade: **Two-Step Equations in grade 7: done (it. 1209, R33); One-Step Equations in grade 6: done (it. 1210, R34); Two-Step Inequalities in grade 7: done (it. 1217, R36); Like Terms in grade 7, as Simplify Expressions: done (it. 1218, R37); Circles in grade 7: done (it. 1219, R38; grade 6's Flat Shapes keeps its circle, said to be an extra); Volume and Areas of boxes and prisms, as Boxes (6) and Prisms (7): done (it. 1220, 1221, R39). Step 1 is done. Step 2: Percents (6) and Percent Change (7): done (it. 1222, 1223, R40); Number Line and Coordinate Plane (6): done (it. 1224, 1225, R41); Angles (7) and Parallel Lines (8): done (it. 1226, 1227, R42); Scale Drawings (7) and Transformations (8): done (it. 1228, 1229, R43); Powers (6) and Scientific Notation (8): done (it. 1230, 1231, R44). Data (6), Samples (7) and Scatter Plots (8): done (it. 1234–1236, R45). GCF & LCM (6): done (it. 1237, R46). Step 2 is done.** Step 2, new boards, in this order: Percents (6, 7), Number Line & Coordinate Plane (6), Angles (7, 8), Transformations with scale drawings (7, 8), Powers & Scientific Notation (6, 8), Data (6, 7), Scatter Plots (8), GCF & LCM (6). Quadratics, algebraic fractions, factoring and geometry in space are high school there: also to be shown in 9–10. Grade 8's Equations: done (it. 1207, 1208); its Pro test is harder now: done (it. 1238, R46). **The whole plan is done; Julian says what comes next.** After step 1: Write it for equations (first x with every left and right side, number or expression, then parentheses and fractions, then systems; about 10 x and 10 y drawn by Julian). The Romanian grade 8 subjects and lessons stay as they are.
 - **Write it for equations: all that Julian asked for is done (it. 1211–1216, R35): one letter, parentheses, fractions, decimals, ÷, systems with x and y (grade 8).** Left for him: a finger on a real phone, the real voice. His signs: https://claude.ai/artifact/PxrH7owkDB214aZ1xDW3nG (`claude-tools/refactor/signs-xy.json`; leave out `open-04`). The American curriculum above is done, too.
+- **Write it goes on (Julian, 1 Jan 2027: "hai să continuăm cu write it").** Done: + and − in grade 2, Division in grades 3 and 4 (it. 1239, 1240, R47). **Next:** decimals, fractions, numbers below zero with + − × ÷ (grades 5–7; the reader has the point, the lying line and the minus from R35); then inequalities, powers, square roots (his signs: claude-tools/refactor/signs-div.json; the page he wrote them on: https://claude.ai/artifact/1ebFjwJvVqKEYuLKwgvVQM).
 - **Write it, the next steps (Julian, 29 Dec 2026), only when he asks:** more grades; ×, ÷; then equations (degree 1 and 2, systems with 2 or 3 unknowns, functions), letters in print and cursive. The reader takes a new sign as a few models (`reader.ts` `M`).
 - **The data on a server, with a database (Julian, 27 Dec 2026): planned, not begun; SQL or not is NOT decided.** Kept for it: lib/api.ts, axios, server/index.ts (port 4000). Only lib/testStore.ts would change (notes/reference.md, 6c: the
   browser's copy stays as the offline buffer). To decide with him first: SQL or not, whose results (accounts are only in the browser today: lib/accounts.ts), where the server runs (GitHub Pages can't).
@@ -1030,6 +1044,13 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
+
+### 1240 — Write it for Division, grades 3 and 4: 12 ÷ 3 =, the long one, the remainder
+Julian wrote the signs (51, all of them), then: „Poți să-i dai drumul”. The rules: R47.
+- Seen: a row and a long one at 320, 390, 820, 844, 1280; right, wrong, almost, by 0, too long, no points; « Step by step » to the big board; « ? » and How to use.
+
+### 1239 — Write it in grade 2: Addition and Subtraction
+No new signs; the same window as in grade 1. Seen: 347 + 285, 52 − 17 = 35.
 
 ### 1238 — Equations, grade 8: a harder Pro test, four lessons more
 The rules: R46.
@@ -1098,14 +1119,3 @@ Julian: "calm, matte, complementary colours; the motion and the voice together; 
 The rules: R42.
 - Six tabs, 12 lessons, 15 kinds of questions (what kind, what is missing, across, three on a line, around a point, their names, an x, do three sides close, the third side, find the mistake).
 - Seen: as 1227.
-
-### 1225 — Coordinate Plane, grade 6: a board where the point is moved with a finger, 12 lessons, tests
-Julian: "let's go on with the next step, exactly by the principles we talked about". The rules: R41.
-- Six tabs, 12 lessons, 15 kinds of questions in four levels (which point, the way to it, quadrants, on an axis, mirror images, how far, the last corner, around and inside, a point on the move, a map, find the mistake).
-- Found on the way: the drag stopped after one square on a phone (the page took the finger); the hand pointed at an axis' 5 when the voice said "negative 5"; three sentences were too wide at 320.
-- Seen: every tab and step at 320, 390, 820, 844 on its side, 1280, 1440; the point dragged and tapped at 390 and 1280, the page scrolled beside it; Explain to Me to its end on all tabs; all lessons; tests at two levels; How to use; the Roadmap. 500 questions of each kind worked out again from their words.
-
-### 1224 — Number Line, grade 6: a board, 12 lessons, tests, and the pictures for both
-The rules: R41.
-- Six tabs, 12 lessons, 15 kinds of questions (read and write a number, opposites, absolute value, greater or less, in order, parts of a step, how far apart, money owed, over zero, find the mistake).
-- Seen: as 1225.
