@@ -50,8 +50,8 @@ export type DemoControlsIn = {
 export function demoControls({ done, stepMode, pickMode, setHelp, playing, items, i, setPaused, announce, go, prevOff, nextOff, paused, started, hintMark, startPlay, awayRef, setNonce, hint, hintRef, hintDx, triRef, hintWord, voiceOn, setHint, setHintClosed, t, setAskWasPaused, setAskClose }: DemoControlsIn) {
   // (on a phone: the switch takes the whole row, the buttons go under it)
   const modeSwitch = !done && (
-    <div className="flex items-center gap-(--k-gap) max-sm:w-full">
-      <SlideToggle value={stepMode ? 'step' : 'auto'} options={['auto', 'step']} labels={[<FitScale key="a">Autoplay</FitScale>, <FitScale key="s">Step by step</FitScale>]} onChange={pickMode} ms={SWITCH_MS} className="w-[14rem] max-sm:w-auto max-sm:flex-1 max-sm:min-w-0 max-sm:max-w-[16rem]"
+    <div className="flex items-center gap-(--k-gap) max-sm:w-full low:w-auto! low:shrink-0">
+      <SlideToggle value={stepMode ? 'step' : 'auto'} options={['auto', 'step']} labels={[<FitScale key="a">Autoplay</FitScale>, <FitScale key="s">Step by step</FitScale>]} onChange={pickMode} ms={SWITCH_MS} className="w-[14rem] max-sm:w-auto max-sm:flex-1 max-sm:min-w-0 max-sm:max-w-[16rem] max-sm:low:w-[12.5rem]! max-sm:low:flex-none!"
         ariaLabel={stepMode ? 'Step by step (switch to autoplay)' : 'Autoplay (switch to step by step)'} />
       {/* (Julian) ? tells about the mode it is in (Autoplay / Step by step); while Autoplay plays it is off — pause first */}
       <button type="button" aria-label={stepMode ? 'How Step by step works' : 'How Autoplay works'} title={stepMode ? 'How Step by step works' : 'How Autoplay works'} onClick={() => setHelp('again')} disabled={!stepMode && playing}
@@ -59,7 +59,7 @@ export function demoControls({ done, stepMode, pickMode, setHelp, playing, items
     </div>
   );
   const controls = (
-    <div className="flex flex-wrap items-center gap-(--k-gap)">
+    <div className="flex flex-wrap low:flex-nowrap items-center gap-(--k-gap)">
       {/* (Julian) « » first (a step back, a step on), then Pause / Play, then Close; « » only when it stands still — paused, or at the end */}
       <button type="button" aria-label="Previous step" title="Previous step" className={NAV} onClick={() => { const at = Math.max(0, Math.min(items.length - 1, i - 1)); setPaused(true); announce(at); go(at); }} disabled={prevOff}><KeyIcon n="back" /></button>
       <button type="button" aria-label="Next step" title="Next step" className={NAV} onClick={() => { const at = Math.min(items.length, i + 1); setPaused(true); announce(at); go(at); }} disabled={nextOff}><KeyIcon n="next" /></button>

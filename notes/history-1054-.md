@@ -1,5 +1,19 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1218 — Simplify Expressions, grade 7: tiles, 12 lessons, tests
+Julian: "the next step; the colours to go well together, phone, tablet, desktop, the motion a little after the voice, no key over another, everything fits". The rules: R37.
+- Found: in lessons the tiles wobbled as a page came in (`useMoved`); 3(x + 2) was read without its parentheses; a rectangle's long name lay over its side; the last page of "Find the mistake" (both subjects) began with an empty sheet.
+- Checked by a program: 12,600 questions (the answer the same for six values of x, only one of the picked ones right), the cue words of every story and lesson page.
+- Seen: the six tabs, every step, at 390, 844, 1280, most at 320, 820, 1440; Explain to Me on Parentheses and Factoring (390), Minus outside (1280); all 12 lessons (390, 844 or 1280); tests Beginner, Advanced, Pro; How to use; the Roadmap.
+- Not seen: a real phone, a real voice.
+
+### 1217 — Two-Step Inequalities, grade 7: a board, 12 lessons, tests
+Julian: "the next point on the list, and we keep to what we did: motion, phone, tablet, desktop, colours, keys, all". The rules: R36.
+- Found: on the tests' cards the fractions of the examples had a slanted line, in every subject: lying now. With x between two whole numbers (3.5) the line lost two of its numbers. A number tried hung over the line while nothing was coloured yet (`IvLine`).
+- Checked by a program: 12,600 questions (the answer right, only one of the picked ones right, somebody's mistake on the line said), every word that moves something, 400 stories of each kind.
+- Seen: the five tabs, every step, at 390 and 1280, most at 320, 844, 820, 1440; Explain to Me on Two steps and With money (390), With a minus (1280); all 12 lessons (390, 844 or 1280); tests Beginner, Advanced, Pro; How to use; the Roadmap.
+- Not seen: a real phone, a real voice.
+
 ### 1216 — Write it: two equations with x and y, grade 8; Write it on Systems too
 Julian: "go on with what we planned, strict rules: tablet, phone, laptop, keys, motion, graphics, all". The rules: R35.
 - Found: with two keys Back fell on a second row on phones and upright tablets; on a wide paper eight rows were small (now two columns); a line lit up while it was still being written.

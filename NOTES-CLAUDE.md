@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 31 Dec 2026, after iteration 1231) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 31 Dec 2026, after iteration 1233) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -1013,6 +1013,19 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1233 — The lessons on a small phone held sideways, and the sum beside its words
+Julian, asked about the iPhone SE on its side (667×375), where the balloon covered the picture: "No, put all the lessons right now."
+- **A new breakpoint `low`** (app/globals.css; JS twin `LOW_QUERY`, math/media.ts): on its side, from 35rem wide, under 37.5rem high. `land` (48rem) stays for everything that is not a lesson. The lessons (Learn, Show me, Try it, their frame, dock and PDF window) follow `low`: from 560px wide the picture stands at the left and words, keys at the right; the frame takes the whole width under the switch; a lesson's title on two lines, "Lesson" left out; under 40rem "Back" alone.
+- **Show me of + − × ÷ and Fractions** (TestDemo, useDemoArrow `beside`; Testing's Show me how too), on every phone on its side: the balloon stood UNDER the sum and pushed the sum's first rows off the screen (844×390 too). Now it stands beside it, one pointer to the left at the height of what it speaks of; Check and the times table under it; the heading row is one row (keys, then "Example 1 of 3").
+- **« Back / Next »** under a long explanation (Volume's lesson 14, 844×390): with the figure beside the words and no line written yet the page never moved up for it (LearnPages `see`); now it does.
+- Seen: every subject's lessons at 667×375 (`lsw`: the balloon over the picture, anything out of its frame: none); 568×320, 740×360, 844×390, 390×844, 820×1180 and the tests by sample.
+
+### 1232 — What lies over what: an inventory of the last two days, and the switches that shrank
+Julian: Whole | Decimal "gets very small, and N1 decimals lies over N2"; then "an inventory of what you added in the last 2 days: overlaps, how big and how small the buttons get".
+- **N1 / N2 Decimals** (+ − × ÷, ControlsRows `.mxr-dec`): on an upright phone a row of their own under the switches, which keep their width (180 of 180 px, they fell to 86); it opens and closes softly. On a small phone on its side all four on one row.
+- Found by the inventory (`claude-tools/inventory.cjs`: every tab and step, what covers what, what is cut, what stands out of its frame, what changes its size), all of them put right: the balloon's Stop out of its box under 352px (Learning and Lessons); Draw it pushed Back on a row of its own at 320; the Draw it key without its colour until the board's styles came (drawKey.css); the two voice notes one over the other, and the note over the subject's name or Write it's words; very long names tiny on an upright phone (only the grade stays beside them, `data-tight`); Autoplay | Step by step tiny on a phone on its side; the tabs' letters there; Transformations: a corner's letter over its mirror's, and axis numbers under a shape's side or a dashed way.
+- Seen: the 18 boards of grades 6–8 made or changed in these days at 320, 390, 667, 820, 844, 1280; + − × ÷, Fractions, Volume, Areas, Slope & Lines and others; Write it; lessons and tests of five subjects. Lessons at 667×375: put right in 1233.
+
 ### 1231 — Scientific Notation, grade 8: exponents added, subtracted, below zero; a point that hops; 12 lessons, tests
 Julian: "you do everything as until now, everything to be ok, the buttons, the colours". The rules: R44.
 - Six tabs, 12 lessons, 17 kinds of questions in four levels (one base times and divided, the exponent 0, below zero, big and small numbers, the way back, is it scientific notation, times, divided, which is greater, a power of a power, how many times as many, plus, 12 · 10⁴, a row of powers, find the mistake).
@@ -1087,18 +1100,4 @@ Julian: "the next step, nothing forgotten; colours that go together, not loud; p
 - Grade 6's Flat Shapes: the circle is said to be an extra, on the board, in the lesson, the Pro test and the Roadmap (seen at 320, 390, 844, 1280).
 - Checked by a program: 12,600 questions (each answer worked out again from its text, the picked ones all different), the cue words of every story and lesson page.
 - Seen: the six tabs, every step, at 390 and 1280, most at 320, 820, 844, 1440; Explain to Me on Inside it (1280) and Pi (390); all 12 lessons (390, 844 or 1280); tests Beginner, Medium, Advanced, Pro; How to use; the Roadmap.
-- Not seen: a real phone, a real voice.
-
-### 1218 — Simplify Expressions, grade 7: tiles, 12 lessons, tests
-Julian: "the next step; the colours to go well together, phone, tablet, desktop, the motion a little after the voice, no key over another, everything fits". The rules: R37.
-- Found: in lessons the tiles wobbled as a page came in (`useMoved`); 3(x + 2) was read without its parentheses; a rectangle's long name lay over its side; the last page of "Find the mistake" (both subjects) began with an empty sheet.
-- Checked by a program: 12,600 questions (the answer the same for six values of x, only one of the picked ones right), the cue words of every story and lesson page.
-- Seen: the six tabs, every step, at 390, 844, 1280, most at 320, 820, 1440; Explain to Me on Parentheses and Factoring (390), Minus outside (1280); all 12 lessons (390, 844 or 1280); tests Beginner, Advanced, Pro; How to use; the Roadmap.
-- Not seen: a real phone, a real voice.
-
-### 1217 — Two-Step Inequalities, grade 7: a board, 12 lessons, tests
-Julian: "the next point on the list, and we keep to what we did: motion, phone, tablet, desktop, colours, keys, all". The rules: R36.
-- Found: on the tests' cards the fractions of the examples had a slanted line, in every subject: lying now. With x between two whole numbers (3.5) the line lost two of its numbers. A number tried hung over the line while nothing was coloured yet (`IvLine`).
-- Checked by a program: 12,600 questions (the answer right, only one of the picked ones right, somebody's mistake on the line said), every word that moves something, 400 stories of each kind.
-- Seen: the five tabs, every step, at 390 and 1280, most at 320, 844, 820, 1440; Explain to Me on Two steps and With money (390), With a minus (1280); all 12 lessons (390, 844 or 1280); tests Beginner, Advanced, Pro; How to use; the Roadmap.
 - Not seen: a real phone, a real voice.

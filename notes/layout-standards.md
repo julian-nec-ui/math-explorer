@@ -10,7 +10,7 @@ Cum se măsoară din nou: `claude-tools/measure-layout.js`, lipit în consola pa
 | Fel | Când (`app/globals.css`) | Mărimi de probă | Ce are special |
 |---|---|---|---|
 | Telefon în picioare | `up`: sub 48rem lățime, portret | 320×568, **375×553 (iPhone SE)**, 360×640, 390×664, 412×780, 430×800 | cuvinte fără iconițe pe Explain / New / Stop; pagina derulează |
-| Telefon culcat | `side`; `land` de la 48rem lățime | 667×375, 844×390, 932×430 | totul pe cel mult două rânduri; iconițe + cuvinte |
+| Telefon culcat | `side`; `land` de la 48rem lățime; `low` de la 35rem (doar lecțiile și Show me how) | 568×320, 667×375, 844×390, 932×430 | totul pe cel mult două rânduri; iconițe + cuvinte |
 | Tabletă în picioare | `desk`, mai înaltă decât lată | 768×1024, 820×1180 (744×1133 = telefon în picioare!) | figura pe toată lățimea, rândurile sub ea |
 | Tabletă culcată | `desk` | 1024×768, 1180×820 | de la ~1180 rândul de butoane urcă lângă comutator |
 | Calculator | `desk` | 1280×720, 1440×810, 1920×970, **al lui Julian: 2056×1203, rădăcina 22 px, literă minimă 18 px** | înălțimea e fixă, derulează tabla |
@@ -44,6 +44,9 @@ Nu încape? Se schimbă AȘEZAREA, niciodată distanța: întâi pleacă iconiț
 | Al lui Julian | 114 · 46 | 101 · 71, lată 592 | același rând | 133×48 | ~153–172 | 2006–2033 |
 - Tabla înmulțirii (Multiplication; calculator, tabletă; it. 1187, R32): acasă la 30 px sub linia de sub numere, pe marginea stângă, lată cât comutatorul + 13 %; la Explain to Me un pătrat de la marginea lui Step delay la marginea lui Back, la nivelul numerelor.
 - „Draw it” / „Write it” (clasa 1): același loc, pe rândul lui Step delay, înaintea lui Back. Systems le are pe AMÂNDOUĂ (it. 1216, `data-two-keys`): 8 px între ele; în picioare, sub 56 rem, sunt „Draw”, „Write” (5–6 px între ele), iar sub 24 rem și la 48–56 rem dispare și cuvântul „Step delay”: Back rămâne mereu pe rând (măsurat 320 … 1440).
+- **Butoanele nu se micșorează când apare ceva lângă ele (Julian, it. 1232).** N1 / N2 Decimals (la Decimal): telefon în picioare pe rândul LOR, sub Whole | Decimal și Natural | +/− (jumătate și jumătate, 38 + 8 px, se deschide în 0,6 s); în rest pe rândul comutatoarelor. Sub 22 rem „Draw it” e doar „Draw” și pe rând sunt 5 px între butoane: Back rămâne pe rând.
+- Nume foarte lung pe telefon în picioare (ar rămâne sub 68 % din mărimea lui): lângă el rămâne doar clasa (`data-tight`).
+- Balonul, sub 22 rem: Pause 4,3 rem, Say it again 6,1, Stop 4. Autoplay | Step by step: 12,5 rem, culcat 12.
 - „Take it apart” (Volume, it. 1202): albastră, prima pe rândul cu „Back to the start”; pe telefon și pe tableta culcată singură pe rândul ei, chiar sub figură. Nu stă peste figură, taburi sau baze.
 - „Put it back together” (it. 1204): nu lângă ✕; marginea lui dreaptă = marginea stângă a primului cartonaș; pe telefon în picioare jos la mijloc (0,65rem de la margine).
 Deci rămân pentru exercițiu, fără derulare: ~345–365 px din 568 la cel mai mic telefon, ~460–475 din 664 la 390, ~580–590 din 780 la 412; culcat ~270–280 din 390; tabletă în picioare 750–815 (768) și 950–970 (820); tabletă culcată 530–660; laptop 1280×720 ~565; la Julian ~990–1015.
@@ -55,7 +58,8 @@ Lățimi care încap la limită: rama cu cei trei cere 298 px doar cu cuvinte ș
 | 320×568 | 11,89 · 305×475 | 102 · 32 | 223×375 | 80×44 |
 | 390×664 | 11,89 · 375×571 | 102 · 32 | 293×368 | 111×44 |
 | 430×800 | 11,89 · 415×707 | 102 · 32 | 333×494 | 131×44 |
-| 667×375 | 19,124 · 644×247 | 137 · 32 | 525×137 | 93×36 |
+| 667×375 (Testing) | 19,124 · 644×247 | 137 · 32 | 525×137 | 93×36 |
+| 667×375 (Lessons, it. 1233) | 4,67 · 659×304 | 80 · 32 | — | — |
 | 844×390 | 4,59 · 836×327 | 72 · 32 | 733×193 | 118×40 |
 | 768×1024 | 8,150 · 752×860 | 171 · 32 | 620×522 | 286×46 |
 | 1024×768 | 9,150 · 1006×604 | 171 · 32 | 770×348 | 180×42 |
@@ -63,6 +67,7 @@ Lățimi care încap la limită: rama cu cei trei cere 298 px doar cu cuvinte ș
 | 1920×970 | 14,161 · 1893×795 | 182 · 32 | 1218×441 | 180×42 |
 | 2056×1203 (Julian) | 15,182 · 2025×1002 | 210 · 44 | 1288×605 | 247×57 |
 - Rama: pe telefon 11 px la stânga, 4 la dreapta; pe tabletă și calculator 8–15 px de jur împrejur. Aceeași la toate materiile (`TestWindow.tsx`). Pe telefon, la cele cinci operații, testul acoperă tot ecranul, ca să fie loc de tastatură.
+- **Lecția pe telefon culcat (`low`, it. 1233): figura sau calculul la stânga, cuvintele și tastele la dreapta; balonul nu stă niciodată peste figură și nici sub calcul.** Figura are 45 % din lățime (42 % sub 600 px). La Show me (+ − × ÷, Fractions) balonul are un singur vârf, spre stânga, la înălțimea lucrului despre care vorbește; Check și tabla înmulțirii sub el.
 - Cardul: 67% din lățime pe calculator (cel puțin 49,5rem), `drum.ts` `build`; scara nivelurilor la dreapta lui: 38 px lată pe telefon, 45 pe tabletă și calculator. Totul despre el: R30.
 - Stop test stă sus, lângă Learning · Lessons · Testing. « Back to Testing » / « Back to Lessons » e mereu primul lucru din ramă, stânga sus.
 

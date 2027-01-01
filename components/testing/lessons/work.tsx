@@ -48,7 +48,7 @@ export function WorkText({ s, one = false }: { s: string; one?: boolean }): Reac
 export function WorkLine({ w, on = true, small = false }: { w: Work; on?: boolean; small?: boolean }): ReactElement {
   const over = /^[^=≈]*( \/ |√\()/.test(w.s ?? ''); // (the line begins with a fraction or a root: its name level with its middle)
   return (
-    <span data-work-line className={`max-w-full text-center font-bold text-zinc-100 transition-[opacity,transform] duration-500 ${w.big ? `rounded-[14px] border border-sky-700/70 bg-[linear-gradient(180deg,#1f3a50,#16293a)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_3px_0_#0e1d2a,0_6px_10px_rgba(0,0,0,0.4)] ${small ? 'px-3 py-1' : 'px-4 py-1.5 land:py-1'}` : ''} ${small ? 'text-[15px] whitespace-nowrap' : 'text-[1.02rem] sm:text-[1.15rem] land:text-[0.92rem]'}`}
+    <span data-work-line className={`max-w-full text-center font-bold text-zinc-100 transition-[opacity,transform] duration-500 ${w.big ? `rounded-[14px] border border-sky-700/70 bg-[linear-gradient(180deg,#1f3a50,#16293a)] shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_3px_0_#0e1d2a,0_6px_10px_rgba(0,0,0,0.4)] ${small ? 'px-3 py-1' : 'px-4 py-1.5 low:py-1'}` : ''} ${small ? 'text-[15px] whitespace-nowrap' : 'text-[1.02rem] sm:text-[1.15rem] low:text-[0.92rem]'}`}
       style={{ opacity: on ? 1 : 0, transform: on ? 'none' : 'translateY(6px)', fontFamily: 'Inter, system-ui, sans-serif' }}>
       {w.k && <span className={`font-extrabold mr-[0.45em] text-[0.88em] whitespace-nowrap text-sky-200 ${over ? 'align-middle' : ''}`}>{w.k}:</span>}{w.s ? (over ? <span className="inline-flex align-middle"><WorkText s={w.s} one={small} /></span> : <WorkText s={w.s} one={small} />) : w.l}
     </span>

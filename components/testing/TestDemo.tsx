@@ -1,7 +1,8 @@
 "use client";
 
 import { KeyWords } from '../ui/KeyIcon';
-import { useEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactElement } from 'react';
+import { LOW_QUERY, onMedia } from '../math/media';
 import { setVoiceOn, setVoiceOnly, voiceAllowed, voiceHush, voicePause, voiceResume, voiceSay } from '../explorer/voice';
 import { SilentNote, VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
 import { TimesTable, useDeskLayout, type TimesApi } from '../explorer/TimesTable';
@@ -21,6 +22,7 @@ import { demoMoves } from './demo/demoMoves';
 import { useDemoPlay } from './demo/useDemoPlay';
 import { useDemoHint } from './demo/useDemoHint';
 // (it. 494, refactor) nodeText / markSaid / saidMarker: ./demo/said.tsx
+const subscribeLow = onMedia(LOW_QUERY);
 export { markSaid, nodeText, saidMarker } from './demo/said';
 // (it. 316, Lessons) the same demo inside a lesson: its own title and colour, and at the end More examples (new random
 // ones of the same kind) and the way on (Try it / the next lesson)
@@ -102,7 +104,9 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
   // the balloon's pointer: under what the step speaks of
   const wrap = useRef<HTMLDivElement>(null);
   // (it. 494, refactor) the pointer(s) under what a step speaks of: ./demo/useDemoArrow.ts
-  const arrow = useDemoArrow(wrap, i, done, cur, textOn, stepMode, nonce);
+  // (it. 1233, Julian: the lessons on a phone held sideways) the words beside the sum, not under it: under it the sum's first rows went off the screen
+  const beside = useSyncExternalStore(subscribeLow, () => window.matchMedia(LOW_QUERY).matches, () => false);
+  const arrow = useDemoArrow(wrap, i, done, cur, textOn, stepMode, nonce, beside);
   // (it. 494, refactor) the carries moving, the band's flash, the digits fitted: ./demo/useDemoMotion.ts
   const { dropRef, bubbleRef, landed, setLanded } = useDemoMotion(wrap, i, done, cur, nonce);
   const level = LEVELS.find(l => l.id === t.level);
@@ -140,6 +144,12 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
   const prevOff = i === 0 || (stepMode ? busy : playing || !started);
   const nextOff = done || (stepMode ? busy : true);
   const { modeSwitch, controls } = demoControls({ done, stepMode, pickMode, setHelp, playing, items, i, setPaused, announce, go, prevOff, nextOff, paused, started, hintMark, startPlay, awayRef, setNonce, hint, hintRef, hintDx, triRef, hintWord, voiceOn, setHint, setHintClosed, t, setAskWasPaused, setAskClose });
+  const checkKey = <>
+            <span data-demo-target="check" className={`${CHECK} pointer-events-none ${s.press ? 'mxk-down' : 'opacity-60'}`}><KeyWords n="check" t="Check" /></span>
+            {s.wrong && <span className="animate-pop-in self-center text-[1.6rem] font-black leading-none" style={{ color: WRONG }} aria-label="Wrong">✗</span>}
+  </>;
+  // (it. 484) the times table: right of Check, near the column (a phone: the small one, under it when no room) 
+  const timesTable = hasTT && <div className="self-start ml-2 sm:ml-8"><TimesTable disabled sizeRem={deskTT ? { s: 1.15, mini: false } : { s: 1.25, mini: true }} apiRef={ttApi} /></div>;
   return (
     // (Julian) opening: from both sides, meeting in the middle (animate-demo-in, 1s)
     <div className="animate-demo-in @container flex flex-col gap-3 sm:gap-4">
@@ -163,13 +173,13 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
         </TestDialog>
       )}
       {askClose && <LeaveTestDialog t={t} onStay={() => { setAskClose(false); setPaused(askWasPaused); if (!askWasPaused) voiceResume(); }} onLeave={() => { setAskClose(false); t.endDemo(); }} />}
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-[0.95rem] sm:text-[1.1rem] font-black uppercase tracking-[0.12em]" style={{ color: lesson?.color ?? level?.color }}>{lesson ? lesson.title : <>Show me how · {level?.label}</>}</span>
-          {!done && <span className="text-sm text-zinc-400">Example {cur.n + 1} of {qs.length} · {groupLabel(q)}{q.da !== undefined ? ' · decimals' : ''}{stepMode ? ` · step ${exStep} of ${exSteps}` : ''}</span>}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 low:flex-nowrap low:flex-row-reverse max-sm:low:justify-end">
+        <div className="flex flex-col gap-0.5 low:min-w-0 low:text-right max-sm:low:hidden">
+          <span className="low:hidden text-[0.95rem] sm:text-[1.1rem] font-black uppercase tracking-[0.12em]" style={{ color: lesson?.color ?? level?.color }}>{lesson ? lesson.title : <>Show me how · {level?.label}</>}</span>
+          {!done && <span className="text-sm low:text-[0.72rem] low:leading-tight text-zinc-400">Example {cur.n + 1} of {qs.length} · {groupLabel(q)}{q.da !== undefined ? ' · decimals' : ''}{stepMode ? ` · step ${exStep} of ${exSteps}` : ''}</span>}
         </div>
         {/* (Julian) the ? halfway between the switch and « (the two gaps equal; « and the rest stay where they were) */}
-        <div className="flex flex-wrap items-center gap-x-[0.5625rem] gap-y-2">
+        <div className="flex flex-wrap low:flex-nowrap low:shrink-0 low:[zoom:0.9] items-center gap-x-[0.5625rem] gap-y-2">
           {modeSwitch}
           {controls}
         </div>
@@ -202,7 +212,7 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
           {!lesson && <div className="animate-pop-in [animation-delay:0.25s]"><ResultChart score={qs.length} total={qs.length} /></div>}
         </div>
       ) : (
-        <div ref={wrap} key={nonce} className="relative flex flex-col gap-3 sm:gap-4">
+        <div ref={wrap} key={nonce} className={`relative flex ${beside ? 'flex-row items-start gap-5 scroll-mt-1' : 'flex-col gap-3 sm:gap-4'}`}>
           {s.carryUp !== undefined && landed !== i && (
             <span ref={bubbleRef} key={`b${i}`} aria-hidden="true" className="pointer-events-none absolute z-30 flex items-center justify-center font-black font-sans leading-none text-white opacity-0" style={{ textShadow: '0 1px 2px rgba(0,0,0,0.5)' }}>
               {/* (its green tile, apart: it fades in the box while the 1 stays) */}
@@ -210,6 +220,7 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
               <span className="relative">{s.carryUp !== undefined ? s.carry[s.carryUp] || '1' : '1'}</span>
             </span>
           )}
+          <div className={beside ? `flex flex-col gap-2 shrink-0 w-fit max-w-[55%] ${s.pane ? '' : 'pr-9'}` : 'contents'}>
           {q.sx && (
             <div data-demo-signed className="flex items-baseline gap-2 text-[1.35rem] sm:text-[1.6rem] font-black leading-none">
               <span className="text-white">{q.sx} =</span>
@@ -238,11 +249,11 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
                   answer={<AnswerRow n={s.cells.length} dec={decOf(q)} cell={k => demoCell(s.cells[k], pops.has(`c${k}`), q.carry && q.op !== 'sub' && k === s.cells.length - 1, s.marks[k], !!s.drop && k === s.cells.length - 1, k)} />} />}
               </div>
             </Fit>
-            <span data-demo-target="check" className={`${CHECK} pointer-events-none ${s.press ? 'mxk-down' : 'opacity-60'}`}><KeyWords n="check" t="Check" /></span>
-            {s.wrong && <span className="animate-pop-in self-center text-[1.6rem] font-black leading-none" style={{ color: WRONG }} aria-label="Wrong">✗</span>}
-            {/* (it. 484) the times table: right of Check, near the column (a phone: the small one, under it when no room) */}
-            {hasTT && <div className="self-start ml-2 sm:ml-8"><TimesTable disabled sizeRem={deskTT ? { s: 1.15, mini: false } : { s: 1.25, mini: true }} apiRef={ttApi} /></div>}
+            {!beside && checkKey}
+            {!beside && timesTable}
           </div>
+          </div>
+          <div className={beside ? 'flex-1 min-w-0 flex flex-col gap-3 self-stretch' : 'contents'}>
           {/* the balloon: rounded, a little glow, its pointer up under what it speaks of; it comes in at each step */}
           {/* (Julian) only as wide as its text, ~15px on each side of it; a long text wraps — up to the frame's width on a
               phone, 34rem from sm (tablet, desktop), where the text is also a little bigger */}
@@ -250,14 +261,16 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
               ease), its pointer too, and its words change as it goes (they fade in) */}
           {/* (Julian) hidden until Play is first pressed — before that nothing has begun; then it fades in (0.6s). On a
               wrapper: the balloon's own entrance animation holds its opacity */}
-          <div style={{ opacity: textOn || stepMode ? 1 : 0, visibility: textOn || stepMode ? 'visible' : 'hidden', transform: textOn || stepMode ? 'none' : 'scale(0.92)', transformOrigin: `${arrow ? arrow.left + (arrow.xs[0] + arrow.xs[arrow.xs.length - 1]) / 2 : 0}px 0px`,
+          <div className={beside ? 'sticky top-1 z-[5]' : undefined} style={{ opacity: textOn || stepMode ? 1 : 0, visibility: textOn || stepMode ? 'visible' : 'hidden', transform: textOn || stepMode ? 'none' : 'scale(0.92)', transformOrigin: `${arrow ? arrow.left + (arrow.xs[0] + arrow.xs[arrow.xs.length - 1]) / 2 : 0}px 0px`,
             // (Julian, it. 209) a little slower, popping up: 1s, growing from 92% with a soft overshoot
             transition: 'opacity 1000ms ease-out, transform 1000ms cubic-bezier(0.34, 1.4, 0.5, 1), visibility 0ms' }}>
-          <div ref={morph} data-demo-balloon className={`${s.err ? ERR_BOLD : '[&_b:not([style])]:text-[#00ccff]'} animate-dialog-in relative transition-[margin-left] duration-[1400ms] ease-in-out w-fit max-w-full sm:max-w-[34rem] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] px-[0.68rem] sm:pr-[6.4rem] py-[0.55rem] max-sm:pb-[2.4rem] text-[0.98rem] sm:text-[1.15rem] leading-snug text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}
+          <div ref={morph} data-demo-balloon className={`${s.err ? ERR_BOLD : '[&_b:not([style])]:text-[#00ccff]'} animate-dialog-in relative transition-[margin-left] duration-[1400ms] ease-in-out w-fit max-w-full sm:max-w-[34rem] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] px-[0.68rem] sm:pr-[6.4rem] low:pr-[0.68rem]! py-[0.55rem] max-sm:pb-[2.4rem] low:pb-[2.3rem]! text-[0.98rem] sm:text-[1.15rem] low:text-[0.95rem] leading-snug text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)]`}
             style={{ ...(arrow ? { marginLeft: arrow.left, minWidth: arrow.minW } : {}), transitionDelay: moved ? `${BAND_WAIT}s` : '0s' }} role="status" aria-live="polite">
             {/* (Julian) its pointer: only the arrow up — no square turned on its corner (its lower half showed over the
                 balloon as a background), exactly centred on what it points at (14px wide, its middle at arrow.x) */}
-            {(arrow?.xs ?? [24]).map((x, n) => {
+            {/* (beside the sum: one pointer, to the left, level with what it speaks of) */}
+            {beside && <svg aria-hidden="true" viewBox="0 0 9 14" className="absolute overflow-visible transition-[top] duration-300 ease-out" style={{ left: -8, top: `min(${(arrow?.y ?? 24) - 7}px, calc(100% - 26px))`, width: 9, height: 14 }}><polygon points="9,0 0.6,7 9,14" fill="#1c3440" /><polyline points="9,0 0.6,7 9,14" fill="none" stroke="rgba(165,243,252,0.9)" strokeWidth="1" strokeLinejoin="round" /></svg>}
+            {(beside ? [] : arrow?.xs ?? [24]).map((x, n) => {
               // (one shape at any size: w wide, h = 4/7 of it, its base on the balloon's edge)
               const w = arrow?.size ?? 14, h = w * 4 / 7 + 1; // (+1px taller, Julian)
               return (
@@ -269,7 +282,7 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
               );
             })}
             {/* (it. 315) 🔊 and the voice menu, as on Learning's balloon: top right; on a phone in their own row at the bottom */}
-            <VoiceControls words on={voiceOn} up onPicked={() => { voiceResume(); voiceSay(nodeText(s.text), stepKey); }} className="absolute max-sm:bottom-1 max-sm:right-1.5 sm:top-1.5 sm:right-1.5 z-10" />
+            <VoiceControls words on={voiceOn} up onPicked={() => { voiceResume(); voiceSay(nodeText(s.text), stepKey); }} className="absolute max-sm:bottom-1 max-sm:right-1.5 sm:top-1.5 sm:right-1.5 low:top-auto! low:bottom-1 z-10" />
             <span key={`${i}${only ? "o" : silent ? "s" : "t"}`} className={`animate-text-in block [text-wrap:pretty] ${silent ? 'leading-[1.9]' : ''}`}>
               {silent ? <SilentNote paused={silentPaused.current} onSpeaker={() => setVoiceOn(true)} onWords={() => setVoiceOnly(false)} /> : only ? <VoiceOnly k={stepKey} say={() => { voiceHush(); voiceResume(); voiceSay(nodeText(s.text), stepKey); }} pause={stepMode ? undefined : { paused, toggle: () => { if (paused) voiceResume(); else voicePause(); setPaused(p => !p); } }} /> : fracNodes(voiceOn ? markSaid(s.text, nodeText(s.text), saidMarker(nodeText(s.text), pg, stepKey, voiceOn)) : s.text)}
               {/* (Julian) Step by step: where the carry used here came from — the column before it, and its sum */}
@@ -278,6 +291,8 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
               )}
             </span>
           </div>
+          </div>
+          {beside && <div className="flex items-start gap-3">{checkKey}{timesTable}</div>}
           </div>
         </div>
       )}

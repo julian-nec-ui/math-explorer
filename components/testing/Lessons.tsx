@@ -184,22 +184,22 @@ export function Lesson({ ls, list, opLabel }: { ls: LessonsState; list: LessonDe
   const onShowDone = useCallback(() => mark(def.id, 'show'), [mark, def.id]);
   const tab = (on: boolean, n: number, label: string, go?: () => void, soon = false) => (
     <button type="button" data-lesson-tab={label} onClick={go} disabled={soon}
-      className={`${soon ? 'max-sm:hidden' : ''} flex items-center gap-1.5 land:gap-1 h-8 land:h-7 pl-1 land:pl-2.5 pr-2.5 max-[23.75rem]:pr-2 max-[23.75rem]:gap-1 rounded-full border text-[0.72rem] land:text-[0.66rem] font-black uppercase tracking-wider max-[23.75rem]:tracking-wide transition-colors duration-200 ${on ? 'border-violet-400 bg-violet-500/30 text-white' : soon ? 'border-zinc-800 text-zinc-600 cursor-default' : 'border-zinc-700 text-zinc-300 cursor-pointer hover:bg-zinc-800/70'}`}>
-      <span className={`flex land:hidden items-center justify-center w-6 h-6 rounded-full text-[0.75rem] ${on ? 'bg-violet-400 text-zinc-950' : 'bg-zinc-800'}`}>{n}</span>{label}{soon && <span className="normal-case tracking-normal font-semibold text-zinc-600">soon</span>}
+      className={`${soon ? 'max-sm:hidden' : ''} flex items-center gap-1.5 low:gap-1 h-8 low:h-7 pl-1 low:pl-2.5 pr-2.5 max-[23.75rem]:pr-2 max-[23.75rem]:gap-1 rounded-full border text-[0.72rem] low:text-[0.66rem] font-black uppercase tracking-wider max-[23.75rem]:tracking-wide transition-colors duration-200 ${on ? 'border-violet-400 bg-violet-500/30 text-white' : soon ? 'border-zinc-800 text-zinc-600 cursor-default' : 'border-zinc-700 text-zinc-300 cursor-pointer hover:bg-zinc-800/70'}`}>
+      <span className={`flex low:hidden items-center justify-center w-6 h-6 rounded-full text-[0.75rem] ${on ? 'bg-violet-400 text-zinc-950' : 'bg-zinc-800'}`}>{n}</span>{label}{soon && <span className="normal-case tracking-normal font-semibold text-zinc-600">soon</span>}
     </button>
   );
   const nextLabel = nextI >= 0 ? 'Next lesson »' : 'All lessons';
   const toNext = () => (nextI >= 0 ? openLesson(nextI) : close());
   return (
-    <div className="flex flex-col gap-(--k-layer) land:gap-2">
+    <div className="flex flex-col gap-(--k-layer) low:gap-2">
       {/* (it. 826) sideways: the title and the three parts in one row (the title cut short if it must) */}
-      <div className="flex flex-wrap land:flex-nowrap items-center justify-between gap-(--k-gap) land:-mt-[2.5rem] land:ml-[12rem] land:h-8">
+      <div className="flex flex-wrap low:flex-nowrap items-center justify-between gap-(--k-gap) low:-mt-[2.5rem] low:ml-[12rem] max-sm:low:ml-[6.25rem] low:h-8">
         {/* (it. 839) Export PDF · This lesson, beside the lesson's title (the three parts keep their one row on a phone) */}
         <span className="flex items-center gap-(--k-gap) min-w-0">
-          <span className="min-w-0 text-[0.95rem] sm:text-[1.1rem] land:text-[0.8rem] land:truncate font-black uppercase tracking-[0.1em] land:tracking-[0.06em]" style={{ color: LESSON_COLOR }}>Lesson {i + 1} · {def.title}</span>
+          <span className="min-w-0 text-[0.95rem] sm:text-[1.1rem] low:text-[0.8rem] land:truncate max-md:low:line-clamp-2 max-md:low:text-[0.74rem] max-md:low:leading-[1.15] font-black uppercase tracking-[0.1em] low:tracking-[0.06em] max-md:low:tracking-[0.03em]" style={{ color: LESSON_COLOR }}><span className="max-md:low:hidden">Lesson </span>{i + 1} · {def.title}</span>
           <ExportPdfButton list={list} at={i} opLabel={opLabel} />
         </span>
-        <div className="flex flex-wrap land:flex-nowrap land:shrink-0 items-center gap-(--k-gap) land:gap-1.5">
+        <div className="flex flex-wrap low:flex-nowrap low:shrink-0 items-center gap-(--k-gap) low:gap-1.5">
           {tab(ls.part === 'learn', 1, 'Learn', () => { voiceHush(); setPart('learn'); setSeed(x => x + 1); })}
           {def.examples && tab(ls.part === 'show', 2, 'Show me', () => { voiceHush(); setPart('show'); setSeed(x => x + 1); })}
           {def.examples && !def.noTry && tab(ls.part === 'try', 3, 'Try it', () => { voiceHush(); setPart('try'); setSeed(x => x + 1); })}

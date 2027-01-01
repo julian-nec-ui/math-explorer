@@ -301,9 +301,9 @@ export function TryIt({ make, onFinish, next, word = 'additions' }: { make: () =
         </span>
       </div>
       {/* (it. 337) on a phone held sideways the column stands beside the balloon and the keys, so it stays in view */}
-      <div className="flex flex-col gap-3 sm:gap-4 land:flex-row land:items-start land:gap-5">
+      <div className="flex flex-col gap-3 sm:gap-4 low:flex-row low:items-start low:gap-5">
       {!allDone && (
-        <div className="flex flex-col items-start gap-2 land:shrink-0">
+        <div className="flex flex-col items-start gap-2 low:shrink-0">
           {q.sx && <div data-try-signed className="text-[1.35rem] sm:text-[1.6rem] font-black leading-none text-white">{q.sx} = {exDone ? <span className="animate-pop-in" style={{ color: q.sr?.startsWith('−') ? MINUS : GOOD }}>{q.sr}</span> : <span className="text-zinc-500">?</span>}</div>}
           <div className="max-w-full overflow-x-auto desk:[zoom:1.2]">
             {q.op === 'div' || q.op === 'frac' || isMul2Try(q) ? (() => {
@@ -313,7 +313,7 @@ export function TryIt({ make, onFinish, next, word = 'additions' }: { make: () =
           </div>
         </div>
       )}
-      <div ref={bottomRef} className="flex flex-col gap-3 land:min-w-0">
+      <div ref={bottomRef} className="flex flex-col gap-3 low:min-w-0">
         <div ref={morph} data-try-balloon className={`relative w-fit max-w-full sm:max-w-[36rem] rounded-xl border ${tone} px-[0.68rem] sm:pr-[6.4rem] py-[0.55rem] max-sm:pb-[2.4rem] text-[1rem] sm:text-[1.15rem] leading-snug text-zinc-100 shadow-[0_8px_20px_rgba(0,0,0,0.5)] [&_b:not([style])]:text-[#00ccff]`} role="status" aria-live="polite">
           <VoiceControls words on={voiceOn} up onPicked={() => { voiceResume(); voiceSay(plain, key); }} className="absolute max-sm:bottom-1 max-sm:right-1.5 sm:top-1.5 sm:right-1.5 z-10" />
           <span key={`${sayN}${only ? "o" : silent ? "s" : "t"}`} className={`animate-text-in block [text-wrap:pretty] ${silent ? 'leading-[1.9]' : ''}`}>{silent ? <SilentNote paused={false} onSpeaker={() => setVoiceOn(true)} onWords={() => setVoiceOnly(false)} /> : only ? <span className="flex items-center gap-2.5">{shown.tone !== 'ask' && <b className="text-[1.4rem] leading-none" style={{ color: shown.tone === 'bad' ? BAD : GOOD }} aria-hidden="true">{shown.tone === 'bad' ? '✗' : '✓'}</b>}<VoiceOnly k={key} say={() => { voiceHush(); voiceResume(); voiceSay(plain, key); }} /></span> : fracNodes(voiceOn ? markSaid(shown.text, plain, saidMarker(plain, pg, key, voiceOn)) : shown.text)}</span>

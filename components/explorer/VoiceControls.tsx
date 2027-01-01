@@ -173,7 +173,7 @@ export function VoiceLoadingNote(): ReactElement | null {
   useEffect(() => { if (!want) { setLoading(false); return; } const id = window.setTimeout(() => setLoading(true), 1500); return () => window.clearTimeout(id); }, [want]);
   if (!loading && !crash) return null;
   return createPortal(
-    <div role="status" className="pointer-events-none fixed left-1/2 top-3 z-[320] -translate-x-1/2 max-w-[calc(100vw-1.5rem)] rounded-full border border-cyan-400/40 bg-[#0f1a21]/95 px-3.5 py-1.5 text-center text-[0.78rem] font-semibold text-cyan-100 shadow-[0_6px_18px_rgba(0,0,0,0.45)]" style={{ animation: 'voChipIn .5s cubic-bezier(.3,.6,.2,1) both' }}>
+    <div role="status" data-voice-loading className="pointer-events-none fixed left-1/2 top-3 z-[320] -translate-x-1/2 max-w-[calc(100vw-1.5rem)] rounded-full border border-cyan-400/40 bg-[#0f1a21]/95 px-3.5 py-1.5 text-center text-[0.78rem] font-semibold text-cyan-100 shadow-[0_6px_18px_rgba(0,0,0,0.45)]" style={{ animation: 'voChipIn .5s cubic-bezier(.3,.6,.2,1) both' }}>
       {loading ? <span className="inline-flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-full border-2 border-cyan-300 border-t-transparent animate-spin" aria-hidden="true" />Loading the voice… the device&apos;s voice speaks meanwhile</span>
         : <>The natural voice is too big for this device — using the device&apos;s own voice.</>}
     </div>,
@@ -192,7 +192,7 @@ export function VoiceWaitNote(): ReactElement | null {
   return createPortal(
     // (it. 996, Julian) one line, no box round it — the spinner and the words only, a little bigger (a dark halo keeps
     // the words readable over whatever is under them)
-    <div role="status" className="pointer-events-none fixed left-1/2 top-3 z-[321] -translate-x-1/2 flex items-center gap-2.5 whitespace-nowrap text-[1rem] max-[380px]:text-[0.92rem] font-bold text-cyan-50 [text-shadow:0_1px_3px_#000,0_0_10px_rgba(0,0,0,0.85)]" style={{ animation: 'voChipIn .45s cubic-bezier(.3,.6,.2,1) both' }}>
+    <div role="status" data-voice-wait className="pointer-events-none fixed left-1/2 top-3 z-[321] -translate-x-1/2 flex items-center gap-2.5 whitespace-nowrap text-[1rem] max-[380px]:text-[0.92rem] font-bold text-cyan-50 [text-shadow:0_1px_3px_#000,0_0_10px_rgba(0,0,0,0.85)]" style={{ animation: 'voChipIn .45s cubic-bezier(.3,.6,.2,1) both' }}>
       <span aria-hidden="true" className="relative inline-block h-6 w-6">
         <span className="absolute inset-0 rounded-full border-[3px] border-cyan-300/20" />
         <span className="absolute inset-0 rounded-full border-[3px] border-transparent border-t-cyan-300 border-r-cyan-300/60 animate-spin" />

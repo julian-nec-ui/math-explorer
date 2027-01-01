@@ -1,5 +1,6 @@
 "use client";
 
+import { LOW_QUERY } from '../math/media';
 import { useCallback, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { Way } from './modeWay';
@@ -16,8 +17,8 @@ import type { Way } from './modeWay';
 // - phone (narrower than md, the controls above): it fills the board area, 3px from its top, right and bottom, 2px
 //   left of it (the area's left padding is only 2px, more would be cut)
 const WIDE = '(min-width: 48rem)';
-// (it. 826) the `land` variant's query: a phone held sideways
-const LAND = '(min-width: 48rem) and (max-height: 37.4375rem)';
+// (it. 1233) Lessons: every phone held sideways, the small ones too (`low`)
+const WIDE_LESSONS = `${WIDE}, ${LOW_QUERY}`;
 const GAP = 0.1875; // rem: 3px nominal
 const LEFT_OUT = 0.4375; // rem: 7px nominal
 
@@ -55,13 +56,13 @@ export function TestWindow({ label, color, labels, content, cover = false, onBac
   const [known, setKnown] = useState(false), [turned, setTurned] = useState(false), shown = useRef(false);
   const hold = useCallback((el: HTMLDivElement | null) => { if (el && host) el.append(host); }, [host]);
   useLayoutEffect(() => {
-    const mq = window.matchMedia(WIDE);
+    const mq = window.matchMedia(kind === 'Lessons' ? WIDE_LESSONS : WIDE);
     const on = (e?: Event) => { setWide(mq.matches); setKnown(true); if (e) setTurned(true); };
     on();
     mq.addEventListener('change', on);
     setPanel(markRef.current?.closest<HTMLElement>('[data-panel]') ?? null);
     return () => mq.removeEventListener('change', on);
-  }, []);
+  }, [kind]);
   useLayoutEffect(() => {
     const view = markRef.current?.parentElement;
     if (!wide || !panel || !view) { setLeft(null); return; }
@@ -130,7 +131,7 @@ export function TestWindow({ label, color, labels, content, cover = false, onBac
       // left half was empty (a tablet held upright kept a strip of 6 rem)
       if ((kind === 'Lessons' || landFull) && sw && sw.height > 0) {
         x = GAP * rem;
-        t = (Math.max(sw.bottom, window.matchMedia(LAND).matches || !nav ? 0 : nav.height > 0 ? nav.bottom : 0) - p.top - panel.clientTop) / rem + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k-layer')) || 0.75); // (it. 1075: one layer under the switch)
+        t = (Math.max(sw.bottom, window.matchMedia(LOW_QUERY).matches || !nav ? 0 : nav.height > 0 ? nav.bottom : 0) - p.top - panel.clientTop) / rem + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k-layer')) || 0.75); // (it. 1075: one layer under the switch)
       }
       // in rem, so it follows the root font size (Julian's rule: board distances in rem)
       setLeft((prev) => (prev !== null && Math.abs(prev - x / rem) < 0.01 ? prev : x / rem));
@@ -145,7 +146,7 @@ export function TestWindow({ label, color, labels, content, cover = false, onBac
   }, [wide, panel, labels, label, kind, landFull]);
   const body = (
     <>
-      <div className="steps-scroll flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden p-5 max-md:pt-3 max-md:pb-3 land:p-3 flex flex-col gap-4 max-md:gap-2 land:gap-2">
+      <div className={`steps-scroll flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden p-5 max-md:pt-3 max-md:pb-3 ${kind === 'Lessons' ? 'low:p-3 low:gap-2' : 'land:p-3 land:gap-2'} flex flex-col gap-4 max-md:gap-2`}>
         {/* (Julian, it. 277) the way back, clear: ← Back to Learning (asked first when a test or Show me how would stop) */}
         <div className="flex items-center gap-(--k-gap) flex-wrap">
           {onBack && (
@@ -155,16 +156,17 @@ export function TestWindow({ label, color, labels, content, cover = false, onBac
               onMouseEnter={e => { e.currentTarget.style.boxShadow = `0 0 12px color-mix(in srgb, ${color} 45%, transparent)`; }}
               onMouseLeave={e => { e.currentTarget.style.boxShadow = '0 0 0 0 transparent'; }}>
               <svg viewBox="0 0 20 16" className="w-5 h-4 transition-transform duration-200 group-hover:-translate-x-1" aria-hidden="true"><path d="M8 2 2 8l6 6M2.5 8H18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              {backLabel}
+              {/* (it. 1233) the smallest phone held sideways: « Back » alone, its title needs the room */}
+              <span>Back<span className={kind === 'Lessons' && backLabel === 'Back to Lessons' ? 'max-sm:low:hidden' : ''}>{backLabel.slice(4)}</span></span>
             </button>
           )}
           {/* (it. 826) sideways, an open lesson: its own title and parts take this row (the operation's name is above) */}
-          <div data-frame-name className={`text-xs font-black uppercase tracking-[0.2em] ${(kind === 'Lessons' && backLabel === 'Back to Lessons') || landFull ? 'land:hidden' : ''}`} style={{ color }}>{label} · {kind}</div>
+          <div data-frame-name className={`text-xs font-black uppercase tracking-[0.2em] ${kind === 'Lessons' && backLabel === 'Back to Lessons' ? 'low:hidden' : landFull ? 'land:hidden' : ''}`} style={{ color }}>{label} · {kind}</div>
           {/* (it. 1158) Stop test on a phone, where the test covers the page's header: testing/StopTest.tsx */}
           <span data-stop-back className="ml-auto empty:hidden flex" />
           {/* (it. 324) Lessons: How to use here, in the frame's own row (under the title it ran over the frame) */}
           {/* (it. 826) sideways, an open lesson: its parts take this row's right side — Reset / How to use stay on the list */}
-          {extra && <div className={`ml-auto ${kind === 'Lessons' && backLabel === 'Back to Lessons' ? 'land:hidden' : ''}`}>{extra}</div>}
+          {extra && <div className={`ml-auto ${kind === 'Lessons' && backLabel === 'Back to Lessons' ? 'low:hidden' : ''}`}>{extra}</div>}
         </div>
         {content ?? <div className="text-sm text-zinc-400">The test will appear here.</div>}
       </div>

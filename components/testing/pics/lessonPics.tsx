@@ -269,8 +269,8 @@ export function MulColumn({ a, b, rows = [], s = '', hi, zero = false }: { a: st
         const k = w - 1 - i;
         const ch = str[str.length - 1 - k] ?? ' ';
         return (
-          <span key={i} className="flex items-center justify-center w-[1.6rem] h-[2.1rem] land:h-[1.6rem] text-[1.6rem] font-black leading-none" style={{ color: color(k) }}>
-            {z && k === 0 ? <span className="flex items-center justify-center w-[1.35rem] h-[1.75rem] land:h-[1.45rem] rounded-md border border-dashed border-zinc-400 text-zinc-300">0</span> : ch !== ' ' && ch}
+          <span key={i} className="flex items-center justify-center w-[1.6rem] h-[2.1rem] low:h-[1.6rem] text-[1.6rem] font-black leading-none" style={{ color: color(k) }}>
+            {z && k === 0 ? <span className="flex items-center justify-center w-[1.35rem] h-[1.75rem] low:h-[1.45rem] rounded-md border border-dashed border-zinc-400 text-zinc-300">0</span> : ch !== ' ' && ch}
           </span>
         );
       })}

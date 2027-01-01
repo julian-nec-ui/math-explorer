@@ -178,7 +178,8 @@ export function Learn({ def, seed, onEnd, endLabel, intro }: { def: LessonDef; s
       // (as far as that; but no further than leaves the newest line under the figure)
       const line = [...area.querySelectorAll('[data-work-line]')].filter(l => Number(getComputedStyle(l).opacity) > 0.4).at(-1), fig = area.querySelector('[data-lesson-pic]'), stuck = area.querySelector('[data-stick-fig]');
       const low = stuck && fig ? a.top + (fig as HTMLElement).offsetHeight + 8 : a.top + 8;
-      const top = line ? line.getBoundingClientRect().top : stuck ? r.top : fig?.getBoundingClientRect().top ?? r.top;
+      // (it. 1233: a figure beside the words stays too — with no line written yet « Back / Next » stood under a long explanation)
+      const top = line ? line.getBoundingClientRect().top : stuck || room.two ? r.top : fig?.getBoundingClientRect().top ?? r.top;
       // (and back up, if the page before left it higher than that)
       const by = top < low ? top - low : need > 2 ? Math.min(need, top - low) : 0;
       if (Math.abs(by) > 3) area.scrollBy({ top: by, behavior: 'smooth' });
@@ -199,7 +200,7 @@ export function Learn({ def, seed, onEnd, endLabel, intro }: { def: LessonDef; s
   // (it. 591) the announcement, where the first picture will be: the lesson's number and title, its words in the balloon
   if (introOn && intro) return (
     <div className="flex flex-col gap-3 sm:gap-4" data-lesson-intro>
-      <div className="animate-dialog-in flex flex-col justify-center items-center gap-1 min-h-[7rem] land:min-h-[5.5rem] py-6 px-4 rounded-xl border border-zinc-800 bg-zinc-950/40 text-center">
+      <div className="animate-dialog-in flex flex-col justify-center items-center gap-1 min-h-[7rem] low:min-h-[5.5rem] py-6 px-4 rounded-xl border border-zinc-800 bg-zinc-950/40 text-center">
         <span className="text-[0.85rem] sm:text-[0.95rem] font-black uppercase tracking-[0.18em]" style={{ color: LESSON_COLOR }}>{intro.head}</span>
         <span className="text-[1.5rem] sm:text-[2rem] font-black text-white [text-wrap:balance]">{intro.title}</span>
       </div>
@@ -208,8 +209,8 @@ export function Learn({ def, seed, onEnd, endLabel, intro }: { def: LessonDef; s
   );
   const { two } = room;
   const nav = (
-    <div ref={foot} className="flex flex-wrap justify-center items-center gap-(--k-gap) land:[zoom:0.84]">
-      <SlideToggle value={auto ? 'auto' : 'step'} options={['auto', 'step']} labels={[<FitScale key="a">Autoplay</FitScale>, <FitScale key="s">Step by step</FitScale>]} onChange={v => setAuto(v === 'auto')} className="w-[12.5rem] land:w-[9.5rem]"
+    <div ref={foot} className="flex flex-wrap justify-center items-center gap-(--k-gap) low:[zoom:0.84]">
+      <SlideToggle value={auto ? 'auto' : 'step'} options={['auto', 'step']} labels={[<FitScale key="a">Autoplay</FitScale>, <FitScale key="s">Step by step</FitScale>]} onChange={v => setAuto(v === 'auto')} className="w-[12.5rem] low:w-[12rem]"
         ariaLabel={auto ? 'Autoplay (switch to step by step)' : 'Step by step (switch to autoplay)'} />
       <div className="flex items-center justify-center gap-(--k-gap)">
         <button type="button" data-lesson-prev className={NEXT} disabled={p === 0 || (auto && !tour)} onClick={() => go(p - 1)}><KeyWords t="« Back" /></button>
@@ -221,7 +222,7 @@ export function Learn({ def, seed, onEnd, endLabel, intro }: { def: LessonDef; s
     </div>
   );
   return (
-    <div ref={root} className={two ? 'flex items-start gap-4 land:gap-3' : 'flex flex-col gap-3'}>
+    <div ref={root} className={two ? 'flex items-start gap-4 low:gap-3' : 'flex flex-col gap-3'}>
       {active && <ResumeHold />}
       <div data-lesson-pic data-stick-fig={two ? undefined : ''} className="sticky z-[5] top-0 shrink-0 flex justify-center items-center rounded-xl border border-zinc-800 bg-[#101216] shadow-[0_8px_14px_-6px_rgba(0,0,0,0.7)] overflow-hidden"
         style={{ width: two ? room.w : '100%', height: flat ? undefined : boxH || undefined, minHeight: flat ? 110 : undefined, '--pic-w': `${picW}px`, '--pic-h': `${picH}px` } as CSSProperties}>
@@ -229,9 +230,9 @@ export function Learn({ def, seed, onEnd, endLabel, intro }: { def: LessonDef; s
           <div ref={pic} className="flex justify-center"><CountCtx.Provider value={{ key, plain, voice: voiceOn && !tour, heard }}>{S.pic}</CountCtx.Provider></div>
         </div>
       </div>
-      <div data-dock-room className={`min-w-0 flex flex-col gap-3.5 land:gap-2.5 ${two ? 'flex-1' : ''}`}>
+      <div data-dock-room className={`min-w-0 flex flex-col gap-3.5 low:gap-2.5 ${two ? 'flex-1' : ''}`}>
         {S.lines.length > 0 && (
-          <div key={`${S.fig}-${S.lines[0].page}`} data-wand-zone="lines" className="flex flex-col items-center gap-2 land:gap-1.5 pt-0.5">
+          <div key={`${S.fig}-${S.lines[0].page}`} data-wand-zone="lines" className="flex flex-col items-center gap-2 low:gap-1.5 pt-0.5">
             {S.lines.map((l, i) => <WorkLine key={`${l.page}-${i}`} w={l.w} on={i < before + written} />)}
           </div>
         )}

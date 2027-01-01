@@ -67,4 +67,4 @@ export function PvNum({ n, big = false }: { n: number; big?: boolean }): ReactEl
 
 export const PvRow = ({ children }: { children: ReactNode }): ReactElement => <span className="flex flex-wrap items-center justify-center gap-3 text-[1.35rem] font-black text-zinc-100">{children}</span>;
 // (it. 826) a phone held sideways is low: the parts side by side there
-export const PvStack = ({ children }: { children: ReactNode }): ReactElement => <span className="flex flex-col land:flex-row items-center gap-3">{children}</span>;
+export const PvStack = ({ children }: { children: ReactNode }): ReactElement => <span className="flex flex-col low:flex-row items-center gap-3">{children}</span>;

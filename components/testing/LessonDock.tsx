@@ -28,11 +28,11 @@ export function LessonDock({ k, words, voiceOn, hidden, silent, waiting, paused,
     return () => ro.disconnect();
   }, [small, hidden, silent]);
   const body = small ? <span className="flex"><SpeakerToggle k={k} on={voiceOn} onToggle={() => setVoiceOn(!voiceOn)} /></span> : (
-    <div className={`flex flex-col gap-1.5 ${inline ? '' : 'min-w-[min(18.7rem,calc(100vw-3rem))]'}`}>
+    <div className={`flex flex-col gap-1.5 ${inline ? '' : 'min-w-[min(18.7rem,calc(100vw-3rem))] max-[22rem]:min-w-[calc(100vw-4rem)] max-md:low:min-w-[calc(53vw-3.6rem)]'}`}>
       {silent ? <span data-no-pause className="max-w-[18rem] text-[0.92rem] leading-[1.9] text-zinc-200"><SilentNote paused={waiting} onSpeaker={() => setVoiceOn(true)} onWords={() => setVoiceOnly(false)} /></span>
         : !hidden && (
-          <div className={`max-h-[30vh] overflow-x-hidden overflow-y-auto [scrollbar-width:none] ${inline ? '' : 'w-[min(22rem,calc(100vw-3rem))]'}`} style={{ height: h ?? undefined, transition: 'height .55s cubic-bezier(.4,0,.2,1)' }}>
-            <div ref={inner} data-say-text className="text-[1rem] land:text-[0.92rem] leading-snug pb-px [text-wrap:pretty] [&_b:not([style])]:text-[#00ccff]" style={voiceOn ? undefined : { color: '#f4f4f5' }}>{words}</div>
+          <div className={`max-h-[30vh] overflow-x-hidden overflow-y-auto [scrollbar-width:none] ${inline ? '' : 'w-[min(22rem,calc(100vw-3rem))] max-[22rem]:w-[calc(100vw-4rem)] max-md:low:w-[calc(53vw-3.6rem)]'}`} style={{ height: h ?? undefined, transition: 'height .55s cubic-bezier(.4,0,.2,1)' }}>
+            <div ref={inner} data-say-text className="text-[1rem] low:text-[0.92rem] leading-snug pb-px [text-wrap:pretty] [&_b:not([style])]:text-[#00ccff]" style={voiceOn ? undefined : { color: '#f4f4f5' }}>{words}</div>
           </div>
         )}
       <div className={`flex items-center justify-between gap-1.5 ${inline ? 'flex-wrap' : ''}`}>

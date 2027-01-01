@@ -41,7 +41,7 @@ function factorCase(e: Grown, name: string, c: string): EqCase {
 function areaCase(e: Grown, name: string, c: string): EqCase {
   const { a, b, k } = e;
   return made(name, c, [`{${k}} times as long`, `{${k}} · {${k}} = ~${k * k}~`, `~${k * k}~ times the area`], (q, z) => <RectsFig e={ofGrown({ ...e, k: q.v ?? k }, 4)} s={q as RectLook} {...z} />, { story: q => areaStory(e, q),
-    lines: [{ head: name, c, l: 'does it grow as fast?' }, { id: 's', k: 'each side', kc: Z_C, l: E(`{${k}} times as long`) }, { id: 't', k: 'the small one fits', kc: D_C, l: E(`{${k}} next to each other, {${k}} on top`) }, big('the area', `${k} · ${k} = ${k * k} times`), { id: 'c', k: 'check', kc: WHITE, l: E(`[${a} · ${b} = ${a * b}], and <${a * k} · ${b * k} = ${a * b * k * k}>`) }],
+    lines: [{ head: name, c, l: 'does it grow as fast?' }, { id: 's', k: 'each side', kc: Z_C, l: E(`{${k}} times as long`) }, { id: 't', k: 'the small one fits', kc: D_C, l: E(`{${k}} across, {${k}} up`) }, big('the area', `${k} · ${k} = ${k * k} times`), { id: 'c', k: 'check', kc: WHITE, l: E(`[${a} · ${b} = ${a * b}], and <${a * k} · ${b * k} = ${a * b * k * k}>`) }],
     steps: [{ s: { on: 1, la: 1, xv: k }, at: 0, key: 'Make it bigger', icon: 'up', c: EQ_X, note: `Every side ${k} times as long.` }, { s: { ...ALL, xv: k }, at: 0, key: 'How many fit in it?', icon: 'box', c: EQ_OK, note: `Is the area ${k} times as big too?` }, again({ ...ALL, tiles: 1, xv: k }, 2, `${k} rows of ${k}: ${k * k} small ones.`)],
     tries: { sides: same, plate: v => [true, `${v * v} times`], look: v => ({ ...ALL, tiles: 1, v }), name: v => `factor ${v}`, note: v => (v === 1 ? 'The same size.' : `Sides ${v} times, area ${v} · ${v} = ${v * v} times.`), lo: 1, hi: 4, step: 1 } });
 }

@@ -7,8 +7,8 @@ import { columnsOf, type Question } from '../model/additionModel';
 import type { DemoStep } from './core';
 
   // (xs: where its pointers stand, from the balloon's left; big: several, twice the size — see place)
-export function useDemoArrow(wrap: RefObject<HTMLDivElement | null>, i: number, done: boolean, cur: { q: Question; s: DemoStep }, textOn: boolean, stepMode: boolean, nonce: number): { xs: number[]; left: number; size: number; minW?: number } | null {
-  const [arrow, setArrow] = useState<{ xs: number[]; left: number; size: number; minW?: number } | null>(null);
+export function useDemoArrow(wrap: RefObject<HTMLDivElement | null>, i: number, done: boolean, cur: { q: Question; s: DemoStep }, textOn: boolean, stepMode: boolean, nonce: number, beside = false): { xs: number[]; left: number; size: number; minW?: number; y?: number } | null {
+  const [arrow, setArrow] = useState<{ xs: number[]; left: number; size: number; minW?: number; y?: number } | null>(null);
   useLayoutEffect(() => {
     const w = wrap.current;
     if (!w || done) return;
@@ -18,6 +18,14 @@ export function useDemoArrow(wrap: RefObject<HTMLDivElement | null>, i: number, 
       // block with the +); a 0, the point, Check → that thing
       const balloon = w.querySelector<HTMLElement>('[data-demo-balloon]');
       const wr = w.getBoundingClientRect();
+      // (it. 1233) the balloon beside the sum (a phone held sideways): only how high its one pointer stands
+      if (beside) {
+        const t = (cur.s.target === 'band' && cur.s.band !== undefined ? w.querySelector(`[data-demo-cell="${cur.s.band}"]`) : cur.s.target === 'pane' && cur.s.focus ? w.querySelector(cur.s.focus) : null) ?? w.querySelector(`[data-demo-target="${cur.s.target}"]`) ?? w.querySelector('[data-demo-target="column"]');
+        if (!t || !balloon) return;
+        const q = t.getBoundingClientRect(), b = balloon.getBoundingClientRect();
+        setArrow({ xs: [], left: 0, size: 14, y: Math.max(18, Math.min(b.height - 18, (q.top + q.bottom) / 2 - b.top)) });
+        return;
+      }
       let span: { l: number; r: number } | null = null;
       if (cur.s.target === 'band' && cur.s.band !== undefined) {
         const c = w.querySelector(`[data-demo-cell="${cur.s.band}"]`)?.getBoundingClientRect();
@@ -57,7 +65,11 @@ export function useDemoArrow(wrap: RefObject<HTMLDivElement | null>, i: number, 
     // (while it waits for Play the explanation is hidden: Play is what must be in view — on a phone held sideways the
     // page had scrolled to the hidden balloon, Play out of sight above)
     const bring = () => {
-      if (textOn || stepMode) w.querySelector('[data-demo-balloon]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      // (beside the sum: the sum whole, from its top; longer than the screen — a long division — what the step speaks of)
+      if (beside && (textOn || stepMode)) {
+        const area = w.closest('.steps-scroll'), t = cur.s.focus ? w.querySelector(cur.s.focus) : null;
+        if (area && w.offsetHeight > area.clientHeight - 8 && t) t.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); else w.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      } else if (textOn || stepMode) w.querySelector('[data-demo-balloon]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       else w.closest('[data-test-frame]')?.querySelector('[data-demo-play]')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     };
     bring();
@@ -70,6 +82,6 @@ export function useDemoArrow(wrap: RefObject<HTMLDivElement | null>, i: number, 
     if (bal) ro.observe(bal);
     return () => { ro.disconnect(); window.clearTimeout(later); };
   // (nonce too: a step played again from the start rebuilds the frame — measured on the old one, the pointer went astray)
-  }, [wrap, i, done, cur, textOn, stepMode, nonce]);
+  }, [wrap, i, done, cur, textOn, stepMode, nonce, beside]);
   return arrow;
 }

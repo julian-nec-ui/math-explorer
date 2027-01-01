@@ -35,6 +35,22 @@ html:has([data-vo-carousel], [data-vo-bases], [data-sh-cards]) { overscroll-beha
 .mxr-fold.is-folded { grid-template-rows: 0fr; opacity: 0; margin-top: calc(-1 * var(--k-layer)); pointer-events: none; }
 .mxr-fold.is-folded > * { overflow: hidden; }
 .mxr-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--k-gap); }
+/* (it. 1232, Julian) N1 / N2 Decimals: on an upright phone a row of their own under the switches, half and half, that opens and closes (the switches keep their
+   width); elsewhere in the switches' row, as before. There every piece brings its own room under it, so a closed row leaves none */
+.mxr-dec, .mxr-dec > *, .mxr-dec > * > * { display: contents; }
+.mxr-dec.is-off { display: none; }
+@media (width < 48rem) and (orientation: portrait) {
+  .mxr-row:has(> .mxr-dec) { row-gap: 0; margin-bottom: calc(-1 * var(--k-gap)); }
+  .mxr-row:has(> .mxr-dec) > :not(.mxr-dec) { margin-bottom: var(--k-gap); }
+  .mxr-dec, .mxr-dec.is-off { display: grid; width: 100%; grid-template-rows: 1fr; transition: grid-template-rows 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease-out; }
+  .mxr-dec.is-off { grid-template-rows: 0fr; opacity: 0; }
+  .mxr-dec > * { display: block; min-height: 0; overflow: hidden; }
+  .mxr-dec > * > * { display: flex; gap: var(--k-gap); padding-bottom: var(--k-gap); }
+  .mxr-dec .mxr-field { gap: 0.25rem; padding-left: 0.25rem; }
+}
+@media (width < 23rem) and (orientation: portrait) { .mxr-dec .mxr-label { font-size: 0.5625rem; letter-spacing: 0; } .mxr-dec .mxr-field { padding-left: 0; } .mxr-dec [aria-live] { width: 1rem; } }
+/* (a small phone held sideways: all four pieces on one row, N2 was alone on the next) */
+@media (width < 48rem) and (orientation: landscape) { .mxr-dec .mxr-label { font-size: 0.5625rem; letter-spacing: 0; } .mxr-dec .mxr-field { gap: 0.25rem; } .mxr-dec [aria-live] { width: 1rem; } }
 /* a label and its input: one piece, in line at the middle */
 .mxr-field { display: inline-flex; align-items: center; gap: var(--k-label); }
 .mxr-label { font-size: 0.6875rem; font-weight: 700; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; }

@@ -146,7 +146,7 @@ export function ExportPdfButton({ list, at = null, opLabel }: { list: LessonDef[
     <>
       <button type="button" data-pdf-button={at === null ? 'all' : 'one'} onClick={() => setOpen(true)} title={`Export PDF · ${full}`} aria-label={`Export PDF: ${full.toLowerCase()}`}
         className="mxk mxk-mini mxk-lp shrink-0">
-        {ICON}<span><span className="max-sm:hidden land:hidden">Export </span>PDF<span className="max-sm:hidden land:hidden"> · {full}</span></span>
+        {ICON}<span><span className="max-sm:hidden low:hidden">Export </span>PDF<span className="max-sm:hidden low:hidden"> · {full}</span></span>
       </button>
       {open && <ExportWindow list={list} at={at} opLabel={opLabel} onClose={() => setOpen(false)} />}
     </>

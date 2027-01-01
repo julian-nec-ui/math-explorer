@@ -101,11 +101,12 @@ export function ControlsRows({ boxRef, problem, isAnimating, stepDelay, setStepD
       onChange={chooseType} disabled={isAnimating} ms={MS} ease={EASE} ariaLabel="Whole numbers or numbers with decimals" className={toggle} labelClass="text-[11px] tracking-wider" /></div>,
     (numbers || frac) && !naturalOnly && <div key="s" className={half}><SlideToggle<SignMode> value={problem.signMode} options={['natural', 'integer']} labels={[<FitScale key="n">Natural</FitScale>, <FitScale key="s"><PlusMinus /></FitScale>]}
       onChange={problem.chooseSignMode} disabled={isAnimating} ms={MS} ease={EASE} ariaLabel="Natural numbers or numbers with signs" className={toggle} labelClass="text-[11px] tracking-wider" /></div>,
-    // (Decimal: how many places each number has)
-    ...(numbers && isFloat ? (['n1', 'n2'] as const).map(w => {
+    // (Decimal: how many places each number has. It. 1232, Julian: on an upright phone they shared the switches' row, which shrank to half and the words lay over
+    // the numbers: there they have a row of their own under the switches, N1 under the first, N2 under the second, and the row opens and closes softly)
+    numbers && !wholeOnly && <div key="dec" className={`mxr-dec ${isFloat ? '' : 'is-off'}`} inert={!isFloat}><div><div>{(['n1', 'n2'] as const).map(w => {
       const d = effectiveDecimals(w), step = 'w-6.5 h-6.5 flex items-center justify-center rounded-lg border border-zinc-700 text-zinc-300 text-sm font-bold leading-none hover:border-cyan-700 hover:text-cyan-300 disabled:opacity-40 disabled:hover:border-zinc-700 disabled:hover:text-zinc-300';
       return (
-        <div key={w} role="group" aria-label={`Decimal places in ${w.toUpperCase()}`} className={`mxr-field h-[var(--k-pick)] animate-pop-in ${half}`}>
+        <div key={w} role="group" aria-label={`Decimal places in ${w.toUpperCase()}`} className={`mxr-field h-[var(--k-pick)] not-up:animate-pop-in up:justify-between ${half}`}>
           <span className={`mxr-label ${w === 'n1' ? 'text-cyan-500' : 'text-pink-500'}`}>{w.toUpperCase()} Decimals</span>
           <span className="flex items-center" style={{ gap: 'var(--k-group)' }}>
             <button type="button" className={step} onClick={() => changeDecimals(w, -1)} disabled={isAnimating || d <= 0} aria-label={`Fewer decimal places in ${w.toUpperCase()}`}>−</button>
@@ -114,7 +115,7 @@ export function ControlsRows({ boxRef, problem, isAnimating, stepDelay, setStepD
           </span>
         </div>
       );
-    }) : []),
+    })}</div></div></div>,
     op === 'division' && <span key="dm" className="up:w-full">{pair<DivisionMethod>('Decimal method', divisionMethod, [
       ['classic', 'CLASSIC', 'Move the decimal point by the divisor’s decimal places, so the divisor becomes a whole number'],
       ['equalize', 'EQUAL DECIMALS', 'Give both numbers the same number of decimal places, so both become whole numbers']], chooseDivisionMethod)}</span>,

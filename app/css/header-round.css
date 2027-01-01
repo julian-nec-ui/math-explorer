@@ -24,3 +24,5 @@
 /* (it. 721, Julian) Take a Tour's words folded away (useHeaderLayout): their box goes too, or the button's gap stayed
    before the compass — on a phone, Slope & Lines (no avatar), Log out → compass was 17px, the others 8px */
 [data-tour-words]:has([data-tour-label][style*="display: none"]) { display: none; }
+/* (it. 1232) a phone upright, a very long name: only the grade stays beside it (useHeaderLayout.ts) */
+@media (width < 48rem) and (orientation: portrait) { [data-tight] .mx-crumbs-top .mx-crumb-road, [data-tight] .mx-crumbs-top .mx-crumbs > b { display: none; } }

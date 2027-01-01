@@ -10,6 +10,9 @@ export const DESK_QUERY = '(min-width: 48rem) and (min-height: 37.5rem)';
 // a phone held sideways: wide enough for md, too short for desk (`land`)
 export const LAND_QUERY = '(min-width: 48rem) and (max-height: 37.49rem)';
 
+// … the small ones too (`low`): Lessons and Testing
+export const LOW_QUERY = '(min-width: 35rem) and (max-height: 37.49rem) and (orientation: landscape)';
+
 export const onMedia = (query: string) => (cb: () => void): (() => void) => {
   const q = window.matchMedia(query);
   q.addEventListener('change', cb);

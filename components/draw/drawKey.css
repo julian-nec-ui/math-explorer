@@ -1,0 +1,12 @@
+/* (it. 1232) the keys Draw it and Write it: here, and not with the drawing board (it loads later: on a slow connection the key stood there without its colour) */
+.mxk-dw { --m: #8a4a12; --t: #b4651f; }
+/* (a tablet held upright: the whole row stays one row) */
+@media (48rem <= width < 56rem) and (height >= 37.5rem) { .mxr-row:has(.mxk-dw) { gap: 0.5rem; } .mxk-dw { padding: 0 0.7em; } .mxk-dw svg { display: none; } }
+/* (it. 1216) Systems has both keys, Draw it and Write it: where the row is narrow they are "Draw", "Write", so that Back stays on it */
+[data-two-keys] { display: flex; gap: 0.5rem; }
+@media (width < 56rem) and (orientation: portrait) { [data-two-keys] .mxk-it { display: none; } }
+@media ((width < 24rem) or (48rem <= width < 56rem)) and (orientation: portrait) { .mxr-row:has([data-two-keys]) [data-step-delay] .mxr-label { display: none; } }
+@media (48rem <= width < 56rem) and (orientation: portrait) { [data-two-keys] { gap: 0.375rem; } [data-two-keys] .mxk-dw { padding: 0 0.55em; } }
+@media (width < 48rem) and (orientation: portrait) { [data-two-keys] { gap: 0.3125rem; } [data-two-keys] .mxk-dw { padding: 0 0.6em; } [data-two-keys] .mxk-dw svg { display: none; } }
+/* (it. 1232) the narrowest phones: with its pencil and its whole name Back fell alone on a row of its own */
+@media (width < 22rem) and (orientation: portrait) { .mxk-dw .mxk-it, .mxk-dw svg { display: none; } .mxr-row:has(.mxk-dw) { column-gap: 0.3125rem; } }

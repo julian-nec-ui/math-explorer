@@ -98,6 +98,8 @@ export function useHeaderLayout(r: HeaderRefs, bandInline: boolean): void {
           const ll = k.querySelector<HTMLElement>(sel);
           if (ll && k.getBoundingClientRect().left < end()) { ll.style.display = 'none'; evenSpacing(k); align(); }
         }
+        // (it. 1232) a phone upright and a very long name (Systems of Equations, Simplify Expressions): it would be under two thirds of its size — the road and its arrow go here too
+        if (!under && upright && k.getBoundingClientRect().left - 10 - hr.left < hr.width * 0.68) { k.dataset.tight = ''; evenSpacing(k); align(); }
         // (it. 721, Julian) still into the title (SLOPE & LINES on a phone, under ‹ 7th): the title just small enough to
         // end 10px before the buttons
         const room = Math.max(under ? 110 : 0, k.getBoundingClientRect().left - 10 - hr.left - more);

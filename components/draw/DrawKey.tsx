@@ -1,5 +1,6 @@
 // (it. 1144, Julian) "Draw it": the same place on every subject that has it, on Step delay's row, just before Back
 import type { ReactElement } from 'react';
+import './drawKey.css';
 import { KeyIcon } from '../ui/KeyIcon';
 
 // (it. 1172) "Write it", grade 1's sums: the same place, the same key

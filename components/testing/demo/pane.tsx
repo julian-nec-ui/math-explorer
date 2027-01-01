@@ -24,7 +24,7 @@ export function DemoPane({ q, s, pops, cols, dense }: { q: Question; s: DemoStep
     const n = A.length + String(q.b).length + String(Math.floor(q.a / q.b)).length * 1.3 + (q.dm ? 8 : 6);
     return (
       // (held sideways, the screen is low: the long division smaller and its lines closer, so its top stays in view)
-      <div className="font-mono font-black leading-[1.3] land:leading-[1.04] [--dfs:1.9rem] land:[--dfs:1.3rem] text-[#cbe1e7] tabular-nums" style={{ fontSize: `min(var(--dfs), calc((100cqw - 1rem) / ${(n * 0.72).toFixed(2)}))`, '--sq': '1.05em' } as unknown as CSSProperties}>
+      <div className="font-mono font-black leading-[1.3] low:leading-[1.04] [--dfs:1.9rem] low:[--dfs:1.3rem] text-[#cbe1e7] tabular-nums" style={{ fontSize: `min(var(--dfs), calc((100cqw - 1rem) / ${(n * 0.72).toFixed(2)}))`, '--sq': '1.05em' } as unknown as CSSProperties}>
         <div className="flex items-center gap-x-[0.3em] whitespace-pre">
           <span data-demo-dividend className="pl-[1ch]">{A}{p.dz ? <span className="text-zinc-400">.{'0'.repeat(p.dz)}</span> : null}</span>
           <span className="text-cyan-400">÷</span><span>{q.b}</span><span className="text-cyan-400">=</span>
@@ -40,7 +40,7 @@ export function DemoPane({ q, s, pops, cols, dense }: { q: Question; s: DemoStep
           </span>
         </div>
         {rows.map((r, k) => (r.line
-          ? <div key={k} aria-hidden="true" className="h-[0.12em] rounded-full bg-zinc-500 my-[0.08em] land:my-[0.03em]" style={{ marginLeft: `${1 + r.col - r.line + 1}ch`, width: `${r.line}ch` }} />
+          ? <div key={k} aria-hidden="true" className="h-[0.12em] rounded-full bg-zinc-500 my-[0.08em] low:my-[0.03em]" style={{ marginLeft: `${1 + r.col - r.line + 1}ch`, width: `${r.line}ch` }} />
           : <div key={k} data-demo-work={k} className="relative animate-text-in whitespace-pre" style={{ paddingLeft: `${1 + r.col - r.t.length + 1}ch` }}>
               {r.minus && <span className="absolute text-cyan-400" style={{ left: `${r.col - r.t.length + 1}ch` }}>−</span>}{r.t}
             </div>))}

@@ -16,6 +16,9 @@
 @custom-variant desk (@media (width >= 48rem) and (height >= 37.5rem));
 /* `land`: a phone held sideways (wide enough for md, too short for desk) */
 @custom-variant land (@media (width >= 48rem) and (height < 37.5rem));
+/* `low`: a phone held sideways, the small ones too (it. 1233, Julian: the lessons on an iPhone SE, 667×375, had the picture under the voice's box):
+   Lessons and Testing put the picture beside the words from here up. The same as LOW_QUERY in components/math/media.ts */
+@custom-variant low (@media (width >= 35rem) and (height < 37.5rem) and (orientation: landscape));
 /* `phone`: everything that isn't `desk` (phones, upright or sideways) */
 @custom-variant phone (@media not ((width >= 48rem) and (height >= 37.5rem)));
 /* `up`: a phone held upright */

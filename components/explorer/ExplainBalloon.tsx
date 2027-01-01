@@ -197,7 +197,7 @@ export function ExplainBalloon({ viewRef, steps, heard = false }: { viewRef: Ref
           {small ? (
             <span key="mini" className="flex"><span hidden data-said-text={say.text} /><SpeakerToggle k={say.key} on={voice} onEnter={onBtnEnter} onToggle={() => { releaseBtn(); toggleVoice(); }} /></span>
           ) : (
-            <div className="flex flex-col gap-2 min-w-[min(18.7rem,calc(100vw-3rem))] animate-text-in">
+            <div className="flex flex-col gap-2 min-w-[min(18.7rem,calc(100vw-3rem))] max-[22rem]:min-w-[calc(100vw-3.75rem)] animate-text-in">
               <span hidden data-said-text={say.text} />
               {away ? <span data-no-pause className="max-w-[18rem] text-[0.95rem] leading-snug">{AWAY_TEXT}</span>
                 : silent ? <span data-no-pause className="max-w-[18rem] text-[0.92rem] leading-[1.9] text-zinc-200"><SilentNote paused={mutePaused} onSpeaker={() => { releaseBtn(); toggleVoice(); }} onWords={() => { releaseBtn(); toggleWords(); }} /></span>
