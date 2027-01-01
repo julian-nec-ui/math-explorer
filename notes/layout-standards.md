@@ -55,8 +55,8 @@ Lățimi care încap la limită: rama cu cei trei cere 298 px doar cu cuvinte ș
 ## 4. Lessons și Testing: rama
 | Ecran | Rama x,y · lățime × înălțime | « Back to … » y · h | Cardul nivelului | Start test |
 |---|---|---|---|---|
-| 320×568 | 11,89 · 305×475 | 102 · 32 | 223×375 | 80×44 |
-| 390×664 | 11,89 · 375×571 | 102 · 32 | 293×368 | 111×44 |
+| 320×568 | 11,89 · 305×475 | 101 · 32 | 223×375 | 80×44 |
+| 390×664 | 11,98 · 375×562 | 111 · 32 | 293×368 | 111×44 |
 | 430×800 | 11,89 · 415×707 | 102 · 32 | 333×494 | 131×44 |
 | 667×375 (Testing) | 19,124 · 644×247 | 137 · 32 | 525×137 | 93×36 |
 | 667×375 (Lessons, it. 1233) | 4,67 · 659×304 | 80 · 32 | — | — |
@@ -66,10 +66,12 @@ Lățimi care încap la limită: rama cu cei trei cere 298 px doar cu cuvinte ș
 | 1280×720 | 10,150 · 1259×556 | 171 · 32 | 793×307 | 180×42 |
 | 1920×970 | 14,161 · 1893×795 | 182 · 32 | 1218×441 | 180×42 |
 | 2056×1203 (Julian) | 15,182 · 2025×1002 | 210 · 44 | 1288×605 | 247×57 |
+- **Rama se vede întreagă, cu marginea de sus și colțurile rotunde** (it. 1243): 12 px sub Learning · Lessons · Testing, iar primul rând din ea la 12 px sub margine. Se ridică zona care o ține (`viewRef`), niciodată rama: zona taie ce iese din ea. Sub ultimele taste din ramă rămân cel puțin 80 % din distanța dintre taste (12 px pe telefon, 20 pe calculator).
 - Rama: pe telefon 11 px la stânga, 4 la dreapta; pe tabletă și calculator 8–15 px de jur împrejur. Aceeași la toate materiile (`TestWindow.tsx`). Pe telefon, la cele cinci operații, testul acoperă tot ecranul, ca să fie loc de tastatură.
 - **Lecția pe telefon culcat (`low`, it. 1233): figura sau calculul la stânga, cuvintele și tastele la dreapta; balonul nu stă niciodată peste figură și nici sub calcul.** Figura are 45 % din lățime (42 % sub 600 px). La Show me (+ − × ÷, Fractions) balonul are un singur vârf, spre stânga, la înălțimea lucrului despre care vorbește; Check și tabla înmulțirii sub el.
 - Cardul: 67% din lățime pe calculator (cel puțin 49,5rem), `drum.ts` `build`; scara nivelurilor la dreapta lui: 38 px lată pe telefon, 45 pe tabletă și calculator. Totul despre el: R30.
-- Testul Custom (it. 1241, R48): pe lat, întrebarea la stânga, iar lista, timpul și tastele la dreapta (1,1 : 1), toate la vedere la 1280×720; sub 736 px lățime, una sub alta; pe telefonul culcat, cutiile și cifrele una lângă alta. Locul cifrelor / al foii / al tipurilor: 152 px (134 pe culcat), același la toate trei. Piciorul scutului Custom e cât al celorlalte (`--fh`).
+- Testul Custom (it. 1244, R48): pe tabletă, laptop și desktop două ferestre egale, până jos; ultimul rând de butoane la 13 px de marginea ramei (15 când ultimul e cel cu opțiunile și pe telefon). Tastatura e exact cât cele trei butoane de deasupra (Digits, By hand, Made for you), coloană sub coloană. Ce stă unul sub altul stă pe ACELEAȘI coloane, la fel de lat, și se termină odată cu fereastra de deasupra. Sub 1280 px lățime: trei rânduri pe toată lățimea. Pe telefon una sub alta, butoanele două câte două; pe telefonul culcat, cutiile și cifrele una lângă alta. Piciorul scutului Custom e cât al celorlalte (`--fh`).
+- **Ferestrele de dialog** (it. 1244): Yes / No (și Cancel / Export PDF) stau în colțul din dreapta jos, la aceeași distanță de dreapta și de jos: 24 px pe tabletă și calculator, 16 pe telefonul în picioare.
 - Stop test stă sus, lângă Learning · Lessons · Testing. « Back to Testing » / « Back to Lessons » e mereu primul lucru din ramă, stânga sus.
 
 ## 5. Tablele cu figură (materiile noi)

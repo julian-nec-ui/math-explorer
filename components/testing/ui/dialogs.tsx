@@ -47,8 +47,8 @@ export function TestDialog({ id, title, onClose, ok, okLabel, closeLabel, close,
           )}
         </div>
         <div id={`${id}-text`} className="relative">{children}</div>
-        {/* (it. 887, Julian) the buttons 20px further from the text (20 → 40), 5px in from the right */}
-        <div className="relative mt-10 mr-[5px] flex flex-wrap justify-end gap-(--k-gap)">
+        {/* (it. 887, Julian) the buttons 20px further from the text (20 → 40). (it. 1244, Julian) as far from the right edge as from the lower one: the window's own padding, nothing more */}
+        <div className="relative mt-10 flex flex-wrap justify-end gap-(--k-gap)">
           <button ref={okRef} type="button" className={`${DIALOG_YES} min-w-[4.5rem]`} onClick={ok}><KeyWords n={okLabel === 'Continue' ? 'play' : okLabel === 'Finish anyway' ? 'flag' : 'check'} t={okLabel} /></button>
           {closeLabel && <button ref={closeRef} type="button" className={`${DIALOG_CANCEL} min-w-[4.5rem]`} onClick={close ?? onClose}><KeyWords n="close" t={closeLabel} /></button>}
         </div>

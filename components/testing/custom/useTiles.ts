@@ -12,14 +12,16 @@ export function useTiles(root: RefObject<HTMLElement | null>, does: Does): void 
     const el = root.current; if (!el) return;
     let h = null as { id: number; x: number; y: number; from: HTMLElement; tile: string; copy: HTMLElement | null; dx: number; dy: number; lit: HTMLElement | null; px: number; py: number } | null, raf = 0;
     const light = (to: HTMLElement | null) => { if (!h || h.lit === to) return; h.lit?.classList.remove('is-over'); to?.classList.add('is-over'); h.lit = to; };
-    const at = (x: number, y: number) => document.elementFromPoint(x, y) as HTMLElement | null;
+    const at = (x: number, y: number) => (document.elementsFromPoint(x, y).find(n => el.contains(n)) ?? null) as HTMLElement | null; // (the guide's veil may lie over it)
     const down = (e: PointerEvent) => {
       const from = (e.target as HTMLElement).closest<HTMLElement>('[data-tile]'); if (!from || h || e.button || !el.contains(from)) return;
       const r = (from.closest<HTMLElement>('[data-whole]') ?? from).getBoundingClientRect(); h = { id: e.pointerId, x: e.clientX, y: e.clientY, from, tile: from.dataset.tile!, copy: null, dx: e.clientX - r.left, dy: e.clientY - r.top, lit: null, px: e.clientX, py: e.clientY };
     };
     const begin = () => {
       if (!h) return; const src = h.from.closest<HTMLElement>('[data-whole]') ?? h.from, r = src.getBoundingClientRect(), c = src.cloneNode(true) as HTMLElement;
-      c.removeAttribute('data-tile'); c.classList.add('cs-copy'); c.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;z-index:95;pointer-events:none;--c:${getComputedStyle(src).getPropertyValue('--c')}`;
+      // (it. 1244: the keys are wide now) a wide key goes along as a small square, under the finger: whole, it hid the box it was taken to
+      const wide = !h.tile.startsWith('row:') && r.width > r.height * 1.3, s = Math.max(r.height, 38), [x, y, w, t] = wide ? [h.x - s / 2, h.y - s / 2, s, s] : [r.left, r.top, r.width, r.height];
+      c.removeAttribute('data-tile'); c.classList.add('cs-copy'); c.style.cssText = `position:fixed;left:${x}px;top:${y}px;width:${w}px;height:${t}px;margin:0;z-index:95;pointer-events:none;--c:${getComputedStyle(src).getPropertyValue('--c')}`;
       document.body.append(c); h.copy = c; src.classList.add('is-away'); document.documentElement.classList.add('cs-dragging');
     };
     // (near the list's upper or lower edge the list goes along)
@@ -40,7 +42,7 @@ export function useTiles(root: RefObject<HTMLElement | null>, does: Does): void 
       const row = d.tile.startsWith('row:'), took = e.type !== 'pointercancel' && !row && !!place && now.current.drop(d.tile, place);
       if (took) { end(); return; } if (!row && e.type !== 'pointercancel' && !place) { if (d.tile.startsWith('in:')) { now.current.out?.(d.tile); end(); return; } }
       const r = src.getBoundingClientRect(), c = copy.getBoundingClientRect(); if (calm() || !src.isConnected) { end(); return; }
-      const was = copy.style.transform; copy.animate([{ transform: was }, { transform: `${was} translate(${r.left - c.left}px, ${r.top - c.top}px)` }], { duration: 240, easing: 'cubic-bezier(.3,.8,.3,1)', fill: 'forwards' }).finished.then(end, end);
+      const was = copy.style.transform; copy.animate([{ transform: was }, { transform: `${was} translate(${r.left - c.left + (r.width - c.width) / 2}px, ${r.top - c.top + (r.height - c.height) / 2}px)` }], { duration: 240, easing: 'cubic-bezier(.3,.8,.3,1)', fill: 'forwards' }).finished.then(end, end);
     };
     el.addEventListener('pointerdown', down); window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
     return () => { h?.copy?.remove(); document.documentElement.classList.remove('cs-dragging'); cancelAnimationFrame(raf); el.removeEventListener('pointerdown', down); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };

@@ -23,6 +23,8 @@ import { balloonHold } from './ExplainBalloon';
 import { wakeHold } from './wakeLock';
 import { onHold } from './logoutGuard';
 import { LESSON_STOPS } from './lessonStops';
+import { CUSTOM_STOPS } from './customStops';
+import { shopTour } from '../testing/custom/shopTour';
 import { stepsStop } from './tours/generalStops';
 import { noStepsWindow } from './StepsWindow';
 
@@ -44,12 +46,17 @@ function Both({ on, a, b }: { on: boolean; a: ReactNode; b: ReactNode }): ReactE
   );
 }
 
-export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, explain, onEnd, lessons = false, general = false }: {
+export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, explain, onEnd, lessons = false, general = false, custom = false }: {
   panelRef: RefObject<HTMLDivElement | null>; problemRef: RefObject<Problem>; stepDelay: number; setStepDelay: (i: number) => void;
-  explain: { start: () => void; stop: () => void }; onEnd: () => void; lessons?: boolean; general?: boolean;
+  explain: { start: () => void; stop: () => void }; onEnd: () => void; lessons?: boolean; general?: boolean; /** (it. 1243) Testing, Custom: the workshop */ custom?: boolean;
 }): ReactElement | null {
   // (it. 323) the lessons keep quiet while the tour speaks
   useEffect(() => { if (!lessons) return; lessonsTour.on = true; return () => { lessonsTour.on = false; }; }, [lessons]);
+  // (it. 1243) the workshop as it was before the guide, given back at its end; room under it, for this bar
+  useLayoutEffect(() => {
+    if (!custom) return; const was = shopTour.now?.(), shop = document.querySelector('.cs'); shopTour.on = true; shop?.classList.add('is-guided');
+    return () => { shopTour.on = false; shop?.classList.remove('is-guided'); if (was) shopTour.set?.(was); shop?.parentElement?.scrollTo({ top: 0, behavior: 'smooth' }); };
+  }, [custom]);
   // (it. 465, Julian) on a phone the explanation window sits at the bottom, under this bar: its stop lifts the bar
   // (smoothly) to show it ('mx-tour-lift', px)
   const [lift, setLift] = useState(0);
@@ -70,7 +77,7 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
   // (it. 400) Take a Tour: the common parts of the whole app
   tourCtx.p = () => problemRef.current;
   // (it. 699, Julian) no explanation window on a phone / an upright tablet: its stop is left out of the tour
-  const stops = useRef((lessons ? LESSON_STOPS : general ? GENERAL_STOPS : TOURS[problemRef.current.activeOp] ?? STOPS).filter(s => !(s === stepsStop && noStepsWindow()) && !s.skip?.())).current;
+  const stops = useRef((custom ? CUSTOM_STOPS : lessons ? LESSON_STOPS : general ? GENERAL_STOPS : TOURS[problemRef.current.activeOp] ?? STOPS).filter(s => !(s === stepsStop && noStepsWindow()) && !s.skip?.())).current;
   // (an explanation started by the tour is running: Pause holds it too)
   const explaining = useRef(false);
   const [step, setStep] = useState(0);

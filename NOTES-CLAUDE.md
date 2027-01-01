@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 1 Jan 2027, after iteration 1242) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 1 Jan 2027, after iteration 1244) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -110,7 +110,7 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 | the header: title, breadcrumb, avatar, Log out | explorer/Title.tsx, GradePath.tsx, RoadmapButton.tsx, UserBadge.tsx, LogoutButton.tsx, evenSpacing.ts, logoutGuard.ts |
 | **small shared helpers** (look here before writing one) | math/num.ts (gcd, cl, ease, easeCubic), math/nowrap.tsx (nw), math/media.ts (the breakpoints, onMedia), math/timing.ts `waiter`, explorer/wordCues.ts `all`, explorer/tourHelpers.ts (what a tour points at), testing/model/askUi.tsx (Ok, hlOf), operations/grade8/solidParts.ts |
 | the drums and digits | math/Drum.tsx, OperandDrum.tsx, Digit.tsx, SevenSeg.tsx, chips.tsx |
-| **How to use** (the tour) | explorer/HowToUse.tsx (its engine), tourHelpers.ts, tourStops.ts, tours/<xx>Stops.ts — most only words, given to boardTour.ts (one board) or caseTour.ts (cases on cards / tabs); for Lessons: lessonStops.ts |
+| **How to use** (the tour) | explorer/HowToUse.tsx (its engine), tourHelpers.ts, tourStops.ts, tours/<xx>Stops.ts — most only words, given to boardTour.ts (one board) or caseTour.ts (cases on cards / tabs); for Lessons: lessonStops.ts; for Custom's workshop: customStops.ts |
 | **+ −** / **×** / **÷** board | operations/basic/AddSubBoard, MultiplicationBoard, DivisionBoard .tsx; what is said and done: addsub/, multiplication/, division/ script.ts; the times table: explorer/TimesTable.tsx, its two places: explorer/TimesSeat.tsx (R32) |
 | Fractions board | operations/fractions/ (FractionBoard, script, scriptMulDiv, FractionLcm, FractionMixed, useFractionFit) |
 | Place Value · Money & Time · Probability · Slope & Lines | operations/placevalue, moneytime, probability, lines: LinesBoard.tsx, linesScript.tsx (Explain to Me), linesGraph.tsx (the drawing), linesFit.ts (sizes), linesGeo, linesFx, LinesUpload |
@@ -393,8 +393,12 @@ mai facem, unde e în cod. Cele mai noi sus.
 - **The time**: none, for the whole test, or for each question (5 s – 3 min; the clock of the question; when it runs out the next one comes, no going back). Answers: written or picked. On a line or in a column. In this order or mixed.
 - **The result**: points made; « Overall score » goes by the points, not by the number of questions (`points` in ResultChart.tsx, the PDF too); time that ran out on a question is said so (`lost` in testEnding.ts), never « Ended early by the user ».
 - **Words (Julian): « student », not « child »**, in Custom and on the back of every shield (« Helping a student »): tutors read it, too, and the older grades.
+- **How to use, beside My tests** (it. 1243): the same guide as in Learning and Lessons (HowToUse.tsx, `custom`), ten stops in explorer/customStops.ts. Its hand really does it: drags through useTiles (`fire`, `carry`), writes 3 + 5 on the paper. Each stop puts the workshop where it needs it (`shopTour.set`, custom/shopTour.ts), and at the end, or at Exit, the parent's own test is back as it was; no draft is kept meanwhile. It says, too: tap a question to change it, New test, the points come at the end, the tests stay on this device (it. 1244). On a phone on its side the high parts stand on the guide's bar (`bring`, `high`), the words over them. 384 px high or less (a Galaxy is 360; an iPhone with Safari's bar about 340): the words wide and low, two lines, their signs in a row (the end of shop.css). Always try a height of 340–360, too, not only 390.
 - Kept in this browser only (`math-explorer-custom-tests`; what is begun: `-draft`). A child elsewhere doesn't see it: that waits for the server (Open items).
-- **Wide**: the question at the left; the list, the time and the keys at the right, all in sight at 1280 × 720. **A phone on its side**: the boxes and the digits side by side, so a digit is never dragged from out of sight.
+- **A tablet, a laptop, a desktop (it. 1244, Julian)**: two windows, as wide and as high as each other, down to the bottom; the last row of keys 13 px from the frame (15 where it is the row of Answers). In the frame's first row, beside « Back to Testing »: Build a test, My tests, How to use, the name (a portal into `data-frame-row`, TestWindow.tsx). Under the left window the time and the keys **on the same four columns** (`.cs-block`, subgrid): No time over Start test, Whole test over Save, Each question over New test, − 00:20 + over Exit; no words before them, they say it themselves. Under the right window, on one row, Answers, Shown (Line, Column), Order, exactly as wide as it. Under 80 rem wide: three rows, each as wide as both windows. By hand: the paper fills its window (`contain: size`, or the canvas made it grow). How many questions and points: at the foot of the test's window.
+- **The keypad is a phone's** (Julian): 1 2 3 / 4 5 6 / 7 8 9 / 0 ? ⌫. Digits · By hand · Made for you, the three boxes and the keypad share one width and three columns (`--w3`): each key is exactly as wide as the way above it (measured 0 px apart); + and = halfway between the boxes. A number of two or three digits makes its digits narrower: nothing moves. Too low for four rows (a phone on its side): three rows of four, on the same width; the guide on a laptop keeps four rows of three.
+- **Exit, « Back to Testing », New test** with a test that is not saved (`unsaved`) ask first, in the app's own window (TestDialog): Yes loses it, No stays. Learning, Lessons, Log out don't ask: what is begun is kept as a draft. Delete in My tests: the same window.
+- **A phone upright**: the four keys two by two, Exit the last. **A phone on its side**: the boxes and the digits side by side, so a digit is never dragged from out of sight.
 - On another subject: a model of its own question (what the boxes are), its kinds (`KINDS`), its words on the shield; the workshop's list, time, points, My tests stay as they are.
 
 ### R47 — ⚠ „Write it” in grade 2 (+ and −) and for DIVISION, grades 3 and 4 (it. 1239, 1240, 1 Jan 2027)
@@ -1060,6 +1064,17 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1244 — Custom's workshop uses the whole window; Exit asks first; Yes and No in the corner
+- The digits as on a phone, 0 ? ⌫ last, exactly as wide as Digits · By hand · Made for you above them; + and = in the middle; 3 px more under the last keys. A digit being dragged is a small square under the finger, not the wide key (useTiles.ts).
+- R48: two equal windows down to the bottom, the time and the keys on the same columns, Answers · Shown · Order on one row under the test, a bigger paper for By hand.
+- Every dialog: Yes / No as far from the right edge as from the lower one (they were 5 px further in).
+- The list at 320 px: the stars lay over the question. Measured at 1180, 1280, 1366, 1440, 2056, 768, 820, 1024: the rows end within 1 px of the windows above them. Seen: the three questions, Yes and No; How to use to its end at 1280, 390, 844 × 390. On low phones on their side too, 844 × 340 and 740 × 360.
+
+### 1243 — A phone held upright: the frame of Lessons and Testing whole again; Custom: How to use, room under the last keys
+- **The frame's upper edge and its round corners were cut off, on every subject** (since it. 1077): it was lifted 12 px out of the area that holds it (`viewRef`), which clips. Now the area itself is lifted (`up:-mt-[0.9375rem]`, MathExplorer.tsx), the frame stands 12 px under Learning · Lessons · Testing, and « Back to … » 12 px under its edge.
+- Start test, Save, New test touched the frame's lower edge: the workshop (`.cs`) gave its height away in the column and the frame's padding was lost; `flex: none`, and no `min-height` (it scrolled for nothing on an iPad mini). 12 px under them now.
+- How to use in the workshop: R48. Seen to its end at 390, 844 × 390, 1280; the button at 320, 744, 820. The frame: also 600, 744 (an iPad mini upright counts as a phone, it was cut, too), 768, 820 (never cut).
+
 ### 1242 — The top right: the user and Log out go darker each by itself, never dimmed at rest; Custom turquoise
 Julian: in Lessons and Testing they looked as if already hovered over, turned round, and both together. Cause: the whole row of the subjects' tabs, with the user and Log out in it, was at 45 % until the pointer came over any of it (`dim` in OperationTabs.tsx); now only the tabs (`.mx-tabs-dim`, header.css). Log out went darker while the user lit up: now both go 20 % darker; the tour still lights up, less than before.
 - Custom's two keys: their pictures one under the other.
@@ -1123,14 +1138,3 @@ The rules: R44.
 - Six tabs, 12 lessons, 17 kinds of questions (write it short, base and exponent, its value, squares, cubes, tens, count the zeros, which exponent, which is greater, what comes first, parentheses, the side of a square, x² + 3, doubling, a fraction's power, long sums, find the mistake).
 - Exponents are drawn and said the same way everywhere (`pw`); before, only ² and ³ were.
 - Seen: as 1231.
-
-### 1229 — Transformations, grade 8: a shape slides, folds over, turns and grows; 12 lessons, tests
-Julian: "the notations never over each other, the motion in step with the voice, fine on every device". The rules: R43.
-- Six tabs, 12 lessons, 16 kinds of questions in four levels (slide, over an axis, which move, half and quarter turns, a dilation, what stays, the way back, the factor, rules with x and y, congruent or similar, two moves, find the mistake).
-- Seen: every tab and step at 320, 390, 820, 844 on its side, 1280, 1440; the shape moved with a finger and with the mouse; Explain to Me to its end on all tabs; the lessons, tests at all four levels, How to use, the Roadmap. 500 questions of each kind worked out again from their words.
-
-### 1228 — Scale Drawings, grade 7: plans, maps, the factor, the area; 12 lessons, tests; a lesson's working at its word
-The rules: R43.
-- Six tabs, 12 lessons, 16 kinds of questions (to the real thing and back, a map, the factor, find the scale, a missing side, area, another scale, around a garden, half inches, a model, find the mistake).
-- Found on the way: in every lesson a line of working could come in the pause before its word, when that word began a sentence.
-- Seen: as 1229.

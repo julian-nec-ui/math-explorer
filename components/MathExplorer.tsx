@@ -34,6 +34,7 @@ import { BigSwitch } from './ui/BigSwitch';
 import { FormulaChip } from './ui/FormulaChip';
 import { HowToUseButton, TakeTourButton } from './explorer/HowToUseButton';
 import { LogoutButton } from './explorer/LogoutButton';
+import { shopTour } from './testing/custom/shopTour';
 import { UserBadge } from './explorer/UserBadge';
 import { WelcomeGlide } from './explorer/WelcomeGlide';
 import { TestWindow } from './explorer/TestWindow';
@@ -188,16 +189,20 @@ export default function MathExplorer(): ReactElement {
   // (asked first while a test or Show me how is under way); from the set-up it is ← Back to Learning, as before
   const [leaveToTesting, setLeaveToTesting] = useState(false);
   // (it. 1168, Julian) on every subject, not only the five operations
+  // (it. 1243) Custom's workshop is open: it has a How to use of its own
+  const shopOn = framed && !lessonsOn && testOp && !!test.making;
   const inTest = testOp ? test.phase !== 'setup' || !!test.demo || !!test.making : probRun.on || !!probRun.show || !!probRun.done;
   const backFromFrame = () => {
     // (Lessons: from a lesson back to the list — asked first while its examples play; from the list back to Learning)
     if (lessonsOn) { if (ls.open === null) changeMode('learning'); else if (ls.part !== 'learn') setLessonAsk(true); else ls.close(); return; }
     if (probLive || probShow) { setLeaveToTesting(true); setLeaveAsk(true); return; }
     if (!inTest) { changeMode('learning'); return; }
+    if (shopOn && shopTour.leave) { shopTour.leave(); return; }
     if (test.phase === 'running' || test.demo) { setLeaveToTesting(true); setLeaveAsk(true); return; }
     swapWindow(testOp ? test.newTest : () => probRun.setup?.());
   };
   const { tour, tourPlayer, general, setTour, takeTour, problemRef, endTour } = usePageTour({ ls, activeOp, problem });
+  useEffect(() => { shopTour.start = () => setTour(true); return () => { shopTour.start = undefined; }; }, [setTour]);
   const { changeMode, setLessonAsk, goMode, shown, way, learnLeaveTo, setLearnLeaveTo, setGoAfterStop, setLeaveMode, leaveMode, lessonAsk, fromLessons, fromTest, fromLearning, frameEnter } = useModeChange({ mode, testOp, test, probLive, probShow, setLeaveAsk, activeOp, isAnimating, problem, tour, lessonsOn, framed, setLeaveTo, guardLeave, x, ls, setEntering, setMode });
   // (back to Learning: the page slides in; another operation's board comes in — see usePageModes)
   const doneEntering = useCallback(() => { setEntering(false); }, []);
@@ -428,10 +433,10 @@ export default function MathExplorer(): ReactElement {
             <BoardBack view={viewRef} on={!rows && wideCard && !isAnimating && !tour && !general} />
             {/* (it. 1044) Back, under Step delay, on every subject without a board card (a phone held upright too) */}
             <StepBack view={viewRef} on={!rows && !framed && !isAnimating && !tour && !general} />
-            <div ref={viewRef} data-enter="f" style={{ ...(rows ? { marginTop: exTop } : {}), translate: nudge ? `${nudge}px 0` : undefined, transition: `translate ${SLIDE_MS}ms cubic-bezier(0.45, 0, 0.25, 1)` }} className={`steps-scroll relative flex-1 min-w-0 min-h-0 overflow-auto flex ${rows ? `md:-ml-[0.875rem] lg:-ml-[1.375rem] ${TAGGED.has(activeOp) ? 'md:pl-[4.125rem]!' : ''} ${activeOp === 'multiplication' ? 'desk:pr-[var(--tt-room,14.625rem)]' : ''} ${wideCard ? 'desk:pb-4' : ''} phone:-mr-[0.1875rem] phone:-ml-[0.3125rem] phone:pl-[0.3125rem] phone:pb-[3.5rem] land:-ml-[0.875rem]! side:max-md:-ml-[0.625rem]! ${cardAside ? '' : 'side:max-md:pl-[0.625rem]!'} ${TAGGED.has(activeOp) ? '' : cardAside ? 'side:pl-[20rem]! side:max-md:pl-[18.5rem]! side:has-[[data-say-wand]]:pl-0! side:has-[[data-say-wand]]:pr-[20rem]! side:max-md:has-[[data-say-wand]]:pl-[0.625rem]! side:max-md:has-[[data-say-wand]]:pr-[20.75rem]!' /* (it. 1074) the balloon's room, beside the card; (it. 1142) the voice's box: on the right, the window at the left */ : 'land:pl-0!'} max-md:landscape:min-h-fit max-md:landscape:overflow-visible` : `${wideCard ? `desk:pb-[4.6rem]! desk:pl-[5.75rem]! ${bandInline ? '' : 'desk:mt-0!'}` : ''} md:pl-60 ${activeOp === 'probability' ? 'md:-mt-[0.5625rem]' : activeOp === 'fractions' ? 'md:-mt-[0.8125rem]' : 'md:-mt-[1.4375rem]'} land:pl-[23.5rem]! max-md:-ml-[0.125rem] max-md:pl-[0.125rem] phone:portrait:-ml-[0.3125rem]! phone:portrait:pl-[0.3125rem]! sm:max-md:-ml-[0.625rem] sm:max-md:pl-[0.625rem] max-md:landscape:min-h-fit max-md:landscape:pb-5 max-md:landscape:overflow-visible ${framed ? 'max-md:landscape:pb-0! overflow-hidden! max-md:-mr-3 sm:max-md:-mr-5' : 'phone:pb-[3.5rem]!'}`}`}>
+            <div ref={viewRef} data-enter="f" style={{ ...(rows ? { marginTop: exTop } : {}), translate: nudge ? `${nudge}px 0` : undefined, transition: `translate ${SLIDE_MS}ms cubic-bezier(0.45, 0, 0.25, 1)` }} className={`steps-scroll relative flex-1 min-w-0 min-h-0 overflow-auto flex ${rows ? `md:-ml-[0.875rem] lg:-ml-[1.375rem] ${TAGGED.has(activeOp) ? 'md:pl-[4.125rem]!' : ''} ${activeOp === 'multiplication' ? 'desk:pr-[var(--tt-room,14.625rem)]' : ''} ${wideCard ? 'desk:pb-4' : ''} phone:-mr-[0.1875rem] phone:-ml-[0.3125rem] phone:pl-[0.3125rem] phone:pb-[3.5rem] land:-ml-[0.875rem]! side:max-md:-ml-[0.625rem]! ${cardAside ? '' : 'side:max-md:pl-[0.625rem]!'} ${TAGGED.has(activeOp) ? '' : cardAside ? 'side:pl-[20rem]! side:max-md:pl-[18.5rem]! side:has-[[data-say-wand]]:pl-0! side:has-[[data-say-wand]]:pr-[20rem]! side:max-md:has-[[data-say-wand]]:pl-[0.625rem]! side:max-md:has-[[data-say-wand]]:pr-[20.75rem]!' /* (it. 1074) the balloon's room, beside the card; (it. 1142) the voice's box: on the right, the window at the left */ : 'land:pl-0!'} max-md:landscape:min-h-fit max-md:landscape:overflow-visible` : `${wideCard ? `desk:pb-[4.6rem]! desk:pl-[5.75rem]! ${bandInline ? '' : 'desk:mt-0!'}` : ''} md:pl-60 ${activeOp === 'probability' ? 'md:-mt-[0.5625rem]' : activeOp === 'fractions' ? 'md:-mt-[0.8125rem]' : 'md:-mt-[1.4375rem]'} land:pl-[23.5rem]! max-md:-ml-[0.125rem] max-md:pl-[0.125rem] phone:portrait:-ml-[0.3125rem]! phone:portrait:pl-[0.3125rem]! sm:max-md:-ml-[0.625rem] sm:max-md:pl-[0.625rem] max-md:landscape:min-h-fit max-md:landscape:pb-5 max-md:landscape:overflow-visible ${framed ? 'up:-mt-[0.9375rem] max-md:landscape:pb-0! overflow-hidden! max-md:-mr-3 sm:max-md:-mr-5' : 'phone:pb-[3.5rem]!'}`}`}>
               {/* (Julian) the explanation balloon: what each step does, in a few easy words, under the digits */}
-              {(!framed || (tour && lessonsOn)) && <ExplainBalloon viewRef={viewRef} steps={tour ? undefined : x.steps} heard={writes && grade === 1 && !tour && !framed} />}
-              {tour && (!framed || lessonsOn) && <Suspense fallback={null}><HowToUseTour key={lessonsOn ? 'tour-lessons' : general ? 'tour-general' : 'tour-learning'} lessons={lessonsOn} general={general && !lessonsOn} panelRef={panelRef} problemRef={problemRef} stepDelay={stepDelay} setStepDelay={setStepDelay} explain={{ start: startAnimation, stop: () => x.resetResult() }} onEnd={endTour} /></Suspense>}
+              {(!framed || (tour && (lessonsOn || shopOn))) && <ExplainBalloon viewRef={viewRef} steps={tour ? undefined : x.steps} heard={writes && grade === 1 && !tour && !framed} />}
+              {tour && (!framed || lessonsOn || shopOn) && <Suspense fallback={null}><HowToUseTour custom={shopOn} key={shopOn ? 'tour-custom' : lessonsOn ? 'tour-lessons' : general ? 'tour-general' : 'tour-learning'} lessons={lessonsOn} general={general && !lessonsOn} panelRef={panelRef} problemRef={problemRef} stepDelay={stepDelay} setStepDelay={setStepDelay} explain={{ start: startAnimation, stop: () => x.resetResult() }} onEnd={endTour} /></Suspense>}
               {/* The active operation's board (see operations/registry). Multiplication and division sit in a padded frame and
                   start near the top of the panel, just below the title, at the same height for every operation */}
               {framed ? (

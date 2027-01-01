@@ -1,5 +1,7 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1244 — Custom's workshop uses the whole window; Exit asks first; Yes and No in the corner — useTiles.ts — NOTES-CLAUDE.md
+- 1243 — A phone held upright: the frame of Lessons and Testing whole again; Custom: How to use, room under the last keys — MathExplorer.tsx — NOTES-CLAUDE.md
 - 1242 — The top right: the user and Log out go darker each by itself, never dimmed at rest; Custom turquoise — OperationTabs.tsx, header.css — NOTES-CLAUDE.md
 - 1241 — Testing: a fifth level, Custom: a parent or a tutor makes the test (Addition, grade 1) — – — NOTES-CLAUDE.md
 - 1240 — Write it for Division, grades 3 and 4: 12 ÷ 3 =, the long one, the remainder — – — NOTES-CLAUDE.md
@@ -13,8 +15,8 @@
 - 1232 — What lies over what: an inventory of the last two days, and the switches that shrank — drawKey.css — NOTES-CLAUDE.md
 - 1231 — Scientific Notation, grade 8: exponents added, subtracted, below zero; a point that hops; 12 lessons, tests — – — NOTES-CLAUDE.md
 - 1230 — Powers, grade 6: the same number again and again, squares, cubes, tens, what comes first; 12 lessons, tests — – — NOTES-CLAUDE.md
-- 1229 — Transformations, grade 8: a shape slides, folds over, turns and grows; 12 lessons, tests — – — NOTES-CLAUDE.md
-- 1228 — Scale Drawings, grade 7: plans, maps, the factor, the area; 12 lessons, tests; a lesson's working at its word — – — NOTES-CLAUDE.md
+- 1229 — Transformations, grade 8: a shape slides, folds over, turns and grows; 12 lessons, tests — – — notes/history-1054-.md
+- 1228 — Scale Drawings, grade 7: plans, maps, the factor, the area; 12 lessons, tests; a lesson's working at its word — – — notes/history-1054-.md
 - 1227 — Parallel Lines, grade 8: angles at two parallels and in a triangle, 12 lessons, tests — – — notes/history-1054-.md
 - 1226 — Angles, grade 7: a board, 12 lessons, tests, and the pictures for both — – — notes/history-1054-.md
 - 1225 — Coordinate Plane, grade 6: a board where the point is moved with a finger, 12 lessons, tests — – — notes/history-1054-.md

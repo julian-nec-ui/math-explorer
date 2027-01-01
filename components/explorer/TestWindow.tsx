@@ -162,6 +162,8 @@ export function TestWindow({ label, color, labels, content, cover = false, onBac
           )}
           {/* (it. 826) sideways, an open lesson: its own title and parts take this row (the operation's name is above) */}
           <div data-frame-name className={`text-xs font-black uppercase tracking-[0.2em] ${kind === 'Lessons' && backLabel === 'Back to Lessons' ? 'low:hidden' : landFull ? 'land:hidden' : ''}`} style={{ color }}>{label} · {kind}</div>
+          {/* (it. 1244) Custom's workshop, where there is room: its tabs, How to use and the name stand in this row (testing/custom/CustomShop.tsx) */}
+          <span data-frame-row className="contents" />
           {/* (it. 1158) Stop test on a phone, where the test covers the page's header: testing/StopTest.tsx */}
           <span data-stop-back className="ml-auto empty:hidden flex" />
           {/* (it. 324) Lessons: How to use here, in the frame's own row (under the title it ran over the frame) */}
@@ -189,7 +191,7 @@ export function TestWindow({ label, color, labels, content, cover = false, onBac
         </div>,
         panel,
       )) : (
-        <div ref={hold} data-test-frame className={`mt-[0.1875rem] up:-mt-[0.75rem] mb-[0.1875rem] mr-[0.1875rem] -ml-[0.125rem] flex-1 min-w-0 self-stretch min-h-[12rem] max-md:portrait:min-h-0 ${cover ? 'max-md:fixed max-md:inset-[0.1875rem] max-md:z-40 max-md:m-0! max-md:bg-[#17181f] max-md:min-h-0' : ''} rounded-[0.8125rem] ${look}`}>
+        <div ref={hold} data-test-frame className={`mt-[0.1875rem] mb-[0.1875rem] mr-[0.1875rem] -ml-[0.125rem] flex-1 min-w-0 self-stretch min-h-[12rem] max-md:portrait:min-h-0 ${cover ? 'max-md:fixed max-md:inset-[0.1875rem] max-md:z-40 max-md:m-0! max-md:bg-[#17181f] max-md:min-h-0' : ''} rounded-[0.8125rem] ${look}`}>
         </div>
       )}
       {host && shown.current && createPortal(body, host)}

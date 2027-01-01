@@ -1,5 +1,16 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1229 — Transformations, grade 8: a shape slides, folds over, turns and grows; 12 lessons, tests
+Julian: "the notations never over each other, the motion in step with the voice, fine on every device". The rules: R43.
+- Six tabs, 12 lessons, 16 kinds of questions in four levels (slide, over an axis, which move, half and quarter turns, a dilation, what stays, the way back, the factor, rules with x and y, congruent or similar, two moves, find the mistake).
+- Seen: every tab and step at 320, 390, 820, 844 on its side, 1280, 1440; the shape moved with a finger and with the mouse; Explain to Me to its end on all tabs; the lessons, tests at all four levels, How to use, the Roadmap. 500 questions of each kind worked out again from their words.
+
+### 1228 — Scale Drawings, grade 7: plans, maps, the factor, the area; 12 lessons, tests; a lesson's working at its word
+The rules: R43.
+- Six tabs, 12 lessons, 16 kinds of questions (to the real thing and back, a map, the factor, find the scale, a missing side, area, another scale, around a garden, half inches, a model, find the mistake).
+- Found on the way: in every lesson a line of working could come in the pause before its word, when that word began a sentence.
+- Seen: as 1229.
+
 ### 1227 — Parallel Lines, grade 8: angles at two parallels and in a triangle, 12 lessons, tests
 Julian: "calm, matte, complementary colours; the motion and the voice together; it has to be perfect". The rules: R42.
 - Six tabs, 12 lessons, 15 kinds of questions in four levels (the same place, the Z, the same side, all eight, the third angle, the angle outside and back, an x, similar or not, parallel or not, find the mistake).
