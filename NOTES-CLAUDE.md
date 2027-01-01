@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 1 Jan 2027, after iteration 1236) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 1 Jan 2027, after iteration 1238) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -124,6 +124,8 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 | **Scale Drawings (7), Transformations (8)** (R43) | operations/grade7/sdGeo.tsx (RectsFig, MapFig, BarsFig), ScaleBoard.tsx, sdStory.ts; operations/grade8/mvGeo.tsx (MoveFig, `moved`), MovesBoard.tsx, mvStory.ts; testing/model/sdModel.tsx, moModel.tsx; lessons/lessonsScale.tsx, lessonsMoves.tsx; explorer/tours/sdStops.ts (both) |
 | **Powers (6), Scientific Notation (8)** (R44) | math/power.ts (`pw`, POWER), math/inlineFrac.tsx (InlinePower), explorer/voice.ts; operations/grade6/poGeo.tsx (TilesFig, SquareFig, TensFig, StepsFig, DuelFig, `PT`, `pm2`), PowersBoard.tsx, poStory.ts; operations/grade8/snGeo.tsx (JoinFig, CutFig, LadderFig, PointFig, CalcFig), ScientificBoard.tsx, snStory.ts; testing/model/poModel.tsx, snModel.tsx; lessons/lessonsPowers.tsx, lessonsScientific.tsx; explorer/tours/poStops.ts (both) |
 | **Data (6), Samples (7), Scatter Plots (8)** (R45) | operations/grade6/dtGeo.tsx (DotsFig, RowFig, TowersFig, FarFig, BoxFig, HistFig, `Scale`, `medOf`, `madOf`, `fiveOf`, `pct`), DataBoard.tsx, dtStory.ts; operations/grade7/smGeo.tsx (CrowdFig, ShareFig, PairFig, TwinFig), SamplesBoard.tsx, smStory.ts; operations/grade8/spGeo.tsx (PlotFig, GridFig), ScatterBoard.tsx, spStory.ts; testing/model/dtModel.tsx, smModel.tsx, spModel.tsx; lessons/lessonsData.tsx, lessonsSamples.tsx, lessonsScatter.tsx; explorer/tours/dtStops.ts (all three) |
+| **GCF & LCM (6)** (R46) | operations/grade6/glGeo.tsx (RowsFig, ListsFig, JumpsFig, TreeFig, RingsFig, PullFig; `gcfOf`, `lcmOf`, `primesOf`, `pows`), FactorsBoard.tsx, glStory.ts; testing/model/glModel.tsx; lessons/lessonsFactors.tsx; explorer/tours/glStops.ts |
+| **Equations (8), the Pro test** (R46) | testing/model/eqHard.tsx (`makeHard`, PlansFig), called by eqModel.tsx |
 | **Two-Step Inequalities (7)** (R36) | operations/grade7/: TwoIneqBoard.tsx (tabs, steps, on grade8/eqBoard.tsx), tiGeo.tsx (numbers, `useGlide`, the line, balance and line, money), tiStory.ts, ti.css (the sign turns); the line itself grade8/ivGeo.tsx, the jump grade8/iqGeo.tsx; testing/EqMoves.tsx (LeanMove, RayMove, LeapMove, CashMove, WordsMove), model/tiModel.tsx, lessons/lessonsTwoIneq.tsx; explorer/tours/tiStops.ts |
 | **Equations (8), Two-Step Equations (7), One-Step Equations (6)** (R33, R34) | operations/grade8/eqBoard.tsx (the board of both: tabs, steps, Explain to Me), eqBoth.tsx, eqPart.tsx, eqGeo.tsx (balances), eqStory.ts; operations/grade7/: TwoStepBoard.tsx, twoGeo.ts, chain.tsx (the road), twoStory.ts; operations/grade6/: OneStepBoard.tsx, oneGeo.tsx (numbers, the line), oneStory.ts; testing/EqMoves.tsx, model/eqModel.tsx, twoModel.tsx, oneModel.tsx, lessons/lessonsEquations.tsx, lessonsTwoStep.tsx, lessonsOneStep.tsx |
 | a grade 8 subject on the common board | operations/grade8/boardShell.tsx + `<Name>Board.tsx`, `<xx>Geo.tsx` (the figure), `<xx>Story.ts` (Explain to Me); the case picked, the figure that builds itself: cases.ts; the cards: CardCarousel.tsx, carouselMove.ts (`useCardRow`, the dragging, PyrCarousel's too). **xx**: af Algebraic Fractions, fc Factoring, fm Short Formulas, iq Inequalities, iv Intervals, lt Like Terms, qd Quadratic, rd Square Roots, un Union. On the older board: eq Equations, fn Functions, py Pythagoras, sys Systems |
@@ -379,6 +381,13 @@ mai facem, unde e în cod. Cele mai noi sus.
 - The child moves it: the last tower (The mean), the frame over the crowd (Fair or not?), both ends of the line (A line: how far off it is, on average); a slider for the rest.
 - The numbers are made, not free: a mean, a median and a mean distance are always whole (`UNEVEN`, `DEVS`, `AROUND`), one number comes most often (`COUNTS`), the five numbers of a box never touch (`eleven`), the good line is clearly the best of the three.
 - A percent is worked out with `pct(k, n)`, never `k / n * 100` (55.00000000000001).
+
+### R46 — ⚠ GCF & LCM, grade 6, and the harder Pro test of Equations, grade 8 (it. 1237, 1238, 1 Jan 2027)
+- **GCF & LCM** (op `gcflcm`, tests `gl`; 6.NS.4), six tabs: Factors, GCF, LCM, Prime factors, Two circles, Pull it out. After Powers in the grade 6 list. The voice says "greatest common factor", "least common multiple"; the short names once, letter by letter.
+- **Colours**: the first number blue, the second one warm, what both have gold, the answer green.
+- **What is said is seen as a motion**: the squares go into other rows, what is left over stands aside in warm; the factors two numbers share are joined by a line; two jump along a line and land together; a tree splits down to the primes; what both have slides into the middle of two circles; two rectangles of the same height are pushed together.
+- **Equations, Pro** (8.EE.7b, 8.EE.8c): 3(2x − 1) − 2(x + 4) = 5; parentheses on both sides; 1/2 x + 1/3 x = 10, taken LCM times; decimals on both sides; two plans, and where their lines meet; find the mistake. Answers are whole and above zero. What was in Pro before (a decimal, a story) is in Advanced now. Lessons 13–16 teach them.
+- **A question's fraction is one string**: {`${a}/${b}`}, never {a}/{b}: in pieces it is not drawn with its lying line. `Say` (twoModel) draws them, too.
 
 ### R39 — ⚠ BOXES, grade 6, and PRISMS, grade 7: one engine (it. 1220, 1221, 31 Dec 2026)
 - Op `boxes` (6.G.2, 6.G.4), icon ▣, after Flat Shapes. Tabs: Fill it (a row, a layer, all of it), Half cubes (whole ones leave a gap; 8 small ones make one), Open a box, A tent, A pyramid (their nets), How high? (water in a tank). Op `prisms` (7.G.3, 7.G.6), icon ◭, the last of grade 7. Tabs: Any base (it lies, stands up, is filled), Two parts (a house), Around it (the sides unrolled: P · h + 2 · B), Cut it (flat, upright; a prism beside a pyramid), Back to h. Grade 8's Volume and Areas of Solids are not touched.
@@ -985,8 +994,8 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Open items
 - **(Julian, 29 Dec 2026, "maybe, in the future")** no texts to read in grades 1 and 2 anywhere, only the voice; reading from grade 3 on. Not decided for the rest; today: Write it, and Explain to Me in grade 1's Addition and Subtraction (it. 1175, `heard`).
-- **⚠ The American curriculum, grades 6–8 (31 Dec 2026; Common Core; proposed to Julian, he begins with what he picks).** Step 1, what we have, at the right grade: **Two-Step Equations in grade 7: done (it. 1209, R33); One-Step Equations in grade 6: done (it. 1210, R34); Two-Step Inequalities in grade 7: done (it. 1217, R36); Like Terms in grade 7, as Simplify Expressions: done (it. 1218, R37); Circles in grade 7: done (it. 1219, R38; grade 6's Flat Shapes keeps its circle, said to be an extra); Volume and Areas of boxes and prisms, as Boxes (6) and Prisms (7): done (it. 1220, 1221, R39). Step 1 is done. Step 2: Percents (6) and Percent Change (7): done (it. 1222, 1223, R40); Number Line and Coordinate Plane (6): done (it. 1224, 1225, R41); Angles (7) and Parallel Lines (8): done (it. 1226, 1227, R42); Scale Drawings (7) and Transformations (8): done (it. 1228, 1229, R43); Powers (6) and Scientific Notation (8): done (it. 1230, 1231, R44). Data (6), Samples (7) and Scatter Plots (8): done (it. 1234–1236, R45). Next: GCF & LCM (6).** Step 2, new boards, in this order: Percents (6, 7), Number Line & Coordinate Plane (6), Angles (7, 8), Transformations with scale drawings (7, 8), Powers & Scientific Notation (6, 8), Data (6, 7), Scatter Plots (8), GCF & LCM (6). Quadratics, algebraic fractions, factoring and geometry in space are high school there: also to be shown in 9–10. Grade 8's Equations: done (it. 1207, 1208); its Pro test can still be made harder, as grade 7's: 3(2x − 1) − 2(x + 4) = 5. After step 1: Write it for equations (first x with every left and right side, number or expression, then parentheses and fractions, then systems; about 10 x and 10 y drawn by Julian). The Romanian grade 8 subjects and lessons stay as they are.
-- **Write it for equations: all that Julian asked for is done (it. 1211–1216, R35): one letter, parentheses, fractions, decimals, ÷, systems with x and y (grade 8).** Left for him: a finger on a real phone, the real voice. His signs: https://claude.ai/artifact/PxrH7owkDB214aZ1xDW3nG (`claude-tools/refactor/signs-xy.json`; leave out `open-04`). Next = step 2 of the American curriculum above (GCF & LCM).
+- **⚠ The American curriculum, grades 6–8 (31 Dec 2026; Common Core; proposed to Julian, he begins with what he picks).** Step 1, what we have, at the right grade: **Two-Step Equations in grade 7: done (it. 1209, R33); One-Step Equations in grade 6: done (it. 1210, R34); Two-Step Inequalities in grade 7: done (it. 1217, R36); Like Terms in grade 7, as Simplify Expressions: done (it. 1218, R37); Circles in grade 7: done (it. 1219, R38; grade 6's Flat Shapes keeps its circle, said to be an extra); Volume and Areas of boxes and prisms, as Boxes (6) and Prisms (7): done (it. 1220, 1221, R39). Step 1 is done. Step 2: Percents (6) and Percent Change (7): done (it. 1222, 1223, R40); Number Line and Coordinate Plane (6): done (it. 1224, 1225, R41); Angles (7) and Parallel Lines (8): done (it. 1226, 1227, R42); Scale Drawings (7) and Transformations (8): done (it. 1228, 1229, R43); Powers (6) and Scientific Notation (8): done (it. 1230, 1231, R44). Data (6), Samples (7) and Scatter Plots (8): done (it. 1234–1236, R45). GCF & LCM (6): done (it. 1237, R46). Step 2 is done.** Step 2, new boards, in this order: Percents (6, 7), Number Line & Coordinate Plane (6), Angles (7, 8), Transformations with scale drawings (7, 8), Powers & Scientific Notation (6, 8), Data (6, 7), Scatter Plots (8), GCF & LCM (6). Quadratics, algebraic fractions, factoring and geometry in space are high school there: also to be shown in 9–10. Grade 8's Equations: done (it. 1207, 1208); its Pro test is harder now: done (it. 1238, R46). **The whole plan is done; Julian says what comes next.** After step 1: Write it for equations (first x with every left and right side, number or expression, then parentheses and fractions, then systems; about 10 x and 10 y drawn by Julian). The Romanian grade 8 subjects and lessons stay as they are.
+- **Write it for equations: all that Julian asked for is done (it. 1211–1216, R35): one letter, parentheses, fractions, decimals, ÷, systems with x and y (grade 8).** Left for him: a finger on a real phone, the real voice. His signs: https://claude.ai/artifact/PxrH7owkDB214aZ1xDW3nG (`claude-tools/refactor/signs-xy.json`; leave out `open-04`). The American curriculum above is done, too.
 - **Write it, the next steps (Julian, 29 Dec 2026), only when he asks:** more grades; ×, ÷; then equations (degree 1 and 2, systems with 2 or 3 unknowns, functions), letters in print and cursive. The reader takes a new sign as a few models (`reader.ts` `M`).
 - **The data on a server, with a database (Julian, 27 Dec 2026): planned, not begun; SQL or not is NOT decided.** Kept for it: lib/api.ts, axios, server/index.ts (port 4000). Only lib/testStore.ts would change (notes/reference.md, 6c: the
   browser's copy stays as the offline buffer). To decide with him first: SQL or not, whose results (accounts are only in the browser today: lib/accounts.ts), where the server runs (GitHub Pages can't).
@@ -1021,6 +1030,16 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
+
+### 1238 — Equations, grade 8: a harder Pro test, four lessons more
+The rules: R46.
+- Two parentheses, parentheses on both sides, x in two fractions, decimals on both sides, which plan, find the mistake; lessons 13–16. 600 questions of each kind: every line of the working put to the test with its x.
+- **Answers that are fractions: the keys are higher** (probTry, `tall`): the top number stood on the key's edge, in all subjects.
+
+### 1237 — GCF & LCM, grade 6: rows, lists, jumps, a tree, two circles, a factor pulled out; 12 lessons, tests
+Julian: "proportions, colours in harmony, fluid on every device, the keys metallic, with shadows". The rules: R46.
+- Six tabs, 12 lessons, 18 kinds of questions (factors, multiples, how many factors, primes, the GCF, the LCM, prime factors, out of the primes, bags, buses, which of the two, three numbers, GCF · LCM, a fraction in one step, a factor out of a sum, find the mistake).
+- Seen: every tab and step at 320, 390, 667, 820, 844, 1280 (nothing over anything else), Explain to Me on all tabs to its end, all lessons at 390×844, by sample at 820×1180; tests by sample.
 
 ### 1236 — Scatter Plots, grade 8: a cloud of points, a line through it, a table of two questions; 12 lessons, tests
 The rules: R45.
@@ -1090,16 +1109,3 @@ Julian: "let's go on with the next step, exactly by the principles we talked abo
 The rules: R41.
 - Six tabs, 12 lessons, 15 kinds of questions (read and write a number, opposites, absolute value, greater or less, in order, parts of a step, how far apart, money owed, over zero, find the mistake).
 - Seen: as 1225.
-
-### 1223 — Percent Change, grade 7: a board, 12 lessons, tests
-Julian: "in the same spirit: colours, keys, motion, drawing, all perfect; phone, tablet, desktop". The rules: R40.
-- Found: gold of the years to come lay over « + $32 »; words over the cut lines of a bar; the y of « you pay » in colour, as if it were a letter to find.
-- Checked by a program: every kind of question of both subjects, 500 times each (21,000: the answer worked out again from its text), the cue words of every story and all 68 lesson pages.
-- Seen: the six tabs, every step, at 390 and 1280, most at 320, 844, 1440; Explain to Me on More or less? (390); all 12 lessons (844 or 1440); tests Advanced (844) and Pro (1280); How to use; the Roadmap.
-- Not seen: a real phone, a real voice.
-
-### 1222 — Percents, grade 6: a board, 12 lessons, tests, and the pictures for both
-Julian: "you can begin". The rules: R40.
-- Found: a fraction in the sentence touched the hundred squares; the fraction in « The answer is … » was not said.
-- Seen: the six tabs, every step, at 390 and 1280, most at 320, 844, 820; Explain to Me on A part (1280); all 12 lessons (390 or 1280); the Medium test (390); the Roadmap.
-- Not seen: a real phone, a real voice.

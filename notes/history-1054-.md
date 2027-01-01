@@ -1,5 +1,18 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1223 — Percent Change, grade 7: a board, 12 lessons, tests
+Julian: "in the same spirit: colours, keys, motion, drawing, all perfect; phone, tablet, desktop". The rules: R40.
+- Found: gold of the years to come lay over « + $32 »; words over the cut lines of a bar; the y of « you pay » in colour, as if it were a letter to find.
+- Checked by a program: every kind of question of both subjects, 500 times each (21,000: the answer worked out again from its text), the cue words of every story and all 68 lesson pages.
+- Seen: the six tabs, every step, at 390 and 1280, most at 320, 844, 1440; Explain to Me on More or less? (390); all 12 lessons (844 or 1440); tests Advanced (844) and Pro (1280); How to use; the Roadmap.
+- Not seen: a real phone, a real voice.
+
+### 1222 — Percents, grade 6: a board, 12 lessons, tests, and the pictures for both
+Julian: "you can begin". The rules: R40.
+- Found: a fraction in the sentence touched the hundred squares; the fraction in « The answer is … » was not said.
+- Seen: the six tabs, every step, at 390 and 1280, most at 320, 844, 820; Explain to Me on A part (1280); all 12 lessons (390 or 1280); the Medium test (390); the Roadmap.
+- Not seen: a real phone, a real voice.
+
 ### 1221 — Prisms, grade 7: a board, 12 lessons, tests
 Julian: "together, if you can, and more than one commit". The rules: R39.
 - Found: in thin prisms a hidden face was drawn over the others; a trapezoid had no number on its short side; « twice as long » showed two boxes one on the other.

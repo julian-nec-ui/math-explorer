@@ -16,7 +16,7 @@ import type { Work } from '../lessons/work';
 export type TwoKind = 'one' | 'two' | 'minus' | 'paren' | 'neg' | 'check' | 'write' | 'story' | 'like' | 'multi' | 'frac' | 'dec' | 'taxi' | 'peri' | 'consec' | 'slip';
 const Hl = hlOf('bg-[#a78bfa]/[0.2] shadow-[inset_0_-0.14em_0_rgba(167,139,250,0.8)]');
 export const Big = ({ children }: { children: ReactNode }): ReactElement => <span className="inline-flex flex-col items-center gap-1 text-[1.45rem] max-w-full">{children}</span>;
-export const Say = ({ t }: { t: string }): ReactElement => <Big><span className="text-[1.6rem]">{eqEl(t)}</span></Big>;
+export const Say = ({ t }: { t: string }): ReactElement => <Big><span className="text-[1.6rem]">{fracNodes(eqEl(t))}</span></Big>;
 /** a line of the working, written at its word */
 export const ln = (t: string, at: string, big = false): Work => ({ l: fracNodes(eqEl(t)), at, big });
 const xs = (n: number) => (n === 1 ? 'x' : n === -1 ? '−x' : `${num(n)}x`), pm = (n: number) => (n < 0 ? `− ${-n}` : `+ ${n}`), usd = (v: number) => `$${Number.isInteger(v) ? v : v.toFixed(2)}`;

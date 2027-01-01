@@ -42,6 +42,7 @@ import { nlStops, plStops } from './tours/nlStops';
 import { anStops, paStops } from './tours/anStops';
 import { moStops, sdStops } from './tours/sdStops';
 import { poStops, snStops } from './tours/poStops';
+import { glStops } from './tours/glStops';
 import { dtStops, smStops, spStops } from './tours/dtStops';
 import { osStops } from './tours/osStops';
 import { drawStop } from './tours/drawStop';
@@ -104,6 +105,7 @@ export const TOURS: Partial<Record<MathOp, Stop[]>> = {
   data: dtStops(),
   samples: smStops(),
   scatter: spStops(),
+  gcflcm: glStops(),
   onestep: osStops(),
   // (it. 1061) Short formulas' own tour
   formulas: fmStops(),

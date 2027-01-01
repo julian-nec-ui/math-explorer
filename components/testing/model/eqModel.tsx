@@ -2,7 +2,7 @@
 
 // (it. 946) Equations' questions (grade 8, 8.EE.7) for Show me, Try it and the test (probTry, `make = makeEq`). From easy
 // to tough: read a balance; x + b = c; ax = c; ax + b = c; ax − b = c; is it the answer?; x on both sides; a story; (it. 1207) parentheses; how many solutions; (it. 1208) a
-// fraction or a decimal before x
+// fraction or a decimal before x; (it. 1238) the hard ones of the Pro test (eqHard.tsx)
 import { type ReactNode } from 'react';
 import { type ProbQ, type Rng, freshRng } from './probModel';
 import { BIG } from '../picFit';
@@ -11,8 +11,9 @@ import { EqAt, EqPans, eqWords, leftOf, makeEqEx, rightOf, type EqEx, type EqSta
 import { PartAt, PartPans, coefOf, partWords, mk, r2, type PartEx } from '../../operations/grade8/eqPart';
 import { num } from '../../operations/grade8/ivGeo';
 import { Ok, hlOf } from './askUi';
+import { HARD, makeHard, type HardKind } from './eqHard';
 
-export type EqKind = 'balance' | 'addOne' | 'mulOne' | 'twoStep' | 'minus' | 'check' | 'both' | 'paren' | 'count' | 'frac' | 'dec' | 'story';
+export type EqKind = 'balance' | 'addOne' | 'mulOne' | 'twoStep' | 'minus' | 'check' | 'both' | 'paren' | 'count' | 'frac' | 'dec' | 'story' | HardKind;
 const Hl = hlOf('bg-[#a78bfa]/[0.2] shadow-[inset_0_-0.14em_0_rgba(167,139,250,0.8)]');
 const Big = ({ children }: { children: ReactNode }) => <span className="inline-flex flex-col items-center gap-1 text-[1.45rem] max-w-full">{children}</span>;
 const W = ({ children }: { children: ReactNode }) => <span className="text-[1.15rem] font-bold italic text-zinc-300" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>{children}</span>;
@@ -22,8 +23,9 @@ const ONE = 'One solution', NONE = 'No solution', MANY = 'Infinitely many';
 const YES = 'Yes, it is the answer', NO = 'No, it is not';
 
 export function makeEq(kind: EqKind, r: Rng = freshRng(), lv = 1): ProbQ {
+  if (HARD.includes(kind)) return makeHard(kind as HardKind, r);
   const x = r.int(lv < 1 ? 1 : 2, lv < 2 ? 6 : 12);
-  switch (kind) {
+  switch (kind as Exclude<EqKind, HardKind>) {
     case 'balance': {
       const a = r.int(1, 3), b = r.int(1, 4), c = a * x + b;
       return { kind, ask: <><Hl>The balance is level. How much is one x?</Hl></>, pic: <Bal a={a} b={b} c={c} />,
@@ -127,6 +129,6 @@ export function makeEq(kind: EqKind, r: Rng = freshRng(), lv = 1): ProbQ {
 export const EQ_LEVELS: { id: string; label: string; color: string; kinds: EqKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['balance', 'mulOne', 'twoStep'], lv: 0, what: 'balances, one step and two steps' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['twoStep', 'minus', 'paren', 'check'], lv: 1, what: 'two steps with a minus, the first parentheses' },
-  { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['both', 'paren', 'frac', 'count'], lv: 2, what: 'x on both sides, parentheses, fractions, how many solutions' },
-  { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['both', 'paren', 'frac', 'dec', 'count', 'story'], lv: 3, what: 'all of it with bigger numbers, decimals and stories' },
+  { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['both', 'paren', 'frac', 'dec', 'count', 'story'], lv: 2, what: 'x on both sides, parentheses, fractions, how many solutions, stories' },
+  { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['twoPar', 'sides', 'fracs', 'dec2', 'plans', 'slip'], lv: 3, what: 'two parentheses, x in two fractions, which plan, find the mistake' },
 ];

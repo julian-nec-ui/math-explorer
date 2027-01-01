@@ -59,6 +59,7 @@ const B = {
   DataBoard: () => import('./grade6/DataBoard'),
   SamplesBoard: () => import('./grade7/SamplesBoard'),
   ScatterBoard: () => import('./grade8/ScatterBoard'),
+  FactorsBoard: () => import('./grade6/FactorsBoard'),
   OneStepBoard: () => import('./grade6/OneStepBoard'),
   FractionBoard: () => import('./fractions/FractionBoard'),
 };
@@ -106,11 +107,12 @@ const ScientificBoard = lazy(B.ScientificBoard);
 const DataBoard = lazy(B.DataBoard);
 const SamplesBoard = lazy(B.SamplesBoard);
 const ScatterBoard = lazy(B.ScatterBoard);
+const FactorsBoard = lazy(B.FactorsBoard);
 const OneStepBoard = lazy(B.OneStepBoard);
 const FractionBoard = lazy(B.FractionBoard);
 export const preloadBoards = (): void => { Object.values(B).forEach(f => { void f(); }); };
 // (the topic the page opens on: its board fetched at once, before the page draws — so it shows as soon as before)
-const OP_BOARD: Record<string, keyof typeof B> = { fractions: 'FractionBoard', probability: 'ProbabilityBoard', lines: 'LinesBoard', placevalue: 'PlaceValueBoard', moneytime: 'MoneyTimeBoard', equalfrac: 'EqualFractionsBoard', tenths: 'TenthsBoard', ratios: 'RatiosBoard', proportions: 'ProportionsBoard', pythagoras: 'PythagorasBoard', functions: 'FunctionsBoard', equations: 'EquationsBoard', systems: 'SystemsBoard', volume: 'VolumeBoard', areas: 'AreasBoard', intervals: 'IntervalsBoard', unions: 'UnionBoard', inequal: 'InequalBoard', radicals: 'RadicalsBoard', quadratic: 'QuadraticBoard', algfrac: 'AlgFracBoard', factoring: 'FactoringBoard', formulas: 'FormulasBoard', liketerms: 'LikeTermsBoard', shapes: 'ShapesBoard', waves: 'WavesBoard', twostep: 'TwoStepBoard', twoineq: 'TwoIneqBoard', simplify: 'SimplifyBoard', circles: 'CirclesBoard', boxes: 'BoxesBoard', prisms: 'PrismsBoard', percents: 'PercentsBoard', pchange: 'ChangeBoard', numline: 'NumberLineBoard', plane: 'PlaneBoard', angles: 'AnglesBoard', parallels: 'ParallelsBoard', scaledraw: 'ScaleBoard', moves: 'MovesBoard', powers: 'PowersBoard', scinot: 'ScientificBoard', data: 'DataBoard', samples: 'SamplesBoard', scatter: 'ScatterBoard', onestep: 'OneStepBoard' };
+const OP_BOARD: Record<string, keyof typeof B> = { fractions: 'FractionBoard', probability: 'ProbabilityBoard', lines: 'LinesBoard', placevalue: 'PlaceValueBoard', moneytime: 'MoneyTimeBoard', equalfrac: 'EqualFractionsBoard', tenths: 'TenthsBoard', ratios: 'RatiosBoard', proportions: 'ProportionsBoard', pythagoras: 'PythagorasBoard', functions: 'FunctionsBoard', equations: 'EquationsBoard', systems: 'SystemsBoard', volume: 'VolumeBoard', areas: 'AreasBoard', intervals: 'IntervalsBoard', unions: 'UnionBoard', inequal: 'InequalBoard', radicals: 'RadicalsBoard', quadratic: 'QuadraticBoard', algfrac: 'AlgFracBoard', factoring: 'FactoringBoard', formulas: 'FormulasBoard', liketerms: 'LikeTermsBoard', shapes: 'ShapesBoard', waves: 'WavesBoard', twostep: 'TwoStepBoard', twoineq: 'TwoIneqBoard', simplify: 'SimplifyBoard', circles: 'CirclesBoard', boxes: 'BoxesBoard', prisms: 'PrismsBoard', percents: 'PercentsBoard', pchange: 'ChangeBoard', numline: 'NumberLineBoard', plane: 'PlaneBoard', angles: 'AnglesBoard', parallels: 'ParallelsBoard', scaledraw: 'ScaleBoard', moves: 'MovesBoard', powers: 'PowersBoard', scinot: 'ScientificBoard', data: 'DataBoard', samples: 'SamplesBoard', scatter: 'ScatterBoard', gcflcm: 'FactorsBoard', onestep: 'OneStepBoard' };
 export const preloadBoard = (op: string | null | undefined): void => { const k = op ? OP_BOARD[op] : undefined; if (k) void B[k](); };
 if (typeof window !== 'undefined') {
   try { preloadBoard(new URLSearchParams(window.location.search).get('op') ?? window.sessionStorage.getItem('mx-grade-op')); } catch { /* storage unavailable */ }
@@ -327,6 +329,9 @@ export const OPERATIONS: OperationConfig[] = [
   // (it. 1236) grade 8: two numbers, one point; up or down, outliers, a line, a prediction, a two-way table
   { id: 'scatter', label: 'Scatter Plots', short: 'scatter plots', icon: '⋰', color: '#c3aee6', category: 'algebra', framed: true,
     board: c => <ScatterBoard key={`scatter-${c.boardKey}`} {...props(c)} /> },
+  // (it. 1237) grade 6: factors, the greatest common one, the least common multiple, prime factors, a factor out of a sum
+  { id: 'gcflcm', label: 'GCF & LCM', short: 'GCF and LCM', icon: '⋂', color: '#b9c58d', category: 'algebra', framed: true,
+    board: c => <FactorsBoard key={`gcflcm-${c.boardKey}`} {...props(c)} /> },
   // (it. 1210) grade 6: x + b = c, ax = c, x ÷ q = c, and x > 4 on the line
   { id: 'onestep', label: 'One-Step Equations', short: '1 step', icon: 'x', color: '#7dd3fc', category: 'algebra', framed: true,
     board: c => <OneStepBoard key={`onestep-${c.boardKey}`} {...props(c)} /> },

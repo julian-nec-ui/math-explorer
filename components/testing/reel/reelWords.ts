@@ -11,7 +11,7 @@ export const REEL_WORDS: Record<string, readonly ReelShield[]> = {
     s('To warm up: a balance, then one move, then two.', 'balance|The balance|how much is one x?|2x + 1 = 9', 'div|Times, divided by|share it in equal parts|6x = 24', 'steps|Two steps|the number first, then divide|4x + 3 = 19'),
     s('Two moves, a minus in the way, and the first parentheses.', 'minus|With a minus|add it back first|4x − 2 = 30', 'brackets|Parentheses|the number multiplies all inside|3(x + 2) = 18', 'check|Check an answer|put it in, and see|4x + 2 = 18: is x = 4?'),
     s('x on both sides, parentheses, and only a part of x.', 'sides|x on both sides|bring them all to one side|5x + 7 = x + 39', 'frac|A fraction of x|make the x whole|3/4 x + 2 = 11', 'count|How many solutions|one, none, or every x|2x + 3 = 2x + 5'),
-    s('All of it with bigger numbers, and stories that you turn into equations.', 'sides|x on both sides|bring them all to one side|7x + 5 = 2x + 60', 'frac|Fractions, decimals|make the x whole|0.4x + 1.5 = 4.3', 'story|Stories|you write the equation|4 books and $3 shipping: $35'),
+    s('Two parentheses, two fractions, two plans. And a mistake to find.', 'brackets|Two parentheses|a minus before the second|3(2x − 1) − 2(x + 4) = 5', 'frac|Two fractions|times the LCM, and they go|1/2 x + 1/3 x = 10', 'compare|Which plan?|when do both cost the same?|3x + 20 = 5x + 8'),
   ],
   // ——— grade 6 ———
   onestep: [
@@ -62,6 +62,12 @@ export const REEL_WORDS: Record<string, readonly ReelShield[]> = {
     s('Turns, a dilation, and what stays as it was.', 'around|Turn|around the origin|180°: both signs change', 'scale|Grow|times the factor|2 · (3, 1) = (6, 2)', 'compare|What stays?|the sides, or the angles|a dilation: the angles'),
     s('The way back, rules, and somebody’s mistake.', 'back|The way back|undo the slide|(1, −3) → (−5, 1)', 'fx|Rules|for every point at once|(x, y) → (x + 6, y − 4)', 'pencil|Find the mistake|which line is wrong?|over the x-axis: (−3, 5)?'),
     s('Two moves, sides and angles.', 'two|Two moves|one after the other|mirror it, then slide it', 'ruler|Sides and angles|what does a dilation do?|5 inches, factor 2: 10', 'pencil|Find the mistake|which line is wrong?|factor 2: (3 + 2, 5 + 2)?'),
+  ],
+  gcflcm: [
+    s('What goes into a number, and what comes after it?', 'rows|Factors|nothing is left over|3 · 4 = 12', 'steps|Multiples|again and again|6, 12, 18, 24', 'one|Prime numbers|only 1 and itself|2, 3, 5, 7, 11'),
+    s('The greatest in both lists, and where two meet.', 'top|The GCF|the greatest in both lists|18 and 24: 6', 'arrows|The LCM|the first place for both|4 and 6: 12', 'tree|Prime factors|split it down to the primes|36 = 2² · 3²'),
+    s('Out of the primes, in stories, out of a sum.', 'venn|Two circles|the middle, or all of it|12 and 18: 6 and 36', 'story|Stories|share, or meet again|bus A, bus B: 12 minutes', 'brackets|Pull it out|a factor out of a sum|18 + 24 = 6 · (3 + 4)'),
+    s('Which of the two? And somebody made a mistake.', 'compare|GCF or LCM?|shared, or again and again|packs of 10, packs of 8', 'frac|Simplest form|divide by the GCF|18/24 = 3/4', 'pencil|Find the mistake|which line is wrong?|LCM of 4 and 6: 24?'),
   ],
   powers: [
     s('The same number, again and again, written short.', 'pencil|Write it short|count how many times|2 · 2 · 2 · 2 · 2 = 2⁵', 'num|What it makes|one after another|3⁴ = 81', 'square|Squared|rows of the same length|6² = 36'),

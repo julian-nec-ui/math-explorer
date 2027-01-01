@@ -139,6 +139,8 @@ function Answer({ ans, done, mark, onCheck, next, late }: { ans: Ans; done: bool
     return () => window.removeEventListener('keydown', onKey);
   }, [ans.t]);
   // (it. 491) the Lessons tour's Try it stop finds the keys and the right one by these (as in TryIt)
+  // (it. 1237: a fraction's top stood on the key's edge: where an answer is one, all the keys are higher)
+  const tall = ans.t === 'choice' && ans.opts.some(o => /\d\/\d/.test(o));
   if (ans.t === 'choice') return (
     <div data-try-choices data-expect={ans.opts.indexOf(ans.v)} className="flex flex-wrap justify-center gap-(--k-gap) side:max-w-[14rem]">
       {ans.opts.map(o => {
@@ -147,7 +149,7 @@ function Answer({ ans, done, mark, onCheck, next, late }: { ans: Ans; done: bool
           <button key={o} type="button" disabled={done} aria-pressed={late ? picked : undefined} onClick={() => { setChosen(o); if (!late) onCheck(o === ans.v, o); }}
             // (it. 1065, Julian: "the keys that answer a question bevelled on their edges, with that shadow") the answers are push keys, as
             // Show me / Yes / No: blue; once checked the right one green, a wrong pick red
-            className={`${right ? START_TEST : picked && done ? CANCEL : SHOW_ME} ${/[≤≥<>∞[\]{∩∪∅ℝ²√/x]|^\(/.test(o) ? 'text-[1.05rem]!' : 'text-[1rem]!'} disabled:pointer-events-none ${right || (picked && done) ? 'disabled:opacity-100!' : ''} ${late && picked ? 'mxk-picked' : ''}`}><span>{drawn(o)}</span></button>
+            className={`${right ? START_TEST : picked && done ? CANCEL : SHOW_ME} ${/[≤≥<>∞[\]{∩∪∅ℝ²√/x]|^\(/.test(o) ? 'text-[1.05rem]!' : 'text-[1rem]!'} ${tall ? 'h-auto! min-h-[3rem]! py-[0.45rem]!' : ''} disabled:pointer-events-none ${right || (picked && done) ? 'disabled:opacity-100!' : ''} ${late && picked ? 'mxk-picked' : ''}`}><span>{drawn(o)}</span></button>
         );
       })}
       {(next || late) && <div className="basis-full flex justify-center"><div className="grid grid-cols-4 w-[13.5rem] side:w-[11.5rem]">{next ?? <button type="button" disabled={chosen === null} className={`${NEXT} ${WIDE} mt-1`} onClick={() => { if (chosen !== null) onCheck(chosen === ans.v, chosen); }}><KeyWords n="list" t={late ?? ''} /></button>}</div></div>}
