@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 1 Jan 2027, after iteration 1244) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 1 Jan 2027, after iteration 1245) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -395,10 +395,11 @@ mai facem, unde e în cod. Cele mai noi sus.
 - **Words (Julian): « student », not « child »**, in Custom and on the back of every shield (« Helping a student »): tutors read it, too, and the older grades.
 - **How to use, beside My tests** (it. 1243): the same guide as in Learning and Lessons (HowToUse.tsx, `custom`), ten stops in explorer/customStops.ts. Its hand really does it: drags through useTiles (`fire`, `carry`), writes 3 + 5 on the paper. Each stop puts the workshop where it needs it (`shopTour.set`, custom/shopTour.ts), and at the end, or at Exit, the parent's own test is back as it was; no draft is kept meanwhile. It says, too: tap a question to change it, New test, the points come at the end, the tests stay on this device (it. 1244). On a phone on its side the high parts stand on the guide's bar (`bring`, `high`), the words over them. 384 px high or less (a Galaxy is 360; an iPhone with Safari's bar about 340): the words wide and low, two lines, their signs in a row (the end of shop.css). Always try a height of 340–360, too, not only 390.
 - Kept in this browser only (`math-explorer-custom-tests`; what is begun: `-draft`). A child elsewhere doesn't see it: that waits for the server (Open items).
-- **A tablet, a laptop, a desktop (it. 1244, Julian)**: two windows, as wide and as high as each other, down to the bottom; the last row of keys 13 px from the frame (15 where it is the row of Answers). In the frame's first row, beside « Back to Testing »: Build a test, My tests, How to use, the name (a portal into `data-frame-row`, TestWindow.tsx). Under the left window the time and the keys **on the same four columns** (`.cs-block`, subgrid): No time over Start test, Whole test over Save, Each question over New test, − 00:20 + over Exit; no words before them, they say it themselves. Under the right window, on one row, Answers, Shown (Line, Column), Order, exactly as wide as it. Under 80 rem wide: three rows, each as wide as both windows. By hand: the paper fills its window (`contain: size`, or the canvas made it grow). How many questions and points: at the foot of the test's window.
+- **A tablet, a laptop, a desktop (it. 1244, Julian)**: two windows, as wide and as high as each other, down to the bottom; the last row of keys 13 px from the frame (15 where it is the row of Answers). In the frame's first row, beside « Back to Testing »: Build a test, My tests, How to use, the name (a portal into `data-frame-row`, TestWindow.tsx). Under the left window the time and the keys **on the same four columns** (`.cs-block`, subgrid): No time over Start test, Whole test over Save, Each question over New test, − 00:20 + over Exit; no words before them, they say it themselves (**never the word « Time », on any screen**: Julian, it. 1245). Under the right window, on one row, Answers, Shown (Line, Column), Order, exactly as wide as it, **their six keys as wide as each other**. Under 80 rem wide: three rows, each as wide as both windows. By hand: the paper fills its window (`contain: size`, or the canvas made it grow). How many questions and points: at the foot of the test's window.
 - **The keypad is a phone's** (Julian): 1 2 3 / 4 5 6 / 7 8 9 / 0 ? ⌫. Digits · By hand · Made for you, the three boxes and the keypad share one width and three columns (`--w3`): each key is exactly as wide as the way above it (measured 0 px apart); + and = halfway between the boxes. A number of two or three digits makes its digits narrower: nothing moves. Too low for four rows (a phone on its side): three rows of four, on the same width; the guide on a laptop keeps four rows of three.
 - **Exit, « Back to Testing », New test** with a test that is not saved (`unsaved`) ask first, in the app's own window (TestDialog): Yes loses it, No stays. Learning, Lessons, Log out don't ask: what is begun is kept as a draft. Delete in My tests: the same window.
-- **A phone upright**: the four keys two by two, Exit the last. **A phone on its side**: the boxes and the digits side by side, so a digit is never dragged from out of sight.
+- **Add to the test and Clear** (it. 1245) stand under the digits, from edge to edge of them, a half each; in a low window (a laptop, a tablet on its side) under the first two columns, the words under the third, and there the keypad is 27 rem wide.
+- **A phone upright**: No time, Whole test, Each question over − 00:20 +, on three columns; then Answers, Shown, Order; the four keys two by two, Exit the last. **A phone on its side**: the boxes and the digits side by side, so a digit is never dragged from out of sight; under the test the same rows as on a tablet (`.cs-block`, `.cs-set`: one set of rules for every screen but a phone upright), Exit under − 00:20 +.
 - On another subject: a model of its own question (what the boxes are), its kinds (`KINDS`), its words on the shield; the workshop's list, time, points, My tests stay as they are.
 
 ### R47 — ⚠ „Write it” in grade 2 (+ and −) and for DIVISION, grades 3 and 4 (it. 1239, 1240, 1 Jan 2027)
@@ -1064,6 +1065,10 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1245 — Custom on a phone on its side: Exit under the minus, no word Time, the six choices as wide as each other
+- Julian, on his Galaxy S26 Ultra held sideways: Add to the test stood in the middle, not under the 9; the word Time was still there on phones; Exit alone at the right; Write it, Pick one… each of another width. Now the rows of a tablet, on every screen: R48.
+- Seen at 320, 390, 412, 744, 820, 1024, 1180, 1280, 1366, 1440, 740 × 360, 844 × 390, 915 × 412; How to use to its end at 915 × 412 and 390.
+
 ### 1244 — Custom's workshop uses the whole window; Exit asks first; Yes and No in the corner
 - The digits as on a phone, 0 ? ⌫ last, exactly as wide as Digits · By hand · Made for you above them; + and = in the middle; 3 px more under the last keys. A digit being dragged is a small square under the finger, not the wide key (useTiles.ts).
 - R48: two equal windows down to the bottom, the time and the keys on the same columns, Answers · Shown · Order on one row under the test, a bigger paper for By hand.
@@ -1132,9 +1137,3 @@ Julian: Whole | Decimal "gets very small, and N1 decimals lies over N2"; then "a
 Julian: "you do everything as until now, everything to be ok, the buttons, the colours". The rules: R44.
 - Six tabs, 12 lessons, 17 kinds of questions in four levels (one base times and divided, the exponent 0, below zero, big and small numbers, the way back, is it scientific notation, times, divided, which is greater, a power of a power, how many times as many, plus, 12 · 10⁴, a row of powers, find the mistake).
 - Seen: every tab and step at 320, 390, 820, 844 on its side, 1280, 1440; the point and the square moved with a finger and with the mouse; Explain to Me to its end on all tabs; the lessons, tests at all four levels, How to use, the Roadmap. 500 questions of each kind worked out again from their words; a line of working 110–250 ms after its word.
-
-### 1230 — Powers, grade 6: the same number again and again, squares, cubes, tens, what comes first; 12 lessons, tests
-The rules: R44.
-- Six tabs, 12 lessons, 17 kinds of questions (write it short, base and exponent, its value, squares, cubes, tens, count the zeros, which exponent, which is greater, what comes first, parentheses, the side of a square, x² + 3, doubling, a fraction's power, long sums, find the mistake).
-- Exponents are drawn and said the same way everywhere (`pw`); before, only ² and ³ were.
-- Seen: as 1231.

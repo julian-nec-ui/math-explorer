@@ -1,5 +1,11 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1230 — Powers, grade 6: the same number again and again, squares, cubes, tens, what comes first; 12 lessons, tests
+The rules: R44.
+- Six tabs, 12 lessons, 17 kinds of questions (write it short, base and exponent, its value, squares, cubes, tens, count the zeros, which exponent, which is greater, what comes first, parentheses, the side of a square, x² + 3, doubling, a fraction's power, long sums, find the mistake).
+- Exponents are drawn and said the same way everywhere (`pw`); before, only ² and ³ were.
+- Seen: as 1231.
+
 ### 1229 — Transformations, grade 8: a shape slides, folds over, turns and grows; 12 lessons, tests
 Julian: "the notations never over each other, the motion in step with the voice, fine on every device". The rules: R43.
 - Six tabs, 12 lessons, 16 kinds of questions in four levels (slide, over an axis, which move, half and quarter turns, a dilation, what stays, the way back, the factor, rules with x and y, congruent or similar, two moves, find the mistake).
