@@ -1,5 +1,10 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1231 — Scientific Notation, grade 8: exponents added, subtracted, below zero; a point that hops; 12 lessons, tests
+Julian: "you do everything as until now, everything to be ok, the buttons, the colours". The rules: R44.
+- Six tabs, 12 lessons, 17 kinds of questions in four levels (one base times and divided, the exponent 0, below zero, big and small numbers, the way back, is it scientific notation, times, divided, which is greater, a power of a power, how many times as many, plus, 12 · 10⁴, a row of powers, find the mistake).
+- Seen: every tab and step at 320, 390, 820, 844 on its side, 1280, 1440; the point and the square moved with a finger and with the mouse; Explain to Me to its end on all tabs; the lessons, tests at all four levels, How to use, the Roadmap. 500 questions of each kind worked out again from their words; a line of working 110–250 ms after its word.
+
 ### 1230 — Powers, grade 6: the same number again and again, squares, cubes, tens, what comes first; 12 lessons, tests
 The rules: R44.
 - Six tabs, 12 lessons, 17 kinds of questions (write it short, base and exponent, its value, squares, cubes, tens, count the zeros, which exponent, which is greater, what comes first, parentheses, the side of a square, x² + 3, doubling, a fraction's power, long sums, find the mistake).

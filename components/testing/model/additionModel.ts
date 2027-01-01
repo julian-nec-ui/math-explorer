@@ -240,7 +240,8 @@ export const exprText = (q: Question): string => {
   return `${showOperand(q, 'a')} ${sign} ${showOperand(q, 'b')}`;
 };
 /** (it. 1241) the question as it is asked: « 58 + 7 = ? », « 7 + ? = 12 » */
-export const askText = (q: Question): string => (q.find === 'a' ? `? + ${q.b} = ${q.a + q.b}` : q.find === 'b' ? `${q.a} + ? = ${q.a + q.b}` : `${exprText(q)} = ?`);
+export const lineOf = (q: { a: number; b: number; op?: Op }): { sign: '+' | '−'; r: number } => (q.op === 'sub' ? { sign: '−', r: q.a - q.b } : { sign: '+', r: q.a + q.b });
+export const askText = (q: Question): string => { const { sign, r } = lineOf(q); return q.find === 'a' ? `? ${sign} ${q.b} = ${r}` : q.find === 'b' ? `${q.a} ${sign} ? = ${r}` : `${exprText(q)} = ?`; };
 // the carries as written, leftmost column first ("1 –")
 export const carryText = (q: Question, carry: string[] | undefined): string => isMul2(q) ? `${carry?.[0] || '–'} + ${carry?.[1] || '–'}` :
   Array.from({ length: carryBoxes(q) }, (_, k) => (carry?.[k] && carry[k] !== '0' ? carry[k] : '–')).reverse().join(' ');

@@ -13,7 +13,8 @@ import { CUSTOM, type Find } from '../model/additionModel';
 import { CHECK, NEXT, SHOW_ME, START_TEST, Stepper } from '../testUi';
 import { TestDialog } from '../ui/dialogs';
 import type { AdditionTest } from '../useAdditionTest';
-import { clock, EACH, emptyTest, fill, KINDS, levelOfItem, MOST_DIGITS, MOST_ITEMS, newId, pointsOf, timeSay, WHOLE, type CustomItem, type CustomTest, type Kind, type Points } from './customModel';
+import { clock, EACH, emptyTest, fill, MOST_DIGITS, MOST_ITEMS, newId, pointsOf, timeSay, WHOLE, type COp, type CustomItem, type CustomTest, type Points } from './customModel';
+import { RULES } from './customRules';
 import { HowToUseButton } from '../../explorer/HowToUseButton';
 import { shopTour } from './shopTour';
 import { HandPad } from './HandPad';
@@ -27,32 +28,32 @@ function Pick<T extends string>({ name, label = name, value, of, set }: { name: 
   return <div className="cs-pick"><span>{name}</span><div className="mxp-tray" role="radiogroup" aria-label={label}>{of.map(([v, say, title]) => <button key={v} type="button" role="radio" aria-checked={v === value} title={title} className={`mxp ${v === value ? 'is-on' : ''}`} onClick={() => set(v)}>{say}</button>)}</div></div>;
 }
 /** 7 + [?] = 12, as it stands in the list */
-const Shown = ({ i }: { i: CustomItem }): ReactElement => { const n = (w: Find, v: number) => (i.find === w ? <i className="cs-q">?</i> : <b>{v}</b>); return <span className="cs-shown">{n('a', i.a)}<em>+</em>{n('b', i.b)}<em>=</em>{n('sum', i.a + i.b)}</span>; };
+const Shown = ({ i, op }: { i: CustomItem; op: COp }): ReactElement => { const n = (w: Find, v: number) => (i.find === w ? <i className="cs-q">?</i> : <b>{v}</b>); return <span className="cs-shown">{n('a', i.a)}<em>{RULES[op].sign}</em>{n('b', i.b)}<em>=</em>{n('sum', RULES[op].of(i.a, i.b))}</span>; };
 
 export function CustomShop({ t }: { t: AdditionTest }): ReactElement {
-  const grade = useGrade(), [mine, setMine] = useState<CustomTest[]>(() => loadCustom('add', grade)), [page, setPage] = useState<'make' | 'list'>(t.making === 'list' ? 'list' : 'make');
-  const [test, setTest] = useState<CustomTest>(() => loadDraft('add', grade) ?? emptyTest(grade));
+  const grade = useGrade(), op = t.op as COp, R = RULES[op], [mine, setMine] = useState<CustomTest[]>(() => loadCustom(op, grade)), [page, setPage] = useState<'make' | 'list'>(t.making === 'list' ? 'list' : 'make');
+  const [test, setTest] = useState<CustomTest>(() => loadDraft(op, grade) ?? emptyTest(op, grade));
   // ——— the question being made: its two numbers as they are written, which one the child finds, which box the digits go to ———
   const [a, setA] = useState(''), [b, setB] = useState(''), [find, setFind] = useState<Find>('sum'), [on, setOn] = useState<Box>('a'), [edit, setEdit] = useState<string | null>(null);
-  const [way, setWay] = useState<'tiles' | 'hand' | 'made'>('tiles'), [kind, setKind] = useState<Kind>('ten'), [many, setMany] = useState(5), [word, setWord] = useState(''), [fresh, setFresh] = useState<string[]>([]), [ask, setAsk] = useState<string | null>(null);
-  const root = useRef<HTMLDivElement>(null), list = useRef<HTMLOListElement>(null), { items } = test, ready = a !== '' && b !== '' && Number(a) + Number(b) > 0, full = items.length >= MOST_ITEMS;
+  const [way, setWay] = useState<'tiles' | 'hand' | 'made'>('tiles'), [kind, setKind] = useState<string>(R.kinds[0].id), [many, setMany] = useState(5), [word, setWord] = useState(''), [fresh, setFresh] = useState<string[]>([]), [ask, setAsk] = useState<string | null>(null);
+  const root = useRef<HTMLDivElement>(null), list = useRef<HTMLOListElement>(null), { items } = test, both = a !== '' && b !== '', no = both ? R.no(Number(a), Number(b)) : '', ready = both && !no, full = items.length >= MOST_ITEMS;
   const put = (f: (x: CustomTest) => Partial<CustomTest>) => setTest(x => ({ ...x, ...f(x) }));
   // (kept as it is made: left and opened again, it is still there)
-  useEffect(() => { if (items.length && !shopTour.on) saveDraft(test); }, [test, items.length]);
+  useEffect(() => { if (items.length && !shopTour.on) saveDraft(op, test); }, [op, test, items.length]);
   useEffect(() => { if (!word) return; const id = window.setTimeout(() => setWord(''), 2600); return () => window.clearTimeout(id); }, [word]);
 
   const val = { a, b }, setOf = { a: setA, b: setB };
   const type = (d: string, to: Box = on) => { const v = val[to], n = v === '0' ? d : v + d; if (n.length > MOST_DIGITS) { setWord(`Up to ${MOST_DIGITS} digits in a number.`); return; } setOf[to](n); setOn(to); };
   const back = () => { const k: Box = val[on] ? on : on === 'b' && a ? 'a' : on; setOf[k](val[k].slice(0, -1)); setOn(k); };
   const clean = () => { setA(''); setB(''); setFind('sum'); setOn('a'); setEdit(null); };
-  const item = ready ? { a: Number(a), b: Number(b), find } : null, hard = item && levelOfItem(item);
+  const item = ready ? { a: Number(a), b: Number(b), find } : null, hard = item && R.hard(item);
   const add = () => {
     if (!item || !hard) return;
     if (edit) { put(x => ({ items: x.items.map(i => (i.id === edit ? { ...i, ...item, pts: i.a === item.a && i.b === item.b && i.find === item.find ? i.pts : hard.pts } : i)) })); setFresh([edit]); clean(); return; }
     if (full) { setWord(`That is ${MOST_ITEMS} questions, the most a test can have.`); return; }
     const id = newId(); put(x => ({ items: [...x.items, { id, ...item, pts: hard.pts }] })); setFresh([id]); clean();
   };
-  const addMade = () => { const l = fill(kind, Math.min(many, MOST_ITEMS - items.length), items); if (!l.length) { setWord(`That is ${MOST_ITEMS} questions, the most a test can have.`); return; } put(x => ({ items: [...x.items, ...l] })); setFresh(l.map(i => i.id)); };
+  const addMade = () => { const l = fill(op, kind, Math.min(many, MOST_ITEMS - items.length), items); if (!l.length) { setWord(`That is ${MOST_ITEMS} questions, the most a test can have.`); return; } put(x => ({ items: [...x.items, ...l] })); setFresh(l.map(i => i.id)); };
   // (the new ones are brought into sight)
   useEffect(() => { if (!fresh.length) return; const el = list.current, row = el?.querySelector<HTMLElement>(`[data-row="${fresh[fresh.length - 1]}"]`); if (el && row) el.scrollTo({ top: row.offsetTop - el.clientHeight + row.offsetHeight + 8, behavior: 'smooth' }); const id = window.setTimeout(() => setFresh([]), 1100); return () => window.clearTimeout(id); }, [fresh]);
   const open = (i: CustomItem) => { setA(String(i.a)); setB(String(i.b)); setFind(i.find); setEdit(i.id); setOn('a'); if (way === 'made') setWay('tiles'); };
@@ -78,13 +79,13 @@ export function CustomShop({ t }: { t: AdditionTest }): ReactElement {
     over: (tile, row, after) => { const id = tile.slice(4); if (id === row) return; put(x => { const me = x.items.find(i => i.id === id); if (!me) return {}; const l = x.items.filter(i => i.id !== id), k = l.findIndex(i => i.id === row) + (after ? 1 : 0), n = [...l.slice(0, k), me, ...l.slice(k)]; return n.every((i, j) => i === x.items[j]) ? {} : { items: n }; }); },
   });
 
-  // ——— the keyboard: 7 + 5, Enter ———
-  const keys = useRef({ type, back, add, setOn, setFind, find, page, way });
-  useEffect(() => { keys.current = { type, back, add, setOn, setFind, find, page, way }; });
+  // ——— the keyboard: 7 + 5 (7 - 5), Enter ———
+  const keys = useRef({ type, back, add, setOn, setFind, find, page, way, sign: R.key });
+  useEffect(() => { keys.current = { type, back, add, setOn, setFind, find, page, way, sign: R.key }; });
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const k = keys.current; if (k.page !== 'make' || k.way === 'made' || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest('input, [role="dialog"]')) return;
-      if (/^\d$/.test(e.key)) k.type(e.key); else if (e.key === '+') k.setOn('b'); else if (e.key === 'Backspace') k.back(); else if (e.key === '?') k.setFind(k.find === 'sum' ? 'b' : k.find === 'b' ? 'a' : 'sum'); else if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) k.add(); else return;
+      if (/^\d$/.test(e.key)) k.type(e.key); else if (e.key === k.sign) k.setOn('b'); else if (e.key === 'Backspace') k.back(); else if (e.key === '?') k.setFind(k.find === 'sum' ? 'b' : k.find === 'b' ? 'a' : 'sum'); else if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) k.add(); else return;
       e.preventDefault();
     };
     window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
@@ -94,10 +95,10 @@ export function CustomShop({ t }: { t: AdditionTest }): ReactElement {
   const named = (): CustomTest => ({ ...test, at: Date.now(), name: test.name.trim() || `Test ${mine.filter(m => m.id !== test.id).length + 1}` });
   const [kept, setKept] = useState(false);
   useEffect(() => { setKept(false); }, [test]);
-  const save = (): CustomTest => { const n = named(); if (!saveCustom(n)) setWord('This browser keeps nothing: the test can only be started.'); setMine(loadCustom('add', grade)); saveDraft(null); return n; };
+  const save = (): CustomTest => { const n = named(); if (!saveCustom(n)) setWord('This browser keeps nothing: the test can only be started.'); setMine(loadCustom(op, grade)); saveDraft(op, null); return n; };
   const keep = () => { const n = save(); setTest(n); window.setTimeout(() => setKept(true), 0); };
-  const start = (c: CustomTest) => { saveDraft(null); t.startCustom(c); };
-  const anew = () => { saveDraft(null); setTest(emptyTest(grade)); clean(); setPage('make'); };
+  const start = (c: CustomTest) => { saveDraft(op, null); t.startCustom(c); };
+  const anew = () => { saveDraft(op, null); setTest(emptyTest(op, grade)); clean(); setPage('make'); };
   const change = (c: CustomTest) => { setTest(c); clean(); setPage('make'); };
   const { time } = test, span = time.how === 'all' ? WHOLE : EACH;
   const setHow = (how: CustomTest['time']['how']) => put(x => ({ time: how === 'all' ? { how, secs: Math.max(60, Math.ceil((x.items.length * EACH.first) / 30) * 30) } : { how, secs: EACH.first } }));
@@ -105,7 +106,7 @@ export function CustomShop({ t }: { t: AdditionTest }): ReactElement {
 
   // ——— Exit: a test that is not kept is asked about ———
   const same = mine.find(m => m.id === test.id), unsaved = a !== '' || b !== '' || (items.length > 0 && (!same || JSON.stringify([same.items, same.time, same.answer, same.view, same.mix, same.name]) !== JSON.stringify([items, test.time, test.answer, test.view, test.mix, test.name])));
-  const [quit, setQuit] = useState<false | 'exit' | 'new'>(false), out = () => { saveDraft(null); t.newTest(); }, leave = () => { if (unsaved) setQuit('exit'); else out(); }, again = () => { if (unsaved) setQuit('new'); else anew(); };
+  const [quit, setQuit] = useState<false | 'exit' | 'new'>(false), out = () => { saveDraft(op, null); t.newTest(); }, leave = () => { if (unsaved) setQuit('exit'); else out(); }, again = () => { if (unsaved) setQuit('new'); else anew(); };
   useEffect(() => { shopTour.leave = leave; });
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => { const q = window.matchMedia('(min-width: 48rem) and (min-height: 37.5rem)'), f = () => setSlot(q.matches ? document.querySelector<HTMLElement>('[data-frame-row]') : null); f(); q.addEventListener('change', f); return () => q.removeEventListener('change', f); }, []);
@@ -120,14 +121,14 @@ export function CustomShop({ t }: { t: AdditionTest }): ReactElement {
       </div>
     );
   };
-  const sum = ready ? Number(a) + Number(b) : null;
+  const sum = ready ? R.of(Number(a), Number(b)) : null;
   const total = <p className="cs-total" aria-live="polite"><b>{items.length}</b> question{items.length === 1 ? '' : 's'} · <b>{points}</b> point{points === 1 ? '' : 's'}</p>;
   const vars = { '--c': CUSTOM.color, '--p': `color-mix(in srgb, ${CUSTOM.color} 42%, #1f242e)` } as CSSProperties;
   const top = (
       <div className="cs-top" style={vars}>
         <div className="mxp-tray" role="tablist" aria-label="Custom tests">
           <button type="button" role="tab" aria-selected={page === 'make'} className={`mxp ${page === 'make' ? 'is-on' : ''}`} onClick={() => setPage('make')}>Build a test</button>
-          <button type="button" role="tab" aria-selected={page === 'list'} className={`mxp ${page === 'list' ? 'is-on' : ''}`} onClick={() => { setMine(loadCustom('add', grade)); setPage('list'); }}>My tests{mine.length ? ` (${mine.length})` : ''}</button>
+          <button type="button" role="tab" aria-selected={page === 'list'} className={`mxp ${page === 'list' ? 'is-on' : ''}`} onClick={() => { setMine(loadCustom(op, grade)); setPage('list'); }}>My tests{mine.length ? ` (${mine.length})` : ''}</button>
         </div>
         <HowToUseButton onClick={() => shopTour.start?.()} disabled={false} />
         {page === 'make' && <label className="cs-name"><span>Name</span><input value={test.name} maxLength={28} placeholder="Ana, Monday" autoComplete="off" onChange={e => { const v = e.target.value; put(() => ({ name: v })); }} /></label>}
@@ -149,17 +150,17 @@ export function CustomShop({ t }: { t: AdditionTest }): ReactElement {
       {page === 'list' ? (
         mine.length ? <ul className="cs-tests">{mine.map(m => (
           <li key={m.id}>
-            <div><h4>{m.name}</h4><p>{m.items.length} question{m.items.length === 1 ? '' : 's'} · {pointsOf(m)} points · {timeSay(m.time)}</p><p className="cs-few">{m.items.slice(0, 3).map(i => <Shown key={i.id} i={i} />)}{m.items.length > 3 && <span>…</span>}</p></div>
+            <div><h4>{m.name}</h4><p>{m.items.length} question{m.items.length === 1 ? '' : 's'} · {pointsOf(m)} points · {timeSay(m.time)}</p><p className="cs-few">{m.items.slice(0, 3).map(i => <Shown key={i.id} i={i} op={op} />)}{m.items.length > 3 && <span>…</span>}</p></div>
             <div className="cs-row"><button type="button" data-start-mine className="mxk mxk-mini mxk-ck" onClick={() => start(m)}><KeyWords n="play" t="Start" /></button><button type="button" className="mxk mxk-mini mxk-nv" onClick={() => change(m)}><KeyWords n="pencil" t="Change" /></button><button type="button" className="mxk mxk-mini mxk-dk" onClick={() => setAsk(m.id)}><KeyWords n="close" t="Delete" /></button></div>
           </li>))}</ul>
           : <p className="cs-none">No tests kept yet. Build the first one.</p>
       ) : (<>
         <div className="cs-main">
           <section className="cs-bench" aria-label="Make a question">
-            <div className="cs-eq">{number('a')}<span className="cs-op">+</span>{number('b')}<span className="cs-op">=</span>
+            <div className="cs-eq">{number('a')}<span className="cs-op">{R.sign}</span>{number('b')}<span className="cs-op">=</span>
               <div className={`cs-box is-sum ${find === 'sum' ? 'is-hid' : ''}`} data-drop="sum"><div className="cs-in">{find === 'sum' ? <span className="cs-tile is-ask">?</span> : <span className="cs-tile is-given">{sum ?? ''}</span>}</div><small>{find === 'sum' ? (sum === null ? 'the answer' : `it is ${sum}`) : 'the answer'}</small></div>
             </div>
-            <p className="cs-say" role="status">{word ? <b>{word}</b> : hard ? <>{hard.say[0].toUpperCase() + hard.say.slice(1)}<span className="cs-stars">{[1, 2, 3].map(n => <Star key={n} on={n <= hard.pts} />)}</span></> : way === 'hand' ? 'Write a question on the paper.' : way === 'made' ? 'Choose a kind, and how many.' : 'Drag or tap the digits.'}</p>
+            <p className="cs-say" role="status">{word || no ? <b>{word || no}</b> : hard ? <>{hard.say[0].toUpperCase() + hard.say.slice(1)}<span className="cs-stars">{[1, 2, 3].map(n => <Star key={n} on={n <= hard.pts} />)}</span></> : way === 'hand' ? 'Write a question on the paper.' : way === 'made' ? 'Choose a kind, and how many.' : 'Drag or tap the digits.'}</p>
             <Pick name="" label="The way to make a question" value={way} set={setWay} of={[['tiles', 'Digits'], ['hand', 'By hand'], ['made', 'Made for you']]} />
             <div className="cs-ways">
               <div className={`cs-tray ${way === 'tiles' ? '' : 'is-off'}`} inert={way !== 'tiles'}>
@@ -167,9 +168,9 @@ export function CustomShop({ t }: { t: AdditionTest }): ReactElement {
                 <button type="button" data-tile="q:" className="cs-tile is-ask" title="What the student has to find: drag it to a number" aria-label="The question mark: what the student has to find" onClick={() => setFind(find === 'sum' ? 'b' : find === 'b' ? 'a' : 'sum')}>?</button>
                 <button type="button" className="cs-tile is-key" aria-label="Take back the last digit" onClick={back} disabled={!a && !b}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6.500-7zM12 9.500l5 5M17 9.500l-5 5" /></svg></button>
               </div>
-              <div className={way === 'hand' ? '' : 'is-off'} inert={way !== 'hand'}><HandPad on={way === 'hand'} onNumbers={(x, y) => { if (y !== null) { setA(x); setB(y); setOn('b'); } else if (on === 'b' || (a && !b)) { setB(x); setOn('b'); } else { setA(x); setOn('b'); } }} /></div>
+              <div className={way === 'hand' ? '' : 'is-off'} inert={way !== 'hand'}><HandPad on={way === 'hand'} sign={R.sign} eg={R.eg} onNumbers={(x, y) => { if (y !== null) { setA(x); setB(y); setOn('b'); } else if (on === 'b' || (a && !b)) { setB(x); setOn('b'); } else { setA(x); setOn('b'); } }} /></div>
               <div className={`cs-made ${way === 'made' ? '' : 'is-off'}`} inert={way !== 'made'}>
-                <div role="radiogroup" aria-label="What kind of questions">{KINDS.map(k => <button key={k.id} type="button" role="radio" aria-checked={k.id === kind} className={`mxq is-row ${k.id === kind ? 'is-on' : ''}`} onClick={() => setKind(k.id)}><span>{k.say}</span><em>{k.eg}</em></button>)}</div>
+                <div role="radiogroup" aria-label="What kind of questions">{R.kinds.map(k => <button key={k.id} type="button" role="radio" aria-checked={k.id === kind} className={`mxq is-row ${k.id === kind ? 'is-on' : ''}`} onClick={() => setKind(k.id)}><span>{k.say}</span><em>{k.eg}</em></button>)}</div>
               </div>
             </div>
             {way === 'made' ? <div className="cs-row"><div className="cs-many"><Stepper label="One less" onClick={() => setMany(n => n - 1)} disabled={many <= 1}>−</Stepper><b>{many}</b><Stepper label="One more" onClick={() => setMany(n => n + 1)} disabled={many >= 20}>+</Stepper></div><button type="button" data-made className={CHECK} disabled={full} onClick={addMade}><KeyWords n="plus" t={`Add ${many} of these`} /></button></div>
@@ -179,7 +180,7 @@ export function CustomShop({ t }: { t: AdditionTest }): ReactElement {
             {items.length ? <ol ref={list} data-roll>{items.map((i, n) => (
               <li key={i.id} data-row={i.id} data-whole className={`${fresh.includes(i.id) ? 'is-new' : ''} ${edit === i.id ? 'is-open' : ''}`}>
                 <span data-tile={`row:${i.id}`} className="cs-grip" title="Drag it to another place" aria-hidden="true"><svg viewBox="0 0 10 16"><path d="M2.500 3h.01M7.500 3h.01M2.500 8h.01M7.500 8h.01M2.500 13h.01M7.500 13h.01" /></svg>{n + 1}</span>
-                <button type="button" className="cs-it" aria-label={`Question ${n + 1}: change it`} onClick={() => open(i)}><Shown i={i} /></button>
+                <button type="button" className="cs-it" aria-label={`Question ${n + 1}: change it`} onClick={() => open(i)}><Shown i={i} op={op} /></button>
                 <button type="button" className="cs-stars" aria-label={`${i.pts} point${i.pts > 1 ? 's' : ''}: change`} title="How many points it is worth" onClick={() => put(x => ({ items: x.items.map(z => (z.id === i.id ? { ...z, pts: (z.pts % 3 + 1) as Points } : z)) }))}>{[1, 2, 3].map(s => <Star key={s} on={s <= i.pts} />)}</button>
                 <button type="button" className="cs-off" aria-label={`Take question ${n + 1} out`} title="Take it out" onClick={() => drop1(i.id)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
               </li>))}</ol>
@@ -194,7 +195,7 @@ export function CustomShop({ t }: { t: AdditionTest }): ReactElement {
           </div>
           <div className="cs-set">
           <Pick name="Answers" value={test.answer} set={v => put(() => ({ answer: v }))} of={[['write', 'Write it'], ['choice', 'Pick one']]} />
-          <Pick name="Shown" value={test.view} set={v => put(() => ({ view: v }))} of={[['line', 'Line', 'The numbers on a line: 7 + 5 ='], ['column', 'Column', 'One number under the other, with the carries. Only where the answer is asked']]} />
+          <Pick name="Shown" value={test.view} set={v => put(() => ({ view: v }))} of={[['line', 'Line', `The numbers on a line: ${R.eg} =`], ['column', 'Column', `One number under the other, with ${op === 'sub' ? 'what is borrowed' : 'the carries'}. Only where the answer is asked`]]} />
           <Pick name="Order" value={test.mix ? 'mix' : 'as'} set={v => put(() => ({ mix: v === 'mix' }))} of={[['as', 'As here'], ['mix', 'Mixed', 'In another order every time']]} />
         </div>
           </div>
@@ -204,7 +205,7 @@ export function CustomShop({ t }: { t: AdditionTest }): ReactElement {
       {quit && <TestDialog id="leave-shop" title={quit === 'new' ? 'Start a new test without saving?' : 'Exit without saving?'} oneLine onClose={() => setQuit(false)} ok={() => { const how = quit; setQuit(false); if (how === 'new') anew(); else out(); }} okLabel="Yes" closeLabel="No">
         <p className="mt-3 text-center text-[0.95rem] leading-relaxed text-balance text-zinc-300">This test is not saved. If you {quit === 'new' ? 'start a new one' : 'exit'} now, you lose {items.length ? <>its <b className="text-white">{items.length}</b> question{items.length === 1 ? '' : 's'}</> : 'the question you began'}.</p>
       </TestDialog>}
-      {gone && <TestDialog id="drop-test" title={`Delete ${gone.name}?`} oneLine onClose={() => setAsk(null)} ok={() => { dropCustom(gone.id); setMine(loadCustom('add', grade)); setAsk(null); if (test.id === gone.id) anew(); setPage('list'); }} okLabel="Yes" closeLabel="No">
+      {gone && <TestDialog id="drop-test" title={`Delete ${gone.name}?`} oneLine onClose={() => setAsk(null)} ok={() => { dropCustom(gone.id); setMine(loadCustom(op, grade)); setAsk(null); if (test.id === gone.id) anew(); setPage('list'); }} okLabel="Yes" closeLabel="No">
         <p className="mt-3 text-center text-[0.95rem] leading-relaxed text-balance text-zinc-300">Its <b className="text-white">{gone.items.length}</b> question{gone.items.length === 1 ? '' : 's'} will be deleted. You can’t get them back.</p>
       </TestDialog>}
     </div>

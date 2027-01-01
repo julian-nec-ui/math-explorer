@@ -2,7 +2,7 @@
 
 import type { ReactElement } from 'react';
 import { formatElapsed } from '../math/SevenSeg';
-import { type Question, carriesOf, carryExpectedText, carryRight, carryText, decOf, fopOf, answerRight, answerText, groupLabel, isMul2, isRight, markBoxes, partialsOf, resultOf } from './model/additionModel';
+import { type Question, carriesOf, carryExpectedText, carryRight, carryText, decOf, fopOf, answerRight, answerText, groupLabel, isMul2, isRight, lineOf, markBoxes, partialsOf, resultOf } from './model/additionModel';
 import { ResultChart } from './ResultChart';
 import { DoneKeys, QSquares } from './DoneParts';
 import { endingOf } from './testEnding';
@@ -45,7 +45,7 @@ const columnRun = (t: AdditionTest): TestRun => {
       const none = g === null || g === undefined, right = answerText(q, resultOf(q));
       return { ask: line(askText(q)), given: none ? null : answerText(q, g), right, ok, ...(res && !ok ? { note: `The result is right, the ${markWord(q)} are not` } : {}),
         // (no answer: the right one beside it says it all)
-        why: none ? undefined : q.find ? <>{q.a} + {q.b} = {q.a + q.b}, so it is <b style={{ color: '#86efac' }}>{right}</b>.</> : <>{exprText(q).replace(' : ', ' ÷ ')} = <b style={{ color: '#86efac' }}>{right}</b>. {res && !ok ? <>The result is right, but the {markWord(q)} are not: you wrote {carryText(q, t.carries[i])}, they are <b style={{ color: '#86efac' }}>{carryExpectedText(q)}</b>.</> : whyOff(q, answerText(q, g), right)}</> };
+        why: none ? undefined : q.find ? <>{q.a} {lineOf(q).sign} {q.b} = {lineOf(q).r}, so it is <b style={{ color: '#86efac' }}>{right}</b>.</> : <>{exprText(q).replace(' : ', ' ÷ ')} = <b style={{ color: '#86efac' }}>{right}</b>. {res && !ok ? <>The result is right, but the {markWord(q)} are not: you wrote {carryText(q, t.carries[i])}, they are <b style={{ color: '#86efac' }}>{carryExpectedText(q)}</b>.</> : whyOff(q, answerText(q, g), right)}</> };
     }),
   };
 };

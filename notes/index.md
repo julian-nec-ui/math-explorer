@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1246 — Custom for Subtraction, grade 1 — customRules.ts — NOTES-CLAUDE.md
 - 1245 — Custom on a phone on its side: Exit under the minus, no word Time, the six choices as wide as each other — – — NOTES-CLAUDE.md
 - 1244 — Custom's workshop uses the whole window; Exit asks first; Yes and No in the corner — useTiles.ts — NOTES-CLAUDE.md
 - 1243 — A phone held upright: the frame of Lessons and Testing whole again; Custom: How to use, room under the last keys — MathExplorer.tsx — NOTES-CLAUDE.md
@@ -14,7 +15,7 @@
 - 1234 — Data, grade 6: dots, the median, the mean, a box plot, a histogram; 12 lessons, tests — – — NOTES-CLAUDE.md
 - 1233 — The lessons on a small phone held sideways, and the sum beside its words — globals.css, media.ts — NOTES-CLAUDE.md
 - 1232 — What lies over what: an inventory of the last two days, and the switches that shrank — drawKey.css — NOTES-CLAUDE.md
-- 1231 — Scientific Notation, grade 8: exponents added, subtracted, below zero; a point that hops; 12 lessons, tests — – — NOTES-CLAUDE.md
+- 1231 — Scientific Notation, grade 8: exponents added, subtracted, below zero; a point that hops; 12 lessons, tests — – — notes/history-1054-.md
 - 1230 — Powers, grade 6: the same number again and again, squares, cubes, tens, what comes first; 12 lessons, tests — – — notes/history-1054-.md
 - 1229 — Transformations, grade 8: a shape slides, folds over, turns and grows; 12 lessons, tests — – — notes/history-1054-.md
 - 1228 — Scale Drawings, grade 7: plans, maps, the factor, the area; 12 lessons, tests; a lesson's working at its word — – — notes/history-1054-.md

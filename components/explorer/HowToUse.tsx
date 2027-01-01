@@ -23,7 +23,7 @@ import { balloonHold } from './ExplainBalloon';
 import { wakeHold } from './wakeLock';
 import { onHold } from './logoutGuard';
 import { LESSON_STOPS } from './lessonStops';
-import { CUSTOM_STOPS } from './customStops';
+import { customStops } from './customStops';
 import { shopTour } from '../testing/custom/shopTour';
 import { stepsStop } from './tours/generalStops';
 import { noStepsWindow } from './StepsWindow';
@@ -77,7 +77,7 @@ export function HowToUseTour({ panelRef, problemRef, stepDelay, setStepDelay, ex
   // (it. 400) Take a Tour: the common parts of the whole app
   tourCtx.p = () => problemRef.current;
   // (it. 699, Julian) no explanation window on a phone / an upright tablet: its stop is left out of the tour
-  const stops = useRef((custom ? CUSTOM_STOPS : lessons ? LESSON_STOPS : general ? GENERAL_STOPS : TOURS[problemRef.current.activeOp] ?? STOPS).filter(s => !(s === stepsStop && noStepsWindow()) && !s.skip?.())).current;
+  const stops = useRef((custom ? customStops(shopTour.now?.().test.op ?? 'add') : lessons ? LESSON_STOPS : general ? GENERAL_STOPS : TOURS[problemRef.current.activeOp] ?? STOPS).filter(s => !(s === stepsStop && noStepsWindow()) && !s.skip?.())).current;
   // (an explanation started by the tour is running: Pause holds it too)
   const explaining = useRef(false);
   const [step, setStep] = useState(0);

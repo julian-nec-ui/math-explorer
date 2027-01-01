@@ -1,5 +1,5 @@
 // (it. 494, refactor) part of the tests' model, moved out of additionModel.ts unchanged
-import { type Find, fopOf, DIV_SCALE, gcd, fracOf, fracVal, fracCalc, resultOf, decOf, type FOp, type Op } from './additionModel';
+import { type Find, fopOf, DIV_SCALE, gcd, fracOf, fracVal, fracCalc, hasBorrow, resultOf, decOf, type FOp, type Op } from './additionModel';
 
 // Multiple choice (Julian): 4 answers, 3 of them wrong — wrong the way a child gets it wrong: the carry forgotten,
 // a ten or a unit too many or too few, the digits turned round
@@ -115,8 +115,9 @@ export function fracChoices(q: { carry: boolean; fr?: [number, number, number, n
   return shuffle([s, ...wrong]);
 }
 /** (it. 1241) a custom test's question on one line: the right number and three near it (7 + ? = 12: 5, and the 19 of adding all that is seen) */
-const nearChoices = (q: { a: number; b: number; find?: Find }): number[] => {
-  const r = resultOf(q), tens = r >= 10 ? [r + 10, r - 10] : [], all = q.find === 'sum' ? [withoutCarry(q.a, q.b), r + 1, r - 1, r + 2, ...tens] : [q.a + q.b + (q.find === 'a' ? q.b : q.a), r + 1, r - 1, r + 2, r - 2, ...tens], wrong: number[] = [];
+const nearChoices = (q: { a: number; b: number; find?: Find; op?: Op }): number[] => {
+  // (− : 42 − 17 with the smaller digit from the bigger, 35; 12 − ? = 5 with both numbers seen added, 17; ? − 5 = 7 with one taken from the other, 2)
+  const r = resultOf(q), tens = r >= 10 ? [r + 10, r - 10] : [], all = q.op === 'sub' ? [q.find === 'sum' ? (hasBorrow(q.a, q.b) ? smallFromBig(q.a, q.b) : r + 1) : q.find === 'b' ? q.a + (q.a - q.b) : Math.abs(q.a - 2 * q.b), r + 1, r - 1, r + 2, r - 2, ...tens] : q.find === 'sum' ? [withoutCarry(q.a, q.b), r + 1, r - 1, r + 2, ...tens] : [q.a + q.b + (q.find === 'a' ? q.b : q.a), r + 1, r - 1, r + 2, r - 2, ...tens], wrong: number[] = [];
   for (const v of [all[0], ...shuffle(all.slice(1)), r + 3, r + 4, r + 5]) if (v >= 0 && v !== r && !wrong.includes(v) && wrong.length < 3) wrong.push(v);
   return shuffle([r, ...wrong]);
 };

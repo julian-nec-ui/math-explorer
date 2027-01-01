@@ -9,9 +9,8 @@ import { readSum, type Said, type Sign, type Stroke } from '../../write/sums';
 import { remember, teach } from '../../write/ownSigns';
 import { MOST_DIGITS } from './customModel';
 
-const START = 'Write 7 + 5 here, or one number at a time.';
-export function HandPad({ on, onNumbers }: { /** it is the one in sight */ on: boolean; onNumbers: (a: string, b: string | null) => void }): ReactElement {
-  const cv = useRef<HTMLCanvasElement>(null), ink = useRef<Stroke[]>([]), pen = useRef<(Stroke & { by: number }) | null>(null), fixed = useRef<Said>({}), uid = useRef(1), timer = useRef(0);
+export function HandPad({ on, sign, eg, onNumbers }: { /** it is the one in sight */ on: boolean; /** the workshop's operation */ sign: '+' | '−'; /** 7 + 5, as it is written here */ eg: string; onNumbers: (a: string, b: string | null) => void }): ReactElement {
+  const START = `Write ${eg} here, or one number at a time.`, cv = useRef<HTMLCanvasElement>(null), ink = useRef<Stroke[]>([]), pen = useRef<(Stroke & { by: number }) | null>(null), fixed = useRef<Said>({}), uid = useRef(1), timer = useRef(0);
   const [say, setSay] = useState(START), [ask, setAsk] = useState<Sign | null>(null), [any, setAny] = useState(false), give = useRef(onNumbers);
   useEffect(() => { give.current = onNumbers; });
   const draw = useCallback(() => {
@@ -20,7 +19,7 @@ export function HandPad({ on, onNumbers }: { /** it is the one in sight */ on: b
     g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.lineCap = g.lineJoin = 'round'; g.lineWidth = Math.max(4, Math.min(7, h / 24)); const asked = new Set(ask?.ids);
     for (const s of pen.current ? [...ink.current, pen.current] : ink.current) { g.strokeStyle = asked.has(s.id) ? '#ffc24d' : '#fff'; g.beginPath(); s.p.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); if (s.p.length === 1) g.lineTo(s.p[0][0] + 0.1, s.p[0][1]); g.stroke(); }
   }, [ask]);
-  const wipe = useCallback((words = START) => { window.clearTimeout(timer.current); ink.current = []; fixed.current = {}; pen.current = null; setAsk(null); setAny(false); setSay(words); }, []);
+  const wipe = useCallback((words = START) => { window.clearTimeout(timer.current); ink.current = []; fixed.current = {}; pen.current = null; setAsk(null); setAny(false); setSay(words); }, [START]);
   // (the ink goes softly, the print is there)
   const into = useCallback((a: string, b: string | null) => {
     give.current(a, b); const c = cv.current, out = c?.animate?.([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-10px) scale(.96)' }], { duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320, easing: 'ease-in' });
@@ -30,14 +29,14 @@ export function HandPad({ on, onNumbers }: { /** it is the one in sight */ on: b
     if (!ink.current.length) return; const r = readSum(ink.current, fixed.current), unclear = r.items.filter(t => !t.sure);
     if (unclear.length > 2 || r.state === 'odd') { setSay('I can’t read this. Write it again, a little bigger.'); return; }
     if (unclear.length) { setAsk(unclear[0]); setSay('Which one is it?'); return; }
-    if (r.toks.some(t => t.o === '−')) { setSay('Only + here. Write it again.'); return; }
+    if (r.toks.some(t => t.o !== undefined && t.o !== '=' && t.o !== sign)) { setSay(`Only ${sign} here. Write it again.`); return; }
     const n = r.toks.flatMap(t => (t.n !== undefined ? [String(Number(t.n))] : [])); if (n.some(x => x.length > MOST_DIGITS)) { setSay(`Numbers with up to ${MOST_DIGITS} digits, please.`); return; }
     if (n.length > 2) { setSay('Just two numbers, please.'); return; }
     if (n.length === 2 && r.state !== 'op') { into(n[0], n[1]); return; }
     // (one number: there may be more to come, a longer moment)
     if (n.length === 1 && r.toks.length === 1) { if (late) into(n[0], null); else timer.current = window.setTimeout(() => read(true), 900); return; }
     setSay('And one more number.');
-  }, [into]);
+  }, [into, sign]);
   useEffect(() => { remember(); return () => window.clearTimeout(timer.current); }, []);
   useEffect(() => { draw(); }, [draw, any, on, say]);
   useEffect(() => { const c = cv.current; if (!c) return; const ro = new ResizeObserver(draw); ro.observe(c); return () => ro.disconnect(); }, [draw]);
@@ -48,7 +47,7 @@ export function HandPad({ on, onNumbers }: { /** it is the one in sight */ on: b
   const pick = (s: string) => { if (!ask) return; fixed.current[ask.ids.join('.')] = s; teach(s, ask.strokes); setAsk(null); setSay(START); window.clearTimeout(timer.current); timer.current = window.setTimeout(() => read(true), 60); };
   return (
     <div className="cs-pad">
-      <canvas ref={cv} aria-label="The paper: write 7 + 5 here with a finger, a pen or the mouse" role="img" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
+      <canvas ref={cv} aria-label={`The paper: write ${eg} here with a finger, a pen or the mouse`} role="img" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
       <div className="cs-pad-foot"><span role="status">{say}</span>{ask && ask.near.slice(0, 3).map(s => <button key={s} type="button" className="mxq is-row" onClick={() => pick(s)}>{s}</button>)}<button type="button" className="mxk mxk-mini mxk-dk" disabled={!any} onClick={() => wipe()}><KeyWords n="again" t="Clear" /></button></div>
     </div>
   );
