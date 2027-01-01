@@ -23,7 +23,7 @@ const N = 24; // strips in a shield
 // two, so that the names can be read and all four have been seen
 const TURN = 2, WINDOW = 1500;
 const easeIn = (u: number) => { let a = 0, b = 1; for (let i = 0; i < 22; i++) { const m = (a + b) / 2, x = 3 * (1 - m) * (1 - m) * m * 0.45 + 3 * (1 - m) * m * m * 0.25 + m * m * m; if (x < u) a = m; else b = m; } const m = (a + b) / 2; return 3 * (1 - m) * m * m + m * m * m; }; // cubic-bezier(0.45, 0, 0.25, 1)
-export function makeDrum({ root, dock, plain, also, levels, at, count, elem, time, intro: spin, onLevel, about }: DrumOptions): Drum {
+export function makeDrum({ root, dock, plain, own, also, levels, at, count, elem, time, intro: spin, onLevel, about }: DrumOptions): Drum {
   const $ = <T extends HTMLElement>(q: string) => root.querySelector<T>(q) as T;
   const stage = $('.stage'), machine = $('.machine'), reel = $('.reel'), rail = $('.rail'), last = levels.length - 1;
   // what the time is, on each card: none, but on the one in front
@@ -32,7 +32,7 @@ export function makeDrum({ root, dock, plain, also, levels, at, count, elem, tim
   const shown = levels.map((_, i) => (i === at ? count : 10)), put = (n: number) => String((n - 10) / 5);
   // the numbers and the keys as a picture, for the cards that turn
   const still0 = (html: string) => html.replace(/--at:\s*[-\d.]+/, '--at: 0').replace(/--v:\s*([-\d.]+)/g, (_, v) => `--v: ${Math.round(Number(v))}`).replaceAll('sw held', 'sw');
-  const picture = () => still0(dock.innerHTML), first = () => still0(plain.innerHTML + (dock.querySelector('.keys')?.outerHTML ?? ''));
+  const picture = () => still0(dock.innerHTML), first = () => still0(plain.innerHTML);
   const face = (l: DrumLevel, i: number, dk: string) => faceOf(levels, l, i, dk, shown[i], limits[i]);
   rail.innerHTML = levels.map((l, i) => `<button type="button" class="stop" data-i="${i}" aria-label="${l.label}" title="${l.label}">${icon(l.icon, 2.4)}${icon(l.icon, 2.4, 'ink')}</button>`).join('') + '<i class="disc"></i>';
   const stops = [...rail.querySelectorAll<HTMLElement>('.stop')], disc = rail.querySelector('.disc') as HTMLElement;
@@ -40,12 +40,14 @@ export function makeDrum({ root, dock, plain, also, levels, at, count, elem, tim
   type Hand = { x: number; y: number; p: number; id: number; moved: boolean; t: number; ly: number; v: number; rail: number };
   let G: Geo = { H: 1, S: 1, flat: 1, up: 1, dn: 1, b: [], top: 0, HH: 1 }, cards: Card[] = [];
   let to = at, pos = at, vel = 0, lag = at, from = at, apart = false, intro: number | null = null, raf = 0, then = 0, drag = null as Hand | null, pic = '', base = '', late = false;
+  // (it. 1241) what a card shows at first: the choices untouched, or the foot of its own (Custom)
+  let ownBase = ''; const baseOf = (i: number) => (levels[i]?.rest ? ownBase : base), ownNow = () => still0(own.innerHTML);
   // the cards on their way out, with what was picked on them
   const gone = new Map<number, string>();
 
   // ——— the room there is, and the layout for it ———
   const build = () => {
-    const room = measureDrum({ root, stage, machine, reel, dock, levels, also, elem, face, clear: () => { house($('.well')); reel.innerHTML = ''; }, fresh: () => { pic = picture(); base = first(); return pic; } });
+    const room = measureDrum({ root, stage, machine, reel, dock: levels[to].rest ? plain : dock, levels, also, elem, face, clear: () => { house($('.well')); reel.innerHTML = ''; }, fresh: () => { pic = picture(); base = first(); ownBase = ownNow(); return levels[to].rest ? base : pic; } });
     if (!room) return;
     const { flat, H, HH, up, dn, g, rem, slot } = room;
     // (it. 1156) in whole pixels, the card and every strip of it: so the card that turned and the one that stands stand in the same
@@ -54,6 +56,7 @@ export function makeDrum({ root, dock, plain, also, levels, at, count, elem, tim
     G = { H, S: H + g, flat: mid, up, dn, b: Array.from({ length: N + 1 }, (_, j) => Math.round(j * H / N)), top: Math.round(up * 0.93 + rem * 0.3 + mid - H / 2), HH };
     // (a phone sideways: the test's own choices stand up in the card's free corner)
     machine.style.setProperty('--up', `${H - 2 * slot.b - slot.h}px`);
+    machine.style.setProperty('--fh', `${slot.h}px`);
     machine.style.setProperty('--HH', `${G.HH}px`);
     cards = levels.map((l, i) => {
       const strips: Card['strips'] = [], docks: HTMLElement[] = [], html = face(l, i, ''), foot = H - slot.b - slot.h;
@@ -75,10 +78,10 @@ export function makeDrum({ root, dock, plain, also, levels, at, count, elem, tim
   };
 
   // ——— the numbers and the keys on the cards that turn ———
-  const paint = (only?: (i: number) => boolean) => cards.forEach((c, i) => { if (!only || only(i)) c.docks.forEach(d => { d.innerHTML = (gone.get(i) ?? (i === to ? pic : base)).replace('--at: 0', `--at: ${put(shown[i])}`); }); });
+  const paint = (only?: (i: number) => boolean) => cards.forEach((c, i) => { if (!only || only(i)) c.docks.forEach(d => { d.innerHTML = (gone.get(i) ?? (i === to ? pic : baseOf(i))).replace('--at: 0', `--at: ${put(shown[i])}`); }); });
   const sync = () => {
-    const p = picture(), b = first(), was = b !== base; if (p === pic && !was) return;
-    pic = p; base = b; paint(i => was || i === to);
+    const p = picture(), b = levels[to].rest ? base : first(), o = ownNow(), was = b !== base || o !== ownBase; if (p === pic && !was) return;
+    pic = p; base = b; ownBase = o; paint(i => was || i === to);
   };
   // the same elements, new values: so the knobs and the light slide, where the picture is redrawn they jump
   const dress = (d: HTMLElement, html: string) => {
@@ -105,7 +108,7 @@ export function makeDrum({ root, dock, plain, also, levels, at, count, elem, tim
   const forget = () => {
     shown.forEach((n, i) => { if (i !== to && n !== 10) tell(i, 10, true); if (i !== to) timed(i, FREE); });
     // (all that was picked on them, the same way)
-    gone.forEach((_, i) => { if (i === to) return; gone.delete(i); cards[i]?.docks.forEach(d => { d.classList.add('run'); dress(d, base.replace('--at: 0', `--at: ${put(shown[i])}`)); }); });
+    gone.forEach((_, i) => { if (i === to) return; gone.delete(i); cards[i]?.docks.forEach(d => { d.classList.add('run'); dress(d, baseOf(i).replace('--at: 0', `--at: ${put(shown[i])}`)); }); });
   };
 
   // ——— the card turned over ———
@@ -198,7 +201,7 @@ export function makeDrum({ root, dock, plain, also, levels, at, count, elem, tim
   function go() { if (!raf) { then = performance.now(); raf = requestAnimationFrame(tick); } }
   // (Julian) another level, whichever way: it comes in with 10 questions. The one that goes out keeps its number while it is seen leaving:
   // `forget` puts it back
-  const leave = (n: number) => { if (pic !== base) gone.set(to, pic); gone.delete(n); from = Math.round(pos); to = n; tell(n, 10); timed(n, FREE); };
+  const leave = (n: number) => { if (pic !== baseOf(to)) gone.set(to, pic); gone.delete(n); from = Math.round(pos); to = n; tell(n, 10); timed(n, FREE); };
   const level = (n: number) => { if (n === to) return; leave(n); onLevel(n); };
   // (touched while it still comes in: it no longer waits, it falls into place)
   const settle = () => { if (intro === null) return; intro = null; pos -= levels.length * Math.round((pos - to) / levels.length); vel = 0; lag = Math.max(-1, Math.min(last, lag)); apart = true; go(); };

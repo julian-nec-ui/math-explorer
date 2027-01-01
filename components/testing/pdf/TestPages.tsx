@@ -15,7 +15,7 @@ import { clock as mmss, type Ending } from '../testEnding';
 import { WorkLine, isWork, samePic, type Work } from '../lessons/work';
 
 export type TestRow = { ask: ReactNode; pic?: ReactNode; given: string | null; right: string; ok: boolean; why?: ReactNode; whyPic?: ReactNode; work?: Work[]; note?: string };
-export type TestRun = { op: string; level: { label: string; color: string; what?: string }; total: number; ms: number; at: number; ending: Ending; rows: TestRow[]; hist: { at: number; score: number; total: number; ms: number }[] };
+export type TestRun = { op: string; level: { label: string; color: string; what?: string }; points?: [number, number]; total: number; ms: number; at: number; ending: Ending; rows: TestRow[]; hist: { at: number; score: number; total: number; ms: number }[] };
 
 const when = (at: number) => new Date(at).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 const who = (): string => { try { return localStorage.getItem('math-explorer-user') ?? ''; } catch { return ''; } };
@@ -47,8 +47,8 @@ function ItemView({ it, r }: { it: Item; r: TestRun }): ReactElement {
         <div className="px-5 pt-4 pb-3">
           <div className="text-[22px] font-black leading-tight text-white">{r.op} test <span style={{ color: r.level.color }}>· {r.level.label}</span></div>
           {r.level.what && <div className="text-[12.5px] text-zinc-400">{r.level.what}</div>}
-          <div className="mt-2 text-[13px] leading-[1.6]">{who() ? <>Name <b className="text-white">{who()}</b> · </> : null}{when(r.at)} · Time <b className="text-white">{mmss(r.ms)}</b> · Answered <b className="text-white">{answered} of {r.total}</b></div>
-          <div className="mt-2"><ResultChart pdf score={score} total={r.total} blank={r.total - answered} /></div>
+          <div className="mt-2 text-[13px] leading-[1.6]">{who() ? <>Name <b className="text-white">{who()}</b> · </> : null}{when(r.at)} · {r.points && <>Points <b className="text-white">{r.points[0]} of {r.points[1]}</b> · </>}Time <b className="text-white">{mmss(r.ms)}</b> · Answered <b className="text-white">{answered} of {r.total}</b></div>
+          <div className="mt-2"><ResultChart pdf points={r.points} score={score} total={r.total} blank={r.total - answered} /></div>
         </div>
       </div>
     );

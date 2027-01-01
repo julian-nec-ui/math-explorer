@@ -188,7 +188,7 @@ export default function MathExplorer(): ReactElement {
   // (asked first while a test or Show me how is under way); from the set-up it is ← Back to Learning, as before
   const [leaveToTesting, setLeaveToTesting] = useState(false);
   // (it. 1168, Julian) on every subject, not only the five operations
-  const inTest = testOp ? test.phase !== 'setup' || !!test.demo : probRun.on || !!probRun.show || !!probRun.done;
+  const inTest = testOp ? test.phase !== 'setup' || !!test.demo || !!test.making : probRun.on || !!probRun.show || !!probRun.done;
   const backFromFrame = () => {
     // (Lessons: from a lesson back to the list — asked first while its examples play; from the list back to Learning)
     if (lessonsOn) { if (ls.open === null) changeMode('learning'); else if (ls.part !== 'learn') setLessonAsk(true); else ls.close(); return; }

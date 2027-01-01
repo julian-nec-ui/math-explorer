@@ -6,7 +6,7 @@ import { LOW_QUERY, onMedia } from '../math/media';
 import { setVoiceOn, setVoiceOnly, voiceAllowed, voiceHush, voicePause, voiceResume, voiceSay } from '../explorer/voice';
 import { SilentNote, VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
 import { TimesTable, useDeskLayout, type TimesApi } from '../explorer/TimesTable';
-import { carryBoxes, withoutCarry, decOf, groupLabel, isMul2, LEVELS, mulNoCarry, resultOf, smallFromBig, type Question } from './model/additionModel';
+import { carryBoxes, withoutCarry, decOf, groupLabel, isMul2, levelOf, mulNoCarry, resultOf, smallFromBig, type Question } from './model/additionModel';
 import { ResultChart } from './ResultChart';
 import { type AdditionTest } from './useAdditionTest';
 import { markSaid, nodeText, saidMarker } from './demo/said';
@@ -109,7 +109,7 @@ export function Demo({ t, lesson }: { t: AdditionTest; lesson?: DemoLesson }): R
   const arrow = useDemoArrow(wrap, i, done, cur, textOn, stepMode, nonce, beside);
   // (it. 494, refactor) the carries moving, the band's flash, the digits fitted: ./demo/useDemoMotion.ts
   const { dropRef, bubbleRef, landed, setLanded } = useDemoMotion(wrap, i, done, cur, nonce);
-  const level = LEVELS.find(l => l.id === t.level);
+  const level = levelOf(t.level);
   const dense = widestOperand(qs) >= 4;
   const q = cur.q, s = cur.s;
   const gaps = gapsOf(q), boxes = carryBoxes(q);

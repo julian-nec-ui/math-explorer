@@ -4,9 +4,9 @@ import { KeyWords } from '../ui/KeyIcon';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { RunClock } from './reel/timeBits';
 import { TimerBubble } from './TimerBubble';
-import { carryBoxes, carryText, decOf, dropsCarry, answerText, exprText, fracOf, groupLabel, isMul2, LEVELS, markBoxes, mul2Widths, showOperand, type Question } from './model/additionModel';
+import { carryBoxes, carryText, decOf, dropsCarry, answerText, askText, exprText, fracOf, groupLabel, isMul2, levelOf, markBoxes, mul2Widths, showOperand, type Question } from './model/additionModel';
 import { type AdditionTest } from './useAdditionTest';
-import { AnswerRow, CHECK, CarryRow, ChoicePill, Column, DivLine, Fit, Frac, FracLine, LABEL, Mul2Column, NEXT, NavButton, Num, SFrac, Steady, colsFor, gapsOf, numFont, opWord, signOf, widestOperand, zeroShown } from './testUi';
+import { AnswerRow, CHECK, CarryRow, ChoicePill, Column, DivLine, FindLine, Fit, Frac, FracLine, LABEL, Mul2Column, NEXT, NavButton, Num, SFrac, Steady, colsFor, gapsOf, numFont, opWord, signOf, widestOperand, zeroShown } from './testUi';
 // (it. 494, refactor) UnansweredDialog: ./ui/dialogs.tsx
 import { StopTest } from './StopTest';
 import { UnansweredDialog } from './ui/dialogs';
@@ -44,6 +44,8 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
   // (+ / −: the answer's sign, a ± button before it)
   const [fneg, setFneg] = useState(false);
   const fRefs = useRef<(HTMLInputElement | null)[]>([]);
+  // (it. 1241) a custom test's question on one line: its answer in one box, wherever the empty place is
+  const isLine = !!q?.find && !q.choice, [ln, setLn] = useState(''), lnRef = useRef<HTMLInputElement>(null);
   const givenCarry = t.carries[t.index];
   useEffect(() => { setCarry(Array.from({ length: boxes }, (_, k) => givenCarry?.[k] ?? '')); }, [t.index, givenCarry, boxes]);
   // 1 digit with carry (Julian): at Check the carry written above the tens turns green and comes down into the answer,
@@ -58,7 +60,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
   // carry box above. With carry there is one box more on the left (always, so the boxes don't tell whether the result
   // gets one digit more): the carry out of the leftmost column comes down into it at Check, or it is typed there
   const columns = q ? Math.max(String(q.a).length, String(q.b).length) : 1;
-  const nCells = q && !q.choice ? (mul2 ? mw.sum : columns + (q.carry && q.op !== 'sub' ? 1 : 0)) : 0;
+  const nCells = q && !q.choice && !q.find ? (mul2 ? mw.sum : columns + (q.carry && q.op !== 'sub' ? 1 : 0)) : 0;
   const [cells, setCells] = useState<string[]>([]);
   const [focusK, setFocusK] = useState<number | null>(null);
   const cellRefs = useRef<(HTMLInputElement | null)[]>([]);
@@ -91,7 +93,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
     for (let k = 0; k < last; k++) if (!dd[k]) return '';
     return String(whole * 1000 + Number(dd.map(x => x || '0').join('')));
   };
-  const answerValue = q?.choice ? value : q?.op === 'div' ? divValue() : q?.op === 'frac' ? (fn && fd && Number(fd) > 0 && Number(fn) > 0 ? String((fneg ? -1 : 1) * (Number(fn) * 1000 + Number(fd))) : '') : noLead(cellsRaw);
+  const answerValue = q?.choice ? value : isLine ? noLead(ln) : q?.op === 'div' ? divValue() : q?.op === 'frac' ? (fn && fd && Number(fd) > 0 && Number(fn) > 0 ? String((fneg ? -1 : 1) * (Number(fn) * 1000 + Number(fd))) : '') : noLead(cellsRaw);
   // (2 digits: the rows as written — the second with its 0; what is kept in place of the carries)
   const pVal = (k: number): string => {
     const r = pRows[k] ?? [];
@@ -109,7 +111,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
   const afterCarry = (k: number) => { if (k + 1 < writable) focusCell(k + 1); };
   // at Check, the units box of the next question takes the keyboard at once (an input to an input, in the same tap):
   // it is the one box every question has, so the keyboard never closes between questions
-  const keepKeyboard = () => { const a = document.activeElement; if (a instanceof HTMLInputElement && form.current?.contains(a)) cellRefs.current[0]?.focus({ preventScroll: true }); };
+  const keepKeyboard = () => { const a = document.activeElement; if (a instanceof HTMLInputElement && form.current?.contains(a)) (lnRef.current ?? cellRefs.current[0])?.focus({ preventScroll: true }); };
   const [focusC, setFocusC] = useState<number | null>(null);
   const focusCell = (k: number) => { const el = cellRefs.current[k]; if (el) { el.focus({ preventScroll: true }); el.select(); } };
   // the carry coming down (see drops): green and a little bigger in its box, then down into the answer's leftmost box,
@@ -163,7 +165,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
   const given = t.answers[t.index];
   useEffect(() => {
     const g = given === null || given === undefined ? '' : String(given);
-    setValue(g);
+    setValue(g); setLn(g);
     setCells(Array.from({ length: nCells }, (_, k) => g[g.length - 1 - k] ?? ''));
   }, [t.index, given, nCells]);
   useEffect(() => {
@@ -207,7 +209,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
     const p0 = qq && isMul2(qq) && !qq.choice && !(t.carries[t.index]?.[0]) ? pRefs.current[0][0] : null;
     const d0 = qq && qq.op === 'div' && !qq.choice ? dRefs.current[0] : null;
     const f0 = qq && qq.op === 'frac' && !qq.choice ? fRefs.current[0] : null;
-    if (!t.questions[t.index]?.choice) (f0 ?? d0 ?? p0 ?? zero ?? first)?.focus({ preventScroll: true });
+    if (!t.questions[t.index]?.choice) (lnRef.current ?? f0 ?? d0 ?? p0 ?? zero ?? first)?.focus({ preventScroll: true });
     // (multiple choice: the picked answer, else the first, gets the keyboard)
     const ch = t.questions[t.index]?.choice;
     if (ch) choiceRefs.current[Math.max(0, ch.indexOf(t.answers[t.index] ?? NaN))]?.focus({ preventScroll: true });
@@ -233,7 +235,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
   // (Julian) Check is on as soon as anything is written — a digit of the answer or a carry — and stays on, also while
   // the last carry comes down (pressed then: kept as soon as it has landed). Off only with nothing written, or with an
   // answer already kept and unchanged
-  const anyWritten = q.choice ? value !== '' : isFrac ? fn !== '' || fd !== '' || fneg : isDiv ? dq.some(Boolean) || dd.some(Boolean) || drm !== '' : cells.some(Boolean) || work.some(Boolean);
+  const anyWritten = q.choice ? value !== '' : isLine ? ln !== '' : isFrac ? fn !== '' || fd !== '' || fneg : isDiv ? dq.some(Boolean) || dd.some(Boolean) || drm !== '' : cells.some(Boolean) || work.some(Boolean);
   const { send, fracBox, divBoxes, rowBox, cellBox, zeroBox, carryBox } = runningBoxes({ anyWritten, changed, drop, commitAfter, drops, carry, boxes, cellsRaw, columns, cells, dropT, setDrop, answerValue, isFrac, setMissing, fRefs, fn, isDiv, dq, dRefs, divW, dd, writable, focusCell, commit, cellRefs, q, setFocusK, setCells, carryInputs, landed, missing, focusK, zeroRefs, zs, setFocusZ, setZeros, gaps, t, focusZ, fd, setFocusP, setFd, setFn, focusP, drm, setDq, setDd, setDrm, pRefs, pRows, setPRows, mw, setFocusC, setCarry, setLanded, afterCarry, focusC, dropEl });
   return (
     // (Julian, phone) compact, so that everything fits above the keyboard: smaller gaps; the clocks on their own lines
@@ -248,7 +250,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
             <span className="text-[0.9975rem] font-black text-zinc-100 whitespace-nowrap"><Steady widest={[`Question ${'8'.repeat(String(t.questions.length).length)} / ${t.questions.length}`]}>Question {t.index + 1} / {t.questions.length}</Steady></span>
             <NavButton dir="next" onClick={t.next} disabled={!t.canNext} />
           </div>
-          <span className="text-[0.98rem] text-amber-300 whitespace-nowrap">{groupLabel(q)}</span>
+          <span className="text-[0.98rem] text-amber-300 whitespace-nowrap">{groupLabel(q)}{q.pts ? ` · ${q.pts} point${q.pts > 1 ? 's' : ''}` : ''}</span>
         </div>
       </div>
       {/* (phone) the frame covers the controls while the test runs, so the elapsed time is shown here (Julian: it must
@@ -257,25 +259,25 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
       {/* (Julian) one time only: with a timer the time left, without one the time from 0 (from md up it is in the controls) */}
       <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between md:justify-start gap-(--k-label)">
-          <span className={`${LABEL} whitespace-nowrap`}>{t.remaining !== null ? 'Time left' : 'Time elapsed'}</span>
-          <div className="relative"><RunClock ms={t.remaining ?? t.elapsed} limit={t.remaining !== null ? t.limit : null} color={LEVELS.find(l => l.id === t.level)?.color ?? '#4ade80'} /><TimerBubble sec={t.bubble} onClose={t.closeBubble} small align="end" /></div>
+          <span className={`${LABEL} whitespace-nowrap`}>{t.each !== null ? 'This question' : t.remaining !== null ? 'Time left' : 'Time elapsed'}</span>
+          <div className="relative"><RunClock ms={t.each !== null ? t.qLeft : t.remaining ?? t.elapsed} limit={t.each ?? (t.remaining !== null ? t.limit : null)} color={levelOf(t.level)?.color ?? '#4ade80'} /><TimerBubble sec={t.bubble} onClose={t.closeBubble} small align="end" /></div>
         </div>
       </div>
       <div className="h-1.5 rounded-full bg-zinc-800 overflow-hidden" aria-hidden="true">
-        <div className="h-full bg-amber-500 transition-[width] duration-300" style={{ width: `${(t.answered / t.questions.length) * 100}%` }} />
+        <div className="h-full bg-amber-500 transition-[width] duration-300" style={{ width: `${((t.each !== null ? t.index : t.answered) / t.questions.length) * 100}%` }} />
       </div>
       {/* (from md up) every question: answered (amber) or not, the current one ringed; a click opens it */}
       <div className="max-md:hidden flex flex-wrap gap-1.5" role="list" aria-label="Questions">
         {t.questions.map((_, i) => (
-          <button key={i} type="button" role="listitem" onClick={() => t.goTo(i)} aria-current={i === t.index || undefined}
-            className={`w-8 h-8 rounded-md text-[0.8625rem] font-black cursor-pointer border ${t.answers[i] !== null ? 'border-amber-600 bg-amber-500/15 text-amber-300' : 'border-zinc-700 bg-zinc-900 text-zinc-500'} ${i === t.index ? 'ring-2 ring-amber-400' : ''}`}>
+          <button key={i} type="button" role="listitem" disabled={t.each !== null} onClick={() => t.goTo(i)} aria-current={i === t.index || undefined}
+            className={`w-8 h-8 rounded-md text-[0.8625rem] font-black not-disabled:cursor-pointer border ${t.lost.includes(i) ? 'border-zinc-700 bg-zinc-900 text-zinc-600 line-through' : t.answers[i] !== null ? 'border-amber-600 bg-amber-500/15 text-amber-300' : 'border-zinc-700 bg-zinc-900 text-zinc-500'} ${i === t.index ? 'ring-2 ring-amber-400' : ''}`}>
             {i + 1}
           </button>
         ))}
       </div>
       <form ref={form} className="flex flex-wrap items-end gap-x-3 sm:gap-x-4 gap-y-2 sm:gap-y-3" onSubmit={e => { e.preventDefault(); send(); }}>
         {q.choice ? (<>
-          {q.op === 'frac' ? <div className="basis-full"><FracLine q={q} answer={value ? <SFrac v={Number(value)} className="text-cyan-200" /> : <span className="font-sans text-zinc-600">?</span>} /></div> : q.op === 'div' ? <div className="basis-full"><DivLine q={q} answer={<span className={`font-sans transition-colors ${value ? 'text-cyan-200' : 'text-zinc-600'}`}>{value ? answerText(q, Number(value)) : '?'}</span>} /></div> :
+          {q.find ? <div className="basis-full"><FindLine q={q} answer={<span className={`inline-flex min-w-[1.3em] justify-center rounded-[0.16em] border border-dashed border-zinc-600 px-[0.14em] transition-colors ${value ? 'text-cyan-200' : 'text-zinc-600'}`}>{value || '?'}</span>} /></div> : q.op === 'frac' ? <div className="basis-full"><FracLine q={q} answer={value ? <SFrac v={Number(value)} className="text-cyan-200" /> : <span className="font-sans text-zinc-600">?</span>} /></div> : q.op === 'div' ? <div className="basis-full"><DivLine q={q} answer={<span className={`font-sans transition-colors ${value ? 'text-cyan-200' : 'text-zinc-600'}`}>{value ? answerText(q, Number(value)) : '?'}</span>} /></div> :
           <Column q={q} cols={colsFor(t.questions, q)} dense={dense} ghost={k => zeroShown(q, k)} answer={<Num text={value || '?'} dense={dense} dec={decOf(q)} className={`block transition-colors ${value ? 'text-cyan-200' : 'text-zinc-600'}`} />} />}
           {/* (Julian) on a phone one under the other (four in one line don't fit there, not even half the size: the
               smallest font the browser draws is too big for that); from sm up side by side, as many in a row as fit.
@@ -299,7 +301,8 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
           <span className="basis-full h-0" aria-hidden="true" />
         </>) : (
         // (Fit: on a phone a long one — Pro with decimals — zooms down rather than run off the edge, "Carry" with it)
-        isFrac ? <Fit dep={t.index}><FracLine q={q} pad="1rem" answer={<span className="inline-flex items-center gap-x-[0.15em]">
+        isLine ? <Fit dep={t.index}><FindLine q={q} pad="1rem" answer={<input ref={lnRef} value={ln} inputMode="numeric" enterKeyHint="go" autoComplete="off" maxLength={4} aria-label={`${askText(q)} The number that is missing`} onChange={e => setLn(e.target.value.replace(/\D/g, '').slice(0, 4))} onFocus={e => e.currentTarget.select()} className="h-[1.3em] w-[2.5em] rounded-[0.16em] border border-zinc-600 bg-zinc-950 p-0 text-center font-black leading-none text-amber-200 outline-none [font-family:inherit] focus:border-amber-400" />} /></Fit>
+        : isFrac ? <Fit dep={t.index}><FracLine q={q} pad="1rem" answer={<span className="inline-flex items-center gap-x-[0.15em]">
           {q.fs && (
             // (the answer's sign: + or −, a tap changes it)
             <button type="button" aria-label={fneg ? 'The answer is negative — make it positive' : 'The answer is positive — make it negative'} aria-pressed={fneg} onClick={() => setFneg(x => !x)}
@@ -315,7 +318,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
           <button ref={checkBtn} type="submit" className={CHECK} disabled={!anyWritten || !changed}><KeyWords n="check" t="Check" /></button>
           {/* (Julian) the test ends only here (or when the time is up) */}
           {/* (Julian) "Finish test" */}
-          <button type="button" className={NEXT} onClick={() => (t.answered < t.questions.length ? setAsk(true) : t.finishNow())}><KeyWords n="flag" t="Finish test" /></button>
+          <button type="button" className={NEXT} onClick={() => (t.answered + t.lost.length < t.questions.length ? setAsk(true) : t.finishNow())}><KeyWords n="flag" t="Finish test" /></button>
         </div>
       </form>
       {/* (Julian) every question answered: said in big letters (then 30% smaller), in the cyan of the +, under the rest — the answers can still
@@ -324,7 +327,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
         <div className="font-black uppercase tracking-[0.12em] text-cyan-400 text-[0.91rem] sm:text-[1.12rem] leading-none" role="status">Questions completed</div>
       )}
       {ask && (
-        <UnansweredDialog total={t.questions.length} missing={t.answers.flatMap((a, i) => (a === null ? [i] : []))}
+        <UnansweredDialog total={t.questions.length} missing={t.answers.flatMap((a, i) => (a === null && !t.lost.includes(i) ? [i] : []))}
           onClose={() => setAsk(false)} onGo={i => { setAsk(false); t.goTo(i); }} onFinish={() => { setAsk(false); t.finishNow(); }} />
       )}
       {/* (it. 1158, Julian) Stop test up by the page's switch, as on every other subject, in the place of Cancel test: with an answer given the
@@ -332,7 +335,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
       <StopTest covers onStop={() => (t.answered > 0 ? t.finishNow() : t.cancel())} />
       <div className="min-h-6 text-sm" aria-live="polite">
         {/* (only kept: whether it is right is told at Finish, the answer can still be changed) */}
-        {last && <span className="font-bold text-zinc-300">Saved: {last.n}. {last.q.op === 'frac' ? exprText(last.q) : <>{showOperand(last.q, 'a', dense)} {signOf(last.q)} {showOperand(last.q, 'b', dense)}</>} = <span className="text-amber-200">{answerText(last.q, last.value, dense)}</span>{carryBoxes(last.q) > 0 && <> · {isMul2(last.q) ? 'rows' : last.q.op === 'sub' ? 'borrow' : 'carry'} <span className="text-amber-200">{carryText(last.q, last.carry)}</span></>}</span>}
+        {last && <span className="font-bold text-zinc-300">Saved: {last.n}. {last.q.op === 'frac' ? exprText(last.q) : last.q.find ? askText(last.q).replace(' = ?', '') : <>{showOperand(last.q, 'a', dense)} {signOf(last.q)} {showOperand(last.q, 'b', dense)}</>}{last.q.find === 'a' || last.q.find === 'b' ? ': ' : ' = '}<span className="text-amber-200">{answerText(last.q, last.value, dense)}</span>{carryBoxes(last.q) > 0 && <> · {isMul2(last.q) ? 'rows' : last.q.op === 'sub' ? 'borrow' : 'carry'} <span className="text-amber-200">{carryText(last.q, last.carry)}</span></>}</span>}
       </div>
     </div>
   );

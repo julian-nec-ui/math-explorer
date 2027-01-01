@@ -1,5 +1,5 @@
 // (it. 494, refactor) part of the tests' model, moved out of additionModel.ts unchanged
-import { fopOf, DIV_SCALE, gcd, fracOf, fracVal, fracCalc, resultOf, decOf, type FOp, type Op } from './additionModel';
+import { type Find, fopOf, DIV_SCALE, gcd, fracOf, fracVal, fracCalc, resultOf, decOf, type FOp, type Op } from './additionModel';
 
 // Multiple choice (Julian): 4 answers, 3 of them wrong — wrong the way a child gets it wrong: the carry forgotten,
 // a ten or a unit too many or too few, the digits turned round
@@ -114,7 +114,14 @@ export function fracChoices(q: { carry: boolean; fr?: [number, number, number, n
   for (let k = 2; wrong.length < 3 && k < 30; k++) { const v = simp(rn * k + 1, rd * k); if (v !== null && !same(v) && !wrong.includes(v)) wrong.push(v); }
   return shuffle([s, ...wrong]);
 }
-export function makeChoices(q: { a: number; b: number; carry: boolean; digits: number; da?: number; db?: number; op?: Op; dm?: boolean; fr?: [number, number, number, number]; fop?: FOp; fs?: [number, number] }): number[] {
+/** (it. 1241) a custom test's question on one line: the right number and three near it (7 + ? = 12: 5, and the 19 of adding all that is seen) */
+const nearChoices = (q: { a: number; b: number; find?: Find }): number[] => {
+  const r = resultOf(q), tens = r >= 10 ? [r + 10, r - 10] : [], all = q.find === 'sum' ? [withoutCarry(q.a, q.b), r + 1, r - 1, r + 2, ...tens] : [q.a + q.b + (q.find === 'a' ? q.b : q.a), r + 1, r - 1, r + 2, r - 2, ...tens], wrong: number[] = [];
+  for (const v of [all[0], ...shuffle(all.slice(1)), r + 3, r + 4, r + 5]) if (v >= 0 && v !== r && !wrong.includes(v) && wrong.length < 3) wrong.push(v);
+  return shuffle([r, ...wrong]);
+};
+export function makeChoices(q: { find?: Find; a: number; b: number; carry: boolean; digits: number; da?: number; db?: number; op?: Op; dm?: boolean; fr?: [number, number, number, number]; fop?: FOp; fs?: [number, number] }): number[] {
+  if (q.find) return nearChoices(q);
   if (q.op === 'frac') return fracChoices(q);
   if (q.op === 'div') return divChoices(q);
   if (q.op === 'mul') return mulChoices(q);

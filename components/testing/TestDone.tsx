@@ -8,7 +8,7 @@ import { DoneKeys, QSquares } from './DoneParts';
 import { endingOf } from './testEnding';
 import { TestPdfButton } from './pdf/TestPdf';
 import { type TestRun } from './pdf/TestPages';
-import { LEVELS, exprText, type Op } from './model/additionModel';
+import { LEVELS, askText, levelOf, exprText, type Op } from './model/additionModel';
 
 // (it. 948) the column test's results for the PDF: each question as a line, the answer given and the right one
 const OP_LABEL: Record<Op, string> = { add: 'Addition', sub: 'Subtraction', mul: 'Multiplication', div: 'Division', frac: 'Fractions' };
@@ -32,28 +32,31 @@ const whyOff = (q: Question, given: string, right: string): string => {
   const by = Number(g) - Number(r);
   return `Your answer is ${Math.abs(by).toLocaleString('en-US')} too ${by > 0 ? 'big' : 'small'}.`;
 };
+/** (it. 1241) a custom test with points: made, out of how many */
+const pointsMade = (t: AdditionTest): [number, number] | undefined => t.level === 'custom' && t.questions.some(x => (x.pts ?? 1) > 1) ? [t.questions.reduce((n, x, i) => n + (isRight(x, t.answers[i], t.carries[i]) ? x.pts ?? 1 : 0), 0), t.questions.reduce((n, x) => n + (x.pts ?? 1), 0)] : undefined;
 const columnRun = (t: AdditionTest): TestRun => {
-  const L = LEVELS.find(x => x.id === t.level) ?? LEVELS[0];
-  const line = (s: string) => <b style={{ fontSize: '1.15em', color: '#fff' }}>{s.replace(' : ', ' ÷ ')} = ?</b>;
+  const L = levelOf(t.level) ?? LEVELS[0], named = t.level === 'custom' && t.custom?.name ? `${L.label} · ${t.custom.name}` : L.label;
+  const line = (s: string) => <b style={{ fontSize: '1.15em', color: '#fff' }}>{s.replace(' : ', ' ÷ ')}</b>;
   return {
-    op: OP_LABEL[t.op], level: { label: L.label, color: L.color }, total: t.questions.length, ms: t.elapsed, at: t.history[0]?.at ?? Date.now(), ending: endingOf({ answered: t.answered, total: t.questions.length, timeUp: t.timeUp, limitMs: t.limit }),
-    hist: t.history.filter(h => h.level === t.level).map(h => ({ at: h.at, score: h.score, total: h.total, ms: h.ms })),
+    op: OP_LABEL[t.op], level: { label: named, color: L.color }, points: pointsMade(t), total: t.questions.length, ms: t.elapsed, at: t.history[0]?.at ?? Date.now(), ending: endingOf({ answered: t.answered, total: t.questions.length, timeUp: t.timeUp, limitMs: t.limit, lost: t.lost.length }),
+    hist: t.history.filter(h => h.level === t.level && (t.level !== 'custom' || h.name === t.custom?.name)).map(h => ({ at: h.at, score: h.score, total: h.total, ms: h.ms })),
     rows: t.questions.map((q, i) => {
       const g = t.answers[i], ok = isRight(q, g, t.carries[i]), res = answerRight(q, g);
       const none = g === null || g === undefined, right = answerText(q, resultOf(q));
-      return { ask: line(exprText(q)), given: none ? null : answerText(q, g), right, ok, ...(res && !ok ? { note: `The result is right, the ${markWord(q)} are not` } : {}),
+      return { ask: line(askText(q)), given: none ? null : answerText(q, g), right, ok, ...(res && !ok ? { note: `The result is right, the ${markWord(q)} are not` } : {}),
         // (no answer: the right one beside it says it all)
-        why: none ? undefined : <>{exprText(q).replace(' : ', ' ÷ ')} = <b style={{ color: '#86efac' }}>{right}</b>. {res && !ok ? <>The result is right, but the {markWord(q)} are not: you wrote {carryText(q, t.carries[i])}, they are <b style={{ color: '#86efac' }}>{carryExpectedText(q)}</b>.</> : whyOff(q, answerText(q, g), right)}</> };
+        why: none ? undefined : q.find ? <>{q.a} + {q.b} = {q.a + q.b}, so it is <b style={{ color: '#86efac' }}>{right}</b>.</> : <>{exprText(q).replace(' : ', ' ÷ ')} = <b style={{ color: '#86efac' }}>{right}</b>. {res && !ok ? <>The result is right, but the {markWord(q)} are not: you wrote {carryText(q, t.carries[i])}, they are <b style={{ color: '#86efac' }}>{carryExpectedText(q)}</b>.</> : whyOff(q, answerText(q, g), right)}</> };
     }),
   };
 };
 import { type AdditionTest } from './useAdditionTest';
-import { ANS, CarryRow, Column, DivLine, Fit, FracLine, Mul2Column, NavButton, Num, RIGHT, SFrac, Steady, WRONG, colsFor, markColor, numFont, widestOperand, zeroShown } from './testUi';
+import { ANS, CarryRow, Column, DivLine, FindLine, Fit, FracLine, Mul2Column, NavButton, Num, RIGHT, SFrac, Steady, WRONG, colsFor, markColor, numFont, widestOperand, zeroShown } from './testUi';
 export function Done({ t }: { t: AdditionTest }): ReactElement {
   const q = t.questions[t.review];
   const dense = widestOperand(t.questions) >= 4;
-  const ending = endingOf({ answered: t.answered, total: t.questions.length, timeUp: t.timeUp, limitMs: t.limit });
+  const ending = endingOf({ answered: t.answered, total: t.questions.length, timeUp: t.timeUp, limitMs: t.limit, lost: t.lost.length });
   const given = t.answers[t.review];
+  const points = pointsMade(t);
   const right = (i: number) => isRight(t.questions[i], t.answers[i], t.carries[i]);
   // (the result and the carries are judged each on its own line; the question is right only with both)
   const resultRight = q !== undefined && answerRight(q, given);
@@ -67,14 +70,15 @@ export function Done({ t }: { t: AdditionTest }): ReactElement {
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <span className="text-2xl font-black text-zinc-100">Score {t.score} / {t.questions.length}</span>
         {ending.kind !== 'done' && <span className="text-sm font-bold text-[#f2819f]">{ending.title}</span>}
-        <span className="text-xs text-zinc-400">in {formatElapsed(t.elapsed)}</span>
+        {points && <span className="text-lg font-black" style={{ color: levelOf('custom')!.color }}>{points[0]} of {points[1]} points</span>}
+        <span className="text-xs text-zinc-400">{t.level === 'custom' && t.custom?.name ? `${t.custom.name} · ` : ''}in {formatElapsed(t.elapsed)}</span>
       </div>
       <QSquares marks={t.questions.map((_, i) => (right(i) ? 'ok' : t.answers[i] === null || t.answers[i] === undefined ? 'none' : 'bad'))} at={t.review} onPick={t.setReview} />
       {q && (
         <div className="flex flex-wrap items-end gap-6">
           {/* (Julian, write) "Correct" on the left of the right result, on its line; "Your answer" on the same line, on the right */}
-          <Fit dep={t.review} className={q.choice || q.op === 'div' || q.op === 'frac' ? '' : 'pl-[4.4rem] sm:pl-[5.4rem]'}>
-          {q.op === 'frac' ? (
+          <Fit dep={t.review} className={q.choice || q.find || q.op === 'div' || q.op === 'frac' ? '' : 'pl-[4.4rem] sm:pl-[5.4rem]'}>
+          {q.find ? <FindLine q={q} answer={<span style={{ color: RIGHT }}>{resultOf(q)}</span>} /> : q.op === 'frac' ? (
             // (fractions: the right answer, simplified, green)
             <FracLine q={q} answer={<SFrac v={resultOf(q)} style={{ color: RIGHT }} />} />
           ) : q.op === 'div' ? (
@@ -107,7 +111,7 @@ export function Done({ t }: { t: AdditionTest }): ReactElement {
             <span className="flex items-center gap-[0.3rem] sm:gap-[0.6875rem] text-amber-300 text-[0.9rem] sm:text-[1.35rem]">
               <NavButton dir="prev" onClick={t.prev} disabled={!t.canPrev} />
               <Steady widest={[...new Set(t.questions.map(x => groupLabel(x)))].map(g => <><span className="max-sm:hidden">Question </span><span className="sm:hidden">Q</span>{'8'.repeat(String(t.questions.length).length)} · {g}</>)}>
-                <span className="max-sm:hidden">Question </span><span className="sm:hidden">Q</span>{t.review + 1} · {groupLabel(q)}
+                <span className="max-sm:hidden">Question </span><span className="sm:hidden">Q</span>{t.review + 1} · {groupLabel(q)}{q.pts ? ` · ${q.pts} p` : ''}
               </Steady>
               <NavButton dir="next" onClick={t.next} disabled={!t.canNext} />
             </span>
@@ -166,7 +170,7 @@ export function Done({ t }: { t: AdditionTest }): ReactElement {
         <TestPdfButton run={() => columnRun(t)} opLabel={OP_LABEL[t.op] ?? 'Test'} empty={t.answered === 0} />
       </DoneKeys>
       {/* (Julian) the result as a 3D ring: correct and wrong answers, the score in the middle */}
-      <ResultChart score={t.score} total={t.questions.length} blank={t.questions.length - t.answered} />
+      <ResultChart points={points} score={t.score} total={t.questions.length} blank={t.questions.length - t.answered} />
     </div>
   );
 }

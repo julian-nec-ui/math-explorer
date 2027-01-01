@@ -69,6 +69,7 @@ Lățimi care încap la limită: rama cu cei trei cere 298 px doar cu cuvinte ș
 - Rama: pe telefon 11 px la stânga, 4 la dreapta; pe tabletă și calculator 8–15 px de jur împrejur. Aceeași la toate materiile (`TestWindow.tsx`). Pe telefon, la cele cinci operații, testul acoperă tot ecranul, ca să fie loc de tastatură.
 - **Lecția pe telefon culcat (`low`, it. 1233): figura sau calculul la stânga, cuvintele și tastele la dreapta; balonul nu stă niciodată peste figură și nici sub calcul.** Figura are 45 % din lățime (42 % sub 600 px). La Show me (+ − × ÷, Fractions) balonul are un singur vârf, spre stânga, la înălțimea lucrului despre care vorbește; Check și tabla înmulțirii sub el.
 - Cardul: 67% din lățime pe calculator (cel puțin 49,5rem), `drum.ts` `build`; scara nivelurilor la dreapta lui: 38 px lată pe telefon, 45 pe tabletă și calculator. Totul despre el: R30.
+- Testul Custom (it. 1241, R48): pe lat, întrebarea la stânga, iar lista, timpul și tastele la dreapta (1,1 : 1), toate la vedere la 1280×720; sub 736 px lățime, una sub alta; pe telefonul culcat, cutiile și cifrele una lângă alta. Locul cifrelor / al foii / al tipurilor: 152 px (134 pe culcat), același la toate trei. Piciorul scutului Custom e cât al celorlalte (`--fh`).
 - Stop test stă sus, lângă Learning · Lessons · Testing. « Back to Testing » / « Back to Lessons » e mereu primul lucru din ramă, stânga sus.
 
 ## 5. Tablele cu figură (materiile noi)

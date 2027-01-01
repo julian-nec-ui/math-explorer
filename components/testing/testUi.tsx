@@ -328,6 +328,15 @@ export const DivLine = ({ q, answer, pad = '0rem' }: { q: Question; answer: Reac
     </div>
   );
 };
+// (it. 1241) a custom test's question on one line: 7 + 5 = ?, or with one of its numbers missing, 7 + ? = 12. `answer`: what stands in the empty place
+export const FindLine = ({ q, answer, pad = '0rem' }: { q: Question; answer: ReactNode; pad?: string }) => {
+  const sum = q.a + q.b, n = `${q.a}${q.b}${sum}`.length + 4.4, at = (who: Question['find'], v: number) => (q.find === who ? answer : <span>{v}</span>);
+  return (
+    <div className="flex items-center gap-x-[0.34em] font-sans font-black leading-none text-[#cbe1e7] tabular-nums whitespace-nowrap" style={{ fontSize: `min(3rem, calc((100cqw - 1rem - ${pad}) / ${(n * 0.66).toFixed(2)}))` }}>
+      {at('a', q.a)}<span className="text-cyan-400">+</span>{at('b', q.b)}<span className="text-cyan-400">=</span>{at('sum', sum)}
+    </div>
+  );
+};
 // Fractions (it. 311, Julian): the two fractions stacked as at school (the top number, a bar, the bottom number), the
 // sign between them, "=" and the answer: a box on top and a box under a bar
 export const Frac = ({ n, d, className = '', style }: { n: ReactNode; d: ReactNode; className?: string; style?: CSSProperties }) => (

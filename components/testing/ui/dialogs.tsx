@@ -4,7 +4,7 @@
 import { KeyWords } from '../../ui/KeyIcon';
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { LEVELS } from '../model/additionModel';
+import { levelOf } from '../model/additionModel';
 import { type AdditionTest } from '../useAdditionTest';
 import { STORES, lastUnfinished } from '../../../lib/testStore';
 import { DIALOG_YES, DIALOG_CANCEL, Fit } from '../testUi';
@@ -88,7 +88,7 @@ export function ResumeTestDialog({ t, onContinue }: { t: AdditionTest; onContinu
   const [hidden, setHidden] = useState(false);
   if (!u || hidden) return null;
   const done = u.answers.filter(v => v !== null && v !== undefined).length;
-  const level = LEVELS.find(l => l.id === u.level);
+  const level = levelOf(u.level);
   return (
     <TestDialog id="resume-test" title="Continue your unfinished test?" oneLine onClose={() => setHidden(true)} ok={onContinue} okLabel="Continue" closeLabel="Discard" close={t.discardPending} focusOk>
       {/* (Julian, it. 228) in short lines that never leave a word alone on a line: the groups kept together (nowrap),

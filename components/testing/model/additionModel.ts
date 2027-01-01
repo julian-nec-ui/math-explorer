@@ -17,6 +17,10 @@ export const LEVELS: { id: Level; label: string; ready: boolean; color: string }
   { id: 'advanced', label: 'Advanced', ready: true, color: '#a78bfa' },
   { id: 'pro', label: 'Pro', ready: true, color: '#fbbf24' },
 ];
+/** (it. 1241, Julian: "a fifth one over Pro: a test on order, that a parent or a tutor makes") its questions are made by hand (../custom/), none of the groups below */
+export type AnyLevel = Level | 'custom';
+export const CUSTOM: { id: 'custom'; label: string; ready: boolean; color: string } = { id: 'custom', label: 'Custom', ready: true, color: '#eda6cb' };
+export const levelOf = (id: string): { id: AnyLevel; label: string; ready: boolean; color: string } | undefined => (id === CUSTOM.id ? CUSTOM : LEVELS.find(l => l.id === id));
 
 // (multiplication, it. 308) `bd`: the second number's digits (1, or 2 at Advanced / Pro); `n`: how many questions of
 // the group (else PER_GROUP)
@@ -89,7 +93,9 @@ export const decimalsLabel = (level: Level): string => {
 // (float: the same label — the numbers show their points; "decimals" too made it too long for a phone)
 // (it. 303, Julian) the same test for subtraction: `op` 'sub' — "carry" becomes "borrow"
 export type Op = 'add' | 'sub' | 'mul' | 'div' | 'frac';
-export const groupLabel = (g: Group & { op?: Op; dm?: boolean }, op: Op = 'add', dm = false): string => {
+export const groupLabel = (g: Group & { op?: Op; dm?: boolean; find?: Find }, op: Op = 'add', dm = false): string => {
+  if (g.find === 'a' || g.find === 'b') return 'The missing number';
+  if (g.find) return 'How much is it?';
   const sub = (g.op ?? op) === 'sub';
   if ((g.op ?? op) === 'frac') {
     const f = g.fop ?? (g.carry ? 'sub' : 'add');
@@ -114,7 +120,8 @@ export const groupLabel = (g: Group & { op?: Op; dm?: boolean }, op: Op = 'add',
 // (it. 321, Lessons: numbers with a minus) `sx`: the addition as written, with its signs (−27 + 15); `sr`: its answer
 // (−12); `sn`: which number has the minus ('a' first, 'b' second, 'ab' both) — a and b are then the numbers WITHOUT
 // their signs, and `op` the column work they need: both with a minus → add; different signs → subtract (bigger − smaller)
-export type Question = Group & { a: number; b: number; choice?: number[]; da?: number; db?: number; op?: Op; dm?: boolean; fr?: [number, number, number, number]; fs?: [number, number]; sx?: string; sr?: string; sn?: 'a' | 'b' | 'ab'; sneg?: boolean; sv?: string; pt?: [number, number] };
+export type Question = Group & { a: number; b: number; choice?: number[]; da?: number; db?: number; op?: Op; dm?: boolean; fr?: [number, number, number, number]; fs?: [number, number]; sx?: string; sr?: string; sn?: 'a' | 'b' | 'ab'; sneg?: boolean; sv?: string; pt?: [number, number]; /** (it. 1241) a custom test: the question on one line, and which of its three numbers the child finds (7 + ? = 12) */ find?: Find; /** … and how many points it is worth */ pts?: number };
+export type Find = 'a' | 'b' | 'sum';
 // (it. 487) `pt`: × with decimals (lesson m8) — a and b are worked without their points, `pt` the digits after the point of
 // each as written (in `sx`, the answer in `sr`); a × with a minus (m9) is the same, with `sn` instead
 // (it. 324, subtraction with a minus) `sv`: the subtraction written as the addition of the opposite (−27 − 15 → −27 + (−15))
@@ -140,7 +147,7 @@ export const fracCalc = (fr: [number, number, number, number], fop: FOp, fs: [nu
   return [n / g, d / g];
 };
 const fracSymbol = (f: FOp): string => ({ add: '+', sub: '−', mul: '×', div: '÷' }[f]);
-export const resultOf = (q: { a: number; b: number; op?: Op; dm?: boolean }): number => (q.op === 'sub' ? q.a - q.b : q.op === 'mul' ? q.a * q.b
+export const resultOf = (q: { a: number; b: number; op?: Op; dm?: boolean; find?: Find }): number => (q.find === 'a' ? q.a : q.find === 'b' ? q.b : q.op === 'sub' ? q.a - q.b : q.op === 'mul' ? q.a * q.b
   : q.op === 'frac' && (q as Question).fr ? fracVal(...fracCalc((q as Question).fr!, fopOf(q as Question), (q as Question).fs))
   : q.op === 'div' ? (q.dm ? Math.floor((q.a * DIV_SCALE) / q.b) : Math.floor(q.a / q.b) * DIV_SCALE + (q.a % q.b)) : q.a + q.b);
 // an answer as the child reads it: "8 r 3", "8.428", "3.5"; the other operations as written (showNum)
@@ -203,12 +210,12 @@ export const carriesOf = (q: { a: number; b: number; op?: Op }): number[] => {
 // tens; 83 + 65: above the hundreds) — it counts like the others (83 + 65 carries 1 there). At Check, written there with
 // only the columns of the numbers typed in the answer, it turns green and comes down into the result as its first digit
 // (8 + 7: 5 typed, 1 above, Check → 15; 83 + 65: 48 typed, 1 above → 148)
-export const dropsCarry = (q: Question): boolean => q.carry && !q.choice && q.op !== 'sub' && !isMul2(q);
+export const dropsCarry = (q: Question): boolean => q.carry && !q.find && !q.choice && q.op !== 'sub' && !isMul2(q);
 // how many carry boxes a question has: one above each column a carry can go into, the one past the numbers included
 // (none in the groups without carry, none in a multiple-choice test: only the answer is picked)
 // (subtraction: no box past the numbers — nothing borrows from there)
 // (multiplication by 2 digits: the two partial rows are kept here — 2 entries, none shown as boxes: see markBoxes)
-export const carryBoxes = (q: Question): number => (q.op === 'div' || q.op === 'frac' ? 0 : isMul2(q) ? (q.choice ? 0 : 2) : q.carry && !q.choice ? columnsOf(q) - (q.op === 'sub' ? 1 : 0) : 0);
+export const carryBoxes = (q: Question): number => (q.find || q.op === 'div' || q.op === 'frac' ? 0 : isMul2(q) ? (q.choice ? 0 : 2) : q.carry && !q.choice ? columnsOf(q) - (q.op === 'sub' ? 1 : 0) : 0);
 // the carry boxes drawn over the numbers
 export const markBoxes = (q: Question): number => (isMul2(q) ? 0 : carryBoxes(q));
 export const carryRight = (q: Question, carry: string[] | undefined): boolean => {
@@ -232,6 +239,8 @@ export const exprText = (q: Question): string => {
   const sign = q.op === 'sub' ? '−' : q.op === 'mul' ? '×' : q.op === 'div' ? ':' : '+';
   return `${showOperand(q, 'a')} ${sign} ${showOperand(q, 'b')}`;
 };
+/** (it. 1241) the question as it is asked: « 58 + 7 = ? », « 7 + ? = 12 » */
+export const askText = (q: Question): string => (q.find === 'a' ? `? + ${q.b} = ${q.a + q.b}` : q.find === 'b' ? `${q.a} + ? = ${q.a + q.b}` : `${exprText(q)} = ?`);
 // the carries as written, leftmost column first ("1 –")
 export const carryText = (q: Question, carry: string[] | undefined): string => isMul2(q) ? `${carry?.[0] || '–'} + ${carry?.[1] || '–'}` :
   Array.from({ length: carryBoxes(q) }, (_, k) => (carry?.[k] && carry[k] !== '0' ? carry[k] : '–')).reverse().join(' ');

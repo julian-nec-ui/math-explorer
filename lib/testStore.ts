@@ -4,7 +4,8 @@
 // GET /api/tests/unfinished, POST /api/tests/result — into a database, keeping localStorage as the offline buffer.
 // Only this file changes then.
 import type { AnswerMode, TestResult } from '../components/testing/useAdditionTest';
-import type { Level, Question } from '../components/testing/model/additionModel';
+import type { CustomTest } from '../components/testing/custom/customModel';
+import type { AnyLevel, Question } from '../components/testing/model/additionModel';
 
 const HISTORY_KEY = 'math-explorer-test-history';
 const UNFINISHED_KEY = 'math-explorer-test-unfinished';
@@ -15,7 +16,7 @@ const UNFINISHED_KEY = 'math-explorer-test-unfinished';
 export type UnfinishedTest = {
   v: 1;
   savedAt: number;
-  level: Level;
+  level: AnyLevel; /** (it. 1241) a test made by hand */ custom?: CustomTest;
   mode: AnswerMode;
   timerOn: boolean;
   minutes: number;
@@ -49,6 +50,27 @@ export function loadUnfinished(): UnfinishedTest | null {
 }
 export function discardUnfinished(): void {
   try { localStorage.removeItem(UNFINISHED_KEY); } catch { /* storage off */ }
+}
+
+// (it. 1241) the tests made by a parent or a tutor (testing/custom), and the one being made: it waits, as it was, until it is taken up again
+const CUSTOM_KEY = 'math-explorer-custom-tests', DRAFT_KEY = 'math-explorer-custom-draft';
+const fine = (t: unknown): t is CustomTest => { const x = t as CustomTest | null; return !!x && x.v === 1 && typeof x.id === 'string' && Array.isArray(x.items) && !!x.time; };
+export function loadCustom(op: string, grade: number | null): CustomTest[] {
+  try { const v = JSON.parse(localStorage.getItem(CUSTOM_KEY) ?? '[]'); return Array.isArray(v) ? v.filter(fine).filter(t => t.op === op && t.grade === grade) : []; } catch { return []; }
+}
+const allCustom = (): CustomTest[] => { try { const v = JSON.parse(localStorage.getItem(CUSTOM_KEY) ?? '[]'); return Array.isArray(v) ? v.filter(fine) : []; } catch { return []; } };
+/** kept, or put in the place of itself; the newest first. false: this browser keeps nothing */
+export function saveCustom(t: CustomTest): boolean {
+  try { localStorage.setItem(CUSTOM_KEY, JSON.stringify([t, ...allCustom().filter(x => x.id !== t.id)].slice(0, 60))); return true; } catch { return false; }
+}
+export function dropCustom(id: string): void {
+  try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(allCustom().filter(x => x.id !== id))); } catch { /* storage off */ }
+}
+export function loadDraft(op: string, grade: number | null): CustomTest | null {
+  try { const t = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null'); return fine(t) && t.op === op && t.grade === grade ? t : null; } catch { return null; }
+}
+export function saveDraft(t: CustomTest | null): void {
+  try { if (t) localStorage.setItem(DRAFT_KEY, JSON.stringify(t)); else localStorage.removeItem(DRAFT_KEY); } catch { /* storage off */ }
 }
 
 // (it. 492, Julian) Probabilities' own test (probTry.tsx ProbTest): its results and the test under way, kept apart from

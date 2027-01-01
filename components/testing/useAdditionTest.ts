@@ -1,7 +1,8 @@
 import { swapWindow } from '../explorer/windowSwap';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { onHold } from '../explorer/logoutGuard';
-import { carryBoxes, isMul2, carryText, carryExpectedText, isRight, makeChoices, makeDemo, makeTest, resultOf, answerText, exprText, type Level, type Op, type Question } from './model/additionModel';
+import { carryBoxes, isMul2, carryText, carryExpectedText, isRight, makeChoices, makeDemo, makeTest, resultOf, answerText, askText, type AnyLevel, type Op, type Question } from './model/additionModel';
+import { toQuestions, type CustomTest } from './custom/customModel';
 import { discardUnfinished, loadHistory, loadUnfinished, saveHistory, saveProgress, type UnfinishedTest } from '../../lib/testStore';
 
 // The addition test's state (Julian):
@@ -14,7 +15,7 @@ import { discardUnfinished, loadHistory, loadUnfinished, saveHistory, saveProgre
 // The last results are kept in the browser (`history`, newest first, at most 10).
 export type Phase = 'setup' | 'running' | 'done';
 // (it. 895) `timed`: the test had a timer (its time says nothing about the child's own pace, so no suggestion uses it)
-export type TestResult = { at: number; level: Level; score: number; total: number; ms: number; timeUp: boolean; timed?: boolean; choice?: boolean; float?: boolean; op?: Op; dm?: boolean; sg?: boolean };
+export type TestResult = { at: number; level: AnyLevel; /** (it. 1241) a custom test: its name, the points made and how many there were */ name?: string; pts?: [number, number]; score: number; total: number; ms: number; timeUp: boolean; timed?: boolean; choice?: boolean; float?: boolean; op?: Op; dm?: boolean; sg?: boolean };
 // how the answer is given (Julian): written in the column, or picked from four (multiple choice)
 export type AnswerMode = 'write' | 'choice';
 
@@ -37,7 +38,12 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
   const markWord = op === 'sub' ? 'borrow' : 'carry';
   // (multiplication by 2 digits: the partial rows are kept where the carries are)
   const mw = (q: Question) => (isMul2(q) ? 'partials' : markWord);
-  const [level, setLevel] = useState<Level>('beginner');
+  const [level, setLevel] = useState<AnyLevel>('beginner');
+  // (it. 1241) a custom test: the one that runs (`custom`), and its workshop open (`making`: ./custom/)
+  const [custom, setCustom] = useState<CustomTest | null>(null), [making, setMaking] = useState<false | 'new' | 'list'>(false);
+  const each = level === 'custom' && custom?.time.how === 'each' ? custom.time.secs * 1000 : null;
+  // (the time for each question: when this one began, what is left of it; the ones that went by without an answer)
+  const qFrom = useRef(0), [qLeft, setQLeft] = useState(0), [lost, setLost] = useState<number[]>([]);
   // (it. 1151, Julian) how many questions: 10; from middle school up 15 or 20 too
   const [count, setCount] = useState(10);
   const [timerOn, setTimerOn] = useState(false);
@@ -51,7 +57,7 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
   const [retakeOf, setRetakeOf] = useState<Question[] | null>(null);
   // Show me how (Julian): the demo's two additions while it plays (from the setup, for the level picked)
   const [demo, setDemo] = useState<Question[] | null>(null);
-  const showMe = () => setDemo(makeDemo(level, op, op === 'div' && divResult === 'decimals', op === 'frac' && fracSigns));
+  const showMe = () => setDemo(makeDemo(level === 'custom' ? 'beginner' : level, op, op === 'div' && divResult === 'decimals', op === 'frac' && fracSigns));
   // (it. 1168, Julian) back in the set-up, from Show me how, a test or its results: the same level, every choice as at first
   const endDemo = () => { setDemo(null); freshPicks(); };
   const [minutes, setMinutesRaw] = useState(FIRST_MINUTES);
@@ -70,7 +76,7 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
   const [history, setHistory] = useState<TestResult[]>([]);
   useEffect(() => { const id = window.setTimeout(() => setHistory(readHistory(op)), 0); return () => window.clearTimeout(id); }, [op]);
   const startAt = useRef(0);
-  const limit = timerOn ? minutes * 60_000 : null;
+  const limit = level === 'custom' ? (custom?.time.how === 'all' ? custom.time.secs * 1000 : null) : timerOn ? minutes * 60_000 : null;
   // (it. 895, Julian) a timed test: at 2:00 and 1:00 left, and at 0:00, a bubble over the clock — 5 s, or until it is
   // clicked; the clock stands still while it shows and for 2 s after it closes; the one at 0:00 ends the test when it
   // closes. `bubble`: the seconds left it tells (120, 60, 0) or null
@@ -89,7 +95,7 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
     setElapsed(0);
     setTimeUp(false);
     setReview(0);
-    setLog([]);
+    setLog([]); setLost([]); qFrom.current = 0;
     told.current = new Set(); bubbleRef.current = null; setBubble(null); resumeAt.current = 0; pauseFrom.current = 0; window.clearTimeout(bubbleTimer.current);
     startAt.current = performance.now();
     setPhase('running');
@@ -110,19 +116,19 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
         const c = carryBoxes(q) > 0 ? ` · ${mw(q)} ${carryText(q, carried[i])}` : '';
         const ok = isRight(q, given[i], carried[i]);
         const g = given[i];
-        return `${i + 1}. ${exprText(q)} = ${g === null || g === undefined ? '—' : answerText(q, g)}${c} ${ok ? '✓' : `(correct: ${answerText(q, resultOf(q))}${c ? ` · ${mw(q)} ${carryExpectedText(q)}` : ''})`}`;
+        return `${i + 1}. ${askText(q)} ${g === null || g === undefined ? '—' : answerText(q, g)}${c} ${ok ? '✓' : `(correct: ${answerText(q, resultOf(q))}${c ? ` · ${mw(q)} ${carryExpectedText(q)}` : ''})`}`;
       }),
       ...(up ? ["Time's up."] : []),
       `Done! Score ${score} / ${questions.length}`,
     ]);
-    const result: TestResult = { at: Date.now(), level, score, total: questions.length, ms: final, timeUp: up, ...(limit !== null ? { timed: true } : {}), ...(questions[0]?.choice ? { choice: true } : {}), ...(questions[0]?.da !== undefined ? { float: true } : {}), ...(op !== 'add' ? { op } : {}), ...(questions[0]?.dm ? { dm: true } : {}), ...(questions[0]?.fs ? { sg: true } : {}) };
+    const result: TestResult = { at: Date.now(), level, score, total: questions.length, ms: final, timeUp: up, ...(level === 'custom' && custom ? { name: custom.name, pts: questions.reduce((p, q, i) => [p[0] + (isRight(q, given[i], carried[i]) ? q.pts ?? 1 : 0), p[1] + (q.pts ?? 1)], [0, 0]) as [number, number] } : {}), ...(limit !== null || each !== null ? { timed: true } : {}), ...(questions[0]?.choice ? { choice: true } : {}), ...(questions[0]?.da !== undefined ? { float: true } : {}), ...(op !== 'add' ? { op } : {}), ...(questions[0]?.dm ? { dm: true } : {}), ...(questions[0]?.fs ? { sg: true } : {}) };
     discardUnfinished();
     // (the other operations' results kept as they are: at most 10 of each)
     const all = [result, ...loadHistory()];
     const per: Record<string, number> = {};
     saveHistory(all.filter(h => { const k = h.op ?? 'add'; per[k] = (per[k] ?? 0) + 1; return per[k] <= 10; }));
     setHistory(h => [result, ...h].slice(0, 10));
-  }, [limit, questions, level, op, markWord]);
+  }, [limit, each, questions, level, custom, op, markWord]);
 
   // the clock while the test runs (and the end when the time is up)
   const answersRef = useRef(answers);
@@ -158,9 +164,10 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
         }
       }
       setElapsed(ms);
+      if (each !== null) { const left = each - (ms - qFrom.current); setQLeft(Math.max(0, left)); if (left <= 0) passRef.current(ms); }
     }, 100);
     return () => { window.clearInterval(id); off(); window.clearTimeout(bubbleTimer.current); };
-  }, [phase, limit, finish]);
+  }, [phase, limit, each, finish]);
   // the bubble closed (a click, or its 5 s): the clock goes on 2 s later; at 0:00 the test ends
   const closeBubble = useCallback(() => {
     const b = bubbleRef.current;
@@ -173,25 +180,31 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
   const closeRef = useRef(closeBubble);
   useEffect(() => { closeRef.current = closeBubble; }, [closeBubble]);
 
+  // (it. 1241) the time of this question is over: it stays without an answer, the next one comes; after the last one, the results
+  const onward = (given: (number | null)[], carried: string[][]) => { const j = index + 1; qFrom.current = performance.now() - startAt.current; setQLeft(each ?? 0); if (j < questions.length) setIndex(j); else swapWindow(() => finish(given, carried, false)); };
+  const passRef = useRef<(ms: number) => void>(() => {});
+  useEffect(() => { passRef.current = () => { if (lost.includes(index) || answers[index] !== null) return; setLost(l => [...l, index]); onward(answers, carries); }; });
+  // (the custom test picked in its workshop)
+  const startCustom = (t: CustomTest) => { setCustom(t); setLevel('custom'); setMaking(false); setDemo(null); setRetakeOf(null); setQLeft(t.time.secs * 1000); begin(toQuestions(t)); };
   // (a retake as multiple choice keeps the four answers it had, or gets them now; written, it has none)
   const start = () => {
     setDemo(null);
     const qs = retakeOf
       ? retakeOf.map(q => { const { choice, ...plain } = q; return mode === 'choice' ? { ...plain, choice: choice ?? makeChoices(plain) } : plain; })
-      : makeTest(level, mode === 'choice', float, op, op === 'div' && divResult === 'decimals', op === 'frac' && fracSigns, count);
+      : makeTest(level === 'custom' ? 'beginner' : level, mode === 'choice', float, op, op === 'div' && divResult === 'decimals', op === 'frac' && fracSigns, count);
     setRetakeOf(null);
     begin(qs);
   };
   const toSetup = () => { setPhase('setup'); setElapsed(0); setLog([]); };
   // Retake (Julian): the same test again at once — the same additions, answers (written / multiple choice, the same
   // four to pick from) and timer; no setup in between
-  const retake = () => { setRetakeOf(null); begin(questions); };
+  const retake = () => { setRetakeOf(null); setQLeft(each ?? 0); begin(questions); };
   // New test (Julian): the setup again, on the same level; new numbers at Start
-  const newTest = () => { setRetakeOf(null); freshPicks(); toSetup(); };
+  const newTest = () => { setMaking(false); setRetakeOf(null); freshPicks(); toSetup(); };
   // Stop test with nothing answered: stops the test under way, back to the setup; nothing is scored or kept
   const cancel = () => { discardUnfinished(); freshPicks(); setRetakeOf(null); setPhase('setup'); setElapsed(0); setLog(['Test cancelled.']); };
   // (coming into Testing; Whole / Decimal stays as Learning has it)
-  const reset = useCallback(() => { const p = FIRST_PICKS; setCount(10); setMode(p.mode); setDivResult(p.divResult); setFracSigns(p.fracSigns); setTimerOn(p.timerOn); setMinutesRaw(p.minutes); setDemo(null); setPhase('setup'); setElapsed(0); setLog([]); setQuestions([]); setAnswers([]); setCarries([]); }, []);
+  const reset = useCallback(() => { const p = FIRST_PICKS; setCount(10); setMode(p.mode); setDivResult(p.divResult); setFracSigns(p.fracSigns); setTimerOn(p.timerOn); setMinutesRaw(p.minutes); setDemo(null); setMaking(false); setLevel(l => (l === 'custom' ? 'beginner' : l)); setPhase('setup'); setElapsed(0); setLog([]); setQuestions([]); setAnswers([]); setCarries([]); }, []);
 
   // The answer to the current question (Julian: a history to go back to — any question can be opened again and its
   // answer changed until Finish). It is kept, then the next question without an answer comes (after this one, else from
@@ -202,14 +215,15 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
     const carried = carries.map((c, i) => (i === index ? carry : c));
     setAnswers(given);
     setCarries(carried);
-    setLog(questions.flatMap((q, i) => (given[i] === null ? [] : [`${i + 1}. ${exprText(q)} = ${answerText(q, given[i] as number)}${carryBoxes(q) > 0 ? ` · ${mw(q)} ${carryText(q, carried[i])}` : ''}`])));
+    setLog(questions.flatMap((q, i) => (given[i] === null ? [] : [`${i + 1}. ${askText(q)} ${answerText(q, given[i] as number)}${carryBoxes(q) > 0 ? ` · ${mw(q)} ${carryText(q, carried[i])}` : ''}`])));
+    if (each !== null) { onward(given, carried); return; } // (one after the other, no way back)
     const n = questions.length;
     for (let k = 1; k < n; k++) {
       const j = (index + k) % n;
       if (given[j] === null) { setIndex(j); return; }
     }
   };
-  const goTo = (i: number) => { if (phase === 'running' && i >= 0 && i < questions.length) setIndex(i); };
+  const goTo = (i: number) => { if (each === null && phase === 'running' && i >= 0 && i < questions.length) setIndex(i); };
   // Finish (Julian): the test ends here — the questions without an answer count as wrong
   const finishNow = () => { if (phase === 'running') finish(answers, carries, false); };
   const answered = answers.filter(v => v !== null).length;
@@ -217,8 +231,8 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
   // (Julian, it. 226) the test under way is saved as it goes — every answer at once, the clock every 3 s and when the
   // page goes away — so closing the page loses nothing: when it opens again, the unfinished test is offered back
   const snapshot = useCallback((): Omit<UnfinishedTest, 'v' | 'savedAt'> => ({
-    level, mode, timerOn, minutes, questions, answers, carries, index, elapsedMs: performance.now() - startAt.current,
-  }), [level, mode, timerOn, minutes, questions, answers, carries, index]);
+    level, mode, timerOn, minutes, questions, answers, carries, index, elapsedMs: performance.now() - startAt.current, ...(level === 'custom' && custom ? { custom } : {}),
+  }), [custom, level, mode, timerOn, minutes, questions, answers, carries, index]);
   useEffect(() => { if (phase === 'running') saveProgress(snapshot()); }, [phase, snapshot]);
   useEffect(() => {
     if (phase !== 'running') return;
@@ -241,7 +255,7 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
     setPending(null);
     setDemo(null);
     setRetakeOf(null);
-    setLevel(u.level); setCount(u.questions.length > 15 ? 20 : u.questions.length > 10 ? 15 : 10); setMode(u.mode); setTimerOn(u.timerOn); setMinutesRaw(u.minutes);
+    setLevel(u.level); setCustom(u.custom ?? null); setLost([]); qFrom.current = u.elapsedMs; setQLeft((u.custom?.time.secs ?? 0) * 1000); setCount(u.questions.length > 15 ? 20 : u.questions.length > 10 ? 15 : 10); setMode(u.mode); setTimerOn(u.timerOn); setMinutesRaw(u.minutes);
     setQuestions(u.questions);
     setAnswers(u.questions.map((_, i) => u.answers[i] ?? null));
     setCarries(u.questions.map((q, i) => u.carries[i] ?? Array.from({ length: carryBoxes(q) }, () => '')));
@@ -259,13 +273,13 @@ export function useAdditionTest(float = false, op: Op = 'add', setFloat?: (f: bo
   const score = questions.filter((q, i) => isRight(q, answers[i], carries[i])).length;
   const remaining = limit !== null ? Math.max(0, limit - elapsed) : null;
   // Prev / Next: through the questions while the test runs (to change an answer), through the results after it
-  const canPrev = (phase === 'running' && index > 0) || (phase === 'done' && review > 0);
-  const canNext = (phase === 'running' && index < questions.length - 1) || (phase === 'done' && review < questions.length - 1);
+  const canPrev = (phase === 'running' && each === null && index > 0) || (phase === 'done' && review > 0);
+  const canNext = (phase === 'running' && each === null && index < questions.length - 1) || (phase === 'done' && review < questions.length - 1);
   const prev = () => { if (!canPrev) return; if (phase === 'running') setIndex(index - 1); else setReview(review - 1); };
   const next = () => { if (!canNext) return; if (phase === 'running') setIndex(index + 1); else setReview(review + 1); };
 
   return {
-    pending, resume, discardPending,
+    pending, resume, discardPending, custom, startCustom, making, setMaking, each, qLeft, lost,
     freshPicks, setFloat, op, divResult, setDivResult, fracSigns, setFracSigns, float, demo, showMe, endDemo, level, setLevel, count, setCount, mode, setMode, retakeOf, timerOn, setTimerOn, minutes, setMinutes, phase, questions, answers, carries, index, elapsed, remaining, timeUp, limit, bubble, closeBubble,
     review, setReview, log, history, score, start, retake, newTest, toSetup, cancel, reset, submit, goTo, finishNow, answered, canPrev, canNext, prev, next,
   };

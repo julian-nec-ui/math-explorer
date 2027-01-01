@@ -1,0 +1,112 @@
+/* (it. 1241) Custom tests: the workshop (CustomShop.tsx). `--c`: the level's colour. Keys that do: .mxk; that stay lit: .mxp, .mxq (ui/keys.css) */
+.cs { container: shop / inline-size; display: flex; flex-direction: column; gap: 0.9rem; min-height: 100%; user-select: none; -webkit-user-select: none; }
+.cs-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.1rem; }
+.cs-name { display: flex; align-items: center; gap: 0.55rem; flex: 1 1 13rem; max-width: 21rem; font-weight: 800; font-size: 0.9rem; color: #c9cdd4; }
+.cs-name input { flex: 1; width: 0; min-width: 0; user-select: text; -webkit-user-select: text; height: 2.25rem; padding: 0 0.75rem; border: 1px solid #3a4150; border-radius: 0.6rem; background: #0c0e13; box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.6); color: #fff; font-size: 1rem; font-weight: 700; outline: none; }
+.cs-name input::placeholder { color: #6b7280; font-weight: 600; }
+.cs-name input:focus { border-color: color-mix(in srgb, var(--c) 70%, #3a4150); }
+.cs-total { margin: 0 0 0 auto; font-size: 0.95rem; color: #a9b0ba; white-space: nowrap; } .cs-total b { color: var(--c); font-variant-numeric: tabular-nums; }
+
+/* ——— the question being made, the test beside it ——— */
+.cs-main { display: grid; gap: 0.9rem; grid-template-columns: minmax(0, 1fr); }
+.cs-bench, .cs-list { min-width: 0; padding: 0.9rem; border: 1px solid #262c37; border-radius: 0.9rem; background: linear-gradient(180deg, #12161e, #0f1218); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 6px 16px -8px rgba(0, 0, 0, 0.7); }
+.cs-bench { display: flex; flex-direction: column; align-items: center; gap: 0.7rem; }
+.cs-eq { --ts: clamp(2.35rem, 9.5cqw, 3.4rem); display: flex; align-items: flex-start; justify-content: center; gap: clamp(0.25rem, 1.4cqw, 0.7rem); max-width: 100%; }
+.cs-op { height: calc(var(--ts) + 0.9rem); display: grid; place-items: center; font-size: calc(var(--ts) * 0.62); font-weight: 900; color: #45d0ff; }
+.cs-box { display: grid; justify-items: center; gap: 0.3rem; cursor: pointer; outline: none; }
+.cs-box.is-sum { cursor: default; }
+.cs-in { display: flex; gap: 0.2rem; padding: 0.42rem; border: 1px solid #2c3442; border-radius: 0.85rem; background: #0a0c11; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75), 0 1px 0 rgba(255, 255, 255, 0.05); transition: border-color 0.2s, box-shadow 0.2s; }
+.cs-box small { font-size: 0.78rem; font-weight: 700; color: #848c99; white-space: nowrap; }
+.cs-box.is-on .cs-in { border-color: color-mix(in srgb, var(--c) 72%, transparent); }
+.cs-box.is-hid small { color: color-mix(in srgb, var(--c) 75%, #fff); }
+.cs-box:focus-visible .cs-in { outline: 2px solid #dbe6f0; outline-offset: 2px; }
+.cs-box.is-over .cs-in { border-color: var(--c); background: color-mix(in srgb, var(--c) 16%, #0a0c11); box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5), 0 0 0 3px color-mix(in srgb, var(--c) 30%, transparent); }
+
+/* ——— a digit: a metal tile, its edges lit ——— */
+.cs-tile { --m: #1d4560; --t: #2a6282; --ts1: var(--ts, 2.9rem); display: grid; place-items: center; min-width: var(--ts1); height: var(--ts1); padding: 0 0.3rem; border: 1px solid color-mix(in srgb, var(--t) 70%, #fff 18%); border-radius: 0.62rem; background: linear-gradient(180deg, var(--t), var(--m)); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.28), inset 0 -2px 3px rgba(0, 0, 0, 0.3), 0 2px 0 color-mix(in srgb, var(--m) 60%, #000), 0 4px 8px -2px rgba(0, 0, 0, 0.6); color: #fff; font-size: calc(var(--ts1) * 0.56); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35); user-select: none; -webkit-user-select: none; }
+.cs [data-tile] { touch-action: none; cursor: grab; }
+button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.2), inset 0 -2px 3px rgba(0, 0, 0, 0.3), 0 0 0 #000, 0 1px 3px rgba(0, 0, 0, 0.5); }
+@media (hover: hover) { button.cs-tile:hover:not(:disabled) { filter: brightness(1.12); } }
+.cs-tile:focus-visible { outline: 2px solid #dbe6f0; outline-offset: 2px; }
+.cs-tile.is-ask { --m: #6d3d59; --t: #93597b; }
+.cs-tile.is-key { --m: #2a2f39; --t: #3a4150; }
+.cs-tile.is-key:disabled { opacity: 0.42; }
+.cs-tile svg { width: min(1.25em, 86%); fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cs-tile.is-empty { border: 2px dashed #3b4452; background: none; box-shadow: none; }
+.cs-box.is-on .is-empty { border-color: color-mix(in srgb, var(--c) 60%, transparent); }
+.cs-tile.is-given { border-color: transparent; background: none; box-shadow: none; color: #6fe0a0; }
+.cs-tile.is-in { animation: cs-pop 0.32s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.is-away { opacity: 0.28; }
+.cs-copy { box-shadow: 0 14px 24px -6px rgba(0, 0, 0, 0.75) !important; scale: 1.08; opacity: 1 !important; animation: none !important; }
+.cs-dragging, .cs-dragging * { cursor: grabbing !important; }
+
+.cs-say { display: flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 1.5rem; margin: 0; font-size: 0.92rem; color: #a9b0ba; text-align: center; } .cs-say b { color: #ffc24d; }
+.cs-stars { display: inline-flex; gap: 0.06rem; } .cs-stars svg { width: 1.1rem; height: 1.1rem; fill: #2a303b; stroke: #444c5a; stroke-width: 1.2; transition: fill 0.25s, stroke 0.25s; } .cs-stars svg.on { fill: #e9c46a; stroke: #f6dc97; }
+.cs-pick { display: flex; align-items: center; gap: 0.6rem; } .cs-pick > span:empty { display: none; } .cs-pick > span { font-size: 0.9rem; font-weight: 800; color: #c9cdd4; }
+.cs .mxp { padding: 0 0.8rem; }
+
+/* ——— three ways of making a question, in one place: nothing under them moves ——— */
+.cs-ways { display: grid; grid-template-rows: 9.5rem; width: 100%; max-width: 31rem; } .cs-ways > * { grid-area: 1 / 1; min-width: 0; transition: opacity 0.25s; } .cs-ways > .is-off { visibility: hidden; opacity: 0; }
+.cs-tray { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-content: center; gap: 0.55rem; } .cs-tray .cs-tile { --ts1: 3.05rem; min-width: 0; width: 100%; }
+.cs-pad { position: relative; height: 100%; display: flex; flex-direction: column; border: 1px solid #2c3442; border-radius: 0.8rem; background: repeating-linear-gradient(180deg, transparent 0 2.55rem, #18202c 2.55rem calc(2.55rem + 1.5px)), #0a0d13; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7); overflow: hidden; }
+.cs-pad canvas { flex: 1; width: 100%; min-height: 0; height: 0; touch-action: none; cursor: crosshair; }
+.cs-pad-foot { display: flex; align-items: center; gap: 0.5rem; min-height: 2.35rem; padding: 0.25rem 0.5rem; background: rgba(18, 22, 30, 0.9); border-top: 1px solid #232a36; font-size: 0.85rem; color: #a9b0ba; } .cs-pad-foot span { flex: 1; min-width: 0; }
+.cs-made > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; height: 100%; align-content: center; } .cs-made .mxq { height: 3.4rem; border-radius: 0.8rem; flex-direction: column; gap: 0.12rem; padding: 0 0.3rem; font-size: 0.86rem; line-height: 1.1; } .cs-made em { font-style: normal; font-size: 0.8rem; font-weight: 700; color: color-mix(in srgb, var(--c) 70%, #fff); opacity: 0.85; }
+.cs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.cs-many { display: flex; align-items: center; gap: 0.4rem; } .cs-many b { min-width: 2rem; text-align: center; font-size: 1.3rem; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; }
+
+/* ——— the test ——— */
+.cs-list { display: flex; flex-direction: column; } .cs-list ol { position: relative; flex: 1 1 0; min-height: 12rem; margin: 0; padding: 0 0.35rem 0 0; display: flex; flex-direction: column; gap: 0.4rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--c) 45%, #222) transparent; list-style: none; }
+.cs-list li, .cs-copy:is(li) { display: flex; align-items: center; gap: 0.35rem; flex: none; height: 2.75rem; padding: 0 0.35rem 0 0; border: 1px solid #2b323f; border-radius: 0.65rem; background: linear-gradient(180deg, #1c222d, #171c25); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 4px -1px rgba(0, 0, 0, 0.5); color: #e6e9ee; }
+.cs-list li.is-open { border-color: var(--c); } .cs-list li.is-new { animation: cs-new 1s ease-out; }
+.cs-grip { display: flex; align-items: center; gap: 0.3rem; align-self: stretch; padding: 0 0.3rem 0 0.5rem; min-width: 2.9rem; font-size: 0.82rem; font-weight: 800; color: #7e8795; font-variant-numeric: tabular-nums; } .cs-grip svg { width: 0.62rem; stroke: #5d6675; stroke-width: 2.4; stroke-linecap: round; }
+.cs-it { flex: 1; min-width: 0; height: 100%; text-align: left; cursor: pointer; } .cs-list button { background: none; border: 0; color: inherit; }
+.cs-shown { display: inline-flex; align-items: center; gap: 0.36em; font-size: 1.15rem; font-weight: 900; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; } .cs-shown em { font-style: normal; color: #45d0ff; font-weight: 800; } .cs-q { display: grid; place-items: center; min-width: 1.3em; height: 1.3em; border-radius: 0.3em; background: color-mix(in srgb, var(--c) 30%, #10141b); color: color-mix(in srgb, var(--c) 60%, #fff); font-style: normal; font-size: 0.9em; }
+.cs-list li .cs-stars { padding: 0.55rem 0.25rem; cursor: pointer; }
+.cs-off { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 0.5rem; cursor: pointer; } .cs-off svg { width: 1rem; stroke: #8a93a1; stroke-width: 2.8; stroke-linecap: round; fill: none; }
+@media (hover: hover) { .cs-it:hover .cs-shown { filter: brightness(1.25); } .cs-off:hover { background: rgba(200, 4, 83, 0.28); } .cs-off:hover svg { stroke: #fff; } }
+.cs-list button:focus-visible { outline: 2px solid #dbe6f0; outline-offset: -2px; border-radius: 0.5rem; }
+.cs-empty { flex: 1; min-height: 8rem; display: grid; place-content: center; justify-items: center; gap: 0.35rem; padding: 1rem; border: 2px dashed #2b323f; border-radius: 0.8rem; text-align: center; font-size: 0.92rem; color: #8b93a0; text-wrap: balance; } .cs-empty b { font-size: 1.05rem; color: #c9cdd4; }
+
+/* ——— the time, the answers; the keys ——— */
+.cs-set { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1.5rem; }
+.cs-time { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; }
+.cs-mins { display: flex; align-items: center; gap: 0.55rem; transition: opacity 0.3s; } .cs-mins > div { zoom: 0.78; } .is-free .cs-mins { opacity: 0.4; }
+.cs-foot { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+
+/* ——— the tests kept ——— */
+.cs-tests { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 0.8rem; margin: 0; padding: 0; list-style: none; }
+.cs-tests li { display: flex; flex-direction: column; justify-content: space-between; gap: 0.8rem; padding: 0.9rem 1rem; border: 1px solid color-mix(in srgb, var(--c) 24%, #262c37); border-radius: 0.9rem; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 6%, #151a22), #10141b); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 14px -8px rgba(0, 0, 0, 0.7); }
+.cs-tests h4 { margin: 0; font-size: 1.15rem; font-weight: 900; color: #fff; overflow-wrap: anywhere; } .cs-tests p { margin: 0.25rem 0 0; font-size: 0.9rem; color: #a9b0ba; } .cs-few { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; } .cs-few .cs-shown { font-size: 0.98rem; }
+.cs-none { margin: 2rem auto; color: #a9b0ba; }
+
+/* (wide: the time and the keys stand under the test, all of it in sight at once) */
+@container shop (min-width: 46rem) {
+  .cs-main { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto auto; } .cs-eq { --ts: 3.2rem; }
+  .cs-bench { grid-area: 1 / 1 / 4 / 2; } .cs-list { grid-area: 1 / 2; padding: 0.6rem; } .cs-list ol, .cs-empty { min-height: 9rem; } .cs-time { grid-area: 2 / 2; } .cs-foot { grid-area: 3 / 2; } .cs-set { grid-area: 4 / 1 / 5 / 3; }
+}
+@container shop (max-width: 30rem) {
+  .cs-bench, .cs-list { padding: 0.65rem; } .cs-total { margin-left: 0; } .cs-tray { gap: 0.4rem; }
+  .cs-eq { --ts: 2.5rem; } .cs-in { gap: 0.12rem; padding: 0.3rem; } .cs-in .cs-tile { min-width: calc(var(--ts) * 0.74); padding: 0 0.1rem; } .cs-box small { font-size: 0.7rem; }
+  .cs .mxp { padding: 0 0.62rem; font-size: 0.8rem; } .cs-set .cs-pick > span { min-width: 4rem; } .cs-foot .mxk, .cs-bench > .cs-row .mxk { flex: 1 1 auto; } .cs-list ol { max-height: 21rem; flex: none; min-height: 0; }
+  .cs-box small { white-space: normal; text-align: center; line-height: 1.15; max-width: 5.3rem; text-wrap: balance; }
+  .cs-made > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; } .cs-made .mxq { height: 2.85rem; }
+}
+/* (a phone on its side: the boxes and the digits side by side, so a digit is never dragged out of sight) */
+@media (max-height: 30rem) and (min-width: 36rem) {
+  .cs { gap: 0.6rem; } .cs .cs-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 0.7rem; } .cs-main > * { grid-area: auto !important; }
+  .cs-bench { display: grid; grid-template: "eq ways" auto "say ways" auto "pick ways" auto "pick keys" auto / minmax(0, 1fr) minmax(0, 1.05fr); gap: 0.4rem 0.9rem; padding: 0.6rem; justify-items: center; align-items: center; }
+  .cs-bench > .cs-eq { grid-area: eq; } .cs-bench > .cs-say { grid-area: say; } .cs-bench > .cs-pick { grid-area: pick; } .cs-bench > .cs-ways { grid-area: ways; grid-template-rows: 8.4rem; } .cs-bench > .cs-row { grid-area: keys; }
+  .cs-eq { --ts: 2.7rem; } .cs-list ol { flex: none; min-height: 0; max-height: 12rem; } .cs-empty { min-height: 5rem; }
+}
+.mxdr.fl .card:not(.back):has(.own) .mxf { margin-left: auto; }
+@container shop (max-width: 19rem) { .cs-box small { max-width: 4.2rem; } }
+@keyframes cs-pop { from { scale: 0.5; opacity: 0; } }
+@keyframes cs-new { 0% { scale: 0.94; opacity: 0; border-color: var(--c); } 30% { scale: 1; opacity: 1; border-color: var(--c); background: color-mix(in srgb, var(--c) 20%, #1c222d); } }
+@media (prefers-reduced-motion: reduce) { .cs-tile.is-in, .cs-list li.is-new { animation: none; } }
+/* (the own foot of Custom's card, reel/LevelReel.tsx: as high as the others', so nothing moves as the drum stops) */
+.mxdr .solid > .dk:has(> .own) { height: var(--fh) !important; }
+.mxdr .own { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; flex: 1 1 12rem; min-width: 0; font-size: 1rem; color: #a9b0ba; } .mxdr .own b { color: var(--c); font-weight: 900; }
+.mxdr.more:not(.ph, .fl) .own { grid-column: 1 / 3; grid-row: 1 / 3; align-self: center; flex-direction: column; gap: 0.3rem; } .mxdr.more:not(.ph, .fl) .own b { font-size: 1.35rem; }
+.mxdr.ph .own { grid-column: 1 / -1; align-self: center; flex-direction: column; align-items: center; gap: 0.25rem; text-align: center; } .mxdr.ph .own b { font-size: 1.25rem; }
+.mxdr.fl .own { flex: 1 1 0; align-self: center; }

@@ -1,5 +1,10 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1226 — Angles, grade 7: a board, 12 lessons, tests, and the pictures for both
+The rules: R42.
+- Six tabs, 12 lessons, 15 kinds of questions (what kind, what is missing, across, three on a line, around a point, their names, an x, do three sides close, the third side, find the mistake).
+- Seen: as 1227.
+
 ### 1225 — Coordinate Plane, grade 6: a board where the point is moved with a finger, 12 lessons, tests
 Julian: "let's go on with the next step, exactly by the principles we talked about". The rules: R41.
 - Six tabs, 12 lessons, 15 kinds of questions in four levels (which point, the way to it, quadrants, on an axis, mirror images, how far, the last corner, around and inside, a point on the move, a map, find the mistake).

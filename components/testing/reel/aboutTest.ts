@@ -20,7 +20,7 @@ type Test = {
 const l = (t: string, d: string): Line => ({ t, d: d.replace(/(\d) ([+−÷=r]) (?=\d)/g, '$1\u00a0$2\u00a0') });
 
 export const aboutTest = ({ shields, level, answer, timer, same, past }: Test): Fact[] => [
-  { icon: 'steps', name: 'The four levels', wide: true, lines: shields.map((s, i) => ({ t: s.label, d: s.say, tint: s.color, on: i === level })) },
+  { icon: 'steps', name: `The ${['', '', '', '', 'four', 'five'][shields.length] ?? ''} levels`, wide: true, lines: shields.map((s, i) => ({ t: s.label, d: s.say, tint: s.color, on: i === level })) },
   { icon: 'pencil', name: 'How to answer', lines: answer },
   { icon: 'clock', name: 'The time', lines: timer ? [
     l('No time', 'The clock only counts. The test never stops by itself.'),
@@ -40,7 +40,7 @@ export const aboutTest = ({ shields, level, answer, timer, same, past }: Test): 
   ] },
   { icon: 'list', name: `Last tests, ${shields[level].label}`, wide: true, lines: past.length ? past.slice(0, 3).map(p => l(`${p.score} / ${p.total}`, `${p.time} · ${new Date(p.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`))
     : [l('None yet', 'The last three of this level will stand here.')] },
-  { icon: 'share', name: 'Helping a child', wide: true, lines: [
+  { icon: 'share', name: 'Helping a student', wide: true, lines: [
     l('Before', `Watch Show me how together, or open Lessons.${timer ? ' Take the first test with No time.' : ''}`),
     l('After', 'Look at the missed questions together. The kind that is missed twice is the one to practice.'),
     l('Next level', 'Nearly all right, two tests in a row? Go one level up.'),

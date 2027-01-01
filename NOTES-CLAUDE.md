@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 1 Jan 2027, after iteration 1240) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 1 Jan 2027, after iteration 1241) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -134,6 +134,7 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 | Try it | testing/TryIt.tsx, tryDivFrac.tsx, tryMul2.tsx; question subjects: probTry.tsx |
 | Show me how | testing/TestDemo.tsx, demoSteps.tsx; demo/: a subject's steps, useDemoPlay.tsx (it plays), useDemoHint.ts (Press Play), demoMoves.ts, demoParts.tsx, demoControls.tsx |
 | **Tests: the levels on the drum** (what comes before a test, every subject) | testing/reel/: LevelReel.tsx (the page's part, with the real numbers and keys, `.dk`), drum.ts (the engine: the state, the motion, the gestures), drumMeasure.ts (the room, the size of the letters), drumFace.ts (a card's html), drumShape.ts (the bend, the light), drumKinds.ts, drumParts.ts, useCountSlide.ts (10 / 15 / 20 by a swipe), onePush.ts (a trackpad push = one step), reel.css, dock.css (the foot of the card: choices, questions, timer, keys), useSwitch.ts, timeBits.tsx (also RunClock, the clock of a test under way), clockOf.ts, turnCard.ts, aboutTest.ts (the words on the card's back), edgeBar.ts (its scroll bar), reelWords.ts (each subject's shields), basicWords.ts (the five operations'), reelIcons.ts, ReelOption.tsx; from one window of Testing to another (a start, a stop, the results): explorer/windowSwap.ts; who may have 15 / 20 questions: roadmap/grades.ts `manyQuestions` |
+| **Tests: Custom, a test made by a parent** (R48) | testing/custom/: CustomShop.tsx (the workshop, My tests), useTiles.ts (what is dragged), HandPad.tsx (handwriting into print), customModel.ts (a test; `KINDS`, points, time), customShield.ts (the shield's words, its back), shop.css; `CUSTOM`, `levelOf`, `find`, `pts` in model/additionModel.ts; `FindLine` in testUi.tsx; kept by lib/testStore.ts |
 | **Tests**: set-up, running, results | testing/TestSetup.tsx, TestRunning.tsx + runningBoxes.tsx (the boxes of the answer), TestDone.tsx, ProbDone.tsx, DoneParts.tsx, ResultChart.tsx, testEnding.ts, testing/ui/dialogs.tsx, useAdditionTest.ts; question subjects: probTry.tsx |
 | the questions | testing/model/: columns additionModel, make, choices, tests; a subject <xx>Model.tsx (ar ef eq fn iq iv line mt pp prob pv py ra sy th un vo; Algebra's g8Model) |
 | **Exported PDF** | testing/pdf/: the windows ExportPdf (lessons), TestPdf (tests); what they do and show alike: useExportRun, ExportParts; the pages: LessonPages, TestPages, pdfPage (A4, tools); PdfContents, PdfIcon, PdfHead, PdfStamp, PdfCount + PdfProgress (the waiting), Fixed, pdfName; lib/pdfWrite.ts, lib/exportStamp.ts |
@@ -382,6 +383,18 @@ mai facem, unde e în cod. Cele mai noi sus.
 - The child moves it: the last tower (The mean), the frame over the crowd (Fair or not?), both ends of the line (A line: how far off it is, on average); a slider for the rest.
 - The numbers are made, not free: a mean, a median and a mean distance are always whole (`UNEVEN`, `DEVS`, `AROUND`), one number comes most often (`COUNTS`), the five numbers of a box never touch (`eleven`), the good line is clearly the best of the three.
 - A percent is worked out with `pct(k, n)`, never `k / n * 100` (55.00000000000001).
+
+### R48 — ⚠ TESTING: a fifth level, CUSTOM, a test made by a parent or a tutor; so far only Addition, grade 1 (it. 1241, 1 Jan 2027)
+- Julian: a fifth shield, above Pro, the same behaviour and motion, a relaxing colour of its own; in it an adult makes the test: drags numbers, or writes them by hand and they turn into print; the time (a short one, too), how much each question is worth. **The example for all the other subjects.**
+- **The shield**: `CUSTOM`, soft rose #eda6cb (the widest gap left between the other four colours). The drum takes any number of levels; the levels are five only where `byHand` (TestSetup.tsx) says so, the rest keep four. Its foot has words and keys of its own (`own` in LevelReel.tsx; `rest` in drumKinds.ts): Make a test, My tests; as high as the others' (`--fh`), so nothing moves as the drum stops. Two kinds of foot are measured and drawn apart (`baseOf`, `ownBase` in drum.ts).
+- **The workshop**: [a] + [b] = [?]. Three ways, in one place, nothing under them moves: **Digits** (dragged or tapped, or the keyboard: 7 + 5 Enter), **By hand** (Write it's reader; an unclear sign is asked about), **Made for you** (six kinds, how many). The answer is always worked out by the app. **The ? is a tile, too**: on a number it makes 7 + ? = 12; after Add it goes back to the answer. Up to 3 digits a number, 40 questions.
+- **The list**: dragged into another order, tapped to change, stars = points (1–3, given by how hard it is, tapped to change), × takes it out.
+- **The time**: none, for the whole test, or for each question (5 s – 3 min; the clock of the question; when it runs out the next one comes, no going back). Answers: written or picked. On a line or in a column. In this order or mixed.
+- **The result**: points made; « Overall score » goes by the points, not by the number of questions (`points` in ResultChart.tsx, the PDF too); time that ran out on a question is said so (`lost` in testEnding.ts), never « Ended early by the user ».
+- **Words (Julian): « student », not « child »**, in Custom and on the back of every shield (« Helping a student »): tutors read it, too, and the older grades.
+- Kept in this browser only (`math-explorer-custom-tests`; what is begun: `-draft`). A child elsewhere doesn't see it: that waits for the server (Open items).
+- **Wide**: the question at the left; the list, the time and the keys at the right, all in sight at 1280 × 720. **A phone on its side**: the boxes and the digits side by side, so a digit is never dragged from out of sight.
+- On another subject: a model of its own question (what the boxes are), its kinds (`KINDS`), its words on the shield; the workshop's list, time, points, My tests stay as they are.
 
 ### R47 — ⚠ „Write it” in grade 2 (+ and −) and for DIVISION, grades 3 and 4 (it. 1239, 1240, 1 Jan 2027)
 - All of R31 holds. Grade 2: the same window (`WRITES` in `ctl.ts`); « Step by step » shows the regrouping on the big board. Explain to Me has its words there (voice only is grade 1's).
@@ -1005,6 +1018,7 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 - The same "blocked" rule for division (divisor 0) as for fractions.
 
 ## Open items
+- **Custom tests (R48) go on (Julian, 1 Jan 2027: "putem să începem cu prima lecție de la clasa 1 și de acolo să urmăm un exemplu").** Done: Addition, grade 1. **Next, after he has looked at it:** Subtraction in grade 1, then grade by grade. Not tried: a real finger.
 - **Hosting: off GitHub Pages, soon (Julian, 1 Jan 2027: "in curând"; not begun).** Why: free Pages needs the repository public; he wants the source hidden. Proposed: Cloudflare Pages (free, private repositories, publishes on every push). Order: Cloudflare up and seen working, THEN the repository private (that takes the Pages site down). He makes the account and the link to GitHub; here: the static export's settings (today only in `.github/workflows/nextjs.yml`; no base path there). Before real users: the test accounts' password (lib/accounts.ts).
 - **(Julian, 29 Dec 2026, "maybe, in the future")** no texts to read in grades 1 and 2 anywhere, only the voice; reading from grade 3 on. Not decided for the rest; today: Write it, and Explain to Me in grade 1's Addition and Subtraction (it. 1175, `heard`).
 - **⚠ The American curriculum, grades 6–8 (31 Dec 2026; Common Core; proposed to Julian, he begins with what he picks).** Step 1, what we have, at the right grade: **Two-Step Equations in grade 7: done (it. 1209, R33); One-Step Equations in grade 6: done (it. 1210, R34); Two-Step Inequalities in grade 7: done (it. 1217, R36); Like Terms in grade 7, as Simplify Expressions: done (it. 1218, R37); Circles in grade 7: done (it. 1219, R38; grade 6's Flat Shapes keeps its circle, said to be an extra); Volume and Areas of boxes and prisms, as Boxes (6) and Prisms (7): done (it. 1220, 1221, R39). Step 1 is done. Step 2: Percents (6) and Percent Change (7): done (it. 1222, 1223, R40); Number Line and Coordinate Plane (6): done (it. 1224, 1225, R41); Angles (7) and Parallel Lines (8): done (it. 1226, 1227, R42); Scale Drawings (7) and Transformations (8): done (it. 1228, 1229, R43); Powers (6) and Scientific Notation (8): done (it. 1230, 1231, R44). Data (6), Samples (7) and Scatter Plots (8): done (it. 1234–1236, R45). GCF & LCM (6): done (it. 1237, R46). Step 2 is done.** Step 2, new boards, in this order: Percents (6, 7), Number Line & Coordinate Plane (6), Angles (7, 8), Transformations with scale drawings (7, 8), Powers & Scientific Notation (6, 8), Data (6, 7), Scatter Plots (8), GCF & LCM (6). Quadratics, algebraic fractions, factoring and geometry in space are high school there: also to be shown in 9–10. Grade 8's Equations: done (it. 1207, 1208); its Pro test is harder now: done (it. 1238, R46). **The whole plan is done; Julian says what comes next.** After step 1: Write it for equations (first x with every left and right side, number or expression, then parentheses and fractions, then systems; about 10 x and 10 y drawn by Julian). The Romanian grade 8 subjects and lessons stay as they are.
@@ -1044,6 +1058,10 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
+
+### 1241 — Testing: a fifth level, Custom: a parent or a tutor makes the test (Addition, grade 1)
+The rules: R48.
+- Seen at 320, 390, 820, 844 × 390, 1280 × 720: the shield, its back, the workshop, a test run to its end (on a line, in a column, picked, each question with its time, the time run out), the result, the PDF's window, My tests. Grade 2 and Subtraction keep their four levels.
 
 ### 1240 — Write it for Division, grades 3 and 4: 12 ÷ 3 =, the long one, the remainder
 Julian wrote the signs (51, all of them), then: „Poți să-i dai drumul”. The rules: R47.
@@ -1114,8 +1132,3 @@ The rules: R43.
 Julian: "calm, matte, complementary colours; the motion and the voice together; it has to be perfect". The rules: R42.
 - Six tabs, 12 lessons, 15 kinds of questions in four levels (the same place, the Z, the same side, all eight, the third angle, the angle outside and back, an x, similar or not, parallel or not, find the mistake).
 - Seen: every tab and step at 320, 390, 820, 844 on its side, 1280, 1440; the line and the triangle's top moved with a finger and with the mouse; Explain to Me to its end on all tabs; the lessons, tests, How to use. 500 questions of each kind worked out again from their words.
-
-### 1226 — Angles, grade 7: a board, 12 lessons, tests, and the pictures for both
-The rules: R42.
-- Six tabs, 12 lessons, 15 kinds of questions (what kind, what is missing, across, three on a line, around a point, their names, an x, do three sides close, the third side, find the mistake).
-- Seen: as 1227.

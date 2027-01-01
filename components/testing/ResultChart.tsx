@@ -138,10 +138,10 @@ export function Ring({ score, total, blank = 0, style, className }: { score: num
 }
 
 /** the ring and its legend. `pdf`: on a page of a PDF — its sizes in px, whatever the screen it is made on */
-export function ResultChart({ score, total, blank = 0, pdf = false }: { score: number; total: number; blank?: number; pdf?: boolean }): ReactElement {
+export function ResultChart({ score, total, blank = 0, pdf = false, points }: { score: number; total: number; blank?: number; pdf?: boolean; /** (it. 1241) questions with points of their own: made, out of; the overall score goes by them */ points?: readonly [number, number] }): ReactElement {
   const wrong = Math.max(0, total - score - blank);
   const pct = (n: number) => (total > 0 ? Math.round((n / total) * 100) : 0);
-  const band = bandOf(pct(score)).stops;
+  const all = points ? Math.round(points[0] / Math.max(1, points[1]) * 100) : pct(score), band = bandOf(all).stops;
   const row = (m: Metal, name: string, n: number) => (
     <li className={`flex items-center whitespace-nowrap ${pdf ? 'gap-[10px]' : 'gap-2.5'}`}>
       <span className={`${pdf ? 'w-[18px] h-[18px] rounded-[5px]' : 'w-5 h-5 rounded-[6px]'} shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_2px_3px_rgba(0,0,0,0.5)]`} style={{ background: `linear-gradient(90deg, ${m.top.join(', ')})` }} />
@@ -155,7 +155,7 @@ export function ResultChart({ score, total, blank = 0, pdf = false }: { score: n
     <div className="flex items-center gap-[36px]">
       <Ring score={score} total={total} blank={blank} style={{ width: 250, height: 'auto', flex: 'none' }} />
       <ul className="flex flex-col gap-[9px] text-[14px]">
-        <li className="flex items-baseline gap-[12px] whitespace-nowrap"><span className="text-[18px] font-bold text-zinc-200">Overall score</span><span className="text-[28px] font-black leading-none" style={{ color: band[1] }}>{pct(score)}%</span></li>
+        <li className="flex items-baseline gap-[12px] whitespace-nowrap"><span className="text-[18px] font-bold text-zinc-200">Overall score</span><span className="text-[28px] font-black leading-none" style={{ color: band[1] }}>{all}%</span></li>
         {rows}
       </ul>
     </div>
@@ -178,7 +178,7 @@ export function ResultChart({ score, total, blank = 0, pdf = false }: { score: n
               filter: 'drop-shadow(0 -1px 0 rgba(255,255,255,0.35)) drop-shadow(0.5px 1.5px 0 rgba(0,0,0,0.55)) drop-shadow(0.5px 1.5px 0 rgba(0,0,0,0.45)) drop-shadow(1px 6px 6px rgba(0,0,0,0.6))',
             }}
           >
-            {pct(score)}<span className="text-[1.6361rem] ml-[0.125rem]">%</span>
+            {all}<span className="text-[1.6361rem] ml-[0.125rem]">%</span>
           </span>
         </li>
         {rows}
