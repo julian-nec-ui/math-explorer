@@ -10,7 +10,7 @@ import { remember, teach } from '../../write/ownSigns';
 import { MOST_DIGITS } from './customModel';
 
 export function HandPad({ on, sign, eg, onNumbers }: { /** it is the one in sight */ on: boolean; /** the workshop's operation */ sign: '+' | '−'; /** 7 + 5, as it is written here */ eg: string; onNumbers: (a: string, b: string | null) => void }): ReactElement {
-  const START = `Write ${eg} here, or one number at a time.`, cv = useRef<HTMLCanvasElement>(null), ink = useRef<Stroke[]>([]), pen = useRef<(Stroke & { by: number }) | null>(null), fixed = useRef<Said>({}), uid = useRef(1), timer = useRef(0);
+  const START = `Write ${eg} here, or just one number.`, cv = useRef<HTMLCanvasElement>(null), ink = useRef<Stroke[]>([]), pen = useRef<(Stroke & { by: number }) | null>(null), fixed = useRef<Said>({}), uid = useRef(1), timer = useRef(0);
   const [say, setSay] = useState(START), [ask, setAsk] = useState<Sign | null>(null), [any, setAny] = useState(false), give = useRef(onNumbers);
   useEffect(() => { give.current = onNumbers; });
   const draw = useCallback(() => {

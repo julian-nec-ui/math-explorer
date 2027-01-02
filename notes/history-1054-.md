@@ -1,5 +1,9 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1234 — Data, grade 6: dots, the median, the mean, a box plot, a histogram; 12 lessons, tests
+Julian: "the same care for proportions, keys, fluidity; tablet, phone, desktop, laptop; harmonious colours, not loud, metallic". The rules: R45.
+- Six tabs, 12 lessons, 18 kinds of questions (one answer or many, read a dot plot, most often, so many or more, the range, the median, two in the middle, the mean, a histogram, the mean distance, a box plot and its quarters, the quartiles, a missing number, mean or median, find the mistake).
+
 ### 1233 — The lessons on a small phone held sideways, and the sum beside its words
 Julian, asked about the iPhone SE on its side (667×375), where the balloon covered the picture: "No, put all the lessons right now."
 - **A new breakpoint `low`** (app/globals.css; JS twin `LOW_QUERY`, math/media.ts): on its side, from 35rem wide, under 37.5rem high. `land` (48rem) stays for everything that is not a lesson. The lessons (Learn, Show me, Try it, their frame, dock and PDF window) follow `low`: from 560px wide the picture stands at the left and words, keys at the right; the frame takes the whole width under the switch; a lesson's title on two lines, "Lesson" left out; under 40rem "Back" alone.

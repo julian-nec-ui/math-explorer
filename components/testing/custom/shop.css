@@ -12,11 +12,14 @@
 /* ——— the question being made, the test beside it ——— */
 .cs-main { display: grid; gap: 0.9rem; grid-template-columns: minmax(0, 1fr); }
 .cs-bench, .cs-list { min-width: 0; padding: 0.9rem; border: 1px solid #262c37; border-radius: 0.9rem; background: linear-gradient(180deg, #12161e, #0f1218); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 6px 16px -8px rgba(0, 0, 0, 0.7); }
-.cs-bench { display: flex; flex-direction: column; align-items: center; gap: 0.7rem; }
 /* (Julian: "the digits in line with first number, second number and the ?, even if they stand further apart") three columns, as wide as each other: the boxes in their
    middles, the signs on the lines between them, and the keypad's three columns under them. A longer number makes its digits narrower: nothing moves */
-.cs-bench { --w3: 20.5rem; }
-.cs-bench > .cs-pick { width: min(100%, var(--w3)); } .cs-bench > .cs-pick > .mxp-tray { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 0.4rem; } .cs .cs-bench > .cs-pick .mxp { padding-inline: 0.2rem; }
+/* (it. 1249, Julian: simpler) three tabs, a sheet under each, all three in one place and as high as the highest: nothing moves. What stands on a sheet stands on the tabs' own
+   three columns (`.cs-3`, `--w3`): each thing exactly as wide as the tab over it */
+.cs-bench { --w3: 20.5rem; --bg: 0.7rem; display: grid; grid-template: "pick" auto "pan" minmax(0, 1fr) / minmax(0, 1fr); gap: var(--bg); justify-items: center; }
+.cs-bench > .cs-pick { grid-area: pick; } .cs-pan { grid-area: pan; width: 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: var(--bg); transition: opacity 0.25s; } .cs-pan.is-off { visibility: hidden; opacity: 0; }
+.cs-3, .cs-pan > .cs-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem 0.4rem; width: min(100%, var(--w3)); padding-inline: 3px; }
+.cs-bench > .cs-pick, .cs-pen > .cs-pick { width: min(100%, var(--w3)); } .cs-bench > .cs-pick > .mxp-tray, .cs-pen .mxp-tray { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 0.4rem; } .cs-pen { width: 100%; display: flex; justify-content: center; } .cs-pen .mxp-tray { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cs .cs-bench .mxp { padding-inline: 0.2rem; }
 .cs-eq { --ts: clamp(2.2rem, 8.8cqw, 3.15rem); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, var(--w3)); } .cs-eq > * { grid-row: 1; }
 .cs-box:nth-child(1) { grid-column: 1; } .cs-box:nth-child(3) { grid-column: 2; } .cs-box:nth-child(5) { grid-column: 3; }
 .cs-op { justify-self: center; height: calc(var(--ts) + 0.9rem); display: grid; place-items: center; font-size: calc(var(--ts) * 0.56); font-weight: 900; color: #45d0ff; pointer-events: none; } .cs-op:nth-child(2) { grid-column: 1 / 3; } .cs-op:nth-child(4) { grid-column: 2 / 4; }
@@ -56,8 +59,8 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
 .cs-pick { display: flex; align-items: center; gap: 0.6rem; } .cs-pick > span:empty { display: none; } .cs-pick > span { font-size: 0.9rem; font-weight: 800; color: #c9cdd4; }
 :is(.cs, .cs-top) .mxp { padding: 0 0.8rem; }
 
-/* ——— three ways of making a question, in one place: nothing under them moves ——— */
-.cs-ways { container: ways / size; display: grid; grid-template-rows: minmax(0, 1fr); height: 12.8rem; width: 100%; max-width: 31rem; } .cs-ways > * { grid-area: 1 / 1; min-width: 0; transition: opacity 0.25s; } .cs-ways > .is-off { visibility: hidden; opacity: 0; }
+/* ——— the digits, the paper, in one place ——— */
+.cs-ways { container: ways / size; flex: 1 0 auto; display: grid; grid-template-rows: minmax(0, 1fr); min-height: 12.8rem; width: 100%; max-width: 31rem; } .cs-ways > * { grid-area: 1 / 1; min-width: 0; transition: opacity 0.25s; } .cs-ways > .is-off { visibility: hidden; opacity: 0; }
 /* (Julian: "1 to 9, then 0, the ? and the back key; as wide as Digits, By hand and Made for you together") a phone's keypad: each column as wide as the way over it, the keys as
    high as there is room for */
 .cs-tray { --g: 0.5rem; --k: min(var(--cap, 2.75rem), calc((100cqh - 3 * var(--g)) / 4)); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: center; gap: var(--g) 0.4rem; padding-inline: 3px; width: min(100%, var(--w3)); justify-self: center; } .cs-tray .cs-tile { --ts1: var(--k); min-width: 0; width: 100%; padding: 0; }
@@ -67,9 +70,16 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
 .cs-pad { position: relative; contain: size; height: 100%; display: flex; flex-direction: column; border: 1px solid #2c3442; border-radius: 0.8rem; background: repeating-linear-gradient(180deg, transparent 0 2.55rem, #18202c 2.55rem calc(2.55rem + 1.5px)), #0a0d13; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7); overflow: hidden; }
 .cs-pad canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
 .cs-pad-foot { position: relative; margin-top: auto; pointer-events: none; display: flex; align-items: center; gap: 0.5rem; min-height: 2.35rem; padding: 0.25rem 0.5rem; background: linear-gradient(180deg, transparent, rgba(10, 13, 19, 0.85)); font-size: 0.85rem; color: #a9b0ba; } .cs-pad-foot span { flex: 1; min-width: 0; } .cs-pad-foot button { pointer-events: auto; }
-.cs-made > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; height: 100%; align-content: center; } .cs-made .mxq { height: 3.4rem; border-radius: 0.8rem; flex-direction: column; gap: 0.12rem; padding: 0 0.3rem; font-size: 0.86rem; line-height: 1.1; } .cs-made em { font-style: normal; font-size: 0.8rem; font-weight: 700; color: color-mix(in srgb, var(--c) 70%, #fff); opacity: 0.85; }
-.cs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
-.cs-many { display: flex; align-items: center; gap: 0.4rem; } .cs-many b { min-width: 2rem; text-align: center; font-size: 1.3rem; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; }
+/* (Made for you: six kinds under the three tabs; how many; the key) */
+.cs-made { flex: 1; grid-auto-rows: minmax(3.4rem, 8rem); align-content: center; } .cs-made .mxq { height: 100%; border-radius: 0.8rem; flex-direction: column; justify-content: center; gap: 0.3rem; padding: 0 0.3rem; font-size: 0.9rem; line-height: 1.12; text-align: center; white-space: normal; text-wrap: balance; } .cs-made em { font-style: normal; font-size: 0.84rem; font-weight: 700; white-space: nowrap; color: color-mix(in srgb, var(--c) 70%, #fff); opacity: 0.85; }
+.cs-many, .cs-mins { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; justify-items: center; } .cs-many > button, .cs-mins > button { width: 100%; height: 2.25rem; }
+.cs-many b { font-size: 1.4rem; font-weight: 900; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; } .cs-pre > .cs-row > .mxk { grid-column: 1 / -1; }
+/* (Options: the clock's three choices, − 00:20 +, and the three settings: their word under the first tab, their two keys under the other two, all six as wide as each other) */
+.cs-o > .cs-time { margin-top: auto; } .cs-o > .cs-set { margin-block: 1.1rem auto; } .cs-time > .cs-pick, .cs-set > .cs-pick { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; gap: 0.5rem 0.4rem; } .cs-time .mxp-tray, .cs-set .mxp-tray { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; column-gap: 0.4rem; margin-inline: -3px; } .cs-set .mxp-tray { grid-column: 2 / -1; } .cs-set > .cs-pick > span { padding-left: 0.3rem; } .cs-set { row-gap: 0.6rem; }
+.cs-mins { transition: opacity 0.3s; } .cs-mins > div { zoom: 0.78; } .is-free .cs-mins { opacity: 0.4; }
+/* (Write your own: the two keys under the digits, from edge to edge of them, a half each) */
+.cs-pan.cs-own > .cs-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cs-pan > .cs-row > .mxk { width: 100%; padding-inline: 0.3rem; }
+.cs-tests .cs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
 
 /* ——— the test ——— */
 .cs-list { display: flex; flex-direction: column; } .cs-list ol { position: relative; flex: 1 1 0; min-height: 12rem; margin: 0; padding: 0 0.35rem 0 0; display: flex; flex-direction: column; gap: 0.4rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--c) 45%, #222) transparent; list-style: none; }
@@ -84,8 +94,9 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
 .cs-list button:focus-visible { outline: 2px solid #dbe6f0; outline-offset: -2px; border-radius: 0.5rem; }
 .cs-empty { flex: 1; min-height: 8rem; display: grid; place-content: center; justify-items: center; gap: 0.35rem; padding: 1rem; border: 2px dashed #2b323f; border-radius: 0.8rem; text-align: center; font-size: 0.92rem; color: #8b93a0; text-wrap: balance; } .cs-empty b { font-size: 1.05rem; color: #c9cdd4; }
 
-/* ——— the time, the answers; the keys ——— */
-.cs-mins { display: flex; align-items: center; gap: 0.55rem; transition: opacity 0.3s; } .cs-mins > div { zoom: 0.78; } .is-free .cs-mins { opacity: 0.4; }
+/* ——— the keys ——— */
+.cs-foot { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; } .cs-foot .mxk { width: 100%; padding-inline: 0.3rem; }
+.cs-sum { display: flex; align-items: center; justify-content: flex-end; gap: 0.6rem; flex: none; min-height: 2.25rem; padding-right: 0.4rem; } .cs-sum .cs-total { margin: 0; } .cs-how { margin-right: auto; padding-left: 0.5rem; font-size: 0.88rem; line-height: 1.2; color: #8f97a3; text-wrap: balance; }
 
 /* ——— the tests kept ——— */
 .cs-tests { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 0.8rem; margin: 0; padding: 0; list-style: none; }
@@ -93,74 +104,52 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
 .cs-tests h4 { margin: 0; font-size: 1.15rem; font-weight: 900; color: #fff; overflow-wrap: anywhere; } .cs-tests p { margin: 0.25rem 0 0; font-size: 0.9rem; color: #a9b0ba; } .cs-few { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; } .cs-few .cs-shown { font-size: 0.98rem; }
 .cs-none { margin: 2rem auto; color: #a9b0ba; }
 
-/* (wide: the time and the keys stand under the test, all of it in sight at once) */
 @container shop (min-width: 46rem) {
-  .cs-main { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto; } .cs-eq { --ts: 3rem; }
-  .cs-bench { grid-area: 1 / 1; } .cs-list { grid-area: 1 / 2; padding: 0.6rem; } .cs-list ol, .cs-empty { min-height: 9rem; } .cs-block { grid-area: 2 / 1 / 3 / 3; } .cs-set { grid-area: 3 / 1 / 4 / 3; }
+  .cs-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .cs-eq { --ts: 3rem; } .cs-list { padding: 0.6rem; } .cs-list ol, .cs-empty { min-height: 9rem; } .cs-foot { grid-column: 1 / -1; }
 }
 @container shop (max-width: 30rem) {
   .cs-bench, .cs-list { padding: 0.65rem; } .cs-total { margin-left: 0; } .cs-tray { --g: 0.4rem; }
   .cs-eq { --ts: 2.35rem; } .cs-in { gap: 0.12rem; padding: 0.3rem; } .cs-eq .cs-in .cs-tile { width: calc(var(--ts) * 0.86); } .cs-box small { font-size: 0.7rem; }
   .cs .mxp { padding: 0 0.62rem; font-size: 0.8rem; } .cs-list ol { max-height: 21rem; flex: none; min-height: 0; }
   .cs-box small { white-space: normal; text-align: center; line-height: 1.15; max-width: 6rem; text-wrap: balance; }
-  .cs-made > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; } .cs-made .mxq { height: 2.85rem; }
+  .cs-made .mxq { font-size: 0.84rem; } .cs-made em { font-size: 0.78rem; } .cs-sum .cs-total { display: none; } .cs-foot { grid-template-columns: 1fr 1fr; gap: 0.7rem; }
 }
 /* ——— (it. 1244, Julian: "there is room: the windows down to the bottom, both as high, the keys on the last row, 10 px from the edge") a tablet, a laptop, a desktop ——— */
-.cs-opts { display: contents; } .cs-sum { display: none; }
-/* (Julian: "No time isn't in line with Start test; the keys look shifted"; "Exit under the minus") on every screen but a phone upright: the time's choices and the keys on the
-   same four columns, one over the other, as wide as what is over them; no word « Time » before them */
-.cs-block { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 0.55rem 0.5rem; align-items: center; }
-.cs-block > .cs-time, .cs-block > .cs-foot { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; gap: 0.5rem; }
-.cs-time > .cs-pick { display: grid; grid-template-columns: subgrid; grid-column: 1 / 4; } .cs-time > .cs-pick > span { display: none; } .cs-time > .cs-pick > .mxp-tray { display: grid; grid-template-columns: subgrid; grid-column: 1 / 4; gap: 0.5rem; padding-inline: 0; margin-inline: -3px; border-inline: 3px solid #0c0d10; }
-.cs-block .mxp, .cs-block .mxk { width: 100%; padding-inline: 0.3rem; } .cs-block .cs-mins { grid-column: 4; justify-content: space-between; }
-/* (Julian: "Write it, Pick one, Line, Column, As here, Mixed: as wide as each other") the six share what the three words leave */
-.cs-set { display: grid; grid-template-columns: repeat(3, auto minmax(0, 1fr)); align-items: center; gap: 0.5rem; } .cs-set > .cs-pick { display: contents; } .cs-set > .cs-pick + .cs-pick > span { margin-left: 0.35rem; }
-.cs-set .mxp-tray { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .cs .cs-set .mxp { padding-inline: 0.2rem; }
-/* (Julian: "Add to the test under the 9, in line with the digits") the two keys under the digits, from edge to edge of them */
-.cs-bench > .cs-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; width: min(100%, var(--w3)); padding-inline: 3px; } .cs-bench > .cs-row > .mxk { width: 100%; padding-inline: 0.3rem; } .cs-bench .cs-many { justify-content: center; }
 @media (min-width: 48rem) and (min-height: 37.5rem) {
   :has(> [data-frame-row] > .cs-top) > [data-frame-name] { display: none; }
-  [data-frame-row] .cs-top { flex: 1 1 20rem; margin-left: 0.4rem; } [data-frame-row] .cs-name { flex-basis: 9rem; }
+  [data-frame-row] .cs-top { flex: 1 1 20rem; margin-left: 0.4rem; } [data-frame-row] .cs-name { flex-basis: 9rem; } .cs-top .cs-total { display: none; }
   .cs { padding-bottom: 0; flex: 1 0 auto; margin-bottom: -0.4375rem; } .cs.is-guided { padding-bottom: 3.6rem; }
-  .cs .cs-main { flex: 1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(20.5rem, 1fr) auto; gap: 0.8rem; }
-  .cs-main > .cs-bench { grid-area: 1 / 1; gap: 0.5rem; padding: 0.7rem; } .cs-main > .cs-list { grid-area: 1 / 2; }
-  .cs-opts { grid-area: 2 / 1 / 3 / 3; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 0.6rem 0.8rem; }
-  .cs-top .cs-total { display: none; } .cs-sum { display: flex; align-items: center; justify-content: flex-end; flex: none; height: 2.25rem; padding-right: 0.4rem; } .cs-sum .cs-total { margin: 0; } .cs-main > .cs-list { gap: 0.4rem; }
-  .cs-opts > * { grid-area: auto; }
-  .cs-bench > .cs-ways { flex: 1; height: auto; min-height: 9rem; max-width: none; } .cs-ways > .cs-made { width: 100%; max-width: 31rem; justify-self: center; }
+  .cs .cs-main { flex: 1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(20.5rem, 1fr) auto; gap: 0.8rem; } .cs-main > .cs-list { gap: 0.4rem; } .cs-main > .cs-foot { grid-column: 1 / -1; }
+  .cs-main > .cs-bench { --bg: 0.55rem; --w3: 27rem; padding: 0.7rem; } .cs-own > .cs-ways { min-height: 9rem; max-width: none; } .cs .cs-bench .mxp { font-size: min(0.84rem, 1.72cqw); }
 }
-/* (a tablet: the two blocks one under the other) */
-@media (min-width: 48rem) and (max-width: 79.99rem) and (min-height: 37.5rem) { .cs .cs-opts { grid-template-columns: minmax(0, 1fr); } }
-/* (a low window: nothing wasted; a wide one: the words beside the two keys) */
+/* (a laptop, a desktop: the keys as wide as the window over them) */
+@media (min-width: 80rem) and (min-height: 37.5rem) { .cs-main > .cs-foot { grid-column: 1; } }
+/* (a low window: nothing wasted; the words under the third column, beside the two keys under the first two) */
 @media (min-width: 48rem) and (min-height: 37.5rem) and (max-height: 52.99rem) {
-  .cs .cs-main { gap: 0.6rem; grid-template-rows: minmax(18rem, 1fr) auto; } .cs-main > .cs-bench { padding: 0.55rem 0.7rem; gap: 0.4rem; } .cs .cs-eq { --ts: 2.7rem; } .cs-bench > .cs-ways { min-height: 7.6rem; }
+  .cs .cs-main { gap: 0.6rem; grid-template-rows: minmax(18rem, 1fr) auto; } .cs-main > .cs-bench { padding: 0.55rem 0.7rem; --bg: 0.4rem; } .cs .cs-eq { --ts: 2.7rem; } .cs-own > .cs-ways { min-height: 7.6rem; }
 }
 @media (min-width: 62rem) and (min-height: 37.5rem) and (max-height: 52.99rem) {
-  .cs-main > .cs-bench { display: grid; grid-template: "eq" auto "pick" auto "ways" 1fr "keys" auto / minmax(0, 1fr); --w3: 27rem; justify-items: center; align-items: center; }
-  .cs-bench > .cs-eq { grid-area: eq; } .cs-bench > .cs-pick { grid-area: pick; } .cs-bench > .cs-ways { grid-area: ways; align-self: stretch; }
-  /* (the two keys under the first two columns of the digits, the words under the third) */
-  .cs-bench > .cs-row { grid-area: keys; grid-template-columns: repeat(3, minmax(0, 1fr)); } .cs-bench > .cs-say { grid-area: keys; width: calc((var(--w3) - 6px - 0.8rem) / 3); margin-left: calc((var(--w3) - 6px + 0.4rem) * 2 / 3); font-size: 0.85rem; line-height: 1.2; gap: 0.35rem; }
+  .cs-main .cs-own { display: grid; grid-template: "eq" auto "pen" auto "ways" minmax(0, 1fr) "keys" auto / minmax(0, 1fr); justify-items: center; align-items: center; }
+  .cs-own > .cs-eq { grid-area: eq; } .cs-own > .cs-pen { grid-area: pen; } .cs-own > .cs-ways { grid-area: ways; align-self: stretch; }
+  .cs-pan.cs-own > .cs-row { grid-area: keys; grid-template-columns: repeat(3, minmax(0, 1fr)); } .cs-own > .cs-say { grid-area: keys; width: calc((var(--w3) - 6px - 0.8rem) / 3); margin-left: calc((var(--w3) - 6px + 0.4rem) * 2 / 3); font-size: 0.85rem; line-height: 1.2; gap: 0.35rem; }
 }
 /* (a tall window: bigger digits, too) */
-@media (min-width: 48rem) and (min-height: 53rem) { .cs-bench { gap: 0.9rem; } .cs .cs-eq { --ts: 3.4rem; } .cs-ways > .cs-made { max-width: 38rem; } .cs-main > .cs-bench { --w3: 22rem; } .cs .cs-tray { --cap: 3.3rem; --g: 0.8rem; } .cs-made .mxq { height: 4.2rem; font-size: 1rem; } }
+@media (min-width: 48rem) and (min-height: 53rem) { .cs-main > .cs-bench { --bg: 0.9rem; } .cs .cs-eq { --ts: 3.4rem; } .cs .cs-tray { --cap: 3.3rem; --g: 0.8rem; } .cs-made .mxq { font-size: 1rem; } .cs-made { grid-auto-rows: minmax(3.4rem, 10rem); } .cs-set { row-gap: 1rem; } .cs-o > .cs-set { margin-top: 2rem; } }
+@media (min-width: 100rem) and (min-height: 53rem) { .cs-main > .cs-bench { --w3: 34rem; } }
 /* (a phone on its side: the boxes and the digits side by side, so a digit is never dragged out of sight) */
 @media (max-height: 30rem) and (min-width: 36rem) {
-  .cs { gap: 0.6rem; } .cs .cs-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 0.7rem; } .cs-main > *, .cs-block, .cs-set { grid-area: auto !important; }
-  .cs-bench { display: grid; grid-template: "eq ways" auto "say ways" auto "pick ways" auto "pick keys" auto / minmax(0, 1fr) minmax(0, 1.05fr); gap: 0.4rem 0.9rem; padding: 0.6rem; justify-items: center; align-items: center; }
-  .cs-bench > .cs-eq { grid-area: eq; } .cs-bench > .cs-say { grid-area: say; } .cs-bench > .cs-pick { grid-area: pick; } .cs-bench > .cs-ways { grid-area: ways; height: 8.4rem; } .cs-bench > .cs-row { grid-area: keys; }
-  .cs-eq { --ts: 2.5rem; } .cs-list ol { flex: none; min-height: 0; max-height: 12rem; } .cs-empty { min-height: 5rem; }
+  .cs { gap: 0.6rem; } .cs .cs-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 0.7rem; }
+  .cs-main > .cs-bench { --w3: 27rem; --bg: 0.4rem; --c2: minmax(0, 1fr) minmax(0, 1fr); --tab: calc(var(--k-pick) + 1px); grid-template: "pick ." var(--tab) ". ." minmax(0, 1fr) / var(--c2); column-gap: 0.9rem; padding: 0.6rem; }
+  .cs .cs-bench .mxp { font-size: min(0.84rem, 1.9cqw); }
+  .cs-bench > .cs-pick { position: relative; z-index: 1; } .cs-pan { grid-area: 1 / 1 / 3 / 3; display: grid; gap: var(--bg) 0.9rem; justify-items: center; align-items: center; }
+  .cs-own { grid-template: ". ways" var(--tab) "eq ways" auto "say ways" minmax(0, 1fr) "pen keys" auto / var(--c2); } .cs-pre { grid-template: ". kinds" var(--tab) "say kinds" minmax(0, 1fr) "keys kinds" auto / var(--c2); } .cs-o { grid-template: ". set" var(--tab) "say set" minmax(0, 1fr) "time set" auto / var(--c2); }
+  .cs-o > .cs-3 { margin-block: 0 !important; } .cs-pan > .cs-eq { grid-area: eq; } .cs-pan > .cs-say { grid-area: say; } .cs-pan > .cs-pen { grid-area: pen; } .cs-pan > .cs-ways { grid-area: ways; align-self: stretch; min-height: 8.4rem; } .cs-pan > .cs-row { grid-area: keys; } .cs-pan > .cs-made { grid-area: kinds; align-self: stretch; grid-auto-rows: minmax(0, 1fr); align-content: stretch; } .cs-pan > .cs-time { grid-area: time; } .cs-pan > .cs-set { grid-area: set; }
+  .cs-eq { --ts: 2.5rem; } .cs-list ol { flex: none; min-height: 0; max-height: 12rem; } .cs-empty { min-height: 5rem; } .cs-sum .cs-total { display: none; }
 }
 .mxdr.fl .card:not(.back):has(.own) .mxf { margin-left: auto; }
-/* (a phone upright: the time's three choices over − 00:20 +, the same three columns; then the settings, one under the other; the keys last, two by two) */
-@container shop (max-width: 30rem) {
-  .cs-block { display: contents; } .cs-set { order: 1; grid-template-columns: auto minmax(0, 1fr); gap: 0.5rem 0.7rem; } .cs-set > .cs-pick + .cs-pick > span { margin-left: 0; }
-  .cs-block > .cs-foot { order: 2; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
-  .cs-block > .cs-time { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem 0.4rem; margin-inline: 3px; } .cs-time > .cs-pick > .mxp-tray { gap: 0.4rem; }
-  .cs-block .cs-mins { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; justify-items: center; } .cs-mins > button { width: 100%; }
-}
 /* (the smallest phone) */
 @container shop (max-width: 19rem) {
-  .cs .cs-bench > .cs-pick .mxp, .cs .cs-time > .cs-pick .mxp { font-size: 0.64rem; padding-inline: 0; letter-spacing: -0.01em; }
+  .cs .cs-bench .mxp { font-size: 0.61rem; padding-inline: 0; letter-spacing: -0.01em; }
   .cs-list li { gap: 0.15rem; } .cs-grip { min-width: 2.2rem; padding: 0 0.15rem 0 0.35rem; } .cs-list .cs-shown { font-size: 1rem; gap: 0.25em; } .cs-list li .cs-stars { padding-inline: 0.1rem; } .cs-list li .cs-stars svg { width: 0.95rem; } .cs-off { width: 1.7rem; }
   .cs-box small { max-width: 4.2rem; } .cs-top { gap: 0.5rem 0.4rem; } .cs .mxp { padding: 0 0.48rem; }
   
@@ -179,9 +168,11 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
 /* (it. 1244: 360 px high or less, a Galaxy on its side, an iPhone with Safari's bar) the guide's words covered the lowest digits: here they are wide and low, two lines over the
    part shown, their three signs in a row; the part shown stands right over the guide's bar */
 @media (max-height: 24rem) and (orientation: landscape) {
+  /* (the window a little lower: the guide's words fit over it, its bar under it) */
+  .cs .cs-main > .cs-bench { --bg: 0.22rem; padding: 0.4rem 0.6rem; } .cs .cs-eq { --ts: 2.1rem; } .cs .cs-in { padding: 0.3rem; } .cs-bench .cs-say { min-height: 1.25rem; } .cs-pan > .cs-ways { min-height: 7.4rem; }
   .is-guided * { scroll-margin-bottom: 3.9rem; }
   :root:has(.cs.is-guided) [data-explain-box] { max-width: min(46rem, 100vw - 2.5rem); min-height: 0; padding: 0.4rem 5.9rem 0.4rem 0.9rem; font-size: 1rem; line-height: 1.3; }
   :root:has(.cs.is-guided) [data-say-text] > span { display: inline; }
   :root:has(.cs.is-guided) [data-explain-box] > div.flex-col { flex-direction: row; top: 50%; translate: 0 -50%; }
 }
-@media (max-height: 24rem) and (max-width: 47.99rem) and (orientation: landscape) { .cs .cs-made .mxq { font-size: 0.74rem; letter-spacing: -0.01em; padding-inline: 0.2rem; } }
+

@@ -3,5 +3,5 @@
 import type { CustomTest } from './customModel';
 import type { Find } from '../model/additionModel';
 
-export type Shop = { page: 'make' | 'list'; way: 'tiles' | 'hand' | 'made'; a: string; b: string; find: Find; on: 'a' | 'b'; edit: string | null; kind: string; many: number; test: CustomTest };
+export type Shop = { page: 'make' | 'list'; way: 'tiles' | 'hand' | 'made' | 'opts'; a: string; b: string; find: Find; on: 'a' | 'b'; edit: string | null; kind: string; many: number; test: CustomTest };
 export const shopTour: { on: boolean; start?: () => void; now?: () => Shop; set?: (s: Partial<Shop>) => void; /** (it. 1244) « Back to Testing »: as Exit, a test that is not saved is asked about */ leave?: () => void } = { on: false };
