@@ -40,13 +40,13 @@ const asked = (t: CustomTest, { a, b, find: spot, pts, k, d = 2, e }: Omit<Custo
   const find = spot as Find, sum = find === 'sum', // (the ? on a bottom: only where the test is not an operation's, equalTest.ts)
     column = t.view === 'column' && sum, len = (n: number) => String(n).length, digits = Math.max(len(a), len(b));
   // (it. 1254, grade 5) decimals: on a line, in ten-thousandths; + and − in a column as the ordinary test keeps them, on one footing (325 and 148 hundredths)
-  if (t.grade === 5 && (t.op === 'add' || t.op === 'sub' || t.op === 'mul' || t.op === 'div')) {
+  if ((t.grade === 5 || t.grade === 6) && (t.op === 'add' || t.op === 'sub' || t.op === 'mul' || t.op === 'div')) {
     const own = t.op !== 'add' ? { op: t.op } : {}, sums = t.op === 'add' || t.op === 'sub';
     if (!sums || !column) return { a, b, pts, digits: 2, carry: false, dl: true, find, ...own, ...(!sums && column ? { hint: hintOf(t.op, a, b) } : {}) };
     const da = places(a), db = places(b), by = 10 ** (4 - Math.max(da, db)), x = a / by, y = b / by;
     return { a: x, b: y, da, db, pts, digits: Math.max(len(x), len(y)), carry: t.op === 'sub' ? hasBorrow(x, y) : hasCarry(x, y), ...own };
   }
-  if (t.op === 'frac' && e) { const fk = d === e ? 'same' : d % e === 0 || e % d === 0 ? 'multiple' : gcd(d, e) > 1 ? 'shared' : 'coprime', fop = k === 'sub' || k === 'mul' ? k : 'add'; return { a, b, pts, op: 'frac', digits: 1, carry: k === 'sub', fop, fk, fr: [a, d, b, e], ...(t.view === 'column' ? { bars: true } : {}), ...(sum ? {} : { find }) }; }
+  if (t.op === 'frac' && e) { const fk = d === e ? 'same' : d % e === 0 || e % d === 0 ? 'multiple' : gcd(d, e) > 1 ? 'shared' : 'coprime', fop = k === 'sub' || k === 'mul' || k === 'div' ? k : 'add'; return { a, b, pts, op: 'frac', digits: 1, carry: k === 'sub', fop, fk, fr: [a, d, b, e], ...(t.view === 'column' ? { bars: true } : {}), ...(sum ? {} : { find }) }; }
   if (t.op === 'mul') { const [x, y] = column && len(b) > len(a) ? [b, a] : [a, b]; return { a: x, b: y, pts, op: 'mul', digits: len(x), bd: len(y), carry: hasMulCarry(x, y), ...(column && (y < 10 || y % 10) ? {} : { find }) }; } // (in a column the longer one goes on top; 47 × 30 stays on a line: its first row would be a 0)
   if (t.op === 'div') return { a, b, pts, op: 'div', digits: len(a), bd: len(b), carry: a % b > 0, table: b < 11 && a <= 10 * b + 9 && len(a) < 3, ...(column ? { long: true } : {}), ...(sum ? {} : { find }) };
   if (t.op === 'frac') return { a, b, pts, op: 'frac', digits: 1, carry: k === 'sub', fop: k === 'sub' ? 'sub' : 'add', fk: 'same', same: true, fr: [a, d, b, d], ...(t.view === 'column' ? { bars: true } : {}), ...(sum ? {} : { find }) };

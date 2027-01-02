@@ -29,7 +29,8 @@ const mixed = (r: Rng, n: number, lo: number, hi: number): number[] => { for (;;
 const boxed = (r: Rng): number[] => { const a = r.int(1, 4), b = a + r.int(2, 4), m = b + r.int(2, 4), d = m + r.int(2, 4), z = d + r.int(2, 5); return eleven([a, b, m, d, z]); };
 const MANY = ['How tall are the kids in class?', 'How long do dogs sleep?', 'How old are the players?', 'How much do our cats weigh?', 'What do kids eat for lunch?'], ONE = ['How many days are in a week?', 'How old is our teacher?', 'What is 7 times 8?', 'How many legs does a cat have?', 'How high is this door?', 'When does school begin?'];
 
-export function makeDtQ(kind: DtKind, r: Rng = freshRng(), lv = 1): ProbQ {
+/** `given` (it. 1255): the numbers, chosen by somebody: the median, the mean, the range */
+export function makeDtQ(kind: DtKind, r: Rng = freshRng(), lv = 1, given?: readonly number[]): ProbQ {
   const hard = lv > 1;
   switch (kind) {
     case 'stat': {
@@ -49,15 +50,15 @@ export function makeDtQ(kind: DtKind, r: Rng = freshRng(), lv = 1): ProbQ {
       return { kind, ask: <><Hl>What is the range of these numbers?</Hl></>, pic: <Row vals={vals} s={{ n: 1 }} />, ans: { t: 'num', v: z - a }, answer: `${z - a}`, steps: [{ text: <>The range goes from the least to the greatest. The greatest is {z}, the least is {a}. {z} minus {a} is <V>{z - a}</V>.</>, pic: <Row vals={vals} s={{ n: 1, sort: 1, ends: 1 }} />, work: [nn(`[${z}] − [${a}] = ^${z - a}^`, 'minus', true)] }] };
     }
     case 'median': {
-      const vals = mixed(r, hard ? 9 : r.pick([5, 7]), 2, hard ? 60 : 30), s = sorted(vals), v = medOf(vals), h = (s.length - 1) / 2;
+      const vals = given ?? mixed(r, hard ? 9 : r.pick([5, 7]), 2, hard ? 60 : 30), s = sorted(vals), v = medOf(vals), h = (s.length - 1) / 2;
       return { kind, ask: <><Hl>What is the median of these numbers?</Hl></>, pic: <Row vals={vals} s={{ n: 1 }} />, ans: { t: 'num', v }, answer: `${v}`, steps: [{ text: <>First we put them in order: {s.join(', ')}. Then {h} are on the left, {h} on the right, and in the middle is <V>{v}</V>.</>, pic: <Row vals={vals} s={{ n: 1, sort: 1, cut: 1, mid: 1 }} />, work: [nn(`[${s.slice(0, h).join(', ')}], {${v}}, [${s.slice(h + 1).join(', ')}]`, 'middle', true)] }] };
     }
     case 'even': {
-      const vals = mixed(r, r.pick([4, 6]), 2, 20), s = sorted(vals), k = s.length / 2, a = s[k - 1], b = s[k], v = r1((a + b) / 2);
+      const vals = given ?? mixed(r, r.pick([4, 6]), 2, 20), s = sorted(vals), k = s.length / 2, a = s[k - 1], b = s[k], v = r1((a + b) / 2);
       return { kind, ask: <><Hl>What is the median of these {s.length} numbers?</Hl></>, pic: <Row vals={vals} s={{ n: 1 }} />, ans: { t: 'choice', v, opts: pickOf(r, v, [`${a}`, `${b}`, r1((a + b) / 2 + 1), r1((a + b) / 2 - 1), `${a + b}`]) }, answer: v, steps: [{ text: <>In order: {s.join(', ')}. Two numbers are in the middle, {a} and {b}. So we take the one halfway between them: <V>{v}</V>.</>, pic: <Row vals={vals} s={{ n: 1, sort: 1, cut: 1, mid: 1 }} />, work: [nn(`({${a}} + {${b}}) ÷ 2 = ^${v}^`, 'halfway', true)] }] };
     }
     case 'mean': {
-      const base = r.pick(UNEVEN), big = hard ? r.int(2, 4) : 1, m = hard ? r.int(12, 30) : r.int(3, 6), vals = r.shuffle(base.map(x => x * big + m)), S = sumOf(vals), N = vals.length;
+      const base = r.pick(UNEVEN), big = hard ? r.int(2, 4) : 1, m = given ? meanOf(given) : hard ? r.int(12, 30) : r.int(3, 6), vals = given ?? r.shuffle(base.map(x => x * big + m)), S = sumOf(vals), N = vals.length;
       return { kind, ask: <><Hl>What is the mean of {vals.slice(0, -1).join(', ')} and {vals[N - 1]}?</Hl></>, pic: hard ? <Row vals={vals} s={{ n: 1 }} /> : <Towers vals={vals} s={{ n: 1 }} />, ans: { t: 'num', v: m }, answer: `${m}`, steps: [{ text: <>First we put all together: {S}. Then we share it equally between {N}: {S} divided by {N} is <V>{m}</V>.</>, pic: hard ? <Row vals={vals} s={{ n: 1 }} /> : <Towers vals={vals} s={{ n: 1, lev: 1, line: 1 }} />, work: [nn(`${vals.join(' + ')} = [${S}]`, 'together'), nn(`[${S}] ÷ ${N} = ^${m}^`, 'divided', true)] }] };
     }
     case 'hist': case 'histsum': {

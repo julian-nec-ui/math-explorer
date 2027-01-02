@@ -116,4 +116,8 @@
   .mx-seg:not(:disabled) .mx-seg-part:not([data-on]):hover { color: #b4b4bd; } /* (its grey word, still easy to read on that box) */
 }
 /* (it. 1161) an answer picked in a test that tells the answers at the end: it can still be changed */
+/* (it. 1255) the box of a whole answer: always as wide, the digits smaller when they are many (--n: how many, in ems) */
+.whole-box { --bw: 4rem; --fs: 1.6rem; width: var(--bw); flex: none; font-size: min(var(--fs), calc((var(--bw) - 0.6rem) / var(--n))); }
+@media (width >= 25rem) { .whole-box { --bw: 5.2rem; } }
+@media (orientation: landscape) and (height < 37.5rem) { .whole-box { --bw: 4.4rem; --fs: 1.3rem; } }
 .mxk.mxk-picked { outline: 3px solid #fff; outline-offset: 2px; filter: brightness(1.18); }

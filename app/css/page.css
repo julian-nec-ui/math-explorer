@@ -36,4 +36,5 @@ html.mx-covered .mx-cover-clone .steps-scroll { visibility: visible; }
     radial-gradient(ellipse 120% 95% at 105% 105%, rgba(9, 32, 62, 0.5) 0%, rgba(9, 28, 54, 0.28) 40%, transparent 78%),
     linear-gradient(135deg, #191a23 0%, #15161e 50%, #111219 100%);
 }
-.explorer-in { animation: explorerIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* (it. 1255, R14: « backwards », not « both »: it kept a layer as big as the screen for good; `isolate`, so that what stands under or over what stays as it was) */
+.explorer-in { isolation: isolate; animation: explorerIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards; }

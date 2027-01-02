@@ -25,7 +25,7 @@ export const DuelP = ({ e, s }: { e: Duel; s: DuelLook }): ReactElement => <Duel
 export const Cube = ({ n, s }: { n: number; s: FillLook }): ReactElement => <FillFig e={[n, n, n]} s={s} names={[`${n}`, `${n}`, `${n}`]} {...nlRoom()} />;
 /** what we look for, written big */
 export const Put = ({ t }: { t: string }): ReactElement => <Big><span className="text-[1.7rem] whitespace-nowrap"><NlEl t={t} /></span></Big>;
-const long = (b: number | string, n: number): string => Array.from({ length: n }, () => b).join(' · '), saidLong = (b: number, n: number): ReactNode => <>{Array.from({ length: n - 1 }, (_, i) => `${b ** (i + 1)} times ${b} is ${b ** (i + 2)}`).join(', ')}</>;
+const long = (b: number | string, n: number): string => Array.from({ length: n }, () => b).join(' · '), saidLong = (b: number, n: number): ReactNode => <>{Array.from({ length: n - 1 }, (_, i) => `${groups(b ** (i + 1))} times ${b} is ${groups(b ** (i + 2))}`).join(', ')}</>;
 const HOT = { hot: 3 };
 
 export function makePoQ(kind: PoKind, r: Rng = freshRng(), lv = 1): ProbQ {
@@ -43,8 +43,8 @@ export function makePoQ(kind: PoKind, r: Rng = freshRng(), lv = 1): ProbQ {
     }
     case 'value': {
       const [b, n] = r.pick(hard ? [[2, 6], [2, 7], [3, 5], [4, 4], [5, 4], [6, 3], [7, 3]] : [[2, 3], [2, 4], [2, 5], [3, 3], [3, 4], [4, 3], [5, 3], [1, 6]] as const), v = b ** n;
-      return { kind, ask: <><Hl>What is {pw(b, n)}?</Hl></>, pic: <Tiles e={tilesOf(b, n)} s={{ n: 1 }} />, ans: { t: 'num', v }, answer: `${pw(b, n)} = ${v}`,
-        steps: [{ text: b === 1 ? <>1 times 1 is 1, however often we do it. So it is <V>1</V>.</> : <>We take the number {b}, {n} times. {saidLong(b, n)}. So it is <V>{v}</V>.</>, pic: <Tiles e={tilesOf(b, n)} s={{ n: 1, cnt: 1, prod: 1 }} />, work: [nn(`${pm2(b, n)} = [${long(b, n)}] = ^${v}^`, 'So', true)] }] };
+      return { kind, ask: <><Hl>What is {pw(b, n)}?</Hl></>, pic: <Tiles e={tilesOf(b, n)} s={{ n: 1 }} />, ans: { t: 'num', v }, answer: `${pw(b, n)} = ${groups(v)}`,
+        steps: [{ text: b === 1 ? <>1 times 1 is 1, however often we do it. So it is <V>1</V>.</> : <>We take the number {b}, {n} times. {saidLong(b, n)}. So it is <V>{groups(v)}</V>.</>, pic: <Tiles e={tilesOf(b, n)} s={{ n: 1, cnt: 1, prod: 1 }} />, work: [nn(`${pm2(b, n)} = [${long(b, n)}] = ^${groups(v)}^`, 'So', true)] }] };
     }
     case 'sq': case 'side': {
       const n = r.int(3, hard ? 10 : 9), v = kind === 'sq' ? n * n : n, side = kind === 'side';
@@ -68,8 +68,8 @@ export function makePoQ(kind: PoKind, r: Rng = freshRng(), lv = 1): ProbQ {
     }
     case 'expo': {
       const [b, n] = r.pick(hard ? [[2, 6], [2, 7], [3, 5], [4, 4], [5, 4]] : [[2, 3], [2, 4], [2, 5], [3, 3], [3, 4], [4, 3], [5, 3], [6, 2], [9, 2]] as const);
-      return { kind, ask: <><Hl>{b} to which power is {b ** n}?</Hl></>, pic: <Put t={`[${b}]{${pw('', '?')}} = ${b ** n}`} />, ans: { t: 'num', v: n }, answer: `${n}`,
-        steps: [{ text: <>Let’s take the number {b} again and again, until we are at {b ** n}. {saidLong(b, n)}. We needed it <V>{n}</V> times.</>, pic: <Tiles e={tilesOf(b, n)} s={{ n: 1, cnt: 1, prod: 1 }} />, work: [nn(`${pm2(b, n)} = ^${b ** n}^`, 'needed', true)] }] };
+      return { kind, ask: <><Hl>{b} to which power is {groups(b ** n)}?</Hl></>, pic: <Put t={`[${b}]{${pw('', '?')}} = ${groups(b ** n)}`} />, ans: { t: 'num', v: n }, answer: `${n}`,
+        steps: [{ text: <>Let’s take the number {b} again and again, until we are at {groups(b ** n)}. {saidLong(b, n)}. We needed it <V>{n}</V> times.</>, pic: <Tiles e={tilesOf(b, n)} s={{ n: 1, cnt: 1, prod: 1 }} />, work: [nn(`${pm2(b, n)} = ^${groups(b ** n)}^`, 'needed', true)] }] };
     }
     case 'cmp': {
       const e = r.pick([{ a: [2, 5], b: [5, 2] }, { a: [3, 2], b: [2, 3] }, { a: [3, 4], b: [4, 3] }, { a: [2, 6], b: [6, 2] }, { a: [2, 4], b: [4, 2] }, { a: [5, 3], b: [3, 5] }, { a: [2, 5], b: [3, 3] }, { a: [10, 2], b: [3, 4] }] as Duel[]), d: Duel = r.int(0, 1) ? e : { a: e.b, b: e.a }, A = pw(...d.a), B = pw(...d.b), va = d.a[0] ** d.a[1], vb = d.b[0] ** d.b[1], v = va > vb ? A : va < vb ? B : 'the same';

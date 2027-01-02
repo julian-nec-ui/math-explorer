@@ -34,6 +34,8 @@
 }
 /* (it. 341, Julian: Lessons / Testing came in too suddenly) it starts slowly (ease-in-out, was ease-out: half of the
    growth in the first ~150ms), 1.8s (was 1.5s); the small overshoot and the settling as before */
+/* (it. 1255, R14, measured: these five keep « forwards ». The window holds its layer, so its next coming in has its picture ready; with « backwards » a phone short of memory drew
+   12 frames with holes in 10 openings and closings, with « forwards » none) */
 .animate-test-in { animation: testIn 1.8s forwards; }
 /* (it. 556, Julian) Testing comes in from the right, sliding left (Lessons keeps growing out, testIn) */
 @keyframes testFromRight { from { opacity: 0; transform: translateX(45%); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }

@@ -9,11 +9,13 @@ type Op4 = 'add' | 'sub' | 'mul' | 'div';
 const from = (lo: number, hi: number): number => lo + rand(hi - lo + 1), pick = (...l: number[]): number => l[rand(l.length)];
 /** hundredths → as they are kept */
 const H = (n: number): number => n * (DEC4 / 100), T = (n: number): number => n * (DEC4 / 10), W = (n: number): number => n * DEC4;
+/** thousandths → as they are kept */
+const M = (n: number): number => n * (DEC4 / 1000);
 /** how many digits after the point */
 export const places = (v: number): number => dec4(v).split('.')[1]?.length ?? 0;
 const answer = (op: Op4, a: number, b: number): number => resultOf({ a, b, op, dl: true } as Parameters<typeof resultOf>[0]);
 const made = (a: number, b: number, find: Spot = 'sum'): ReturnType<Rule['one']> => [a, b, find];
-const whole = (v: number): boolean => v % DEC4 === 0, ten = (v: number): boolean => v === W(10) || v === W(100);
+const whole = (v: number): boolean => v % DEC4 === 0, ten = (v: number): boolean => v === W(10) || v === W(100) || v === W(1000);
 /** a digit of a number, from 1 to 9: what it ends in, so 2.50 is never made */
 const digit = (): number => from(1, 9);
 
@@ -24,7 +26,7 @@ const say = (op: Op4, { a, b, find }: Asked): { pts: Points; say: string } => {
     const lends = op === 'sub' ? 'with borrowing' : 'with a carry';
     if (whole(a) !== whole(b)) return up(op === 'sub' && whole(a) ? 3 : 2, whole(a) && op === 'sub' ? 'from a whole number' : `${dec4(whole(a) ? a : b)} is the same as ${dec4(whole(a) ? a : b)}.0`);
     if (p !== q) return up(3, 'different lengths');
-    return up(D === 2 ? 2 : any ? 2 : 1, `${D === 2 ? 'hundredths' : 'tenths'}${any ? `, ${lends}` : ''}`);
+    return up(D > 2 ? 3 : D === 2 || any ? 2 : 1, `${D > 2 ? 'thousandths' : D === 2 ? 'hundredths' : 'tenths'}${any ? `, ${lends}` : ''}`);
   }
   if (op === 'mul') {
     if (ten(a) || ten(b)) return up(1, 'the point moves to the right');
@@ -33,7 +35,7 @@ const say = (op: Op4, { a, b, find }: Asked): { pts: Points; say: string } => {
   }
   if (ten(b)) return up(1, 'the point moves to the left');
   if (whole(b)) return up(whole(a) ? 3 : places(answer('div', a, b)) > p ? 3 : 2, whole(a) ? 'a decimal comes out' : 'by a whole number');
-  return up(q > 1 || p > q ? 3 : 2, q > 1 ? 'by hundredths' : 'by tenths');
+  return up(q > 1 || p > q ? 3 : 2, q > 2 ? 'by thousandths' : q > 1 ? 'by hundredths' : 'by tenths');
 };
 const no = (op: Op4) => (a: number, b: number, find: Spot): string => {
   if (op === 'div' && !b) return 'We can’t divide by 0.';
@@ -41,7 +43,7 @@ const no = (op: Op4) => (a: number, b: number, find: Spot): string => {
   if (op === 'sub' && a <= b) return a === b ? 'That leaves nothing.' : 'The bigger number goes first.';
   if (op === 'mul') { if (places(a) + places(b) > 4 || a / DEC4 * (b / DEC4) >= 100000) return 'Too long: take a digit off.'; if (whole(a) && whole(b)) return 'Give one a point, like 2.5.'; return ''; }
   if (op === 'div') {
-    const r = (a * DEC4) / b; if (!Number.isInteger(r) || r % 10) return find === 'sum' ? 'This division never ends.' : 'These two do not fit.';
+    const r = (a * DEC4) / b; if (!Number.isInteger(r) || (r % 10 && places(a) < 4)) return find === 'sum' ? 'This division never ends.' : 'These two do not fit.';
     return whole(a) && whole(b) && r % DEC4 === 0 ? 'Give one a point, like 7.5.' : r >= W(100000) ? 'Too long: take a digit off.' : '';
   }
   return whole(a) && whole(b) ? 'Give one a point, like 2.5.' : '';
@@ -94,7 +96,43 @@ const OF: Record<Op4, Rule> = {
       const b = from(2, 6), r = from(1, 3) * 10 + digit(); return rand(3) ? made(T(b * r), W(b), 'b') : made(T(b * r), T(r), 'a');
     }),
 };
-export const decRule = (op: string): Rule => OF[op as Op4] ?? OF.add;
+/** (it. 1255) the 6th grade: longer decimals, up to thousandths, and dividing by two digits */
+const six = (op: Op4, kinds: Rule['kinds'], one: Rule['one']): Rule => ({ ...OF[op], most: [5, 5], places: 3, kinds, one });
+const len3 = (lo: number, hi: number): number => M(from(lo, hi) * 1000 + from(0, 9) * 100 + from(0, 9) * 10 + digit()), len2 = (lo: number, hi: number): number => H(from(lo, hi) * 100 + from(0, 9) * 10 + digit()), len1 = (lo: number, hi: number): number => T(from(lo, hi) * 10 + digit());
+const SIX: Record<Op4, Rule> = {
+  add: six('add', [{ id: 'hund', say: 'Hundredths', eg: '12.75 + 8.48' }, { id: 'thou', say: 'Thousandths', eg: '3.125 + 2.648' }, { id: 'long', say: 'Different lengths', eg: '12.75 + 8.125' }, { id: 'miss', say: 'Missing number', eg: '4.25 + ? = 10' }, { id: 'whole', say: 'A whole number', eg: '25 + 3.125' }, { id: 'small', say: 'Less than one', eg: '0.75 + 0.625' }],
+    k => {
+      if (k === 'hund') return made(len2(10, 89), len2(1, 89)); if (k === 'thou') return made(len3(1, 19), len3(1, 19));
+      if (k === 'long') { const x = rand(2) ? len2(1, 89) : len1(1, 89), y = len3(1, 19); return rand(2) ? made(x, y) : made(y, x); }
+      if (k === 'whole') { const x = W(from(3, 90)), y = rand(2) ? len3(1, 19) : len2(1, 89); return rand(2) ? made(x, y) : made(y, x); }
+      if (k === 'small') return made(H(from(1, 9) * 10 + digit()), M(from(101, 999)));
+      const a = len2(1, 19), s = W(Math.ceil(a / DEC4) + from(1, 20)); return rand(3) ? made(a, s - a, 'b') : made(s - a, a, 'a');
+    }),
+  sub: six('sub', [{ id: 'hund', say: 'Hundredths', eg: '62.75 − 8.48' }, { id: 'thou', say: 'Thousandths', eg: '9.125 − 2.648' }, { id: 'long', say: 'Different lengths', eg: '12.5 − 8.125' }, { id: 'miss', say: 'Missing number', eg: '20 − ? = 7.25' }, { id: 'whole', say: 'From a whole one', eg: '25 − 3.125' }, { id: 'small', say: 'Less than one', eg: '0.75 − 0.625' }],
+    k => {
+      if (k === 'hund') return made(len2(40, 98), len2(1, 39)); if (k === 'thou') return made(len3(10, 29), len3(1, 9));
+      if (k === 'long') return rand(3) ? made(len1(12, 89), len3(1, 11)) : made(len3(10, 19), len1(1, 9));
+      if (k === 'whole') return made(W(from(20, 90)), rand(2) ? len3(1, 19) : len2(1, 19));
+      if (k === 'small') return made(H(from(6, 9) * 10 + digit()), M(from(101, 590)));
+      const a = W(from(12, 40)), b = len2(1, 11); return made(a, b, rand(3) ? 'b' : 'a');
+    }),
+  mul: six('mul', [{ id: 'ten', say: 'By 10, 100, 1000', eg: '3.125 × 100' }, { id: 'whole', say: 'Two-digit whole', eg: '3.25 × 12' }, { id: 'small', say: 'Less than one', eg: '0.25 × 0.6' }, { id: 'miss', say: 'Missing number', eg: '1.25 × ? = 10' }, { id: 'both', say: 'Two decimals', eg: '12.5 × 2.4' }, { id: 'hund', say: 'Hundredths twice', eg: '1.25 × 0.48' }],
+    k => {
+      if (k === 'ten') return made(rand(2) ? len3(0, 19) : len2(0, 89), W(pick(10, 100, 1000))); if (k === 'whole') return made(len2(1, 9), W(from(11, 29)));
+      if (k === 'small') return made(H(from(1, 9) * 10 + digit()), T(from(2, 9))); if (k === 'both') return made(len1(10, 39), len1(1, 9)); if (k === 'hund') return made(len2(1, 9), H(from(1, 9) * 10 + digit()));
+      const a = H(pick(25, 75, 125, 150, 175, 225, 250, 325)), b = W(pick(4, 6, 8, 12)); return rand(3) ? made(a, b, 'b') : made(b, a, 'b');
+    }),
+  div: six('div', [{ id: 'ten', say: 'By 10, 100, 1000', eg: '456.7 ÷ 100' }, { id: 'whole', say: 'Two-digit whole', eg: '86.4 ÷ 12' }, { id: 'tenth', say: 'By tenths', eg: '9.36 ÷ 1.2' }, { id: 'miss', say: 'Missing number', eg: '9.36 ÷ ? = 7.8' }, { id: 'out', say: 'A decimal comes out', eg: '9 ÷ 8' }, { id: 'hund', say: 'By hundredths', eg: '8.1 ÷ 0.36' }],
+    k => {
+      if (k === 'ten') { const t = pick(10, 100, 1000); return t === 1000 ? made(W(from(11, 989)), W(t)) : t === 100 ? made(len1(10, 989), W(t)) : made(len2(10, 89), W(t)); }
+      if (k === 'whole') { const b = from(11, 25), r = from(1, 7) * 10 + digit(); return b * r % 10 ? made(T(b * r), W(b)) : made(T(12 * 72), W(12)); }
+      if (k === 'tenth') { const b = pick(12, 14, 15, 16, 18, 24, 25, 32), r = from(1, 8) * 10 + digit(); return made(H(b * r), T(b)); }
+      if (k === 'hund') { const b = pick(12, 15, 24, 25, 36, 45, 48, 75), r = pick(4, 6, 8, 12, 15, 25, 32, 45) * 10; return made(M(b * r), H(b)); }
+      if (k === 'out') { const b = pick(8, 8, 40, 4, 5, 20, 25), a = b * from(0, 3) + from(1, b - 1); return made(W(a), W(b)); }
+      const b = pick(12, 14, 16, 18, 24), r = from(1, 8) * 10 + digit(); return rand(3) ? made(H(b * r), T(b), 'b') : made(H(b * r), T(r), 'a');
+    }),
+};
+export const decRule = (op: string, grade: number | null = 5): Rule => (grade === 6 ? SIX : OF)[op as Op4] ?? OF.add;
 /** the same with whole numbers, to think from: 2.5 × 1.4 → « 25 × 14 = 350 »; 7.5 ÷ 0.5 → « 75 ÷ 5 » */
 export const hintOf = (op: string, a: number, b: number): string => {
   const p = places(a), q = places(b); if (op === 'mul') { const x = Math.round((a / DEC4) * 10 ** p), y = Math.round((b / DEC4) * 10 ** q); return `${x} × ${y} = ${(x * y).toLocaleString('en-US')}`; }

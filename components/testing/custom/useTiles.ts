@@ -21,7 +21,7 @@ export function useTiles(root: RefObject<HTMLElement | null>, does: Does): void 
       if (!h) return; const src = h.from.closest<HTMLElement>('[data-whole]') ?? h.from, r = src.getBoundingClientRect(), c = src.cloneNode(true) as HTMLElement;
       // (it. 1244: the keys are wide now) a wide key goes along as a small square, under the finger: whole, it hid the box it was taken to
       const wide = !h.tile.startsWith('row:') && r.width > r.height * 1.3, s = Math.max(r.height, 38), [x, y, w, t] = wide ? [h.x - s / 2, h.y - s / 2, s, s] : [r.left, r.top, r.width, r.height];
-      c.removeAttribute('data-tile'); c.classList.add('cs-copy'); c.style.cssText = `position:fixed;left:${x}px;top:${y}px;width:${w}px;height:${t}px;margin:0;z-index:95;pointer-events:none;--c:${getComputedStyle(src).getPropertyValue('--c')}`;
+      c.removeAttribute('data-tile'); c.classList.add('cs-copy'); if (src.closest('[data-tone]')) c.dataset.tone = 'new'; c.style.cssText = `position:fixed;left:${x}px;top:${y}px;width:${w}px;height:${t}px;margin:0;z-index:95;pointer-events:none;--c:${getComputedStyle(src).getPropertyValue('--c')}`;
       document.body.append(c); h.copy = c; src.classList.add('is-away'); document.documentElement.classList.add('cs-dragging');
     };
     // (near the list's upper or lower edge the list goes along)

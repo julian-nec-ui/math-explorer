@@ -7,7 +7,7 @@ import { type ProbQ, type Rng, freshRng } from './probModel';
 import { BlueC, DLine, Groups, GreenC, KC, Ra, RaRow, RTable } from '../pics/raPics';
 import { Ok, hlOf } from './askUi';
 
-export type RaKind = 'read' | 'scaleMiss' | 'table' | 'equalQ' | 'simplify' | 'part' | 'unitRate' | 'total';
+export type RaKind = 'read' | 'scaleMiss' | 'table' | 'equalQ' | 'simplify' | 'part' | 'unitRate' | 'total' | /** (it. 1255, only in Custom tests) */ 'speed' | 'many' | 'better';
 const Hl = hlOf('bg-[#5c9dff]/[0.2] shadow-[inset_0_-0.14em_0_rgba(92,157,255,0.8)]');
 const gcd = (x: number, y: number): number => (y ? gcd(y, x % y) : x);
 const pair = (r: Rng, max = 6): [number, number] => { for (;;) { const a = r.int(1, max), b = r.int(1, max); if (a !== b) return [a, b]; } };
@@ -77,6 +77,28 @@ export function makeRa(kind: RaKind, r: Rng = freshRng(), lv = 1): ProbQ {
         pic: <RTable a={n} b={m * n} ks={[1]} />,
         ans: { t: 'num', v: m }, answer: `$${m * n} ÷ ${n} = $${m} for 1`,
         steps: [{ text: <>The unit rate: the price of <b>one</b>. Divide both by {n}: {n} ÷ {n} = 1, and ${m * n} ÷ {n} = <Ok>${m}</Ok>.</>, pic: <DLine a={1} b={m} n={n} w={300} /> }] };
+    }
+    case 'speed': {
+      const m = r.int(3, lv < 3 ? 12 : 60), n = r.int(2, 6), [who, what, unit] = r.pick([['A bike goes', 'miles', 'hour'], ['A pump fills', 'gallons', 'minute'], ['A printer makes', 'pages', 'minute'], ['A hiker walks', 'miles', 'day']] as const);
+      return { kind, ask: <>{who} <BlueC>{m * n} {what}</BlueC> in <GreenC>{n} {unit}s</GreenC>, always as fast. <Hl>How many {what} is that in 1 {unit}?</Hl></>,
+        pic: <DLine a={m} b={1} n={n} w={320} />, ans: { t: 'num', v: m }, answer: `${m * n} ÷ ${n} = ${m} ${what} in 1 ${unit}`,
+        steps: [{ text: <>We want <b>one</b> {unit}. So divide both by {n}: {m * n} ÷ {n} = <Ok>{m}</Ok>, and {n} ÷ {n} = 1.</>, pic: <DLine a={m} b={1} n={n} w={320} /> }] };
+    }
+    case 'many': {
+      const m = r.int(2, 9), n = r.int(2, 6), k = r.pick([2, 3, 4, 5, 6, 7, 8, 9].filter(x => x !== n)), items = r.pick(['notebooks', 'apples', 'tickets', 'pencils'] as const);
+      return { kind, ask: <><BlueC>{n} {items}</BlueC> cost <GreenC>${m * n}</GreenC>. <Hl>How much do {k} cost?</Hl></>,
+        pic: <RTable a={n} b={m * n} ks={[1]} />, ans: { t: 'num', v: m * k }, answer: `$${m * n} ÷ ${n} = $${m}; ${k} × $${m} = $${m * k}`,
+        steps: [
+          { text: <>First the price of <b>one</b>: ${m * n} ÷ {n} = <KC>${m}</KC>.</>, pic: <DLine a={1} b={m} n={n} w={300} /> },
+          { text: <>Then {k} of them: {k} × <KC>${m}</KC> = <Ok>${m * k}</Ok>.</>, pic: <DLine a={1} b={m} n={Math.max(n, k)} w={320} /> },
+        ], answerStep: 1 };
+    }
+    case 'better': {
+      const a = r.int(2, 8), b = a + r.pick([1, 2, 3]), n = r.int(3, 6), k = r.pick([2, 3, 4, 5].filter(x => x !== n)), flip = r.int(0, 1) === 1, items = r.pick(['pens', 'muffins', 'balls', 'tickets'] as const);
+      const A = `${n} for $${(flip ? b : a) * n}`, B = `${k} for $${(flip ? a : b) * k}`, v = flip ? B : A;
+      return { kind, ask: <>One store sells {items} at <BlueC>{A}</BlueC>, another one at <GreenC>{B}</GreenC>. <Hl>Where is one of them cheaper?</Hl></>,
+        pic: <RaRow><span className="flex gap-3 text-[1.35rem] font-extrabold"><BlueC>{A}</BlueC><span className="text-zinc-500">or</span><GreenC>{B}</GreenC></span></RaRow>, ans: { t: 'choice', v, opts: [A, B, 'The same'] }, answer: `${v}: $${a} each`,
+        steps: [{ text: <>Find the price of <b>one</b> in both. ${(flip ? b : a) * n} ÷ {n} = ${flip ? b : a}, and ${(flip ? a : b) * k} ÷ {k} = ${flip ? a : b}. So it is cheaper at <Ok>{v}</Ok>.</>, pic: <RaRow><span className="flex gap-3 text-[1.35rem] font-extrabold"><BlueC>${flip ? b : a} each</BlueC><span className="text-zinc-500">or</span><GreenC>${flip ? a : b} each</GreenC></span></RaRow> }] };
     }
     case 'total': {
       const [a, b] = pair(r, 5), k = r.int(2, lv < 3 ? 4 : 8), N = (a + b) * k;

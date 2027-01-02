@@ -1,5 +1,9 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1240 — Write it for Division, grades 3 and 4: 12 ÷ 3 =, the long one, the remainder
+Julian wrote the signs (51, all of them), then: „Poți să-i dai drumul”. The rules: R47.
+- Seen: a row and a long one at 320, 390, 820, 844, 1280; right, wrong, almost, by 0, too long, no points; « Step by step » to the big board; « ? » and How to use.
+
 ### 1239 — Write it in grade 2: Addition and Subtraction
 No new signs; the same window as in grade 1. Seen: 347 + 285, 52 − 17 = 35.
 

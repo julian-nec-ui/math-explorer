@@ -53,7 +53,7 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
 .cs-tile.is-empty { border: 2px dashed #3b4452; background: none; box-shadow: none; }
 .cs-box.is-on .is-empty { border-color: color-mix(in srgb, var(--c) 60%, transparent); }
 .cs-tile.is-given { border-color: transparent; background: none; box-shadow: none; color: #6fe0a0; }
-.cs-tile.is-in { animation: cs-pop 0.32s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.cs-tile.is-in { animation: cs-pop 0.32s cubic-bezier(0.3, 1.4, 0.5, 1) backwards; }
 .is-away { opacity: 0.28; }
 .cs-copy { box-shadow: 0 14px 24px -6px rgba(0, 0, 0, 0.75) !important; scale: 1.08; opacity: 1 !important; animation: none !important; }
 .cs-dragging, .cs-dragging * { cursor: grabbing !important; }
@@ -73,6 +73,7 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
 @media (min-width: 48rem) and (min-height: 41rem) { @container ways (max-height: 9.9rem) { .is-guided .cs-tray { --g: 0.35rem; --k: calc((100cqh - 3 * var(--g)) / 4); grid-template-columns: repeat(3, minmax(0, 1fr)); } } }
 .cs-pad { position: relative; contain: size; height: 100%; display: flex; flex-direction: column; border: 1px solid #2c3442; border-radius: 0.8rem; background: repeating-linear-gradient(180deg, transparent 0 2.55rem, #18202c 2.55rem calc(2.55rem + 1.5px)), #0a0d13; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7); overflow: hidden; }
 .cs-pad canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.cs-pad-foot span { transition: opacity 0.2s; } .cs-pad-foot .is-gone { opacity: 0; }
 .cs-pad-foot { position: relative; margin-top: auto; pointer-events: none; display: flex; align-items: center; gap: 0.5rem; min-height: 2.35rem; padding: 0.25rem 0.5rem; background: linear-gradient(180deg, transparent, rgba(10, 13, 19, 0.85)); font-size: 0.85rem; color: #a9b0ba; } .cs-pad-foot span { flex: 1; min-width: 0; } .cs-pad-foot button { pointer-events: auto; }
 /* (Made for you: six kinds under the three tabs; how many; the key) */
 .cs-made { flex: 1; grid-auto-rows: minmax(3.4rem, 8rem); align-content: center; } .cs-made .mxq { height: 100%; border-radius: 0.8rem; flex-direction: column; justify-content: center; gap: 0.3rem; padding: 0 0.3rem; font-size: 0.9rem; line-height: 1.12; text-align: center; white-space: normal; text-wrap: balance; } .cs-made em { font-style: normal; font-size: 0.84rem; font-weight: 700; white-space: nowrap; color: color-mix(in srgb, var(--c) 70%, #fff); opacity: 0.85; }
@@ -90,7 +91,7 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
 /* ——— (it. 1251, Money & Time) coins: the box that holds them, as wide as two columns; their keys, three to a row; in the list ——— */
 .mt-coin { display: block; width: 100%; height: 100%; overflow: visible; }
 .cs-box.cs-purse { grid-column: 1 / 3; width: calc(100% - 1.5rem); padding-inline: 0; cursor: default; } .cs-purse .cs-in { width: 100%; height: calc(var(--ts) + 0.9rem); align-items: center; justify-content: center; gap: 0.15rem; padding: 0.2rem 0.5rem !important; }
-.cs-coin { flex: 0 1 calc(var(--ts) * 0.82); min-width: 0; height: calc(var(--ts) * 0.82); cursor: pointer; animation: cs-pop 0.32s cubic-bezier(0.3, 1.4, 0.5, 1) both; } .cs-coin:has([data-coin='dollar']) { flex-basis: calc(var(--ts) * 1.5); } .cs-coin .mt-coin { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5)); } .cs-coin:focus-visible { outline: 2px solid #dbe6f0; outline-offset: 1px; border-radius: 0.5rem; }
+.cs-coin { flex: 0 1 calc(var(--ts) * 0.82); min-width: 0; height: calc(var(--ts) * 0.82); cursor: pointer; animation: cs-pop 0.32s cubic-bezier(0.3, 1.4, 0.5, 1) backwards; } .cs-coin:has([data-coin='dollar']) { flex-basis: calc(var(--ts) * 1.5); } .cs-coin .mt-coin { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5)); } .cs-coin:focus-visible { outline: 2px solid #dbe6f0; outline-offset: 1px; border-radius: 0.5rem; }
 .cs-eq:has(.cs-purse) > .cs-op { grid-column: 2 / 4; } .cs-eq:has(.cs-purse) > .is-sum { grid-column: 3; }
 .cs .cs-tray.is-coins { --g: 0.5rem; --k: min(4.9rem, calc((100cqh - var(--g)) / 2)); grid-template-columns: repeat(3, minmax(0, 1fr)); } .cs-tile.is-coin { --m: #20262f; --t: #353d4a; } .cs-tile.is-coin svg { stroke: none; stroke-width: 1; fill: revert; } .cs-tile.is-coin .mt-coin { width: auto; height: min(calc(var(--k) * 0.8), 3.7rem); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.55)); } .cs-tile.is-coin .mt-coin[data-coin='dollar'] { height: min(calc(var(--k) * 0.62), 2.9rem); max-width: 92%; } .cs-tray.is-coins .is-key svg { width: 1.7rem; } .cs-copy.is-coin svg { max-width: 92%; }
 .mt-few { display: inline-flex; align-items: center; gap: 0.12em; } .mt-few .mt-coin { width: auto; height: 1.35em; } .mt-dial { width: 1.45em; height: 1.45em; fill: #10161d; stroke: #8f9aa8; stroke-width: 1.6; } .mt-dial path { stroke-linecap: round; } .mt-dial .h { stroke: #7dd3fc; stroke-width: 2.4; } .mt-dial .m { stroke: #ffb066; stroke-width: 1.9; }
@@ -133,7 +134,27 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
 .cs-tray .cs-tile.is-dot { align-items: start; font-size: calc(var(--ts1) * 0.82); line-height: 0.62; }
 /* (a low laptop: the six kinds a little lower, so Start test is whole in sight) */
 @media (min-width: 48rem) and (min-height: 37.5rem) and (max-height: 47rem) { .cs-say ~ .cs-made:not(:has(> :nth-child(7))) { grid-auto-rows: minmax(3.4rem, 6.9rem); } .cs-pen ~ .cs-made:not(:has(> :nth-child(7))) { grid-auto-rows: minmax(3.4rem, 6.2rem); } }
-.cs-pen.is-3 .mxp-tray { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cs-pen.is-3 .mxp-tray { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cs-pen.is-4 .mxp-tray { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* ——— (it. 1255, Julian: "new metallic colors, complementary, smooth", from middle school up) the turquoise of what is chosen stays; the digits are steel, the ? and the signs copper,
+   its opposite on the wheel ——— */
+:is(.cs[data-tone] .cs-tile, .cs-copy[data-tone]) { --t: #5b6c80; --m: #364252; } .cs[data-tone] .cs-tile.is-key { --t: #3b424e; --m: #272c36; } .cs[data-tone] .cs-tile.is-ask, .cs-copy[data-tone].is-ask { --t: #b87854; --m: #7f4d35; }
+.cs[data-tone] :is(.cs-op, .cs-shown em) { color: #dda27c; } .cs[data-tone] .cs-tile.is-given { color: #f0c79c; } .cs[data-tone] .cs-box.is-hid small { color: #e6b390; }
+.cs[data-tone] .cs-q { background: #7f4d35; color: #ffe9db; }
+/* (an exponent: its box a little higher, its digit smaller) */
+.cs-eq[data-pow] .cs-box:nth-child(3) .cs-in { scale: 0.84; transform-origin: 50% 0; }
+.cs-eq[data-six] .cs-op.is-w { font-size: min(calc(var(--ts) * 0.43), 1.12rem); white-space: nowrap; } .cs .cs-eq[data-six] .cs-box:not(.is-sum, .cs-purse) .cs-in:has(.cs-tile:nth-child(2)) .cs-tile { width: calc(var(--ts) * 0.66); font-size: calc(var(--ts) * 0.5); } .cs .cs-eq[data-six] .cs-box:not(.is-sum, .cs-purse) .cs-in:has(.cs-tile:nth-child(3)) .cs-tile { width: calc(var(--ts) * 0.5); font-size: calc(var(--ts) * 0.44); } .cs-eq .is-given:has(+ *), .cs-eq[data-six] .cs-tile.is-given { min-width: max-content; }
+/* (a tablet: two windows, narrow columns: smaller digits, so the words between them have room) */
+@media (min-width: 48rem) and (min-height: 37.5rem) { @container shop (max-width: 61.9rem) { .cs .cs-main .cs-eq[data-six] { --ts: 2.35rem; } .cs-eq[data-six] .cs-op.is-w { font-size: 0.86rem; } } }
+.cs .cs-eq[data-pt] .cs-box:not(.is-sum) .cs-in:has(.cs-tile:nth-child(6)) .cs-tile:not(.is-dot) { font-size: calc(var(--ts) * 0.33); }
+.cs-pw { display: inline-flex; align-items: flex-start; } .cs-pw sup, .cs-made em sup { font-size: 0.66em; line-height: 1; } .cs-pw sup { margin: -0.12em 0 0 0.08em; } .cs-made em sup { vertical-align: super; } .cs-pw sup .cs-q { font-size: 0.9em; }
+/* (a minus: only a sign before its digits; the numbers of a list, in place of the coins: eleven and the way back on the keypad's own twelve places) */
+.cs .cs-eq .cs-box .cs-tile.is-neg { width: calc(var(--ts) * 0.34); flex: none; border-color: transparent; background: none; box-shadow: none; } .cs-x { font-family: Georgia, serif; font-style: italic; font-weight: 700; }
+/* (a list of up to nine numbers: on two lines where there is no room, never too small to read) */
+.cs .cs-it .cs-shown.is-six:has(.cs-nums) { font-size: clamp(0.86rem, 100cqw / var(--n), 1.15rem); white-space: normal; } .cs-shown .cs-nums { min-width: 0; line-height: 1.15; } .cs .cs-tray.is-coins.is-nums { --g: 0.5rem; --k: min(var(--cap, 2.75rem), calc((100cqh - 3 * var(--g)) / 4)); } @container ways (max-height: 9.9rem) { .cs .cs-tray.is-coins.is-nums { --k: min(var(--cap, 2.75rem), calc((100cqh - 2 * var(--g)) / 3)); grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.cs .cs-tray.is-nums .cs-tile.is-coin { --t: #5b6c80; --m: #364252; font-size: calc(var(--k) * 0.56); } .cs-purse .cs-coin > b { display: grid; place-items: center; height: 100%; border-radius: 0.45rem; background: linear-gradient(180deg, #5b6c80, #364252); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.28), 0 2px 0 #20272f; color: #fff; font-size: calc(var(--ts) * 0.42); font-weight: 900; line-height: 1; }
+.cs-it .cs-shown.is-six:not(.is-said) { font-size: min(1.15rem, 100cqw / var(--n)); gap: 0.3em; } .cs-dot { align-self: center; width: 1.35em; height: 1.35em; fill: none; stroke: #7b8796; stroke-width: 1.6; } .cs-dot circle { fill: #dda27c; stroke: none; }
+.cs-shown.is-said .mt-say { white-space: normal; }
 
 /* ——— the test ——— */
 .cs-list { display: flex; flex-direction: column; } .cs-list ol { position: relative; flex: 1 1 0; min-height: 12rem; margin: 0; padding: 0 0.35rem 0 0; display: flex; flex-direction: column; gap: 0.4rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--c) 45%, #222) transparent; list-style: none; }
@@ -203,7 +224,7 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
 .mxdr.fl .card:not(.back):has(.own) .mxf { margin-left: auto; }
 /* (a question in words on a phone: 3 tens 14 ones) closer, and on a narrow one without its « = ? », which says nothing more */
 @container shop (max-width: 30rem) { .cs-list .cs-shown:has(small) { font-size: 1.04rem; gap: 0.26em; } .cs-list .cs-it { overflow: hidden; } }
-@container shop (max-width: 21rem) { .cs-list .cs-shown:has(small) > em:nth-last-child(2):not(:first-child), .cs-list .cs-shown:has(small) > em:nth-last-child(2) + .cs-q { display: none; } }
+@container shop (max-width: 21rem) { .cs-list .cs-shown:has(small):not(.is-six) > em:nth-last-child(2):not(:first-child), .cs-list .cs-shown:has(small):not(.is-six) > em:nth-last-child(2) + .cs-q { display: none; } .cs .cs-eq[data-six] { --ts: 1.9rem; } .cs-eq[data-six] .cs-op.is-w { font-size: 0.72rem; } .cs-made em { font-size: 0.74rem; } .cs .cs-made .mxq { padding-inline: 0.05rem; letter-spacing: -0.01em; } }
 /* (the smallest phone) */
 @container shop (max-width: 19rem) {
   .cs .cs-bench .mxp { font-size: 0.61rem; padding-inline: 0; letter-spacing: -0.01em; }

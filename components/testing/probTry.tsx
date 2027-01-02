@@ -99,11 +99,12 @@ function Balloon({ text, k }: { text: ReactNode; k: number }): ReactElement {
 
 // ——— the answer: a fraction (two boxes and a keypad), a choice, or a number ———
 const KEY = 'flex items-center justify-center h-10 side:h-[1.85rem] rounded-md border border-zinc-600 bg-linear-[180deg,#2a2e38_0%,#1a1c22_100%] text-[1.15rem] font-black text-zinc-100 cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_0_rgba(0,0,0,0.6)] active:translate-y-[2px] hover:brightness-125 disabled:opacity-40 disabled:pointer-events-none';
-function NumBox({ v, on, mark, onPick, label }: { v: string; on: boolean; mark?: 'ok' | 'bad'; onPick?: () => void; label: string }): ReactElement {
+// (it. 1255: 10⁶ could not be answered, only 4 digits went in) a whole number has up to 7 digits; its box keeps its width, the digits get smaller, so the keys never move
+function NumBox({ v, on, mark, onPick, label, whole = false }: { whole?: boolean; v: string; on: boolean; mark?: 'ok' | 'bad'; onPick?: () => void; label: string }): ReactElement {
   return (
-    <button type="button" aria-label={label} onClick={onPick}
-      className={`flex items-center justify-center min-w-[3.6rem] side:min-w-[2.8rem] h-[2.9rem] side:h-[2.3rem] px-2 rounded-md border-2 text-[1.6rem] side:text-[1.3rem] font-black tabular-nums cursor-pointer transition-colors duration-200 ${mark === 'ok' ? 'border-[#4ade80] text-[#4ade80]' : mark === 'bad' ? 'border-[#ff6b9a] text-[#ff6b9a]' : on ? 'border-amber-400 text-white bg-amber-400/10 shadow-[0_0_10px_rgba(251,191,36,0.4)]' : 'border-zinc-600 text-zinc-100 bg-zinc-950'}`}>
-      {v || <span className={on ? 'animate-pulse text-amber-300' : 'text-zinc-600'}>?</span>}
+    <button type="button" aria-label={label} onClick={onPick} style={whole ? ({ '--n': Math.max(2, v.length * 0.66 + (/\d{5}/.test(v) ? 0.6 : 0)) } as CSSProperties) : undefined}
+      className={`flex items-center justify-center ${whole ? 'whole-box' : 'min-w-[3.6rem] side:min-w-[2.8rem] px-2 text-[1.6rem] side:text-[1.3rem]'} h-[2.9rem] side:h-[2.3rem] rounded-md border-2 font-black tabular-nums cursor-pointer transition-colors duration-200 ${mark === 'ok' ? 'border-[#4ade80] text-[#4ade80]' : mark === 'bad' ? 'border-[#ff6b9a] text-[#ff6b9a]' : on ? 'border-amber-400 text-white bg-amber-400/10 shadow-[0_0_10px_rgba(251,191,36,0.4)]' : 'border-zinc-600 text-zinc-100 bg-zinc-950'}`}>
+      {(whole && /\d{5}/.test(v) ? v.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : v) || <span className={on ? 'animate-pulse text-amber-300' : 'text-zinc-600'}>?</span>}
     </button>
   );
 }
@@ -126,7 +127,7 @@ function Answer({ ans, done, mark, onCheck, next, late }: { ans: Ans; done: bool
     if (c === '⌫') { set(x => x.slice(0, -1)); return; }
     // (it. 1209) the minus: before the number, whenever it is pressed; once more = away
     if (c === '−') { if (signed) set(x => (x.startsWith('−') ? x.slice(1) : `−${x}`)); return; }
-    set(x => (x.replace('−', '').length >= 4 ? x : (x === '0' ? c : x + c)));
+    set(x => (x.replace('−', '').length >= (frac ? 4 : 7) ? x : (x === '0' ? c : x + c)));
   }, [done, frac, box, signed]);
   // (a keyboard too: digits, Backspace, Enter — Enter on the numerator goes down to the denominator first)
   const keyRef = useRef({ type, check, frac, box, n, d });
@@ -162,14 +163,14 @@ function Answer({ ans, done, mark, onCheck, next, late }: { ans: Ans; done: bool
     </div>
   );
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 side:gap-x-3 side:flex-nowrap">
+    <div className="flex flex-wrap items-center justify-center gap-x-6 max-[24.99rem]:gap-x-[1.1rem] gap-y-3 side:gap-x-3 side:flex-nowrap">
       {frac ? (
         <span className="flex flex-col items-center gap-1">
           <NumBox v={n} on={!done && box === 'n'} mark={mark} onPick={() => setBox('n')} label="Numerator" />
           <span className="block w-full h-[0.2rem] rounded-full bg-zinc-300" />
           <NumBox v={d} on={!done && box === 'd'} mark={mark} onPick={() => setBox('d')} label="Denominator" />
         </span>
-      ) : <span className="flex items-center gap-2 text-[1.1rem] font-black text-zinc-300">{ans.t === 'num' && ans.about ? 'about ' : ''}<NumBox v={n} on={!done} mark={mark} label="Your answer" /></span>}
+      ) : <span className="flex items-center gap-2 text-[1.1rem] font-black text-zinc-300">{ans.t === 'num' && ans.about ? 'about ' : ''}<NumBox v={n} on={!done} mark={mark} label="Your answer" whole /></span>}
       <div data-try-keypad data-expect={String(ans.t === 'frac' ? ans.n : ans.v)} className="grid grid-cols-4 gap-1.5 side:gap-1 w-[13.5rem] side:w-[10.5rem]">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', ...(signed ? ['−'] : []), '⌫'].map(c => <button key={c} type="button" disabled={done} aria-label={c === '−' ? 'minus: below zero' : undefined} className={`${KEY} ${c === '⌫' && !signed ? 'col-span-2' : ''}`} onClick={() => type(c)}>{c}</button>)}
         <button type="button" disabled={done || !ready} onClick={check} className={`${late ? NEXT : CHECK} ${WIDE}`}>{late ? <KeyWords n="list" t={late} /> : <KeyWords n="check" t="Check" />}</button>
@@ -250,7 +251,7 @@ export const PROB_LEVELS: Level[] = [
   { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['or', 'and', 'tree', 'exp', 'predict', 'not'], lv: 3, what: 'everything, experiments and predictions' },
 ];
 // (it. 1250) a fifth level, Custom: the subject's rules (custom/customRules.ts) and how its test becomes questions; the same seed, the same order and the same four to pick from
-export type ProbCustom = { op: COp; rule: Rule; make: (t: CustomTest, seed: number) => { qs: ProbQ[]; pts: number[] } };
+export type ProbCustom = { op: COp; rule: Rule; make: (t: CustomTest, seed: number) => { qs: ProbQ[]; pts: number[] }; /** (it. 1255) right or not told only at the end */ late?: (t: CustomTest) => boolean };
 const OWN: Level = { id: CUSTOM.id, label: CUSTOM.label, color: CUSTOM.color, kinds: [], lv: 0, what: 'made by you' };
 // (it. 1161) the least seconds for a question, by the level (our estimate: a figure to look at, words to read)
 const LEAST = [20, 25, 30, 40];
@@ -324,7 +325,7 @@ export function ProbTest({ op = '', custom, showMe, onRun, make = makeProb, leve
   // (it. 1154, Julian) from one window to the other: the old one goes, then the new one comes in (windowSwap.ts)
   const start = () => { voiceHush(); swapToTest(() => { setFirst(false); setSeed(Math.floor(Math.random() * 2 ** 30) + 1); setRun(x => x + 1); setI(0); setMarks([]); setGivens([]); pending.current = null; clock.begin(more && timerOn ? minutes * 60_000 : null); setRan({ late: more && late }); setPhase('run'); }); };
   // (it. 1250) the test made by hand: each question with its own time goes one after the other, and is told at the end
-  const startCustom = (t: CustomTest) => { voiceHush(); swapToTest(() => { setFirst(false); setCust(t); setTotal(t.items.length); setSeed(Math.floor(Math.random() * 2 ** 30) + 1); setRun(x => x + 1); setI(0); setMarks([]); setGivens([]); setLost([]); qFrom.current = 0; pending.current = null; clock.begin(t.time.how === 'all' ? t.time.secs * 1000 : null); setRan({ late: t.time.how === 'each' }); setPhase('run'); }); };
+  const startCustom = (t: CustomTest) => { voiceHush(); swapToTest(() => { setFirst(false); setCust(t); setTotal(t.items.length); setSeed(Math.floor(Math.random() * 2 ** 30) + 1); setRun(x => x + 1); setI(0); setMarks([]); setGivens([]); setLost([]); qFrom.current = 0; pending.current = null; clock.begin(t.time.how === 'all' ? t.time.secs * 1000 : null); setRan({ late: t.time.how === 'each' || !!own?.late?.(t) }); setPhase('run'); }); };
   // (it. 1168, Julian: "Back to Testing: on the level there was before, with every value as at first") `home`: the page's « Back to Testing » comes here too
   const fresh = () => { setTotal(COUNTS[0]); setLate(false); setTimerOn(false); setMins(null); };
   home.current = () => { voiceHush(); store.discard(); fresh(); setPhase('setup'); };

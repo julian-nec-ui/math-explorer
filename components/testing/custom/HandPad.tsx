@@ -21,7 +21,7 @@ const pointed = (by: readonly { s: string; b: { cx: number; x: number; r: number
   const l = [...by].sort((u, v) => u.b.cx - v.b.cx), n = l.map(t => t.s).join(''), gap = (l[l.length - 1].b.r - l[0].b.x) / l.length, dot = dots.find(p => !p.of && p.x > l[0].b.x - 0.9 * gap && p.x < l[l.length - 1].b.cx);
   if (!dot) return String(Number(n)); const k = l.filter(t => t.b.cx < dot.x).length; return String(Number(`${n.slice(0, k) || '0'}.${n.slice(k)}`));
 };
-export function HandPad({ on, sign, most = MOST_DIGITS, eg, start, dec, onNumbers }: { /** (it. 1254) decimals: a dot is their point */ dec?: boolean; /** it is the one in sight */ on: boolean; /** the workshop's operation */ sign: '+' | '−' | '×' | '÷'; /** the most digits of a number */ most?: number; /** 7 + 5, as it is written here */ eg: string; /** its first words, if others */ start?: string; onNumbers: (a: string, b: string | null) => void }): ReactElement {
+export function HandPad({ on, sign, most = MOST_DIGITS, eg, start, dec, onNumbers }: { /** (it. 1254) decimals: a dot is their point */ dec?: number; /** it is the one in sight */ on: boolean; /** the workshop's operation */ sign: '+' | '−' | '×' | '÷'; /** the most digits of a number */ most?: number; /** 7 + 5, as it is written here */ eg: string; /** its first words, if others */ start?: string; onNumbers: (a: string, b: string | null) => void }): ReactElement {
   const START = start ?? `Write ${eg} here, or just one number.`, cv = useRef<HTMLCanvasElement>(null), ink = useRef<Stroke[]>([]), pen = useRef<(Stroke & { by: number }) | null>(null), fixed = useRef<Said>({}), uid = useRef(1), timer = useRef(0);
   const [say, setSay] = useState(START), [ask, setAsk] = useState<Sign | null>(null), [any, setAny] = useState(false), give = useRef(onNumbers);
   useEffect(() => { give.current = onNumbers; });
@@ -42,7 +42,7 @@ export function HandPad({ on, sign, most = MOST_DIGITS, eg, start, dec, onNumber
     if (unclear.length > 2 || r.state === 'odd') { setSay('I can’t read this. Write it again, a little bigger.'); return; }
     if (unclear.length) { setAsk(unclear[0]); setSay('Which one is it?'); return; }
     if (r.toks.some(t => t.o !== undefined && t.o !== '=' && t.o !== sign)) { setSay(`Only ${sign} here. Write it again.`); return; }
-    const n = r.toks.flatMap(t => (t.n !== undefined ? [dec ? pointed(t.by, dots) : String(Number(t.n))] : [])); if (n.some(x => x.replace('.', '').length > most || (x.split('.')[1]?.length ?? 0) > 2)) { setSay(`Numbers with up to ${most} digits, please.`); return; }
+    const n = r.toks.flatMap(t => (t.n !== undefined ? [dec ? pointed(t.by, dots) : String(Number(t.n))] : [])); if (n.some(x => x.replace('.', '').length > most || (!!dec && (x.split('.')[1]?.length ?? 0) > dec))) { setSay(`Numbers with up to ${most} digits, please.`); return; }
     if (n.length > 2) { setSay('Just two numbers, please.'); return; }
     if (n.length === 2 && r.state !== 'op') { into(n[0], n[1]); return; }
     // (one number: there may be more to come, a longer moment)
@@ -55,12 +55,12 @@ export function HandPad({ on, sign, most = MOST_DIGITS, eg, start, dec, onNumber
   const at = (e: React.PointerEvent): number[] => { const r = cv.current!.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   const down = (e: React.PointerEvent) => { if (pen.current || (e.pointerType === 'mouse' && e.button) || ask) return; e.preventDefault(); window.clearTimeout(timer.current); try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* (the guide's hand is not a real pointer) */ } pen.current = { id: uid.current++, by: e.pointerId, p: [at(e)] }; setAny(true); draw(); };
   const move = (e: React.PointerEvent) => { const p = pen.current; if (!p || p.by !== e.pointerId) return; const r = cv.current!.getBoundingClientRect(), l = e.nativeEvent.getCoalescedEvents?.() ?? []; for (const q of l.length ? l : [e.nativeEvent]) { const z = p.p[p.p.length - 1], x = q.clientX - r.left, y = q.clientY - r.top; if (Math.hypot(x - z[0], y - z[1]) > 1.6) p.p.push([x, y]); } draw(); };
-  const up = (e: React.PointerEvent) => { const p = pen.current; if (!p || p.by !== e.pointerId) return; pen.current = null; if (p.p.length > 2 || sign === '÷' || dec) ink.current.push({ id: p.id, p: p.p as Line }); setAny(ink.current.length > 0); draw(); timer.current = window.setTimeout(() => read(false), 700); };
+  const up = (e: React.PointerEvent) => { const p = pen.current; if (!p || p.by !== e.pointerId) return; pen.current = null; if (p.p.length > 2 || sign === '÷' || !!dec) ink.current.push({ id: p.id, p: p.p as Line }); setAny(ink.current.length > 0); draw(); timer.current = window.setTimeout(() => read(false), 700); };
   const pick = (s: string) => { if (!ask) return; fixed.current[ask.ids.join('.')] = s; teach(s, ask.strokes); setAsk(null); setSay(START); window.clearTimeout(timer.current); timer.current = window.setTimeout(() => read(true), 60); };
   return (
     <div className="cs-pad">
       <canvas ref={cv} aria-label={`The paper: write ${eg} here with a finger, a pen or the mouse`} role="img" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
-      <div className="cs-pad-foot"><span role="status">{say}</span>{ask && ask.near.slice(0, 3).map(s => <button key={s} type="button" className="mxq is-row" onClick={() => pick(s)}>{s}</button>)}<button type="button" className="mxk mxk-mini mxk-dk" disabled={!any} onClick={() => wipe()}><KeyWords n="again" t="Clear" /></button></div>
+      <div className="cs-pad-foot">{/* (the words of an empty paper go away at the first stroke: the writing never crosses them) */}<span role="status" className={any && say === START ? 'is-gone' : undefined}>{say}</span>{ask && ask.near.slice(0, 3).map(s => <button key={s} type="button" className="mxq is-row" onClick={() => pick(s)}>{s}</button>)}<button type="button" className="mxk mxk-mini mxk-dk" disabled={!any} onClick={() => wipe()}><KeyWords n="again" t="Clear" /></button></div>
     </div>
   );
 }
