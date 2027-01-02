@@ -2,10 +2,11 @@
 
 import type { ReactElement } from 'react';
 import { formatElapsed } from '../math/SevenSeg';
-import { type Question, carriesOf, carryExpectedText, carryRight, carryText, decOf, fopOf, answerRight, answerText, groupLabel, isMul2, isRight, lineOf, markBoxes, partialsOf, resultOf } from './model/additionModel';
+import { type Question, carriesOf, carryExpectedText, carryRight, carryText, decOf, fopOf, answerRight, answerText, groupLabel, isMul2, isRight, lineOf, markBoxes, partialsOf, resultOf, sameTop } from './model/additionModel';
 import { ResultChart } from './ResultChart';
 import { DoneKeys, QSquares } from './DoneParts';
 import { endingOf } from './testEnding';
+import { fracNodes } from '../math/inlineFrac';
 import { hasPractice } from './model/practice';
 import { useGrade } from '../roadmap/grades';
 import { KeyWords } from '../ui/KeyIcon';
@@ -39,21 +40,21 @@ const whyOff = (q: Question, given: string, right: string): string => {
 const pointsMade = (t: AdditionTest): [number, number] | undefined => t.level === 'custom' && t.questions.some(x => (x.pts ?? 1) > 1) ? [t.questions.reduce((n, x, i) => n + (isRight(x, t.answers[i], t.carries[i]) ? x.pts ?? 1 : 0), 0), t.questions.reduce((n, x) => n + (x.pts ?? 1), 0)] : undefined;
 const columnRun = (t: AdditionTest): TestRun => {
   const L = levelOf(t.level) ?? LEVELS[0], named = t.level === 'custom' && t.custom?.name ? `${L.label} · ${t.custom.name}` : L.label;
-  const line = (s: string) => <b style={{ fontSize: '1.15em', color: '#fff' }}>{s.replace(' : ', ' ÷ ')}</b>;
+  const line = (q: Question) => <b style={{ fontSize: '1.15em', color: '#fff' }}>{q.op === 'frac' ? askNode(q) : askText(q).replace(' : ', ' ÷ ')}</b>;
   return {
     op: OP_LABEL[t.op], level: { label: t.drill ? `${named} · Practice` : named, color: L.color }, points: pointsMade(t), total: t.questions.length, ms: t.elapsed, at: (t.drill ? undefined : t.history[0]?.at) ?? Date.now(), ending: endingOf({ answered: t.answered, total: t.questions.length, timeUp: t.timeUp, limitMs: t.limit, lost: t.lost.length }),
     hist: t.drill ? [] : t.history.filter(h => h.level === t.level && (t.level !== 'custom' || h.name === t.custom?.name)).map(h => ({ at: h.at, score: h.score, total: h.total, ms: h.ms })),
     rows: t.questions.map((q, i) => {
       const g = t.answers[i], ok = isRight(q, g, t.carries[i]), res = answerRight(q, g);
       const none = g === null || g === undefined, right = answerText(q, resultOf(q));
-      return { ask: line(askText(q)), given: none ? null : answerText(q, g), right, ok, ...(res && !ok ? { note: `The result is right, the ${markWord(q)} are not` } : {}),
+      return { ask: line(q), given: none ? null : answerText(q, g), right, ok, ...(res && !ok ? { note: `The result is right, the ${markWord(q)} are not` } : {}),
         // (no answer: the right one beside it says it all)
-        why: none ? undefined : q.find ? <>{q.a} {lineOf(q).sign} {q.b} = {lineOf(q).r}, so it is <b style={{ color: '#86efac' }}>{right}</b>.</> : <>{exprText(q).replace(' : ', ' ÷ ')} = <b style={{ color: '#86efac' }}>{right}</b>. {res && !ok ? <>The result is right, but the {markWord(q)} are not: you wrote {carryText(q, t.carries[i])}, they are <b style={{ color: '#86efac' }}>{carryExpectedText(q)}</b>.</> : whyOff(q, answerText(q, g), right)}</> };
+        why: none ? undefined : q.find && q.op === 'frac' && q.fr ? <>{fracNodes(`${exprText(q)} = ${sameTop(q)}/${q.fr[1]}`)}, so it is <b style={{ color: '#86efac' }}>{right}</b>.</> : q.find ? <>{q.a} {lineOf(q).sign} {q.b} = {lineOf(q).r}, so it is <b style={{ color: '#86efac' }}>{right}</b>.</> : <>{exprText(q).replace(' : ', ' ÷ ')} = <b style={{ color: '#86efac' }}>{right}</b>. {res && !ok ? <>The result is right, but the {markWord(q)} are not: you wrote {carryText(q, t.carries[i])}, they are <b style={{ color: '#86efac' }}>{carryExpectedText(q)}</b>.</> : whyOff(q, answerText(q, g), right)}</> };
     }),
   };
 };
 import { type AdditionTest } from './useAdditionTest';
-import { ANS, CarryRow, Column, DivLine, FindLine, Fit, FracLine, Mul2Column, NEXT, NavButton, Num, RIGHT, SFrac, Steady, WRONG, colsFor, markColor, numFont, widestOperand, zeroShown } from './testUi';
+import { ANS, CarryRow, Column, DivLine, LongDone, askNode, FindLine, Fit, FracLine, Mul2Column, NEXT, NavButton, Num, RIGHT, SFrac, Steady, WRONG, colsFor, markColor, numFont, widestOperand, zeroShown } from './testUi';
 export function Done({ t }: { t: AdditionTest }): ReactElement {
   const q = t.questions[t.review];
   const dense = widestOperand(t.questions) >= 4;
@@ -84,7 +85,7 @@ export function Done({ t }: { t: AdditionTest }): ReactElement {
         <div className="flex flex-wrap items-end gap-6">
           {/* (Julian, write) "Correct" on the left of the right result, on its line; "Your answer" on the same line, on the right */}
           <Fit dep={t.review} className={q.choice || q.find || q.op === 'div' || q.op === 'frac' ? '' : 'pl-[4.4rem] sm:pl-[5.4rem]'}>
-          {q.find ? <FindLine q={q} answer={<span style={{ color: RIGHT }}>{resultOf(q)}</span>} /> : q.op === 'frac' ? (
+          {q.find ? <FindLine q={q} answer={<span style={{ color: RIGHT }}>{resultOf(q)}</span>} /> : q.op === 'div' && q.long ? <LongDone q={q} text={answerText(q, resultOf(q))} color={RIGHT} /> : q.op === 'frac' ? (
             // (fractions: the right answer, simplified, green)
             <FracLine q={q} answer={<SFrac v={resultOf(q)} style={{ color: RIGHT }} />} />
           ) : q.op === 'div' ? (
@@ -123,7 +124,7 @@ export function Done({ t }: { t: AdditionTest }): ReactElement {
             </span>
             {q.choice && (<>
             {/* (Julian) "Your answer" 20% smaller, the answer and its ✓ / ✗ 10% smaller (than 1.25rem / 1.75rem) */}
-              <span className="whitespace-nowrap text-[0.93rem] sm:text-[1.302rem]">Your answer: <b className={ANS} style={{ color: resultRight ? RIGHT : WRONG }}>{given === null || given === undefined ? 'No answer' : answerText(q, given, dense)}</b>{given === null || given === undefined ? null : resultRight ? <b className={ANS} style={{ color: RIGHT }}> ✓</b> : <b className={ANS} style={{ color: WRONG }}> ✗</b>}</span>
+              <span className="whitespace-nowrap text-[0.93rem] sm:text-[1.302rem]">Your answer: <b className={ANS} style={{ color: resultRight ? RIGHT : WRONG }}>{given === null || given === undefined ? 'No answer' : fracNodes(answerText(q, given, dense))}</b>{given === null || given === undefined ? null : resultRight ? <b className={ANS} style={{ color: RIGHT }}> ✓</b> : <b className={ANS} style={{ color: WRONG }}> ✗</b>}</span>
             </>)}
             {/* multiple choice: the four answers again — the right one green, the one picked (if wrong) red */}
             {q.choice && (
@@ -131,8 +132,8 @@ export function Done({ t }: { t: AdditionTest }): ReactElement {
                 {q.choice.map((v, i) => {
                   const ok = v === resultOf(q), picked = v === given;
                   return (
-                    <span key={i} className={`px-3 py-0.5 rounded-full border-2 ${numFont(q)} font-black text-[1rem] sm:text-[1.2rem] tabular-nums`}
-                      style={ok ? { borderColor: RIGHT, color: RIGHT, background: 'rgba(0,153,76,0.12)' } : picked ? { borderColor: WRONG, color: '#fff', background: WRONG } : { borderColor: '#3f3f46', color: '#a1a1aa' }}>{answerText(q, v, dense)}</span>
+                    <span key={i} className={`px-3 ${q.op === 'frac' && !q.find ? 'py-[0.55em]' : 'py-0.5'} rounded-full border-2 ${numFont(q)} font-black text-[1rem] sm:text-[1.2rem] tabular-nums`}
+                      style={ok ? { borderColor: RIGHT, color: RIGHT, background: 'rgba(0,153,76,0.12)' } : picked ? { borderColor: WRONG, color: '#fff', background: WRONG } : { borderColor: '#3f3f46', color: '#a1a1aa' }}>{fracNodes(answerText(q, v, dense))}</span>
                   );
                 })}
               </span>
@@ -166,7 +167,7 @@ export function Done({ t }: { t: AdditionTest }): ReactElement {
                 {cRight ? <b className={ANS} style={{ color: RIGHT }}>✓</b> : <b className={ANS} style={{ color: WRONG }}>✗</b>}</span>
             )}
             {/* (Julian, write) last: on the line of the right result, under the carries */}
-            {!q.choice && <span className="whitespace-nowrap text-[0.93rem] sm:text-[1.302rem]">Your answer: <b className={ANS} style={{ color: resultRight ? RIGHT : WRONG }}>{given === null || given === undefined ? 'No answer' : answerText(q, given, dense)}</b>{given === null || given === undefined ? null : resultRight ? <b className={ANS} style={{ color: RIGHT }}> ✓</b> : <b className={ANS} style={{ color: WRONG }}> ✗</b>}{q.op === 'frac' && resultRight && given !== resultOf(q) && <span className="text-zinc-400"> = {answerText(q, resultOf(q))} simplified</span>}</span>}
+            {!q.choice && <span className="whitespace-nowrap text-[0.93rem] sm:text-[1.302rem]">Your answer: <b className={ANS} style={{ color: resultRight ? RIGHT : WRONG }}>{given === null || given === undefined ? 'No answer' : fracNodes(answerText(q, given, dense))}</b>{given === null || given === undefined ? null : resultRight ? <b className={ANS} style={{ color: RIGHT }}> ✓</b> : <b className={ANS} style={{ color: WRONG }}> ✗</b>}{q.op === 'frac' && resultRight && given !== resultOf(q) && <span className="text-zinc-400"> = {answerText(q, resultOf(q))} simplified</span>}</span>}
           </div>
         </div>
       )}

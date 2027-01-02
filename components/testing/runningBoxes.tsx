@@ -202,6 +202,8 @@ export function runningBoxes({ anyWritten, changed, drop, commitAfter, drops, ca
       </>)}
     </span>
   );
+  /** (it. 1252) the long way: each digit of the answer over its own, what is left over beside them */
+  const longBoxes = { top: divBox, rest: <><span className="ml-[0.35em] mr-[0.15em] font-sans text-[0.75em] text-[#ffb84d]">r</span>{divBox(divW)}</> };
   // a box of a partial row (2 digits): right to left as the answer; at the row's end on to the next row (then the sum)
   const nextRow = (r: number) => { if (r === 0) pRefs.current[1][1]?.focus(); else focusCell(0); };
   const rowBox = (r: number, k: number) => (r === 1 && k === 0 ? (
@@ -267,5 +269,5 @@ export function runningBoxes({ anyWritten, changed, drop, commitAfter, drops, ca
     )}
     </>
   );
-  return { send, fracBox, divBoxes, rowBox, cellBox, zeroBox, carryBox };
+  return { send, fracBox, divBoxes, longBoxes, rowBox, cellBox, zeroBox, carryBox };
 }

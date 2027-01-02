@@ -104,7 +104,7 @@ export const groupLabel = (g: Group & { op?: Op; dm?: boolean; find?: Find }, op
   }
   if ((g.op ?? op) === 'div') {
     const dec = g.dm ?? dm;
-    return `${g.table ? 'times table' : `${g.digits} digits : 1 digit`} · ${g.carry ? (dec ? 'with decimals' : 'with remainder') : (dec ? 'exact' : 'no remainder')}`;
+    return `${g.table ? 'times table' : `${g.digits} digit${g.digits > 1 ? 's' : ''} ÷ ${g.bd ?? 1} digit${(g.bd ?? 1) > 1 ? 's' : ''}`} · ${g.carry ? (dec ? 'with decimals' : 'with remainder') : (dec ? 'exact' : 'no remainder')}`;
   }
   if ((g.op ?? op) === 'mul') { const bd = g.bd ?? 1; return `${g.digits} digit${g.digits > 1 ? 's' : ''} × ${bd} digit${bd > 1 ? 's' : ''} · ${g.carry ? 'with carry' : 'no carry'}`; }
   return `${g.digits} digit${g.digits > 1 ? 's' : ''} · ${g.carry ? (sub ? 'with borrow' : 'with carry') : (sub ? 'no borrow' : 'no carry')}`;
@@ -120,7 +120,7 @@ export const groupLabel = (g: Group & { op?: Op; dm?: boolean; find?: Find }, op
 // (it. 321, Lessons: numbers with a minus) `sx`: the addition as written, with its signs (−27 + 15); `sr`: its answer
 // (−12); `sn`: which number has the minus ('a' first, 'b' second, 'ab' both) — a and b are then the numbers WITHOUT
 // their signs, and `op` the column work they need: both with a minus → add; different signs → subtract (bigger − smaller)
-export type Question = Group & { a: number; b: number; choice?: number[]; da?: number; db?: number; op?: Op; dm?: boolean; fr?: [number, number, number, number]; fs?: [number, number]; sx?: string; sr?: string; sn?: 'a' | 'b' | 'ab'; sneg?: boolean; sv?: string; pt?: [number, number]; /** (it. 1241) a custom test: the question on one line, and which of its three numbers the child finds (7 + ? = 12) */ find?: Find; /** … and how many points it is worth */ pts?: number };
+export type Question = Group & { a: number; b: number; choice?: number[]; da?: number; db?: number; op?: Op; dm?: boolean; fr?: [number, number, number, number]; fs?: [number, number]; sx?: string; sr?: string; sn?: 'a' | 'b' | 'ab'; sneg?: boolean; sv?: string; pt?: [number, number]; /** (it. 1241) a custom test: the question on one line, and which of its three numbers the child finds (7 + ? = 12) */ find?: Find; /** (it. 1252) a custom test: the answer of two fractions stays over their own bottom number (1/8 + 3/8 = 4/8) */ same?: boolean; /** two bars beside them, cut into their equal parts */ bars?: boolean; /** a division in the long way: 84 under its line, the answer over it */ long?: boolean; /** … and how many points it is worth */ pts?: number };
 export type Find = 'a' | 'b' | 'sum';
 // (it. 487) `pt`: × with decimals (lesson m8) — a and b are worked without their points, `pt` the digits after the point of
 // each as written (in `sx`, the answer in `sr`); a × with a minus (m9) is the same, with `sn` instead
@@ -146,12 +146,15 @@ export const fracCalc = (fr: [number, number, number, number], fop: FOp, fs: [nu
   const g = gcd(n, d) || 1;
   return [n / g, d / g];
 };
+/** (it. 1252) two fractions with one bottom number: the top of their answer */
+export const sameTop = (q: { a: number; b: number; fop?: FOp; carry?: boolean }): number => (fopOf(q) === 'sub' ? q.a - q.b : q.a + q.b);
 const fracSymbol = (f: FOp): string => ({ add: '+', sub: '−', mul: '×', div: '÷' }[f]);
-export const resultOf = (q: { a: number; b: number; op?: Op; dm?: boolean; find?: Find }): number => (q.find === 'a' ? q.a : q.find === 'b' ? q.b : q.op === 'sub' ? q.a - q.b : q.op === 'mul' ? q.a * q.b
+export const resultOf = (q: { a: number; b: number; op?: Op; dm?: boolean; find?: Find }): number => (q.find === 'a' ? q.a : q.find === 'b' ? q.b : q.op === 'frac' && (q as Question).same ? fracVal(sameTop(q as Question), (q as Question).fr![1]) : q.op === 'sub' ? q.a - q.b : q.op === 'mul' ? q.a * q.b
   : q.op === 'frac' && (q as Question).fr ? fracVal(...fracCalc((q as Question).fr!, fopOf(q as Question), (q as Question).fs))
   : q.op === 'div' ? (q.dm ? Math.floor((q.a * DIV_SCALE) / q.b) : Math.floor(q.a / q.b) * DIV_SCALE + (q.a % q.b)) : q.a + q.b);
 // an answer as the child reads it: "8 r 3", "8.428", "3.5"; the other operations as written (showNum)
 export const answerText = (q: Question, v: number, dense = false): string => {
+  if (q.find === 'a' || q.find === 'b') return String(v); // (one number, whatever stands around it)
   if (q.op === 'frac') { const [n, d] = fracOf(v); return `${n < 0 ? '−' : ''}${Math.abs(n)}/${d}`; }
   if (q.op !== 'div') return showNum(q, v, dense);
   const w = Math.floor(v / DIV_SCALE), f = v % DIV_SCALE;
@@ -162,7 +165,7 @@ export const answerText = (q: Question, v: number, dense = false): string => {
 };
 // (multiplication by 2 digits, it. 308) the two partial rows written under the line: a × the units digit, and a × the
 // tens digit with its 0 at the end (47 × 23: 141 and 940), then their sum; they are kept where the carries are kept
-export const isMul2 = (q: { op?: Op; b: number }): boolean => q.op === 'mul' && q.b >= 10;
+export const isMul2 = (q: { op?: Op; b: number; find?: Find }): boolean => q.op === 'mul' && q.b >= 10 && !q.find; // (it. 1252: on one line it has no rows)
 export const partialsOf = (q: { a: number; b: number }): [number, number] => [q.a * (q.b % 10), q.a * Math.floor(q.b / 10) * 10];
 // the boxes of each row (always as many as the longest can need, so they don't tell the answer's length)
 export const mul2Widths = (q: { a: number }): { p1: number; p2: number; sum: number } => { const la = String(q.a).length; return { p1: la + 1, p2: la + 2, sum: la + 2 }; };
@@ -225,7 +228,7 @@ export const carryRight = (q: Question, carry: string[] | undefined): boolean =>
 // (fractions: any equal fraction is right — 10/12 for 5/6)
 export const answerRight = (q: Question, value: number | null | undefined): boolean => {
   if (value === null || value === undefined) return false;
-  if (q.op === 'frac') { const [n, d] = fracOf(value), [rn, rd] = fracOf(resultOf(q)); return d > 0 && n * rd === rn * d; }
+  if (q.op === 'frac' && !q.find) { const [n, d] = fracOf(value), [rn, rd] = fracOf(resultOf(q)); return d > 0 && n * rd === rn * d; }
   return value === resultOf(q);
 };
 export const isRight = (q: Question, value: number | null | undefined, carry: string[] | undefined): boolean =>
@@ -240,8 +243,8 @@ export const exprText = (q: Question): string => {
   return `${showOperand(q, 'a')} ${sign} ${showOperand(q, 'b')}`;
 };
 /** (it. 1241) the question as it is asked: « 58 + 7 = ? », « 7 + ? = 12 » */
-export const lineOf = (q: { a: number; b: number; op?: Op }): { sign: '+' | '−'; r: number } => (q.op === 'sub' ? { sign: '−', r: q.a - q.b } : { sign: '+', r: q.a + q.b });
-export const askText = (q: Question): string => { const { sign, r } = lineOf(q); return q.find === 'a' ? `? ${sign} ${q.b} = ${r}` : q.find === 'b' ? `${q.a} ${sign} ? = ${r}` : `${exprText(q)} = ?`; };
+export const lineOf = (q: { a: number; b: number; op?: Op }): { sign: '+' | '−' | '×' | '÷'; r: number } => (q.op === 'sub' ? { sign: '−', r: q.a - q.b } : q.op === 'mul' ? { sign: '×', r: q.a * q.b } : q.op === 'div' ? { sign: '÷', r: Math.floor(q.a / q.b) } : { sign: '+', r: q.a + q.b });
+export const askText = (q: Question): string => { if (q.op === 'frac' && q.fr && q.find) { const d = q.fr[1]; return `${q.find === 'a' ? '?' : q.a}/${d} ${fracSymbol(fopOf(q))} ${q.find === 'b' ? '?' : q.b}/${d} = ${sameTop(q)}/${d}`; } const { sign, r } = lineOf(q); return q.find === 'a' ? `? ${sign} ${q.b} = ${r}` : q.find === 'b' ? `${q.a} ${sign} ? = ${r}` : `${exprText(q)} = ?`; };
 // the carries as written, leftmost column first ("1 –")
 export const carryText = (q: Question, carry: string[] | undefined): string => isMul2(q) ? `${carry?.[0] || '–'} + ${carry?.[1] || '–'}` :
   Array.from({ length: carryBoxes(q) }, (_, k) => (carry?.[k] && carry[k] !== '0' ? carry[k] : '–')).reverse().join(' ');

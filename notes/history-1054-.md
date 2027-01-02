@@ -1,5 +1,10 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1237 — GCF & LCM, grade 6: rows, lists, jumps, a tree, two circles, a factor pulled out; 12 lessons, tests
+Julian: "proportions, colours in harmony, fluid on every device, the keys metallic, with shadows". The rules: R46.
+- Six tabs, 12 lessons, 18 kinds of questions (factors, multiples, how many factors, primes, the GCF, the LCM, prime factors, out of the primes, bags, buses, which of the two, three numbers, GCF · LCM, a fraction in one step, a factor out of a sum, find the mistake).
+- Seen: every tab and step at 320, 390, 667, 820, 844, 1280 (nothing over anything else), Explain to Me on all tabs to its end, all lessons at 390×844, by sample at 820×1180; tests by sample.
+
 ### 1236 — Scatter Plots, grade 8: a cloud of points, a line through it, a table of two questions; 12 lessons, tests
 The rules: R45.
 - Six tabs, 12 lessons, 17 kinds of questions (read a point, up or down, the one far away, linear or not, the best line of three, the slope and the beginning, predict and back, the equation, how far off, a missing number in a table, percents of a row, is there an association, together or because, find the mistake).

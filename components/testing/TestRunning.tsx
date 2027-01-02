@@ -6,8 +6,9 @@ import { RunClock } from './reel/timeBits';
 import { TimerBubble } from './TimerBubble';
 import { answerRight, carryBoxes, carryExpectedText, carryText, decOf, isRight, resultOf, dropsCarry, answerText, askText, exprText, fracOf, groupLabel, isMul2, levelOf, markBoxes, mul2Widths, showOperand, type Question } from './model/additionModel';
 import { type AdditionTest } from './useAdditionTest';
-import { AnswerRow, CHECK, CarryRow, ChoicePill, Column, DivLine, FindLine, Fit, Frac, FracLine, LABEL, Mul2Column, NEXT, NavButton, Num, SFrac, Steady, colsFor, gapsOf, numFont, opWord, signOf, widestOperand, zeroShown } from './testUi';
+import { AnswerRow, CHECK, CarryRow, ChoicePill, Column, DivLine, FindLine, Fit, Frac, FracLine, LABEL, LongDiv, LongDone, askNode, Mul2Column, NEXT, NavButton, Num, SFrac, Steady, colsFor, gapsOf, numFont, opWord, signOf, widestOperand, zeroShown } from './testUi';
 // (it. 494, refactor) UnansweredDialog: ./ui/dialogs.tsx
+import { fracNodes } from '../math/inlineFrac';
 import { StopTest } from './StopTest';
 import { UnansweredDialog } from './ui/dialogs';
 import { runningBoxes } from './runningBoxes';
@@ -15,8 +16,8 @@ export { UnansweredDialog };
 
 /** « 47 + 8 = 55 », or what it is and what was written */
 function DrillSaid({ q, v, carry }: { q: Question; v: number; carry: string[] }): ReactElement {
-  const ok = isRight(q, v, carry), res = answerRight(q, v), whole = q.find ? askText(q).replace('?', String(resultOf(q))) : `${exprText(q)} = ${answerText(q, resultOf(q))}`;
-  return <span className="animate-text-in text-[1.05rem] font-bold text-zinc-200"><b style={{ color: ok ? '#4ccf8a' : '#f2819f' }}>{ok ? '✓ Right.' : '✗ Not yet.'}</b> {whole}{ok ? '' : res ? `. The ${q.op === 'sub' ? 'borrow' : 'carry'} is ${carryExpectedText(q)}, not ${carryText(q, carry)}.` : `, not ${answerText(q, v)}.`}</span>;
+  const ok = isRight(q, v, carry), res = answerRight(q, v), whole = fracNodes(q.find ? askText(q).replace('?', String(resultOf(q))) : `${exprText(q)} = ${answerText(q, resultOf(q))}`);
+  return <span className="animate-text-in text-[1.05rem] font-bold text-zinc-200"><b style={{ color: ok ? '#4ccf8a' : '#f2819f' }}>{ok ? '✓ Right.' : '✗ Not yet.'}</b> {whole}{ok ? '' : res ? `. The ${q.op === 'sub' ? 'borrow' : 'carry'} is ${carryExpectedText(q)}, not ${carryText(q, carry)}.` : <>, not {fracNodes(answerText(q, v))}.</>}</span>;
 }
 export function Running({ t }: { t: AdditionTest }): ReactElement {
   const q = t.questions[t.index];
@@ -199,7 +200,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
     setPRows([row(g[0] ?? '', w.p1), row(g[1] ?? '', w.p2).map((x, k) => (k === 0 ? '0' : x))]);
   }, [t.index, t.questions, t.carries]);
   const choiceRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const choiceDigits = Math.max(1, ...t.questions.flatMap(x => (x.choice ?? []).map(v => answerText(x, v, dense).length)));
+  const choiceDigits = Math.max(1, ...t.questions.flatMap(x => (x.choice ?? []).map(v => (x.op === 'frac' ? 2 : answerText(x, v, dense).length))));
   useEffect(() => {
     // (write: the first empty box from the right, the units if all are written)
     const g = t.answers[t.index];
@@ -241,7 +242,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
   // the last carry comes down (pressed then: kept as soon as it has landed). Off only with nothing written, or with an
   // answer already kept and unchanged
   const anyWritten = q.choice ? value !== '' : isLine ? ln !== '' : isFrac ? fn !== '' || fd !== '' || fneg : isDiv ? dq.some(Boolean) || dd.some(Boolean) || drm !== '' : cells.some(Boolean) || work.some(Boolean);
-  const { send, fracBox, divBoxes, rowBox, cellBox, zeroBox, carryBox } = runningBoxes({ anyWritten, changed, drop, commitAfter, drops, carry, boxes, cellsRaw, columns, cells, dropT, setDrop, answerValue, isFrac, setMissing, fRefs, fn, isDiv, dq, dRefs, divW, dd, writable, focusCell, commit, cellRefs, q, setFocusK, setCells, carryInputs, landed, missing, focusK, zeroRefs, zs, setFocusZ, setZeros, gaps, t, focusZ, fd, setFocusP, setFd, setFn, focusP, drm, setDq, setDd, setDrm, pRefs, pRows, setPRows, mw, setFocusC, setCarry, setLanded, afterCarry, focusC, dropEl });
+  const { send, fracBox, divBoxes, longBoxes, rowBox, cellBox, zeroBox, carryBox } = runningBoxes({ anyWritten, changed, drop, commitAfter, drops, carry, boxes, cellsRaw, columns, cells, dropT, setDrop, answerValue, isFrac, setMissing, fRefs, fn, isDiv, dq, dRefs, divW, dd, writable, focusCell, commit, cellRefs, q, setFocusK, setCells, carryInputs, landed, missing, focusK, zeroRefs, zs, setFocusZ, setZeros, gaps, t, focusZ, fd, setFocusP, setFd, setFn, focusP, drm, setDq, setDd, setDrm, pRefs, pRows, setPRows, mw, setFocusC, setCarry, setLanded, afterCarry, focusC, dropEl });
   return (
     // (Julian, phone) compact, so that everything fits above the keyboard: smaller gaps; the clocks on their own lines
     // (Julian) Start test: it comes in as Show me how does — from both sides, meeting in the middle (1s)
@@ -283,7 +284,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
       </div>
       <form ref={form} className="flex flex-wrap items-end gap-x-3 sm:gap-x-4 gap-y-2 sm:gap-y-3" onSubmit={e => { e.preventDefault(); send(); }}>
         {q.choice ? (<>
-          {q.find ? <div className="basis-full"><FindLine q={q} answer={<span className={`inline-flex min-w-[1.3em] justify-center rounded-[0.16em] border border-dashed border-zinc-600 px-[0.14em] transition-colors ${value ? 'text-cyan-200' : 'text-zinc-600'}`}>{value || '?'}</span>} /></div> : q.op === 'frac' ? <div className="basis-full"><FracLine q={q} answer={value ? <SFrac v={Number(value)} className="text-cyan-200" /> : <span className="font-sans text-zinc-600">?</span>} /></div> : q.op === 'div' ? <div className="basis-full"><DivLine q={q} answer={<span className={`font-sans transition-colors ${value ? 'text-cyan-200' : 'text-zinc-600'}`}>{value ? answerText(q, Number(value)) : '?'}</span>} /></div> :
+          {q.find ? <div className="basis-full"><FindLine q={q} answer={<span className={`inline-flex min-w-[1.3em] justify-center rounded-[0.16em] border border-dashed border-zinc-600 px-[0.14em] transition-colors ${value ? 'text-cyan-200' : 'text-zinc-600'}`}>{value || '?'}</span>} /></div> : q.op === 'frac' ? <div className="basis-full"><FracLine q={q} answer={value ? <SFrac v={Number(value)} className="text-cyan-200" /> : <span className="font-sans text-zinc-600">?</span>} /></div> : q.op === 'div' && q.long ? <div className="basis-full">{value ? <LongDone q={q} text={answerText(q, Number(value))} color="#a5f3fc" /> : <LongDiv q={q} top={k => (k === String(Math.floor(q.a / q.b)).length - 1 ? <span className="text-zinc-600">?</span> : null)} />}</div> : q.op === 'div' ? <div className="basis-full"><DivLine q={q} answer={<span className={`font-sans transition-colors ${value ? 'text-cyan-200' : 'text-zinc-600'}`}>{value ? answerText(q, Number(value)) : '?'}</span>} /></div> :
           <Column q={q} cols={colsFor(t.questions, q)} dense={dense} ghost={k => zeroShown(q, k)} answer={<Num text={value || '?'} dense={dense} dec={decOf(q)} className={`block transition-colors ${value ? 'text-cyan-200' : 'text-zinc-600'}`} />} />}
           {/* (Julian) on a phone one under the other (four in one line don't fit there, not even half the size: the
               smallest font the browser draws is too big for that); from sm up side by side, as many in a row as fit.
@@ -299,7 +300,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
               else if (e.key === 'Enter') { e.preventDefault(); send(); }
             }}>
             {q.choice.map((v, i) => (
-              <ChoicePill key={i} font={numFont(q)} value={answerText(q, v, dense)} checked={value === String(v)} onSelect={() => setValue(String(v))}
+              <ChoicePill key={i} font={numFont(q)} value={q.op === 'frac' && !q.find ? <SFrac v={v} className="text-[0.84em]" /> : answerText(q, v, dense)} checked={value === String(v)} onSelect={() => setValue(String(v))}
                 focusable={value === '' ? i === 0 : value === String(v)} pillRef={el => { choiceRefs.current[i] = el; }} digits={choiceDigits} />
             ))}
           </div>
@@ -307,7 +308,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
           <span className="basis-full h-0" aria-hidden="true" />
         </>) : (
         // (Fit: on a phone a long one — Pro with decimals — zooms down rather than run off the edge, "Carry" with it)
-        isLine ? <Fit dep={t.index}><FindLine q={q} pad="1rem" answer={<input ref={lnRef} value={ln} inputMode="numeric" enterKeyHint="go" autoComplete="off" maxLength={4} aria-label={`${askText(q)} The number that is missing`} onChange={e => setLn(e.target.value.replace(/\D/g, '').slice(0, 4))} onFocus={e => e.currentTarget.select()} className="h-[1.3em] w-[2.5em] rounded-[0.16em] border border-zinc-600 bg-zinc-950 p-0 text-center font-black leading-none text-amber-200 outline-none [font-family:inherit] focus:border-amber-400" />} /></Fit>
+        isLine ? <Fit dep={t.index}><FindLine q={q} pad="1rem" answer={<input ref={lnRef} value={ln} inputMode="numeric" enterKeyHint="go" autoComplete="off" maxLength={4} aria-label={`${askText(q)} The number that is missing`} onChange={e => setLn(e.target.value.replace(/\D/g, '').slice(0, 4))} onFocus={e => e.currentTarget.select()} className={`h-[1.3em] ${q.find === 'sum' && resultOf(q) > 999 ? 'w-[3.1em]' : 'w-[2.5em]'} rounded-[0.16em] border border-zinc-600 bg-zinc-950 p-0 text-center font-black leading-none text-amber-200 outline-none [font-family:inherit] focus:border-amber-400`} />} /></Fit>
         : isFrac ? <Fit dep={t.index}><FracLine q={q} pad="1rem" answer={<span className="inline-flex items-center gap-x-[0.15em]">
           {q.fs && (
             // (the answer's sign: + or −, a tap changes it)
@@ -316,6 +317,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
           )}
           <Frac n={fracBox(0)} d={fracBox(1)} />
         </span>} /></Fit>
+        : isDiv && q.long ? <Fit dep={t.index}><LongDiv q={q} pad="1rem" {...longBoxes} /></Fit>
         : isDiv ? <Fit dep={t.index}><DivLine q={q} pad="1rem" answer={divBoxes()} /></Fit>
         : mul2 ? <Fit dep={t.index}><Mul2Column q={q} cols={colsFor(t.questions, q)} pad="1.6rem" dense={dense} p1={<AnswerRow n={mw.p1} cell={k => rowBox(0, k)} />} p2={<AnswerRow n={mw.p2} cell={k => rowBox(1, k)} />} sum={<AnswerRow n={nCells} cell={cellBox} />} /></Fit>
         : <Fit dep={t.index}><Column q={q} cols={colsFor(t.questions, q)} pad="1.6rem" dense={dense} ghost={zeroBox} carry={<CarryRow n={boxes} box={carryBox} labelRight dec={decOf(q)} sub={q.op === 'sub'} />} answer={<AnswerRow n={nCells} cell={cellBox} dec={decOf(q)} />} /></Fit>)}
@@ -341,7 +343,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
       <StopTest covers onStop={() => (t.answered > 0 ? t.finishNow() : t.cancel())} />
       <div className="min-h-6 text-sm" aria-live="polite">
         {/* (only kept: whether it is right is told at Finish, the answer can still be changed) */}
-        {last && !t.drill && <span className="font-bold text-zinc-300">Saved: {last.n}. {last.q.op === 'frac' ? exprText(last.q) : last.q.find ? askText(last.q).replace(' = ?', '') : <>{showOperand(last.q, 'a', dense)} {signOf(last.q)} {showOperand(last.q, 'b', dense)}</>}{last.q.find === 'a' || last.q.find === 'b' ? ': ' : ' = '}<span className="text-amber-200">{answerText(last.q, last.value, dense)}</span>{carryBoxes(last.q) > 0 && <> · {isMul2(last.q) ? 'rows' : last.q.op === 'sub' ? 'borrow' : 'carry'} <span className="text-amber-200">{carryText(last.q, last.carry)}</span></>}</span>}
+        {last && !t.drill && <span className="font-bold text-zinc-300">Saved: {last.n}. {last.q.op === 'frac' ? askNode(last.q, false) : last.q.find ? askText(last.q).replace(' = ?', '') : <>{showOperand(last.q, 'a', dense)} {signOf(last.q)} {showOperand(last.q, 'b', dense)}</>}{last.q.find === 'a' || last.q.find === 'b' ? ': ' : ' = '}<span className="text-amber-200">{fracNodes(answerText(last.q, last.value, dense))}</span>{carryBoxes(last.q) > 0 && <> · {isMul2(last.q) ? 'rows' : last.q.op === 'sub' ? 'borrow' : 'carry'} <span className="text-amber-200">{carryText(last.q, last.carry)}</span></>}</span>}
       </div>
     </div>
   );

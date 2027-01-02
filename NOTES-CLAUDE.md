@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 2 Jan 2027, after iteration 1251) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 2 Jan 2027, after iteration 1252) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -386,6 +386,17 @@ mai facem, unde e în cod. Cele mai noi sus.
 - The child moves it: the last tower (The mean), the frame over the crowd (Fair or not?), both ends of the line (A line: how far off it is, on average); a slider for the rest.
 - The numbers are made, not free: a mean, a median and a mean distance are always whole (`UNEVEN`, `DEVS`, `AROUND`), one number comes most often (`COUNTS`), the five numbers of a box never touch (`eleven`), the good line is clearly the best of the three.
 - A percent is worked out with `pct(k, n)`, never `k / n * 100` (55.00000000000001).
+
+### R52 — ⚠ CUSTOM IN GRADE 3: Multiplication, Division, First fractions (it. 1252, 2 Jan 2027)
+- All of R48, R50, R51 holds: the same three tabs, columns, keys. Multiplication and Division are in `sumRule` (customRules.ts), the fractions in `fracRules.tsx` (AdditionTest.tsx chooses).
+- **Multiplication**: Times 2, 5, 10 / 3 and 4 / 6 to 9, Missing number, Times tens, Two digits. Up to three digits by two, the answer up to 9,999. In a column the longer number goes on top.
+- **Division**: By 2, 5, 10 / 3 and 4 / 6 to 9, Missing number, Some left over, Two digits. Not by 0, the bigger number first; with something left over only the answer can be asked; what is left over has one digit (one box in the test). Its second way to be shown is **Long way** (`long`, `LongDiv` in testUi.tsx): the number under its line, each digit of the answer over its own, r beside them.
+- **First fractions: two tops and ONE bottom**, typed once, standing under both (`under`, box `d`, 2 to 12; tops 1 to 9, never over the bottom). Two sides, Add | Take away (`sides`, `signs`, `sideOf`), where the others have Digits | By hand; no paper. A digit goes on by itself: top, bottom, top (after a 1 in the bottom it waits: 10, 11, 12). The ? on the answer or on a top, never on the bottom. Six kinds on each side. Option: Bars, hidden or shown (`bars`).
+- **The answer keeps the bottom it was asked with** (`same`): 1/8 + 3/8 = 4/8, and 1/2 is right, too. The ordinary test still shows it made simpler.
+- A question without `find` goes to the ordinary boxes of its subject (the digits of a division, the two boxes of a fraction); with `find` it is one box on a line. ⚠ `isMul2` is false on a line: 6 × 40 = ? has no rows.
+- By hand: × with `readSum(…, true)`, ÷ with `readDiv`; there the dots of ÷ are kept, however short.
+- Everywhere in the tests now: fractions with a lying line in the answers to pick from, in « Saved », in the results; ÷, never « : ».
+- The shield on a phone: where the other shields have one choice fewer (Multiplication) the last line of Custom's foot goes, or its keys stood out of the card.
 
 ### R51 — ⚠ CUSTOM IN GRADE 2: Addition, Subtraction, Money & Time (it. 1251, 2 Jan 2027)
 - All of R48 and R50 holds: the same three tabs, columns, keys. What differs is the rule (`Rule` in custom/customRules.ts).
@@ -1066,7 +1077,7 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Open items
 - **What is missing, in the order proposed to Julian (1 Jan 2027, he asked "what else?"):** 1. real accounts on a server (everything else waits for it); 2. « What now? »: which level or subject comes next; 3. the mistakes used: done right after a test (R49), not yet kept and given again days later; 4. a page for the parent; then word problems in the lower grades, ten quiet minutes a day, the question read aloud in tests. Also proposed: a test sent by a link. He has not decided on these. (A simpler Custom: done, it. 1249.)
-- **Custom tests (R48) go on (Julian, 1 Jan 2027: "putem să începem cu prima lecție de la clasa 1 și de acolo să urmăm un exemplu").** Done: all of grades 1 and 2 (R48, R50, R51). **Next, after he has looked at it:** grade 3 (Multiplication, Division, First fractions), then grade by grade; proposed to him: Cloudflare first. Not tried: a real finger.
+- **Custom tests (R48) go on (Julian, 1 Jan 2027: "putem să începem cu prima lecție de la clasa 1 și de acolo să urmăm un exemplu").** Done: all of grades 1, 2 and 3 (R48, R50, R51, R52). **Next, after he has looked at it:** grade 4, then grade by grade; proposed to him: Cloudflare first. Not tried: a real finger.
 - **Hosting: off GitHub Pages, soon (Julian, 1 Jan 2027: "in curând"; not begun).** Why: free Pages needs the repository public; he wants the source hidden. Proposed: Cloudflare Pages (free, private repositories, publishes on every push). Order: Cloudflare up and seen working, THEN the repository private (that takes the Pages site down). He makes the account and the link to GitHub; here: the static export's settings (today only in `.github/workflows/nextjs.yml`; no base path there). Before real users: the test accounts' password (lib/accounts.ts).
 - **(Julian, 29 Dec 2026, "maybe, in the future")** no texts to read in grades 1 and 2 anywhere, only the voice; reading from grade 3 on. Not decided for the rest; today: Write it, and Explain to Me in grade 1's Addition and Subtraction (it. 1175, `heard`).
 - **⚠ The American curriculum, grades 6–8 (31 Dec 2026; Common Core; proposed to Julian, he begins with what he picks).** Step 1, what we have, at the right grade: **Two-Step Equations in grade 7: done (it. 1209, R33); One-Step Equations in grade 6: done (it. 1210, R34); Two-Step Inequalities in grade 7: done (it. 1217, R36); Like Terms in grade 7, as Simplify Expressions: done (it. 1218, R37); Circles in grade 7: done (it. 1219, R38; grade 6's Flat Shapes keeps its circle, said to be an extra); Volume and Areas of boxes and prisms, as Boxes (6) and Prisms (7): done (it. 1220, 1221, R39). Step 1 is done. Step 2: Percents (6) and Percent Change (7): done (it. 1222, 1223, R40); Number Line and Coordinate Plane (6): done (it. 1224, 1225, R41); Angles (7) and Parallel Lines (8): done (it. 1226, 1227, R42); Scale Drawings (7) and Transformations (8): done (it. 1228, 1229, R43); Powers (6) and Scientific Notation (8): done (it. 1230, 1231, R44). Data (6), Samples (7) and Scatter Plots (8): done (it. 1234–1236, R45). GCF & LCM (6): done (it. 1237, R46). Step 2 is done.** Step 2, new boards, in this order: Percents (6, 7), Number Line & Coordinate Plane (6), Angles (7, 8), Transformations with scale drawings (7, 8), Powers & Scientific Notation (6, 8), Data (6, 7), Scatter Plots (8), GCF & LCM (6). Quadratics, algebraic fractions, factoring and geometry in space are high school there: also to be shown in 9–10. Grade 8's Equations: done (it. 1207, 1208); its Pro test is harder now: done (it. 1238, R46). **The whole plan is done; Julian says what comes next.** After step 1: Write it for equations (first x with every left and right side, number or expression, then parentheses and fractions, then systems; about 10 x and 10 y drawn by Julian). The Romanian grade 8 subjects and lessons stay as they are.
@@ -1106,6 +1117,13 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
+
+### 1252 — Custom in grade 3: Multiplication, Division, First fractions
+- Julian: "on the same template, the same workshop; on the phone, the tablet, everything excellent; no flicker". R52.
+- Checked: 95,808 questions made, each answer worked out again, exactly one right among the four to pick from; whole tests written and picked in all three, both ways of showing them; the PDF window; the columns 0 px off and nothing moving on 340 × 740, 412 × 860, 740 × 340, 915 × 412, 744 × 1133, 820 × 1180, 768 × 1024, 1180 × 820, 1280 × 720, 1920 × 1080; How to use on a phone both ways; × and ÷ written by hand; grades 1 and 2 as before. Missing pieces of the picture (R14, MEM 21): 0 at rest, on the three tabs, while scrolling and in the test; one to three frames as a window opens (about 0.05 s), the same in Addition, committed before
+- Found and mended: 6 × 40 on a line was marked wrong (it waited for rows that are not there); Custom's keys out of its card in Multiplication on a phone; 9,022 too wide for its box; on a tablet the lines of the fractions touched the + and the =; « it is 5 fourths » on two lines moved the keys on a narrow phone; on a phone on its side, 412 px high, the guide's words lay over the keys (now wide and low there, too, in every subject).
+- On a low laptop (1280 × 720) the kinds and the fractions are lower, so Start test and its three keys are in sight.
+- To check by Julian: a real finger (dragging, writing × and ÷).
 
 ### 1251 — Custom in grade 2: Addition, Subtraction, Money & Time
 - Julian: "you know now how to do them; the right colours, the keys arranged, on the phone and the tablet". R51.
@@ -1178,9 +1196,4 @@ No new signs; the same window as in grade 1. Seen: 347 + 285, 52 − 17 = 35.
 The rules: R46.
 - Two parentheses, parentheses on both sides, x in two fractions, decimals on both sides, which plan, find the mistake; lessons 13–16. 600 questions of each kind: every line of the working put to the test with its x.
 - **Answers that are fractions: the keys are higher** (probTry, `tall`): the top number stood on the key's edge, in all subjects.
-
-### 1237 — GCF & LCM, grade 6: rows, lists, jumps, a tree, two circles, a factor pulled out; 12 lessons, tests
-Julian: "proportions, colours in harmony, fluid on every device, the keys metallic, with shadows". The rules: R46.
-- Six tabs, 12 lessons, 18 kinds of questions (factors, multiples, how many factors, primes, the GCF, the LCM, prime factors, out of the primes, bags, buses, which of the two, three numbers, GCF · LCM, a fraction in one step, a factor out of a sum, find the mistake).
-- Seen: every tab and step at 320, 390, 667, 820, 844, 1280 (nothing over anything else), Explain to Me on all tabs to its end, all lessons at 390×844, by sample at 820×1180; tests by sample.
 

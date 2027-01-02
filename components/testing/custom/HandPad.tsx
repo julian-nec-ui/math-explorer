@@ -6,10 +6,11 @@ import { useCallback, useEffect, useRef, useState, type ReactElement } from 'rea
 import { KeyWords } from '../../ui/KeyIcon';
 import type { Line } from '../../write/reader';
 import { readSum, type Said, type Sign, type Stroke } from '../../write/sums';
+import { readDiv } from '../../write/divRead';
 import { remember, teach } from '../../write/ownSigns';
 import { MOST_DIGITS } from './customModel';
 
-export function HandPad({ on, sign, eg, start, onNumbers }: { /** it is the one in sight */ on: boolean; /** the workshop's operation */ sign: '+' | '−'; /** 7 + 5, as it is written here */ eg: string; /** its first words, if others */ start?: string; onNumbers: (a: string, b: string | null) => void }): ReactElement {
+export function HandPad({ on, sign, eg, start, onNumbers }: { /** it is the one in sight */ on: boolean; /** the workshop's operation */ sign: '+' | '−' | '×' | '÷'; /** 7 + 5, as it is written here */ eg: string; /** its first words, if others */ start?: string; onNumbers: (a: string, b: string | null) => void }): ReactElement {
   const START = start ?? `Write ${eg} here, or just one number.`, cv = useRef<HTMLCanvasElement>(null), ink = useRef<Stroke[]>([]), pen = useRef<(Stroke & { by: number }) | null>(null), fixed = useRef<Said>({}), uid = useRef(1), timer = useRef(0);
   const [say, setSay] = useState(START), [ask, setAsk] = useState<Sign | null>(null), [any, setAny] = useState(false), give = useRef(onNumbers);
   useEffect(() => { give.current = onNumbers; });
@@ -26,7 +27,7 @@ export function HandPad({ on, sign, eg, start, onNumbers }: { /** it is the one 
     const end = () => wipe('Got it. The next one?'); if (out) out.finished.then(end, end); else end();
   }, [wipe]);
   const read = useCallback((late: boolean) => {
-    if (!ink.current.length) return; const r = readSum(ink.current, fixed.current), unclear = r.items.filter(t => !t.sure);
+    if (!ink.current.length) return; const r = sign === '÷' ? readDiv(ink.current, fixed.current) : readSum(ink.current, fixed.current, sign === '×'), unclear = r.items.filter(t => !t.sure);
     if (unclear.length > 2 || r.state === 'odd') { setSay('I can’t read this. Write it again, a little bigger.'); return; }
     if (unclear.length) { setAsk(unclear[0]); setSay('Which one is it?'); return; }
     if (r.toks.some(t => t.o !== undefined && t.o !== '=' && t.o !== sign)) { setSay(`Only ${sign} here. Write it again.`); return; }
@@ -43,7 +44,7 @@ export function HandPad({ on, sign, eg, start, onNumbers }: { /** it is the one 
   const at = (e: React.PointerEvent): number[] => { const r = cv.current!.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   const down = (e: React.PointerEvent) => { if (pen.current || (e.pointerType === 'mouse' && e.button) || ask) return; e.preventDefault(); window.clearTimeout(timer.current); try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* (the guide's hand is not a real pointer) */ } pen.current = { id: uid.current++, by: e.pointerId, p: [at(e)] }; setAny(true); draw(); };
   const move = (e: React.PointerEvent) => { const p = pen.current; if (!p || p.by !== e.pointerId) return; const r = cv.current!.getBoundingClientRect(), l = e.nativeEvent.getCoalescedEvents?.() ?? []; for (const q of l.length ? l : [e.nativeEvent]) { const z = p.p[p.p.length - 1], x = q.clientX - r.left, y = q.clientY - r.top; if (Math.hypot(x - z[0], y - z[1]) > 1.6) p.p.push([x, y]); } draw(); };
-  const up = (e: React.PointerEvent) => { const p = pen.current; if (!p || p.by !== e.pointerId) return; pen.current = null; if (p.p.length > 2) ink.current.push({ id: p.id, p: p.p as Line }); setAny(ink.current.length > 0); draw(); timer.current = window.setTimeout(() => read(false), 700); };
+  const up = (e: React.PointerEvent) => { const p = pen.current; if (!p || p.by !== e.pointerId) return; pen.current = null; if (p.p.length > 2 || sign === '÷') ink.current.push({ id: p.id, p: p.p as Line }); setAny(ink.current.length > 0); draw(); timer.current = window.setTimeout(() => read(false), 700); };
   const pick = (s: string) => { if (!ask) return; fixed.current[ask.ids.join('.')] = s; teach(s, ask.strokes); setAsk(null); setSay(START); window.clearTimeout(timer.current); timer.current = window.setTimeout(() => read(true), 60); };
   return (
     <div className="cs-pad">

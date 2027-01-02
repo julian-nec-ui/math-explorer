@@ -1,12 +1,12 @@
 // (it. 1241, Julian: "a custom test, on order: a parent or a tutor makes it for this lesson, with more questions or fewer, easier or harder, another time") what such a
 // test is made of, and how it becomes the questions of the ordinary test (../useAdditionTest.ts). Begun with Addition in the 1st grade
-import { hasBorrow, hasCarry, makeChoices, type Find, type Question } from '../model/additionModel';
+import { hasBorrow, hasCarry, hasMulCarry, makeChoices, type Find, type Question } from '../model/additionModel';
 import { rand } from '../model/choices';
 import type { COp, Look, Points, Rule } from './customRules';
 
 export type { COp, Points };
 /** one question: both its numbers are always known here; `find`: the one that the student doesn't see (`sum`: the answer, in every operation) */
-export type CustomItem = { id: string; a: number; b: number; find: Find; pts: Points; /** (it. 1250) its kind, where a subject has more than one (placeRules.tsx); made from a seed (moneyRules.tsx): its few words in the list */ k?: string; say?: string };
+export type CustomItem = { id: string; a: number; b: number; find: Find; pts: Points; /** (it. 1250) its kind, where a subject has more than one (placeRules.tsx); made from a seed (moneyRules.tsx): its few words in the list */ k?: string; say?: string; /** (it. 1252, fractions) the bottom number of both */ d?: number };
 /** no time; for the whole test; for each question, one after the other, with no way back */
 export type CustomTime = { how: 'none' | 'all' | 'each'; secs: number };
 export type CustomTest = {
@@ -22,19 +22,27 @@ export const newId = (): string => `${Date.now().toString(36)}${(n++).toString(3
 export const emptyTest = (op: COp, grade: number | null, name = ''): CustomTest => ({ v: 1, id: newId(), name, op, grade, at: Date.now(), items: [], time: { how: 'none', secs: EACH.first }, answer: 'write', view: 'line', mix: false });
 
 // ——— questions made for the grown-up, a few at a time: the kinds of each operation are in customRules.ts ———
-const key = (i: Pick<CustomItem, 'a' | 'b' | 'find' | 'k' | 'say'>): string => `${i.say ?? `${i.a},${i.b}`}:${i.find}${i.k ?? ''}`;
+const key = (i: Pick<CustomItem, 'a' | 'b' | 'find' | 'k' | 'say' | 'd'>): string => `${i.say ?? `${i.a},${i.b}${i.d ? `/${i.d}` : ''}`}:${i.find}${i.k ?? ''}`;
 /** `count` of a kind, none that is there already (as long as there are others) */
 export const fill = (rule: Rule, k: string, count: number, have: readonly CustomItem[]): CustomItem[] => {
   const { one, hard } = rule, seen = new Set(have.map(key)), out: CustomItem[] = [];
-  for (let i = 0; i < count; i++) { const next = () => { const [a, b, find, kind, say] = one(k); return { a, b, find, ...(kind ? { k: kind } : {}), ...(say ? { say } : {}) }; }; let q = next(); for (let j = 0; j < 60 && seen.has(key(q)); j++) q = next(); seen.add(key(q)); out.push({ id: newId(), ...q, pts: hard(q).pts }); }
+  for (let i = 0; i < count; i++) { const next = () => { const [a, b, find, kind, say, d] = one(k); return { a, b, find, ...(kind ? { k: kind } : {}), ...(say ? { say } : {}), ...(d ? { d } : {}) }; }; let q = next(); for (let j = 0; j < 60 && seen.has(key(q)); j++) q = next(); seen.add(key(q)); out.push({ id: newId(), ...q, pts: hard(q).pts }); }
   return out;
 };
 
 // ——— the test ———
 export const pointsOf = (t: Pick<CustomTest, 'items'>): number => t.items.reduce((s, i) => s + i.pts, 0);
 const shuffled = <T,>(l: readonly T[]): T[] => { const o = [...l]; for (let i = o.length - 1; i > 0; i--) { const j = rand(i + 1); [o[i], o[j]] = [o[j], o[i]]; } return o; };
-export const toQuestions = (t: CustomTest): Question[] => (t.mix ? shuffled(t.items) : t.items).map(({ a, b, find, pts }) => {
-  const q: Question = { a, b, pts, digits: Math.max(String(a).length, String(b).length), carry: t.op === 'sub' ? hasBorrow(a, b) : hasCarry(a, b), ...(t.op === 'sub' ? { op: t.op } : {}), ...(t.view === 'column' && find === 'sum' ? {} : { find }) };
+/** one of them as the ordinary test knows it. A division and a fraction whose answer is asked have their own boxes there: no `find` */
+const asked = (t: CustomTest, { a, b, find, pts, k, d = 2 }: Omit<CustomItem, 'id'>): Question => {
+  const sum = find === 'sum', column = t.view === 'column' && sum, len = (n: number) => String(n).length, digits = Math.max(len(a), len(b));
+  if (t.op === 'mul') { const [x, y] = column && len(b) > len(a) ? [b, a] : [a, b]; return { a: x, b: y, pts, op: 'mul', digits: len(x), bd: len(y), carry: hasMulCarry(x, y), ...(column ? {} : { find }) }; } // (in a column the longer one goes on top)
+  if (t.op === 'div') return { a, b, pts, op: 'div', digits: len(a), bd: len(b), carry: a % b > 0, table: b < 11 && a <= 10 * b + 9 && len(a) < 3, ...(column ? { long: true } : {}), ...(sum ? {} : { find }) };
+  if (t.op === 'frac') return { a, b, pts, op: 'frac', digits: 1, carry: k === 'sub', fop: k === 'sub' ? 'sub' : 'add', fk: 'same', same: true, fr: [a, d, b, d], ...(t.view === 'column' ? { bars: true } : {}), ...(sum ? {} : { find }) };
+  return { a, b, pts, digits, carry: t.op === 'sub' ? hasBorrow(a, b) : hasCarry(a, b), ...(t.op === 'sub' ? { op: t.op } : {}), ...(column ? {} : { find }) };
+};
+export const toQuestions = (t: CustomTest): Question[] => (t.mix ? shuffled(t.items) : t.items).map(({ a, b, find, pts, k, d }) => {
+  const q = asked(t, { a, b, find, pts, k, d });
   return t.answer === 'choice' ? { ...q, choice: makeChoices(q) } : q;
 });
 /** 90 → « 1:30 »; « 45 seconds » */

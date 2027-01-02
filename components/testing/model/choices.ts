@@ -116,13 +116,21 @@ export function fracChoices(q: { carry: boolean; fr?: [number, number, number, n
 }
 /** (it. 1241) a custom test's question on one line: the right number and three near it (7 + ? = 12: 5, and the 19 of adding all that is seen) */
 const nearChoices = (q: { a: number; b: number; find?: Find; op?: Op }): number[] => {
+  // (× ÷: 6 × ? = 42 with the 6 taken away, 36; ? ÷ 7 = 8 with the two added, 15. Fractions: the tops in sight added)
   // (− : 42 − 17 with the smaller digit from the bigger, 35; 12 − ? = 5 with both numbers seen added, 17; ? − 5 = 7 with one taken from the other, 2)
-  const r = resultOf(q), tens = r >= 10 ? [r + 10, r - 10] : [], all = q.op === 'sub' ? [q.find === 'sum' ? (hasBorrow(q.a, q.b) ? smallFromBig(q.a, q.b) : r + 1) : q.find === 'b' ? q.a + (q.a - q.b) : Math.abs(q.a - 2 * q.b), r + 1, r - 1, r + 2, r - 2, ...tens] : q.find === 'sum' ? [withoutCarry(q.a, q.b), r + 1, r - 1, r + 2, ...tens] : [q.a + q.b + (q.find === 'a' ? q.b : q.a), r + 1, r - 1, r + 2, r - 2, ...tens], wrong: number[] = [];
+  const r = resultOf(q), tens = r >= 10 ? [r + 10, r - 10] : [], all = q.op === 'mul' ? [Math.abs(q.a * q.b - (q.find === 'a' ? q.b : q.a)), r + 1, r - 1, r + 2, r - 2] : q.op === 'div' ? (q.find === 'a' ? [q.b + q.a / q.b, r + q.b, r - q.b, r + 1, r - 1] : [q.a - q.a / q.b, r + 1, r - 1, r + 2, r - 2]) : q.op === 'frac' ? [(q as { fop?: FOp }).fop === 'sub' ? (q.find === 'a' ? Math.abs(q.a - 2 * q.b) : 2 * q.a - q.b) : q.a + q.b + (q.find === 'a' ? q.b : q.a), r + 1, r - 1, r + 2, r - 2] : q.op === 'sub' ? [q.find === 'sum' ? (hasBorrow(q.a, q.b) ? smallFromBig(q.a, q.b) : r + 1) : q.find === 'b' ? q.a + (q.a - q.b) : Math.abs(q.a - 2 * q.b), r + 1, r - 1, r + 2, r - 2, ...tens] : q.find === 'sum' ? [withoutCarry(q.a, q.b), r + 1, r - 1, r + 2, ...tens] : [q.a + q.b + (q.find === 'a' ? q.b : q.a), r + 1, r - 1, r + 2, r - 2, ...tens], wrong: number[] = [];
   for (const v of [all[0], ...shuffle(all.slice(1)), r + 3, r + 4, r + 5]) if (v >= 0 && v !== r && !wrong.includes(v) && wrong.length < 3) wrong.push(v);
   return shuffle([r, ...wrong]);
 };
-export function makeChoices(q: { find?: Find; a: number; b: number; carry: boolean; digits: number; da?: number; db?: number; op?: Op; dm?: boolean; fr?: [number, number, number, number]; fop?: FOp; fs?: [number, number] }): number[] {
-  if (q.find) return nearChoices(q);
+/** (it. 1252) two fractions with one bottom number: the bottoms added, too (1/5 + 2/5 = 3/10), a top too many or too few, the other sign; none equal to the right one */
+const sameChoices = (q: { a: number; b: number; carry: boolean; fr?: [number, number, number, number]; fop?: FOp }): number[] => {
+  const d = q.fr?.[1] ?? 2, minus = fopOf(q) === 'sub', t = minus ? q.a - q.b : q.a + q.b, other = minus ? q.a + q.b : Math.abs(q.a - q.b), l: [number, number][] = [[t, 2 * d], ...shuffle<[number, number]>([[t + 1, d], [t - 1, d], [other, d]]), [t + 2, d], [t + 3, d]], wrong: number[] = [];
+  for (const [n, m] of l) { const v = fracVal(n, m); if (n > 0 && n * d !== t * m && !wrong.some(w => { const [x, y] = fracOf(w); return x * m === n * y; }) && wrong.length < 3) wrong.push(v); }
+  return shuffle([fracVal(t, d), ...wrong]);
+};
+export function makeChoices(q: { find?: Find; same?: boolean; a: number; b: number; carry: boolean; digits: number; da?: number; db?: number; op?: Op; dm?: boolean; fr?: [number, number, number, number]; fop?: FOp; fs?: [number, number] }): number[] {
+  if (q.find === 'a' || q.find === 'b' || (q.find && (q.op ?? 'add') !== 'mul')) return nearChoices(q);
+  if (q.same) return sameChoices(q);
   if (q.op === 'frac') return fracChoices(q);
   if (q.op === 'div') return divChoices(q);
   if (q.op === 'mul') return mulChoices(q);

@@ -1,28 +1,30 @@
 // (it. 1246) what each operation says in Custom's workshop: its sign, its answer, which two numbers go, how hard a question is, the kinds made for the grown-up, its words. The workshop
 // itself (CustomShop.tsx) is one for all: a new operation is a new entry here (and its words on the shield, customShield.ts, and in the guide, explorer/customStops.ts)
-import { hasBorrow, hasCarry, type Find } from '../model/additionModel';
+import { hasBorrow, hasCarry, hasMulCarry, type Find } from '../model/additionModel';
 import { rand } from '../model/choices';
 import type { ReactNode } from 'react';
 
-export type COp = 'add' | 'sub' | 'place' | 'money';
+export type COp = 'add' | 'sub' | 'mul' | 'div' | 'frac' | 'place' | 'money';
 export type Points = 1 | 2 | 3;
 /** `k` (it. 1250): a subject with more kinds of question than one says which this is */
-export type Asked = { a: number; b: number; find: Find; k?: string; /** (it. 1251) made from a seed: what it asks, in a few words */ say?: string };
+export type Asked = { a: number; b: number; find: Find; k?: string; /** (it. 1251) made from a seed: what it asks, in a few words */ say?: string; /** (it. 1252) the bottom number of both fractions */ d?: number };
 export type Look = 'line' | 'column' | 'bare';
 type Hard = { pts: Points; say: string };
 export type Rule = {
-  /** '': nothing between the boxes */ sign: '+' | '−' | ':' | ''; /** the key that goes on to the second number */ key: string; of: (a: number, b: number) => number;
-  /** why these two can't go together; '' when they can */ no: (a: number, b: number, find: Find) => string;
+  /** '': nothing between the boxes */ sign: '+' | '−' | '×' | '÷' | ':' | ''; /** the keys that go on to the second number */ key: string; of: (a: number, b: number) => number;
+  /** why these two can't go together; '' when they can */ no: (a: number, b: number, find: Find, d?: number, k?: string) => string;
   /** how hard a question is, and what it asks of the student: the first points it gets, which can be changed */ hard: (q: Asked) => Hard;
-  kinds: readonly { id: string; say: string; eg: ReactNode; /** on which side it stands */ side?: number }[]; /** one question of a kind */ one: (kind: string) => [number, number, Find, string?, string?];
+  kinds: readonly { id: string; say: string; eg: ReactNode; /** on which side it stands */ side?: number }[]; /** one question of a kind */ one: (kind: string) => [number, number, Find, string?, string?, number?];
   /** how it is written on the paper */ eg: string; /** the paper's first words, if others */ start?: string;
   /** the third setting: how a question is shown; `say`: the other way, in the words under the list */ look: { name: string; say: string; of: readonly (readonly [Look, string, string?])[] };
   // ——— (it. 1250) a subject that is not a sum: what differs ———
   /** the most digits in each box */ most?: readonly [number, number]; /** the words under the three boxes */ boxes?: readonly [string, string, string];
-  /** what the boxes ask, if it was `k` before */ kindOf?: (a: number, b: number, find: Find, k?: string) => string; /** the boxes can hold this kind; the others change into another one like them */ boxed?: (k: string) => boolean;
+  /** what the boxes ask, if it was `k` before */ kindOf?: (a: number, b: number, find: Find, k?: string, side?: number) => string; /** the boxes can hold this kind; the others change into another one like them */ boxed?: (k: string) => boolean;
   // ——— (it. 1251) two sides under the same three tabs (Money, Clocks): the first made of coins, the second of the two boxes ———
   sides?: readonly [string, string]; coins?: { all: readonly string[]; most: number; code: (l: string[]) => number; open: (n: number) => string[]; pic: (c: string, big?: boolean) => ReactNode; name: (c: string) => string; sum: (l: string[]) => string; kind: string; no: (l: string[]) => string };
-  /** what the third box says: 3:25 */ total?: (a: number, b: number) => string; /** the first box has all it can hold: on to the second */ jump?: (v: string) => boolean; /** the most it can say: a digit too many begins the second */ top?: number; /** the second box is not done yet: 2 of 25 */ wait?: (v: string) => boolean;
+  /** what the third box says: 3:25 */ total?: (a: number, b: number, d?: number, k?: string) => ReactNode; /** the same in words, where it is not a number: 3 fifths */ said?: (a: number, b: number, d?: number, k?: string) => string; /** the first box has all it can hold: on to the second */ jump?: (v: string) => boolean; /** the most it can say: a digit too many begins the second */ top?: number; /** the second box is not done yet: 2 of 25 */ wait?: (v: string) => boolean;
+  // ——— (it. 1252) two fractions: a third box, the bottom of both; its two sides are two signs, both made of the boxes ———
+  /** its words */ under?: string; signs?: readonly ['+', '−']; /** on which side a kind stands */ sideOf?: (k: string) => number;
   /** a question in the list */ shown?: (q: Asked) => ReactNode; /** what was written by hand → the two boxes, why not, or null: one digit, for the box that is lit */ hand?: (x: string, y: string | null) => readonly [string, string] | string | null;
 };
 const from = (lo: number, hi: number): number => lo + rand(hi - lo + 1);
@@ -102,8 +104,56 @@ const sub2: Rule = {
     return [...d(k === 'hundc'), 'sum'];
   },
 };
-/** the rules of a sum, in its grade. The other subjects bring theirs with their test (placeTest.ts, moneyTest.ts), so this file stays light */
-export const sumRule = (op: string, grade: number | null): Rule => (op === 'sub' ? (grade === 2 ? sub2 : sub) : grade === 2 ? add2 : add);
+// ——— (it. 1252) the 3rd grade: the times table and its way back ———
+const near10 = (n: number): number => (n === 2 || n === 5 || n === 10 ? 1 : n < 6 ? 1 : 2), level = (a: number, b: number): Points => (Math.min(near10(a), near10(b)) === 2 ? 2 : 1);
+const two = (...l: number[]): number => l[rand(l.length)];
+const mul: Rule = {
+  sign: '×', key: 'x*×', of: (a, b) => a * b, most: [3, 2], eg: '3 × 5', look: column('23 × 4', 'the carries'),
+  no: (a, b, find) => (find !== 'sum' && a * b === 0 ? 'Times 0 is always 0: ask for the answer.' : a * b > 9999 ? 'The answer can go up to 9,999.' : ''),
+  hard: ({ a, b, find }) => {
+    const m = find !== 'sum', big = Math.max(a, b), low = Math.min(a, b);
+    if (big <= 10) return many(level(a, b) === 2 ? 'the 6 to 9 times tables' : 'an easier times table', m, level(a, b));
+    if (low < 10 && big % 10 === 0) return many('times tens', m, 2);
+    if (low > 10) return many('two rows', m, 3);
+    return many(hasMulCarry(big, low) ? 'with a carry' : big >= 100 ? 'three digits' : 'two digits', m, hasMulCarry(big, low) ? 3 : 2);
+  },
+  kinds: [{ id: 'easy', say: 'Times 2, 5, 10', eg: '7 × 5' }, { id: 'mid', say: 'Times 3 and 4', eg: '6 × 4' }, { id: 'big', say: 'Times 6 to 9', eg: '7 × 8' },
+    { id: 'miss', say: 'Missing number', eg: '6 × ? = 42' }, { id: 'tens', say: 'Times tens', eg: '6 × 40' }, { id: 'two', say: 'Two digits', eg: '23 × 4' }],
+  one: k => {
+    const turn = (a: number, b: number): [number, number, Find] => (rand(3) ? [a, b, 'sum'] : [b, a, 'sum']);
+    if (k === 'easy') return turn(from(2, 9), two(2, 5, 10));
+    if (k === 'mid') return turn(from(3, 9), from(3, 4));
+    if (k === 'big') return [from(6, 9), from(6, 9), 'sum'];
+    if (k === 'miss') return [from(2, 9), from(2, 9), rand(3) ? 'b' : 'a'];
+    if (k === 'tens') return turn(from(2, 9), from(2, 9) * 10);
+    return [from(1, 9) * 10 + from(1, 9), from(2, 9), 'sum'];
+  },
+  hand: (x, y) => (y !== null && y.length > 2 ? (x.length < 3 ? [y, x] : 'Up to two digits in the second number.') : null),
+};
+const div: Rule = {
+  sign: '÷', key: '/÷:', of: (a, b) => a / b, most: [3, 2], eg: '15 ÷ 3',
+  look: { name: 'Shown', say: 'the long way', of: [['line', 'Line', 'The numbers on a line: 84 ÷ 4 ='], ['column', 'Long way', 'The number under its line, the answer over it. Only where the answer is asked']] },
+  total: (a, b) => (b && a % b ? `${Math.floor(a / b)} r ${a % b}` : String(a / b)),
+  no: (a, b, find) => (b === 0 ? 'We can’t divide by 0.' : a && a < b ? 'The bigger number goes first.' : find !== 'sum' && a % b ? `${a % b} ${a % b > 1 ? 'are' : 'is'} left over: ask for the answer.` : find === 'b' && !a ? 'Any number fits there.' : a % b > 9 ? 'Too much is left over here.' : ''),
+  hard: ({ a, b, find }) => {
+    const m = find !== 'sum', r = a % b, q = Math.floor(a / b);
+    if (q <= 10 && b <= 10) return r ? many('something is left over', m, 2) : many(level(q, b) === 2 ? 'the 6 to 9 times tables' : 'an easier times table', m, level(q, b));
+    return many(`${a >= 100 ? 'three' : 'two'} digits${r ? ', some left over' : ''}`, m, r || a >= 100 ? 3 : 2);
+  },
+  kinds: [{ id: 'easy', say: 'By 2, 5, 10', eg: '35 ÷ 5' }, { id: 'mid', say: 'By 3 and 4', eg: '24 ÷ 4' }, { id: 'big', say: 'By 6 to 9', eg: '56 ÷ 7' },
+    { id: 'miss', say: 'Missing number', eg: '42 ÷ ? = 6' }, { id: 'left', say: 'Some left over', eg: '59 ÷ 7' }, { id: 'two', say: 'Two digits', eg: '84 ÷ 4' }],
+  one: k => {
+    if (k === 'easy') { const b = two(2, 5, 10); return [b * from(2, 9), b, 'sum']; }
+    if (k === 'mid') { const b = from(3, 4); return [b * from(3, 9), b, 'sum']; }
+    if (k === 'big') { const b = from(6, 9); return [b * from(4, 9), b, 'sum']; }
+    if (k === 'miss') { const b = from(2, 9); return [b * from(2, 9), b, rand(3) ? 'b' : 'a']; }
+    if (k === 'left') { const b = from(3, 9); return [b * from(2, 9) + from(1, b - 1), b, 'sum']; }
+    const b = from(2, 8); return [b * from(11, Math.floor(99 / b)), b, 'sum'];
+  },
+  hand: (_x, y) => (y !== null && y.length > 2 ? 'Up to two digits in the second number.' : null),
+};
+/** the rules of a sum, in its grade. The other subjects bring theirs (fracRules.tsx, placeTest.ts, moneyTest.ts), so this file stays light */
+export const sumRule = (op: string, grade: number | null): Rule => (op === 'mul' ? mul : op === 'div' ? div : op === 'sub' ? (grade === 2 ? sub2 : sub) : grade === 2 ? add2 : add);
 /** the subjects with a Custom level, and the grades it is ready for */
-const READY: Record<COp, readonly number[]> = { add: [1, 2], sub: [1, 2], place: [1], money: [2] };
+const READY: Record<COp, readonly number[]> = { add: [1, 2], sub: [1, 2], mul: [3], div: [3], frac: [3], place: [1], money: [2] };
 export const hasCustom = (op: string, grade: number | null): op is COp => op in READY && grade !== null && READY[op as COp].includes(grade);
