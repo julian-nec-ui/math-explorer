@@ -3,12 +3,10 @@
 import { useMemo, useState, type ReactElement } from 'react';
 import { formatElapsed } from '../math/SevenSeg';
 import { CUSTOM, LEVELS, levelOf, type Op } from './model/additionModel';
-import { KeyWords } from '../ui/KeyIcon';
 import { loadCustom } from '../../lib/testStore';
-import { timeSay } from './custom/customModel';
+import { shieldFoot } from './custom/ShieldFoot';
 import { customShield, aboutCustom } from './custom/customShield';
 import { hasCustom, type COp } from './custom/customRules';
-import { SHOW_ME, START_TEST } from './testUi';
 import { FIRST_MINUTES, FIRST_PICKS, type AdditionTest, type Picks } from './useAdditionTest';
 import { useGrade, manyQuestions } from '../roadmap/grades';
 import { LevelReel, shieldsFrom } from './reel/LevelReel';
@@ -58,9 +56,7 @@ export function Setup({ t, back = false }: { t: AdditionTest; back?: boolean }):
   return (
     <LevelReel shields={shields} also={alsoAll} level={at} onLevel={n => { t.setLevel(all[n].id); t.freshPicks(); }} count={t.count} onCount={t.setCount} more={manyQuestions(TAB[t.op], grade)}
       time={timeWords(t.timerOn, t.minutes)} hint="Write the answers or pick them, with a timer or without." spin={!back} onStart={t.start} onShow={t.showMe}
-      own={byHand ? { words: mine.length ? <><span>The last one</span><b>{mine[0].name}</b><span>{mine[0].items.length} question{mine[0].items.length === 1 ? '' : 's'} · {timeSay(mine[0].time)}</span></> : <><span>Nothing here yet.</span><b>Build the first one.</b><span>It takes a minute or two.</span></>, keys: <>
-        <button type="button" data-make className={START_TEST} onClick={() => t.setMaking('new')}><KeyWords n="pencil" t="Build a test" /></button>
-        <button type="button" data-my-tests className={SHOW_ME} disabled={!mine.length} onClick={() => t.setMaking('list')}><KeyWords n="list" t={mine.length ? `My tests (${mine.length})` : 'My tests'} /></button></> } : undefined}
+      own={byHand ? shieldFoot(mine, t.setMaking) : undefined}
       about={n => all[n].id === 'custom' ? aboutCustom(t.op as COp, shields, n, t.history.filter(h => h.level === 'custom').map(h => ({ ...h, time: formatElapsed(h.ms) }))) : aboutTest({ shields, level: n, answer: answerOf(t.op, plus || t.op === 'div' || t.op === 'frac'), timer: `${FIRST_MINUTES} minutes`, same: true, past: t.history.filter(h => h.level === all[n].id).map(h => ({ ...h, time: formatElapsed(h.ms) })) })}
       fitKey={`${plus}${t.op}`} timer={timer(t)} options={picks(t)} plain={{ options: picks(FIRST_PICKS), timer: timer(FIRST_PICKS) }} note={timeNote({ on: t.timerOn, short: tooShort, perQ, count: t.count, grade, avg })}
       last={t.history.map(h => { const l = levelOf(h.level); return { at: h.at, body: <>{new Date(h.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · <span style={{ color: l?.color }}>{l?.label}{h.name ? ` · ${h.name}` : ''}</span> · <b>{h.score} / {h.total}</b> · {formatElapsed(h.ms)}{h.float ? ' · float' : ''}{h.dm ? ' · decimals' : ''}{h.sg ? ' · + / −' : ''}{h.choice ? ' · choice' : ''}{h.timeUp ? " · time's up" : ''}</> }; })} />

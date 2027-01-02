@@ -73,9 +73,11 @@ export function LevelReel({ shields, level, onLevel, count, onCount, more, time 
     <button type="button" className={SHOW_ME} onClick={show}><KeyWords n="eye" t="Show me how" /></button>
   </div>;
   const thumb = <i className="th" aria-hidden="true"><span className="on">{COUNTS.map(n => <span key={n}>{n}</span>)}</span></i>;
+  const say = <span key="lead" className="says"><span className="more">A test of <b><span key={count} className={`qn ${moved ? 'roll' : ''}`}>{count}</span> questions</b>. </span>Choose a level, then press <b className="g">Start&nbsp;test</b>.<span className="more"> {hint}</span></span>;
   return (
     <div ref={root} className="mxdr" data-level-reel>
-      <p className="lead">{isOwn ? <span key="own" className="says">A test of <b>your own</b>, for one student.<span className="more"> You choose the questions, the points and the time.</span></span> : note ? <span key="note" className="says">{note}</span> : <span key="lead" className="says"><span className="more">A test of <b><span key={count} className={`qn ${moved ? 'roll' : ''}`}>{count}</span> questions</b>. </span>Choose a level, then press <b className="g">Start&nbsp;test</b>.<span className="more"> {hint}</span></span>}</p>
+      {/* (it. 1250) Custom's words are shorter: on a tablet one line in place of two, and the drum went up. The others' stand under them, unseen: the same height */}
+      <p className={`lead ${isOwn ? 'two' : ''}`}>{isOwn && <span className="contents" aria-hidden="true" inert>{say}</span>}{isOwn ? <span key="own" className="says">A test of <b>your own</b>, for one student.<span className="more"> You choose the questions, the points and the time.</span></span> : note ? <span key="note" className="says">{note}</span> : say}</p>
       <div className="stage">
         <div className="machine" tabIndex={0} role="group" aria-label="Level: the arrows up and down turn it">
           <div className="well">

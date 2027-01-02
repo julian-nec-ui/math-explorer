@@ -43,6 +43,10 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
 @media (hover: hover) { button.cs-tile:hover:not(:disabled) { filter: brightness(1.12); } }
 .cs-tile:focus-visible { outline: 2px solid #dbe6f0; outline-offset: 2px; }
 .cs-tile.is-ask { --m: color-mix(in srgb, var(--c) 36%, #1b2029); --t: color-mix(in srgb, var(--c) 54%, #1f2530); }
+/* (it. 1250, Place Value) the tens blue, the ones orange, as on its board (operations/placevalue: PV_TENS, PV_ONES): under the boxes, in them, in the list */
+.pv-t, .cs-eq[data-op='place'] .cs-box:nth-child(1) small { color: #7dd3fc; } .pv-o, .cs-eq[data-op='place'] .cs-box:nth-child(3) small { color: #fbbf6b; } .cs-eq[data-op='place'] .cs-box:nth-child(3) .is-in { --t: #8f5f27; --m: #63401a; }
+.cs-shown:has(small) { align-items: baseline; } .cs-shown small { font-size: 0.74em; font-weight: 700; color: #a9b0ba; } .cs-shown > span { display: inline-flex; }
+.pv-blocks { display: inline-flex; align-items: flex-end; gap: 2px; height: 1.1em; } .pv-blocks > i { width: 4px; height: 1.1em; border-radius: 1px; background: #56b8e8; } .pv-blocks > u { display: grid; grid-template-rows: repeat(3, 4px); grid-auto-flow: column; gap: 2px; margin-left: 3px; align-content: end; } .pv-blocks > u > i { width: 4px; height: 4px; border-radius: 1px; background: #f2a24a; }
 .cs-tile.is-key { --m: #2a2f39; --t: #3a4150; }
 .cs-tile.is-key:disabled { opacity: 0.42; }
 .cs-tile svg { width: min(1.25em, 86%); fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -74,6 +78,8 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
 .cs-made { flex: 1; grid-auto-rows: minmax(3.4rem, 8rem); align-content: center; } .cs-made .mxq { height: 100%; border-radius: 0.8rem; flex-direction: column; justify-content: center; gap: 0.3rem; padding: 0 0.3rem; font-size: 0.9rem; line-height: 1.12; text-align: center; white-space: normal; text-wrap: balance; } .cs-made em { font-style: normal; font-size: 0.84rem; font-weight: 700; white-space: nowrap; color: color-mix(in srgb, var(--c) 70%, #fff); opacity: 0.85; }
 .cs-many, .cs-mins { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; justify-items: center; } .cs-many > button, .cs-mins > button { width: 100%; height: 2.25rem; }
 .cs-many b { font-size: 1.4rem; font-weight: 900; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; } .cs-pre > .cs-row > .mxk { grid-column: 1 / -1; }
+/* (nine kinds: three rows, each a little lower) */
+.cs-made:has(> :nth-child(7)) { grid-auto-rows: minmax(3.3rem, 5.1rem); } .cs-made:has(> :nth-child(7)) .mxq { gap: 0.2rem; }
 /* (Options: the clock's three choices, − 00:20 +, and the three settings: their word under the first tab, their two keys under the other two, all six as wide as each other) */
 .cs-o > .cs-time { margin-top: auto; } .cs-o > .cs-set { margin-block: 1.1rem auto; } .cs-time > .cs-pick, .cs-set > .cs-pick { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; gap: 0.5rem 0.4rem; } .cs-time .mxp-tray, .cs-set .mxp-tray { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; column-gap: 0.4rem; margin-inline: -3px; } .cs-set .mxp-tray { grid-column: 2 / -1; } .cs-set > .cs-pick > span { padding-left: 0.3rem; } .cs-set { row-gap: 0.6rem; }
 .cs-mins { transition: opacity 0.3s; } .cs-mins > div { zoom: 0.78; } .is-free .cs-mins { opacity: 0.4; }
@@ -134,7 +140,7 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
   .cs-pan.cs-own > .cs-row { grid-area: keys; grid-template-columns: repeat(3, minmax(0, 1fr)); } .cs-own > .cs-say { grid-area: keys; width: calc((var(--w3) - 6px - 0.8rem) / 3); margin-left: calc((var(--w3) - 6px + 0.4rem) * 2 / 3); font-size: 0.85rem; line-height: 1.2; gap: 0.35rem; }
 }
 /* (a tall window: bigger digits, too) */
-@media (min-width: 48rem) and (min-height: 53rem) { .cs-main > .cs-bench { --bg: 0.9rem; } .cs .cs-eq { --ts: 3.4rem; } .cs .cs-tray { --cap: 3.3rem; --g: 0.8rem; } .cs-made .mxq { font-size: 1rem; } .cs-made { grid-auto-rows: minmax(3.4rem, 10rem); } .cs-set { row-gap: 1rem; } .cs-o > .cs-set { margin-top: 2rem; } }
+@media (min-width: 48rem) and (min-height: 53rem) { .cs-main > .cs-bench { --bg: 0.9rem; } .cs .cs-eq { --ts: 3.4rem; } .cs .cs-tray { --cap: 3.3rem; --g: 0.8rem; } .cs-made .mxq { font-size: 1rem; } .cs-made { grid-auto-rows: minmax(3.4rem, 10rem); } .cs-made:has(> :nth-child(7)) { grid-auto-rows: minmax(3.4rem, 7.2rem); } .cs-set { row-gap: 1rem; } .cs-o > .cs-set { margin-top: 2rem; } }
 @media (min-width: 100rem) and (min-height: 53rem) { .cs-main > .cs-bench { --w3: 34rem; } }
 /* (a phone on its side: the boxes and the digits side by side, so a digit is never dragged out of sight) */
 @media (max-height: 30rem) and (min-width: 36rem) {
@@ -147,10 +153,14 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
   .cs-eq { --ts: 2.5rem; } .cs-list ol { flex: none; min-height: 0; max-height: 12rem; } .cs-empty { min-height: 5rem; } .cs-sum .cs-total { display: none; }
 }
 .mxdr.fl .card:not(.back):has(.own) .mxf { margin-left: auto; }
+/* (a question in words on a phone: 3 tens 14 ones) closer, and on a narrow one without its « = ? », which says nothing more */
+@container shop (max-width: 30rem) { .cs-list .cs-shown:has(small) { font-size: 1.04rem; gap: 0.26em; } .cs-list .cs-it { overflow: hidden; } }
+@container shop (max-width: 21rem) { .cs-list .cs-shown:has(small) > em:nth-last-child(2):not(:first-child), .cs-list .cs-shown:has(small) > em:nth-last-child(2) + .cs-q { display: none; } }
 /* (the smallest phone) */
 @container shop (max-width: 19rem) {
   .cs .cs-bench .mxp { font-size: 0.61rem; padding-inline: 0; letter-spacing: -0.01em; }
   .cs-list li { gap: 0.15rem; } .cs-grip { min-width: 2.2rem; padding: 0 0.15rem 0 0.35rem; } .cs-list .cs-shown { font-size: 1rem; gap: 0.25em; } .cs-list li .cs-stars { padding-inline: 0.1rem; } .cs-list li .cs-stars svg { width: 0.95rem; } .cs-off { width: 1.7rem; }
+  .cs-made .mxq { font-size: 0.76rem; padding: 0 0.1rem; } .cs-made em { font-size: 0.66rem; letter-spacing: -0.01em; }
   .cs-box small { max-width: 4.2rem; } .cs-top { gap: 0.5rem 0.4rem; } .cs .mxp { padding: 0 0.48rem; }
   
 }
@@ -165,9 +175,12 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
 .mxdr.more:not(.ph, .fl, .fold) .dk:has(> .own) .keys .mxk { justify-content: flex-start; }
 .mxdr.ph .own { grid-column: 1 / -1; align-self: center; flex-direction: column; align-items: center; gap: 0.25rem; text-align: center; } .mxdr.ph .own b { font-size: 1.25rem; }
 .mxdr.fl .own { flex: 1 1 0; align-self: center; }
+/* (it. 1250) a subject whose test has no choices of its own (Place Value): the other shields' foot is one row of keys, so this one's is, too. The last test's name would stand out of the card */
+.mxdr:not(.more, .fl) .own { display: none; }
 /* (it. 1244: 360 px high or less, a Galaxy on its side, an iPhone with Safari's bar) the guide's words covered the lowest digits: here they are wide and low, two lines over the
    part shown, their three signs in a row; the part shown stands right over the guide's bar */
 @media (max-height: 24rem) and (orientation: landscape) {
+  .cs-made:has(> :nth-child(7)) .mxq { font-size: 0.76rem; line-height: 1.05; gap: 0.1rem; } .cs-made:has(> :nth-child(7)) em { font-size: 0.72rem; }
   /* (the window a little lower: the guide's words fit over it, its bar under it) */
   .cs .cs-main > .cs-bench { --bg: 0.22rem; padding: 0.4rem 0.6rem; } .cs .cs-eq { --ts: 2.1rem; } .cs .cs-in { padding: 0.3rem; } .cs-bench .cs-say { min-height: 1.25rem; } .cs-pan > .cs-ways { min-height: 7.4rem; }
   .is-guided * { scroll-margin-bottom: 3.9rem; }

@@ -12,9 +12,8 @@ import { dropCustom, loadCustom, loadDraft, saveCustom, saveDraft } from '../../
 import { CUSTOM, type Find } from '../model/additionModel';
 import { CHECK, NEXT, SHOW_ME, START_TEST, Stepper } from '../testUi';
 import { TestDialog } from '../ui/dialogs';
-import type { AdditionTest } from '../useAdditionTest';
 import { clock, EACH, emptyTest, fill, MOST_DIGITS, MOST_ITEMS, newId, pointsOf, timeSay, WHOLE, type COp, type CustomItem, type CustomTest, type Points } from './customModel';
-import { RULES } from './customRules';
+import { RULES, type Look } from './customRules';
 import { HowToUseButton } from '../../explorer/HowToUseButton';
 import { shopTour } from './shopTour';
 import { HandPad } from './HandPad';
@@ -28,36 +27,44 @@ function Pick<T extends string>({ name, label = name, value, of, set }: { name: 
   return <div className="cs-pick"><span>{name}</span><div className="mxp-tray" role="radiogroup" aria-label={label}>{of.map(([v, say, title]) => <button key={v} type="button" role="radio" aria-checked={v === value} title={title} className={`mxp ${v === value ? 'is-on' : ''}`} onClick={() => set(v)}>{say}</button>)}</div></div>;
 }
 /** 7 + [?] = 12, as it stands in the list */
-const Shown = ({ i, op }: { i: CustomItem; op: COp }): ReactElement => { const n = (w: Find, v: number) => (i.find === w ? <i className="cs-q">?</i> : <b>{v}</b>); return <span className="cs-shown">{n('a', i.a)}<em>{RULES[op].sign}</em>{n('b', i.b)}<em>=</em>{n('sum', RULES[op].of(i.a, i.b))}</span>; };
+const Shown = ({ i, op }: { i: CustomItem; op: COp }): ReactElement => { const own = RULES[op].shown; if (own) return <>{own(i)}</>; const n = (w: Find, v: number) => (i.find === w ? <i className="cs-q">?</i> : <b>{v}</b>); return <span className="cs-shown">{n('a', i.a)}<em>{RULES[op].sign}</em>{n('b', i.b)}<em>=</em>{n('sum', RULES[op].of(i.a, i.b))}</span>; };
 
-export function CustomShop({ t }: { t: AdditionTest }): ReactElement {
+/** the test it is made for: the five operations' (useAdditionTest.ts), or a question test's (probTry.tsx) */
+export type ShopHost = { op: string; making: false | 'new' | 'list'; startCustom: (t: CustomTest) => void; newTest: () => void };
+export function CustomShop({ t }: { t: ShopHost }): ReactElement {
   const grade = useGrade(), op = t.op as COp, R = RULES[op], [mine, setMine] = useState<CustomTest[]>(() => loadCustom(op, grade)), [page, setPage] = useState<'make' | 'list'>(t.making === 'list' ? 'list' : 'make');
   const [test, setTest] = useState<CustomTest>(() => loadDraft(op, grade) ?? emptyTest(op, grade));
   // ——— the question being made: its two numbers as they are written, which one the child finds, which box the digits go to ———
-  const [a, setA] = useState(''), [b, setB] = useState(''), [find, setFind] = useState<Find>('sum'), [on, setOn] = useState<Box>('a'), [edit, setEdit] = useState<string | null>(null);
+  const [a, setA] = useState(''), [b, setB] = useState(''), [find, setFind] = useState<Find>('sum'), [on, setOn] = useState<Box>('a'), [edit, setEdit] = useState<string | null>(null), [was, setWas] = useState<string | undefined>(); // (`was`: the kind of the one being changed)
   const [way, setWay] = useState<'tiles' | 'hand' | 'made' | 'opts'>('made'), [kind, setKind] = useState<string>(R.kinds[0].id), [many, setMany] = useState(5), [word, setWord] = useState(''), [fresh, setFresh] = useState<string[]>([]), [ask, setAsk] = useState<string | null>(null);
   const tab = way === 'made' || way === 'opts' ? way : 'own'; // (the three tabs; on « Write your own » the digits or the paper)
-  const root = useRef<HTMLDivElement>(null), list = useRef<HTMLOListElement>(null), { items } = test, both = a !== '' && b !== '', no = both ? R.no(Number(a), Number(b)) : '', ready = both && !no, full = items.length >= MOST_ITEMS;
+  const root = useRef<HTMLDivElement>(null), list = useRef<HTMLOListElement>(null), { items } = test, both = a !== '' && b !== '', no = both ? R.no(Number(a), Number(b), find) : '', ready = both && !no, full = items.length >= MOST_ITEMS;
   const put = (f: (x: CustomTest) => Partial<CustomTest>) => setTest(x => ({ ...x, ...f(x) }));
   // (kept as it is made: left and opened again, it is still there)
   useEffect(() => { if (items.length && !shopTour.on) saveDraft(op, test); }, [op, test, items.length]);
   useEffect(() => { if (!word) return; const id = window.setTimeout(() => setWord(''), 2600); return () => window.clearTimeout(id); }, [word]);
 
-  const val = { a, b }, setOf = { a: setA, b: setB };
-  const type = (d: string, to: Box = on) => { const v = val[to], n = v === '0' ? d : v + d; if (n.length > MOST_DIGITS) { setWord(`Up to ${MOST_DIGITS} digits in a number.`); return; } setOf[to](n); setOn(to); };
+  const val = { a, b }, setOf = { a: setA, b: setB }, most = { a: R.most?.[0] ?? MOST_DIGITS, b: R.most?.[1] ?? MOST_DIGITS };
+  const type = (d: string, to: Box = on) => {
+    // (a box for one digit: the new one takes its place, and the next box is lit)
+    if (most[to] === 1) { setOf[to](d); setOn(to === 'a' ? 'b' : to); return; }
+    const v = val[to], n = v === '0' ? d : v + d; if (n.length > most[to]) { setWord(`Up to ${most[to]} digits ${R.boxes ? 'here' : 'in a number'}.`); return; } setOf[to](n); setOn(to); };
   const back = () => { const k: Box = val[on] ? on : on === 'b' && a ? 'a' : on; setOf[k](val[k].slice(0, -1)); setOn(k); };
-  const clean = () => { setA(''); setB(''); setFind('sum'); setOn('a'); setEdit(null); };
-  const item = ready ? { a: Number(a), b: Number(b), find } : null, hard = item && R.hard(item);
+  const clean = () => { setA(''); setB(''); setFind('sum'); setOn('a'); setEdit(null); setWas(undefined); };
+  const item = ready ? { a: Number(a), b: Number(b), find, ...(R.kindOf ? { k: R.kindOf(Number(a), Number(b), find, was) } : {}) } : null, hard = item && R.hard(item);
   const add = () => {
     if (!item || !hard) return;
-    if (edit) { put(x => ({ items: x.items.map(i => (i.id === edit ? { ...i, ...item, pts: i.a === item.a && i.b === item.b && i.find === item.find ? i.pts : hard.pts } : i)) })); setFresh([edit]); clean(); return; }
+    if (edit) { put(x => ({ items: x.items.map(i => (i.id === edit ? { ...i, ...item, pts: i.a === item.a && i.b === item.b && i.find === item.find && i.k === item.k ? i.pts : hard.pts } : i)) })); setFresh([edit]); clean(); return; }
     if (full) { setWord(`That is ${MOST_ITEMS} questions, the most a test can have.`); return; }
     const id = newId(); put(x => ({ items: [...x.items, { id, ...item, pts: hard.pts }] })); setFresh([id]); clean();
   };
   const addMade = () => { const l = fill(op, kind, Math.min(many, MOST_ITEMS - items.length), items); if (!l.length) { setWord(`That is ${MOST_ITEMS} questions, the most a test can have.`); return; } put(x => ({ items: [...x.items, ...l] })); setFresh(l.map(i => i.id)); };
   // (the new ones are brought into sight)
   useEffect(() => { if (!fresh.length) return; const el = list.current, row = el?.querySelector<HTMLElement>(`[data-row="${fresh[fresh.length - 1]}"]`); if (el && row) el.scrollTo({ top: row.offsetTop - el.clientHeight + row.offsetHeight + 8, behavior: 'smooth' }); const id = window.setTimeout(() => setFresh([]), 1100); return () => window.clearTimeout(id); }, [fresh]);
-  const open = (i: CustomItem) => { setA(String(i.a)); setB(String(i.b)); setFind(i.find); setEdit(i.id); setOn('a'); if (tab !== 'own') setWay('tiles'); };
+  const open = (i: CustomItem) => {
+    // (two numbers to compare, 10 more: not for the two boxes. Another one like it comes in its place)
+    if (i.k && R.boxed && !R.boxed(i.k)) { const [n] = fill(op, i.k, 1, items); if (n) { put(x => ({ items: x.items.map(z => (z.id === i.id ? { ...n, id: i.id } : z)) })); setFresh([i.id]); setWord('Here is another one like it.'); } return; }
+    setWas(i.k); setA(String(i.a)); setB(String(i.b)); setFind(i.find); setEdit(i.id); setOn('a'); if (tab !== 'own') setWay('tiles'); };
   const drop1 = (id: string) => { put(x => ({ items: x.items.filter(i => i.id !== id) })); if (edit === id) clean(); };
 
   // (How to use: explorer/customStops.ts)
@@ -71,9 +78,9 @@ export function CustomShop({ t }: { t: AdditionTest }): ReactElement {
     drop: (tile, place) => {
       const [what, x, y] = tile.split(':');
       if (what === 'q') { setFind(place as Find); return true; }
-      if (place === 'sum') { setWord('The answer is worked out for you. Only the ? can go there.'); return false; }
+      if (place === 'sum') { setWord(`${R.boxes ? 'The number' : 'The answer'} is worked out for you. Only the ? can go there.`); return false; }
       const to = place as Box; if (what === 'd') { type(x, to); return true; }
-      if (what === 'in') { const from = x as Box, d = val[from][Number(y)]; if (from === to) return false; if (val[to].length >= MOST_DIGITS) return false; setOf[from](val[from].slice(0, Number(y)) + val[from].slice(Number(y) + 1)); setOf[to](val[to] + d); setOn(to); return true; }
+      if (what === 'in') { const from = x as Box, d = val[from][Number(y)]; if (from === to) return false; if (val[to].length >= most[to]) return false; setOf[from](val[from].slice(0, Number(y)) + val[from].slice(Number(y) + 1)); setOf[to](val[to] + d); setOn(to); return true; }
       return false;
     },
     out: tile => { const [, x, y] = tile.split(':'), from = x as Box; setOf[from](val[from].slice(0, Number(y)) + val[from].slice(Number(y) + 1)); setOn(from); },
@@ -86,7 +93,7 @@ export function CustomShop({ t }: { t: AdditionTest }): ReactElement {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const k = keys.current; if (k.page !== 'make' || k.way === 'made' || k.way === 'opts' || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest('input, [role="dialog"]')) return;
-      if (/^\d$/.test(e.key)) k.type(e.key); else if (e.key === k.sign) k.setOn('b'); else if (e.key === 'Backspace') k.back(); else if (e.key === '?') k.setFind(k.find === 'sum' ? 'b' : k.find === 'b' ? 'a' : 'sum'); else if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) k.add(); else return;
+      if (/^\d$/.test(e.key)) k.type(e.key); else if (e.key === k.sign) k.setOn('b'); else if (e.key === 'Backspace') k.back(); else if (e.key === '?') k.setFind(k.find === 'sum' ? 'b' : k.find === 'b' ? 'a' : 'sum'); else if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement && !e.target.matches('.cs .mxp, .cs-tile'))) k.add(); /* (the tab or the digit just pressed still has the focus: Enter adds) */ else return;
       e.preventDefault();
     };
     window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
@@ -116,9 +123,9 @@ export function CustomShop({ t }: { t: AdditionTest }): ReactElement {
   const number = (k: Box) => {
     const v = val[k], hid = find === k;
     return (
-      <div className={`cs-box ${on === k ? 'is-on' : ''} ${hid ? 'is-hid' : ''}`} data-drop={k} role="button" tabIndex={0} aria-label={`${k === 'a' ? 'The first' : 'The second'} number: ${v || 'empty'}${hid ? ', the student finds it' : ''}`} onClick={() => setOn(k)} onKeyDown={e => { if (e.key === ' ') { e.preventDefault(); setOn(k); } }}>
+      <div className={`cs-box ${on === k ? 'is-on' : ''} ${hid ? 'is-hid' : ''}`} data-drop={k} role="button" tabIndex={0} aria-label={`${R.boxes ? `The ${R.boxes[k === 'a' ? 0 : 1]}` : k === 'a' ? 'The first number' : 'The second number'}: ${v || 'empty'}${hid ? ', the student finds it' : ''}`} onClick={() => setOn(k)} onKeyDown={e => { if (e.key === ' ') { e.preventDefault(); setOn(k); } }}>
         <div className="cs-in">{hid ? <span className="cs-tile is-ask">?</span> : v ? [...v].map((d, i) => <span key={`${i}${d}`} data-tile={`in:${k}:${i}`} className="cs-tile is-in">{d}</span>) : <span className="cs-tile is-empty" />}</div>
-        <small>{hid ? (v ? `it is ${v}` : 'type its number') : k === 'a' ? 'first number' : 'second number'}</small>
+        <small>{hid ? (v ? `it is ${v}` : 'type its number') : k === 'a' ? R.boxes?.[0] ?? 'first number' : R.boxes?.[1] ?? 'second number'}</small>
       </div>
     );
   };
@@ -166,10 +173,10 @@ export function CustomShop({ t }: { t: AdditionTest }): ReactElement {
               <div className="cs-3 cs-row"><div className="cs-many"><Stepper label="One less" onClick={() => setMany(n => n - 1)} disabled={many <= 1}>−</Stepper><b>{many}</b><Stepper label="One more" onClick={() => setMany(n => n + 1)} disabled={many >= 20}>+</Stepper></div><button type="button" data-made className={CHECK} disabled={full} onClick={addMade}><KeyWords n="plus" t={`Add ${many} of these`} /></button></div>
             </div>
             <div className={`cs-pan cs-own ${tab === 'own' ? '' : 'is-off'}`} inert={tab !== 'own'}>
-              <div className="cs-eq">{number('a')}<span className="cs-op">{R.sign}</span>{number('b')}<span className="cs-op">=</span>
-                <div className={`cs-box is-sum ${find === 'sum' ? 'is-hid' : ''}`} data-drop="sum"><div className="cs-in">{find === 'sum' ? <span className="cs-tile is-ask">?</span> : <span className="cs-tile is-given">{sum ?? ''}</span>}</div><small>{find === 'sum' ? (sum === null ? 'the answer' : `it is ${sum}`) : 'the answer'}</small></div>
+              <div className="cs-eq" data-op={op}>{number('a')}<span className="cs-op">{R.sign}</span>{number('b')}<span className="cs-op">=</span>
+                <div className={`cs-box is-sum ${find === 'sum' ? 'is-hid' : ''}`} data-drop="sum"><div className="cs-in">{find === 'sum' ? <span className="cs-tile is-ask">?</span> : <span className="cs-tile is-given">{sum ?? ''}</span>}</div><small>{find === 'sum' ? (sum === null ? R.boxes?.[2] ?? 'the answer' : `it is ${sum}`) : R.boxes?.[2] ?? 'the answer'}</small></div>
               </div>
-              <p className="cs-say" role="status">{word || no ? <b>{word || no}</b> : hard ? <>{hard.say[0].toUpperCase() + hard.say.slice(1)}<span className="cs-stars">{[1, 2, 3].map(n => <Star key={n} on={n <= hard.pts} />)}</span></> : way === 'hand' ? 'Write a question on the paper.' : 'Drag or tap the digits.'}</p>
+              <p className="cs-say" role="status">{word || no ? <b>{word || no}</b> : hard ? <>{hard.say[0].toUpperCase() + hard.say.slice(1)}<span className="cs-stars">{[1, 2, 3].map(n => <Star key={n} on={n <= hard.pts} />)}</span></> : way === 'hand' ? (R.boxes ? 'Write a number on the paper.' : 'Write a question on the paper.') : 'Drag or tap the digits.'}</p>
               <div className="cs-pen"><Pick name="" label="Digits or by hand" value={way === 'hand' ? 'hand' : 'tiles'} set={setWay} of={[['tiles', 'Digits'], ['hand', 'By hand']]} /></div>
               <div className="cs-ways">
                 <div className={`cs-tray ${way === 'hand' ? 'is-off' : ''}`} inert={way === 'hand'}>
@@ -177,7 +184,7 @@ export function CustomShop({ t }: { t: AdditionTest }): ReactElement {
                   <button type="button" data-tile="q:" className="cs-tile is-ask" title="What the student has to find: drag it to a number" aria-label="The question mark: what the student has to find" onClick={() => setFind(find === 'sum' ? 'b' : find === 'b' ? 'a' : 'sum')}>?</button>
                   <button type="button" className="cs-tile is-key" aria-label="Take back the last digit" onClick={back} disabled={!a && !b}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6.500-7zM12 9.500l5 5M17 9.500l-5 5" /></svg></button>
                 </div>
-                <div className={way === 'hand' ? '' : 'is-off'} inert={way !== 'hand'}><HandPad on={way === 'hand'} sign={R.sign} eg={R.eg} onNumbers={(x, y) => { if (y !== null) { setA(x); setB(y); setOn('b'); } else if (on === 'b' || (a && !b)) { setB(x); setOn('b'); } else { setA(x); setOn('b'); } }} /></div>
+                <div className={way === 'hand' ? '' : 'is-off'} inert={way !== 'hand'}><HandPad on={way === 'hand'} sign={R.sign || '+'} eg={R.eg} start={R.start} onNumbers={(x, y) => { const got = R.hand?.(x, y) ?? null; if (typeof got === 'string') { setWord(got); return; } if (got) { setA(got[0]); setB(got[1]); setOn('b'); } else if (y !== null) { setA(x); setB(y); setOn('b'); } else if (on === 'b' || (a && !b)) { setB(x); setOn('b'); } else { setA(x); setOn('b'); } }} /></div>
               </div>
               <div className="cs-row"><button type="button" data-add className={CHECK} disabled={!ready} onClick={add}><KeyWords n={edit ? 'check' : 'plus'} t={edit ? 'Change it' : 'Add to the test'} /></button><button type="button" className={NEXT} disabled={!a && !b && !edit} onClick={clean}><KeyWords n="again" t={edit ? 'Leave it' : 'Clear'} /></button></div>
             </div>
@@ -188,7 +195,7 @@ export function CustomShop({ t }: { t: AdditionTest }): ReactElement {
                 <div className="cs-mins" inert={time.how === 'none'}><Stepper label="Less time" disabled={time.secs <= span.min} onClick={() => put(x => ({ time: { ...x.time, secs: Math.max(span.min, x.time.secs - span.by) } }))}>−</Stepper><SevenSeg text={clock(time.how === 'none' ? 0 : time.secs).padStart(5, '0')} color={time.how === 'none' ? '#54575e' : CUSTOM.color} label={timeSay(time)} /><Stepper label="More time" disabled={time.secs >= span.max} onClick={() => put(x => ({ time: { ...x.time, secs: Math.min(span.max, x.time.secs + span.by) } }))}>+</Stepper></div></div>
               <div className="cs-3 cs-set">
                 <Pick name="Answers" value={test.answer} set={v => put(() => ({ answer: v }))} of={[['write', 'Write it'], ['choice', 'Pick one']]} />
-                <Pick name="Shown" value={test.view} set={v => put(() => ({ view: v }))} of={[['line', 'Line', `The numbers on a line: ${R.eg} =`], ['column', 'Column', `One number under the other, with ${op === 'sub' ? 'what is borrowed' : 'the carries'}. Only where the answer is asked`]]} />
+                <Pick<Look> name={R.look.name} value={test.view} set={v => put(() => ({ view: v }))} of={R.look.of} />
                 <Pick name="Order" value={test.mix ? 'mix' : 'as'} set={v => put(() => ({ mix: v === 'mix' }))} of={[['as', 'As here'], ['mix', 'Mixed', 'In another order every time']]} />
               </div>
             </div>
@@ -197,12 +204,12 @@ export function CustomShop({ t }: { t: AdditionTest }): ReactElement {
             {items.length ? <ol ref={list} data-roll>{items.map((i, n) => (
               <li key={i.id} data-row={i.id} data-whole className={`${fresh.includes(i.id) ? 'is-new' : ''} ${edit === i.id ? 'is-open' : ''}`}>
                 <span data-tile={`row:${i.id}`} className="cs-grip" title="Drag it to another place" aria-hidden="true"><svg viewBox="0 0 10 16"><path d="M2.500 3h.01M7.500 3h.01M2.500 8h.01M7.500 8h.01M2.500 13h.01M7.500 13h.01" /></svg>{n + 1}</span>
-                <button type="button" className="cs-it" aria-label={`Question ${n + 1}: change it`} onClick={() => open(i)}><Shown i={i} op={op} /></button>
+                <button type="button" className="cs-it" aria-label={`Question ${n + 1}: ${i.k && R.boxed && !R.boxed(i.k) ? 'another one like it' : 'change it'}`} onClick={() => open(i)}><Shown i={i} op={op} /></button>
                 <button type="button" className="cs-stars" aria-label={`${i.pts} point${i.pts > 1 ? 's' : ''}: change`} title="How many points it is worth" onClick={() => put(x => ({ items: x.items.map(z => (z.id === i.id ? { ...z, pts: (z.pts % 3 + 1) as Points } : z)) }))}>{[1, 2, 3].map(s => <Star key={s} on={s <= i.pts} />)}</button>
                 <button type="button" className="cs-off" aria-label={`Take question ${n + 1} out`} title="Take it out" onClick={() => drop1(i.id)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
               </li>))}</ol>
               : <div className="cs-empty"><b>The test is empty</b><span>Choose a kind, and add some. Or write your own.</span></div>}
-            <div className="cs-sum"><span className="cs-how">{[time.how === 'none' ? 'No time' : timeSay(time), test.answer === 'write' ? 'written' : 'picked', ...(test.view === 'column' ? ['in a column'] : []), ...(test.mix ? ['mixed'] : [])].join(' · ')}</span>{total}</div>
+            <div className="cs-sum"><span className="cs-how">{[time.how === 'none' ? 'No time' : timeSay(time), test.answer === 'write' ? 'written' : 'picked', ...(test.view !== 'line' ? [R.look.say] : []), ...(test.mix ? ['mixed'] : [])].join(' · ')}</span>{total}</div>
           </section>
           {foot}
         </div>

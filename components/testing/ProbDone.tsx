@@ -78,10 +78,10 @@ function Fits({ children, className = '' }: { children: ReactNode; className?: s
   return <div ref={ref} className={`w-full ${className}`}>{children}</div>;
 }
 
-export function ProbDone({ qs, marks, givens, level, ms, ending, onNew, onAgain, pdf }: { qs: ProbQ[]; marks: boolean[]; givens: string[]; level: Level; ms: number; ending: Ending; onNew: () => void; onAgain: () => void; pdf: ReactNode }): ReactElement {
+export function ProbDone({ qs, marks, givens, level, ms, ending, onNew, onAgain, pdf, lost = [], points, name }: { /** (it. 1250, Custom) the questions whose own time ran out; the points; the test's name */ lost?: readonly number[]; points?: readonly [number, number]; name?: string; qs: ProbQ[]; marks: boolean[]; givens: string[]; level: Level; ms: number; ending: Ending; onNew: () => void; onAgain: () => void; pdf: ReactNode }): ReactElement {
   const [at, setAt] = useState(0);
   const n = qs.length, score = marks.filter(Boolean).length;
-  const state = (i: number): Mark => (i >= marks.length ? 'none' : marks[i] ? 'ok' : 'bad');
+  const state = (i: number): Mark => (i >= marks.length || lost.includes(i) ? 'none' : marks[i] ? 'ok' : 'bad');
   const one = (i: number): ReactElement => {
     const q = qs[i], m = state(i), given = givens[i] ?? '', right = rightText(q), how = solved(q);
     return (
@@ -113,8 +113,9 @@ export function ProbDone({ qs, marks, givens, level, ms, ending, onNew, onAgain,
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <span className="text-2xl font-black text-zinc-100">Score {score} / {n}</span>
         <span className="text-sm font-black" style={{ color: level.color }}>{level.label}</span>
+        {points && <span className="text-lg font-black" style={{ color: level.color }}>{points[0]} of {points[1]} points</span>}
         {ending.kind !== 'done' && <span className="text-sm font-bold text-[#f2819f]">{ending.title}</span>}
-        <span className="text-xs text-zinc-400">in {formatElapsed(ms)}</span>
+        <span className="text-xs text-zinc-400">{name ? `${name} · ` : ''}in {formatElapsed(ms)}</span>
       </div>
       <QSquares marks={qs.map((_, i) => state(i))} at={at} onPick={setAt} />
       {/* a wide screen: the picture, the keys and the ring in one column, the words beside all three — so nothing moves from a
@@ -132,7 +133,7 @@ export function ProbDone({ qs, marks, givens, level, ms, ending, onNew, onAgain,
           </div>
         </div>
         <div className="lg:col-start-1 lg:row-start-2"><DoneKeys onNew={onNew} onAgain={onAgain}>{pdf}</DoneKeys></div>
-        <div className="lg:col-start-1 lg:row-start-3"><ResultChart score={score} total={n} blank={n - marks.length} /></div>
+        <div className="lg:col-start-1 lg:row-start-3"><ResultChart points={points} score={score} total={n} blank={n - marks.length + lost.length} /></div>
       </div>
     </div>
   );

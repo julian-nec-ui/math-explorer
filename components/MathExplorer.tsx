@@ -133,7 +133,7 @@ export default function MathExplorer(): ReactElement {
   // Learning (the test itself: in useAdditionTest). Its words are the browser's; Chrome shows it only after a real
   // click or key in the page
   // (it. 493, Julian) Probabilities' own test under way: asked before leaving it too (ProbTest tells it)
-  const [probRun, setProbRun] = useState<{ on: boolean; answered: number; total?: number; show?: boolean; done?: boolean; setup?: () => void }>({ on: false, answered: 0 });
+  const [probRun, setProbRun] = useState<{ on: boolean; answered: number; total?: number; show?: boolean; done?: boolean; /** (it. 1250) Custom's workshop is open */ make?: boolean; setup?: () => void }>({ on: false, answered: 0 });
   const probLive = testing && !testOp && probRun.on;
   // (it. 706) Probability's / Slope & Lines' Show me how playing: asked first, like the other tests' Show me how
   const probShow = testing && !testOp && !!probRun.show;
@@ -190,8 +190,8 @@ export default function MathExplorer(): ReactElement {
   const [leaveToTesting, setLeaveToTesting] = useState(false);
   // (it. 1168, Julian) on every subject, not only the five operations
   // (it. 1243) Custom's workshop is open: it has a How to use of its own
-  const shopOn = framed && !lessonsOn && testOp && !!test.making;
-  const inTest = testOp ? test.phase !== 'setup' || !!test.demo || !!test.making : probRun.on || !!probRun.show || !!probRun.done;
+  const shopOn = framed && !lessonsOn && (testOp ? !!test.making : !!probRun.make);
+  const inTest = testOp ? test.phase !== 'setup' || !!test.demo || !!test.making : probRun.on || !!probRun.show || !!probRun.done || !!probRun.make;
   const backFromFrame = () => {
     // (Lessons: from a lesson back to the list — asked first while its examples play; from the list back to Learning)
     if (lessonsOn) { if (ls.open === null) changeMode('learning'); else if (ls.part !== 'learn') setLessonAsk(true); else ls.close(); return; }

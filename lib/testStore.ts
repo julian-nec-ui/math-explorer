@@ -80,8 +80,8 @@ export function saveDraft(op: string, t: CustomTest | null): void {
 const PROB_HISTORY_KEY = 'math-explorer-prob-history';
 const PROB_UNFINISHED_KEY = 'math-explorer-prob-unfinished';
 // (it. 1161) `timed`: the test had a timer, `timeUp`: it ran out; `limitMs`, `late` (the answers told at the end): the test under way goes on as it was
-export type ProbResult = { at: number; level: string; score: number; total: number; ms: number; timed?: boolean; timeUp?: boolean };
-export type ProbUnfinished = { v: 1; savedAt: number; level: string; label: string; color: string; seed: number; index: number; marks: boolean[]; givens?: string[]; total: number; elapsedMs: number; limitMs?: number | null; late?: boolean; grade?: number | null };
+export type ProbResult = { at: number; level: string; score: number; total: number; ms: number; timed?: boolean; timeUp?: boolean; /** (it. 1250) a custom test: its name, the points made and out of how many */ name?: string; pts?: [number, number] };
+export type ProbUnfinished = { v: 1; savedAt: number; level: string; label: string; color: string; seed: number; index: number; marks: boolean[]; givens?: string[]; total: number; elapsedMs: number; limitMs?: number | null; late?: boolean; grade?: number | null; /** (it. 1250) a test made by hand; the questions whose own time ran out */ custom?: CustomTest; lost?: number[] };
 export function loadProbHistory(): ProbResult[] {
   try {
     const v = JSON.parse(localStorage.getItem(PROB_HISTORY_KEY) ?? '[]');

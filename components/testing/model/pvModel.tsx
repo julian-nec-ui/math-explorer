@@ -121,6 +121,16 @@ export function makePlace(kind: PlaceKind, r: Rng = freshRng(), lv = 1): ProbQ {
   }
 }
 
+// (it. 1250, Custom) the same questions from numbers that are given (`a`: the tens, `b`: the ones; `compare`: the two numbers; `find`: the part asked for, `tenMore`: b = more, a =
+// less): the maker takes them in the order in which it would have drawn them. `blocks`: the picture of bars and cubes beside the words (count always has it: they are counted)
+export function placeOf({ k, a, b, find }: { k: PlaceKind; a: number; b: number; find: 'a' | 'b' | 'sum' }, blocks = true): ProbQ {
+  const l = k === 'expanded' || k === 'digit' ? [a, b, find === 'a' ? 1 : 0] : k === 'tenMore' ? [find === 'b' ? 1 : 0, a, b] : [a, b];
+  let i = 0;
+  const given: Rng = { int: () => (i < l.length ? l[i++] : i++ % 10), shuffle: x => [...x], pick: x => x[0] };
+  const q = makePlace(k, given, k === 'expanded' ? 2 : 1);
+  return blocks || k === 'count' ? q : k === 'build' || k === 'regroup' ? { ...q, pic: <Chart tens="?" ones="?" /> } : k === 'tenMore' ? { ...q, pic: <PvNum n={a * 10 + b} big /> } : q;
+}
+
 export const PLACE_LEVELS: { id: string; label: string; color: string; kinds: PlaceKind[]; lv: number; what: string }[] = [
   { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['count', 'tens', 'ones', 'build'], lv: 0, what: 'counting tens and ones, building a number' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['build', 'expanded', 'digit', 'compare', 'tenMore'], lv: 1, what: '40 + 7, what a digit is worth, comparing, 10 more' },

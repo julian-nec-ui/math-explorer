@@ -1,5 +1,9 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1235 — Samples, grade 7: a few for everyone, is it fair, two groups; 12 lessons, tests
+The rules: R45.
+- Six tabs, 12 lessons, 14 kinds of questions (who is asked, a fair sample, its share, an estimate for everyone, bigger is closer, the mean of many samples, two means, in mean distances, two box plots, fish in a pond, what we can say, find the mistake).
+
 ### 1234 — Data, grade 6: dots, the median, the mean, a box plot, a histogram; 12 lessons, tests
 Julian: "the same care for proportions, keys, fluidity; tablet, phone, desktop, laptop; harmonious colours, not loud, metallic". The rules: R45.
 - Six tabs, 12 lessons, 18 kinds of questions (one answer or many, read a dot plot, most often, so many or more, the range, the median, two in the middle, the mean, a histogram, the mean distance, a box plot and its quarters, the quartiles, a missing number, mean or median, find the mistake).

@@ -9,8 +9,8 @@ import { readSum, type Said, type Sign, type Stroke } from '../../write/sums';
 import { remember, teach } from '../../write/ownSigns';
 import { MOST_DIGITS } from './customModel';
 
-export function HandPad({ on, sign, eg, onNumbers }: { /** it is the one in sight */ on: boolean; /** the workshop's operation */ sign: '+' | '−'; /** 7 + 5, as it is written here */ eg: string; onNumbers: (a: string, b: string | null) => void }): ReactElement {
-  const START = `Write ${eg} here, or just one number.`, cv = useRef<HTMLCanvasElement>(null), ink = useRef<Stroke[]>([]), pen = useRef<(Stroke & { by: number }) | null>(null), fixed = useRef<Said>({}), uid = useRef(1), timer = useRef(0);
+export function HandPad({ on, sign, eg, start, onNumbers }: { /** it is the one in sight */ on: boolean; /** the workshop's operation */ sign: '+' | '−'; /** 7 + 5, as it is written here */ eg: string; /** its first words, if others */ start?: string; onNumbers: (a: string, b: string | null) => void }): ReactElement {
+  const START = start ?? `Write ${eg} here, or just one number.`, cv = useRef<HTMLCanvasElement>(null), ink = useRef<Stroke[]>([]), pen = useRef<(Stroke & { by: number }) | null>(null), fixed = useRef<Said>({}), uid = useRef(1), timer = useRef(0);
   const [say, setSay] = useState(START), [ask, setAsk] = useState<Sign | null>(null), [any, setAny] = useState(false), give = useRef(onNumbers);
   useEffect(() => { give.current = onNumbers; });
   const draw = useCallback(() => {

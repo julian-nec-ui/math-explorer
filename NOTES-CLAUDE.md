@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 1 Jan 2027, after iteration 1249) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 1 Jan 2027, after iteration 1250) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -387,6 +387,16 @@ mai facem, unde e în cod. Cele mai noi sus.
 - The numbers are made, not free: a mean, a median and a mean distance are always whole (`UNEVEN`, `DEVS`, `AROUND`), one number comes most often (`COUNTS`), the five numbers of a box never touch (`eleven`), the good line is clearly the best of the three.
 - A percent is worked out with `pct(k, n)`, never `k / n * 100` (55.00000000000001).
 
+### R50 — ⚠ CUSTOM FOR PLACE VALUE, grade 1, and for EVERY QUESTION TEST (probTry.tsx) after it (it. 1250, 1 Jan 2027)
+- Grade 1 has Custom on all its subjects now. Place Value's test is not the five operations' (useAdditionTest.ts) but ProbTest (testing/probTry.tsx), as is nearly every other subject up to grade 8: what was built here serves them all.
+- **The workshop is the same** (R48), nothing in it but words: `place` in custom/placeRules.tsx. Boxes: tens (blue), ones (orange), the number. The ? on the number, on the tens, on the ones. One digit for the tens: the next digit goes on by itself to the ones. Ones up to 19 (3 tens 14 ones), then only the number can be asked. By hand: 47.
+- **Nine kinds** in Made for you, an item says which (`k`, pvModel's kinds). Two numbers to compare and « 10 more » don't fit two boxes: tapped in the list, another one like it comes in their place. The others open in the boxes and keep their kind as long as their numbers still make one (`kindOf`).
+- **Options**: Blocks, Shown or Hidden, in the place of Line / Column (`look`; `view: 'bare'`). Count the blocks always shows them.
+- **The questions** are made by the subject's own maker from the numbers given (`placeOf` in pvModel.tsx: the maker draws them in its usual order): same words, pictures, explanations as in the levels. Pick one: the usual mistakes (74, 11, 314).
+- **ProbTest `custom`**: the fifth level (`OWN`), its card and foot, the workshop (`phase: 'make'`, told to the page as `probRun.make`), the run: no time, all of it, or each question (then one after the other, told only at the end, `lost`), points, name, PDF, and a test left half-way goes on. Without a clock for each question the answer is told right away, with why, as in this subject's levels.
+- **The next subject**: a rule in customRules.ts (kinds, `shown`, and boxes if it has any), its words in customShield.ts and customStops.ts, a `…Test.ts` like placeTest.ts, `custom={…}` in Lessons.tsx (ProbTestFrame).
+- The shield's foot: where the levels have no choices of their own (grades 1–5 here), only the two keys, or they stood out of the card. The line over the drum keeps the height of the others' words: on a tablet the drum went up 12–23 px at Custom (on Addition, too; mended).
+
 ### R49 — PRACTICE WHAT YOU MISSED: after a test, a short one made of the mistakes; Addition and Subtraction, grade 1 (it. 1247, 1 Jan 2027)
 - A key in the results, before New test, only when something was missed: the wrong ones, and the ones the time ran out on; not the ones left by stopping early.
 - **What it asks** (`practiceOf`): each missed question again, and others like it (as many digits, with a carry or a borrow or without, the same number missing, as big), or only the answer seen in the results would be remembered. Others first, the missed ones in the middle. One missed → 5 questions, two → 6, three to six → twice as many, more → at least 12, at most 20.
@@ -411,7 +421,7 @@ mai facem, unde e în cod. Cele mai noi sus.
 - **Add to the test and Clear** (it. 1245) stand under the digits, from edge to edge of them, a half each; in a low window (a laptop, a tablet on its side) under the first two columns, the words under the third.
 - **A phone upright**: the window of the three tabs, the list, the four keys two by two, Exit the last. **A phone on its side**: the window in two halves: the tabs, the boxes or the clock on the left, the digits, the kinds or the settings on the right, so a digit is never dragged from out of sight; then the list, the four keys in a row.
 - **Subtraction** (it. 1246): the same workshop. Never below zero: 5 − 8 says « The bigger number goes first. » and can't be added; 5 − 5 can. Kinds: Up to 10, Past 10 (13 − 5), Missing number (12 − ? = 5), Up to 20, Tens and ones, With borrowing. A column has the boxes for what is borrowed. On the paper only −. Picked answers: the usual mistakes (42 − 17: 35). Each operation keeps its own draft and its own tests.
-- **On another operation or grade**: an entry in customRules.ts (`RULES`, `hasCustom`), its words in customShield.ts (`SAY`) and in explorer/customStops.ts (`SHOW`, `INK`); in the test, `lineOf` and `nearChoices` must know its sign. The workshop, the list, time, points, My tests stay as they are. On a subject that is not an operation: a model of its own question, too (what the boxes are).
+- **On a subject that is not an operation: R50.** On another operation or grade: an entry in customRules.ts (`RULES`, `hasCustom`), its words in customShield.ts (`SAY`) and in explorer/customStops.ts (`SHOW`, `INK`); in the test, `lineOf` and `nearChoices` must know its sign. The workshop, the list, time, points, My tests stay as they are. On a subject that is not an operation: a model of its own question, too (what the boxes are).
 
 ### R47 — ⚠ „Write it” in grade 2 (+ and −) and for DIVISION, grades 3 and 4 (it. 1239, 1240, 1 Jan 2027)
 - All of R31 holds. Grade 2: the same window (`WRITES` in `ctl.ts`); « Step by step » shows the regrouping on the big board. Explain to Me has its words there (voice only is grade 1's).
@@ -1044,8 +1054,8 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 - The same "blocked" rule for division (divisor 0) as for fractions.
 
 ## Open items
-- **What is missing, in the order proposed to Julian (1 Jan 2027, he asked "what else?"):** 1. real accounts on a server (everything else waits for it); 2. « What now? »: which level or subject comes next; 3. the mistakes used: done right after a test (R49), not yet kept and given again days later; 4. a page for the parent; then word problems in the lower grades, ten quiet minutes a day, the question read aloud in tests. Also proposed: a simpler Custom (Made for you first, the rest behind « Write your own » and « More options »), a test sent by a link. He has not decided on these.
-- **Custom tests (R48) go on (Julian, 1 Jan 2027: "putem să începem cu prima lecție de la clasa 1 și de acolo să urmăm un exemplu").** Done: Addition and Subtraction, grade 1. **Next, after he has looked at it:** the other subjects of grade 1, then grade by grade. Not tried: a real finger.
+- **What is missing, in the order proposed to Julian (1 Jan 2027, he asked "what else?"):** 1. real accounts on a server (everything else waits for it); 2. « What now? »: which level or subject comes next; 3. the mistakes used: done right after a test (R49), not yet kept and given again days later; 4. a page for the parent; then word problems in the lower grades, ten quiet minutes a day, the question read aloud in tests. Also proposed: a test sent by a link. He has not decided on these. (A simpler Custom: done, it. 1249.)
+- **Custom tests (R48) go on (Julian, 1 Jan 2027: "putem să începem cu prima lecție de la clasa 1 și de acolo să urmăm un exemplu").** Done: all of grade 1 (Addition, Subtraction, Place Value: R48, R50). **Next, after he has looked at it:** grade 2 (Addition, Subtraction, Money & Time), then grade by grade; proposed to him: Cloudflare before grade 2. Not tried: a real finger.
 - **Hosting: off GitHub Pages, soon (Julian, 1 Jan 2027: "in curând"; not begun).** Why: free Pages needs the repository public; he wants the source hidden. Proposed: Cloudflare Pages (free, private repositories, publishes on every push). Order: Cloudflare up and seen working, THEN the repository private (that takes the Pages site down). He makes the account and the link to GitHub; here: the static export's settings (today only in `.github/workflows/nextjs.yml`; no base path there). Before real users: the test accounts' password (lib/accounts.ts).
 - **(Julian, 29 Dec 2026, "maybe, in the future")** no texts to read in grades 1 and 2 anywhere, only the voice; reading from grade 3 on. Not decided for the rest; today: Write it, and Explain to Me in grade 1's Addition and Subtraction (it. 1175, `heard`).
 - **⚠ The American curriculum, grades 6–8 (31 Dec 2026; Common Core; proposed to Julian, he begins with what he picks).** Step 1, what we have, at the right grade: **Two-Step Equations in grade 7: done (it. 1209, R33); One-Step Equations in grade 6: done (it. 1210, R34); Two-Step Inequalities in grade 7: done (it. 1217, R36); Like Terms in grade 7, as Simplify Expressions: done (it. 1218, R37); Circles in grade 7: done (it. 1219, R38; grade 6's Flat Shapes keeps its circle, said to be an extra); Volume and Areas of boxes and prisms, as Boxes (6) and Prisms (7): done (it. 1220, 1221, R39). Step 1 is done. Step 2: Percents (6) and Percent Change (7): done (it. 1222, 1223, R40); Number Line and Coordinate Plane (6): done (it. 1224, 1225, R41); Angles (7) and Parallel Lines (8): done (it. 1226, 1227, R42); Scale Drawings (7) and Transformations (8): done (it. 1228, 1229, R43); Powers (6) and Scientific Notation (8): done (it. 1230, 1231, R44). Data (6), Samples (7) and Scatter Plots (8): done (it. 1234–1236, R45). GCF & LCM (6): done (it. 1237, R46). Step 2 is done.** Step 2, new boards, in this order: Percents (6, 7), Number Line & Coordinate Plane (6), Angles (7, 8), Transformations with scale drawings (7, 8), Powers & Scientific Notation (6, 8), Data (6, 7), Scatter Plots (8), GCF & LCM (6). Quadratics, algebraic fractions, factoring and geometry in space are high school there: also to be shown in 9–10. Grade 8's Equations: done (it. 1207, 1208); its Pro test is harder now: done (it. 1238, R46). **The whole plan is done; Julian says what comes next.** After step 1: Write it for equations (first x with every left and right side, number or expression, then parentheses and fractions, then systems; about 10 x and 10 y drawn by Julian). The Romanian grade 8 subjects and lessons stay as they are.
@@ -1085,6 +1095,12 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
+
+### 1250 — Custom for Place Value, grade 1: tens, ones, the number; nine kinds made for you
+- Julian: "the pattern and the plan we have, all we learnt: phone, tablet, desktop, the keys in line and apart". R50.
+- Checked: 18,000 questions made and worked out, each answer right, the four to pick from all different; the columns 0 px off on six screens; nothing moves; the test run to its end typed, picked, with a clock for each question and for all of it, left half-way and taken up again; the PDF's window; How to use whole on a phone both ways and a laptop; Addition, Subtraction, Money & Time, Probability as before.
+- Found on the way, mended: after a tab or a digit was pressed, Enter pressed that key again and did not add the question; the drum's 12–23 px on a tablet.
+- To check by Julian: a real finger.
 
 ### 1249 — Custom, simpler: three tabs, Made for you first (Addition and Subtraction, grade 1)
 - Julian, on the sketch: "hai să-i dăm drumul"; "we learnt from the mistakes, we don't repeat them". Made for you, Write your own, Options; under them only Start test, Save, New test, Exit (R48).
@@ -1155,8 +1171,4 @@ Julian: "proportions, colours in harmony, fluid on every device, the keys metall
 The rules: R45.
 - Six tabs, 12 lessons, 17 kinds of questions (read a point, up or down, the one far away, linear or not, the best line of three, the slope and the beginning, predict and back, the equation, how far off, a missing number in a table, percents of a row, is there an association, together or because, find the mistake).
 - Seen: the three boards, every tab and step at 320, 390, 667, 820, 844, 1280 (the inventory: nothing over anything else), the three things that move, with a finger and with the mouse; Explain to Me on all 18 tabs to its end; every lesson of the three at 390×844 and by sample at 667×375 and 1280, tests by sample. 500 questions of each kind worked out again from their words.
-
-### 1235 — Samples, grade 7: a few for everyone, is it fair, two groups; 12 lessons, tests
-The rules: R45.
-- Six tabs, 12 lessons, 14 kinds of questions (who is asked, a fair sample, its share, an estimate for everyone, bigger is closer, the mean of many samples, two means, in mean distances, two box plots, fish in a pond, what we can say, find the mistake).
 
