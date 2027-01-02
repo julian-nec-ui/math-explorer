@@ -126,6 +126,15 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
 /* (four digits in a box) */
 .cs-eq .cs-in:has(.cs-tile:nth-child(4)) { gap: 0.06rem; } .cs-eq .cs-in:has(.cs-tile:nth-child(4)) .cs-tile { font-size: calc(var(--ts) * 0.4); border-radius: 0.35rem; }
 
+/* ——— (it. 1254, grade 5) Decimals: the point, a narrow tile low in its box; on the keypad 0 and the point share one column. Fractions: three sides on the tabs' own three columns ——— */
+.cs-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; min-width: 0; }
+.cs .cs-eq[data-pt] .cs-box .cs-tile.is-dot { width: calc(var(--ts) * 0.2); flex: none; align-items: end; padding-bottom: 0.1em; border-color: transparent; background: none; box-shadow: none; font-size: calc(var(--ts) * 0.62) !important; } .cs-eq[data-pt] .cs-in:has(.cs-tile:nth-child(5)) { gap: 0; }
+.cs-it .cs-shown.is-dec { gap: 0.24em; font-size: min(1.15rem, 100cqw / var(--n)); }
+.cs-tray .cs-tile.is-dot { align-items: start; font-size: calc(var(--ts1) * 0.82); line-height: 0.62; }
+/* (a low laptop: the six kinds a little lower, so Start test is whole in sight) */
+@media (min-width: 48rem) and (min-height: 37.5rem) and (max-height: 47rem) { .cs-say ~ .cs-made:not(:has(> :nth-child(7))) { grid-auto-rows: minmax(3.4rem, 6.9rem); } .cs-pen ~ .cs-made:not(:has(> :nth-child(7))) { grid-auto-rows: minmax(3.4rem, 6.2rem); } }
+.cs-pen.is-3 .mxp-tray { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
 /* ——— the test ——— */
 .cs-list { display: flex; flex-direction: column; } .cs-list ol { position: relative; flex: 1 1 0; min-height: 12rem; margin: 0; padding: 0 0.35rem 0 0; display: flex; flex-direction: column; gap: 0.4rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--c) 45%, #222) transparent; list-style: none; }
 .cs-list li, .cs-copy:is(li) { display: flex; align-items: center; gap: 0.35rem; flex: none; height: 2.75rem; padding: 0 0.35rem 0 0; border: 1px solid #2b323f; border-radius: 0.65rem; background: linear-gradient(180deg, #1c222d, #171c25); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 4px -1px rgba(0, 0, 0, 0.5); color: #e6e9ee; }

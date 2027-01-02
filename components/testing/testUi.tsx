@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { KeyIcon } from '../ui/KeyIcon';
 import { InlineFrac, fracNodes } from '../math/inlineFrac';
-import { askText, decOf, exprText, fopOf, fracOf, isMul2, lineOf, mul2Widths, resultOf, type Question, sameTop } from './model/additionModel';
+import { askText, decOf, exprText, fopOf, fracOf, isMul2, lineOf, mul2Widths, resultOf, type Question, dec4, sumFr } from './model/additionModel';
 
 // The addition test inside the test frame (Julian): set up (level, timer, start) → the questions one by one → the
 // result (score, every question; Retake / New Test). See useAdditionTest for the rules.
@@ -122,11 +122,11 @@ export const pointAt = (dec: number) => `${colCentre(dec - 1)} + ${PITCH} / 2 + 
 export const numFont = (_q: { da?: number }): string => 'font-sans';
 export const NUM = 'text-right tracking-[var(--tr)] pr-[calc(0.25rem+1px)]';
 export const numbersWidth = (cols: number): string => `calc(${cols} * ${PITCH} + 0.75rem + 0.3em + var(--pg))`;
-export const widestResult = (qs: Question[]): number => Math.max(1, ...qs.map(q => String(resultOf(q)).length));
+export const widestResult = (qs: Question[]): number => Math.max(1, ...qs.filter(q => !q.dl).map(q => String(resultOf(q)).length));
 // (Julian, write) the numbers' room only as wide as the longest number of the test (3 digits in Beginner), so the line
 // under them is no longer than it needs: the box for the carry that comes out, and a 4-digit result, sit under the +
 // (multiplication by 2 digits: its rows are 2 longer than the first number — the 0 at the end and one digit more)
-export const widestOperand = (qs: Question[]): number => Math.max(1, ...qs.map(q => (isMul2(q) && !q.choice ? mul2Widths(q).sum : Math.max(String(q.a).length, String(q.b).length))));
+export const widestOperand = (qs: Question[]): number => Math.max(1, ...qs.filter(q => !q.dl).map(q => (isMul2(q) && !q.choice ? mul2Widths(q).sum : Math.max(String(q.a).length, String(q.b).length))));
 export const colsFor = (qs: Question[], q: Question): number => (q.choice ? widestResult(qs) : widestOperand(qs));
 // The carry row above the first number (Julian; greenish edges with a little shadow): a square box above each column a
 // carry goes into (the tens, the hundreds, …, and the one past the numbers), centred over its column. The row is always
@@ -332,8 +332,12 @@ export const DivLine = ({ q, answer, pad = '0rem' }: { q: Question; answer: Reac
 // (it. 1241) a custom test's question on one line: 7 + 5 = ?, or with one of its numbers missing, 7 + ? = 12. `answer`: what stands in the empty place
 export const FindLine = ({ q, answer, pad = '0rem' }: { q: Question; answer: ReactNode; pad?: string }) => {
   // (it. 1252) a fraction with its top missing: the place is over the line
-  if (q.op === 'frac' && q.fr) { const d = q.fr[1], top = (who: Question['find'], v: number) => <Frac n={q.find === who ? answer : v} d={d} />; return (<><FracBars q={q} />
-    <div className="flex items-center gap-x-[0.35em] font-black leading-none text-[#cbe1e7] tabular-nums" style={{ fontSize: `min(2.2rem, calc((100cqw - 1rem - ${pad}) / 8.5))` }}>{top('a', q.a)}<span className="text-cyan-400">{signOf(q)}</span>{top('b', q.b)}<span className="text-cyan-400">=</span>{top('sum', sameTop(q))}</div></>); }
+  if (q.op === 'frac' && q.fr) { const [rn, rd] = sumFr(q), top = (who: Question['find'], v: number, d: number) => (d === 1 ? <span className="font-sans">{q.find === who ? answer : v}</span> : <Frac n={q.find === who ? answer : v} d={d} />); return (<><FracBars q={q} />
+    <div className="flex items-center gap-x-[0.35em] font-black leading-none text-[#cbe1e7] tabular-nums" style={{ fontSize: `min(2.2rem, calc((100cqw - 1rem - ${pad}) / 8.5))` }}>{top('a', q.a, q.fr[1])}<span className="text-cyan-400">{signOf(q)}</span>{top('b', q.b, q.fr[3])}<span className="text-cyan-400">=</span>{top('sum', rn, rd)}</div></>); }
+  // (it. 1254) two decimals, and under them the same with whole numbers, if it is there to think from
+  if (q.dl) { const { sign } = lineOf(q), [x, y, r] = [q.a, q.b, resultOf({ ...q, find: 'sum' })].map(dec4), n = `${x}${y}${r}`.length + 4.6, at = (who: Question['find'], v: string) => (q.find === who ? answer : <span>{v}</span>); return (<>
+    <div className="flex items-center gap-x-[0.34em] font-sans font-black leading-none text-[#cbe1e7] tabular-nums whitespace-nowrap" style={{ fontSize: `min(3rem, calc((100cqw - 1rem - ${pad}) / ${(n * 0.66).toFixed(2)}))` }}>{at('a', x)}<span className="text-cyan-400">{sign}</span>{at('b', y)}<span className="text-cyan-400">=</span>{at('sum', r)}</div>
+    {q.hint && <p className="mt-[0.7rem] text-[1.05rem] font-bold text-zinc-400">Think: <b className="text-[#e9c46a]">{q.hint}</b></p>}</>); }
   const { sign, r: sum } = lineOf(q), n = `${q.a}${q.b}${sum}`.length + 4.4, at = (who: Question['find'], v: number) => (q.find === who ? answer : <span>{v}</span>);
   return (
     <div className="flex items-center gap-x-[0.34em] font-sans font-black leading-none text-[#cbe1e7] tabular-nums whitespace-nowrap" style={{ fontSize: `min(3rem, calc((100cqw - 1rem - ${pad}) / ${(n * 0.66).toFixed(2)}))` }}>
@@ -342,10 +346,15 @@ export const FindLine = ({ q, answer, pad = '0rem' }: { q: Question; answer: Rea
   );
 };
 /** (it. 1252) two fractions as two bars, cut into the same parts; the one whose top is asked is empty */
-const FracBars = ({ q }: { q: Question }): ReactElement | null => q.bars && q.fr ? <div className="mb-[0.9rem] grid w-[min(20rem,calc(100cqw-1rem))] gap-[0.45rem]" aria-hidden="true">{([['a', q.a, '#3f8fb5'], ['b', q.b, '#b9763a']] as const).map(([k, n, c]) => (
-  <div key={k} className="relative flex h-[1.5rem] overflow-hidden rounded-[0.3rem] border-[1.5px] border-[#5b6676]">{Array.from({ length: q.fr![1] }, (_, i) => <i key={i} className={`flex-1 ${i ? 'border-l-[1.5px] border-[#5b6676]' : ''}`} style={{ background: q.find !== k && i < n ? c : '#12171f' }} />)}{q.find === k && <b className="absolute inset-0 grid place-items-center text-[1rem] font-black text-zinc-300">?</b>}</div>))}</div> : null;
+const FracBars = ({ q }: { q: Question }): ReactElement | null => {
+  if (!q.bars || !q.fr) return null; const [a, d, b, e] = q.fr, blue = '#3f8fb5', warm = '#b9763a', edge = 'border-[#5b6676]';
+  // (it. 1254, times: a square cut both ways; where the two meet is the answer. A whole number, or more than a whole, has none)
+  if (q.fop === 'mul') return q.find !== 'a' && q.find !== 'b' && d > 1 && e > 1 && a <= d && b <= e ? <div className={`mb-[0.9rem] grid h-[9.5rem] w-[9.5rem] overflow-hidden rounded-[0.35rem] border-[1.5px] ${edge}`} style={{ gridTemplateColumns: `repeat(${d}, 1fr)`, gridTemplateRows: `repeat(${e}, 1fr)` }} aria-hidden="true">{Array.from({ length: d * e }, (_, i) => { const x = i % d < a, y = Math.floor(i / d) < b; return <i key={i} className={`border-[0.5px] ${edge}`} style={{ background: x && y ? '#5fb98a' : x ? '#28566c' : y ? '#6b4a2b' : '#12171f' }} />; })}</div> : null;
+  return <div className="mb-[0.9rem] grid w-[min(20rem,calc(100cqw-1rem))] gap-[0.45rem]" aria-hidden="true">{([['a', a, blue, d], ['b', b, warm, e]] as const).map(([k, n, c, m]) => { const wholes = Math.max(1, Math.ceil(n / m)); return (
+    <div key={k} className="flex gap-[0.3rem]">{Array.from({ length: q.find === k ? 1 : wholes }, (_, w) => <div key={w} className={`relative flex h-[1.5rem] flex-1 overflow-hidden rounded-[0.3rem] border-[1.5px] ${edge}`}>{Array.from({ length: m }, (_, i) => <i key={i} className={`flex-1 ${i ? `border-l-[1.5px] ${edge}` : ''}`} style={{ background: q.find !== k && w * m + i < n ? c : '#12171f' }} />)}{q.find === k && <b className="absolute inset-0 grid place-items-center text-[1rem] font-black text-zinc-300">?</b>}</div>)}</div>); })}</div>;
+};
 /** (it. 1252) the question in a row of words, its fractions with a lying line, also one whose top is missing */
-export const askNode = (q: Question, ask = true): ReactNode => { if (q.op !== 'frac' || !q.fr || !q.find) return fracNodes(ask ? askText(q) : exprText(q)); const d = String(q.fr[1]), f = (n: string) => <InlineFrac n={n} d={d} />; return <>{f(q.find === 'a' ? '?' : String(q.a))} {signOf(q)} {f(q.find === 'b' ? '?' : String(q.b))} = {f(String(sameTop(q)))}</>; };
+export const askNode = (q: Question, ask = true): ReactNode => { if (q.op !== 'frac' || !q.fr || !q.find) return fracNodes(ask ? askText(q) : exprText(q)); const f = (n: string | number, d: number) => (d === 1 ? n : <InlineFrac n={String(n)} d={String(d)} />), r = sumFr(q); return <>{f(q.find === 'a' ? '?' : q.a, q.fr[1])} {signOf(q)} {f(q.find === 'b' ? '?' : q.b, q.fr[3])} = {f(r[0], r[1])}</>; };
 // (it. 1252) a division the long way, as it is written at school: 7 in front, 84 under the line, the answer over it, each digit over its own. `top`: the answer's digit k, `rest`: what is left over
 export const LongDiv = ({ q, top, rest, pad = '0rem' }: { q: Question; top: (k: number) => ReactNode; rest?: ReactNode; pad?: string }) => {
   const a = [...String(q.a)], w = String(Math.floor(q.a / q.b)).length, n = a.length * 1.17 + String(q.b).length * 0.6 + 3.6;
@@ -377,11 +386,11 @@ export const Signed = ({ s, children }: { s: number; children: ReactNode }) => (
 // a fraction given as one number (its sign on the numerator): −5/6 → − then 5 over 6
 export const SFrac = ({ v, className = '', style }: { v: number; className?: string; style?: CSSProperties }) => {
   const [n, d] = fracOf(v);
-  return <span className={`inline-flex items-center gap-x-[0.1em] ${className}`} style={style}>{n < 0 && <span>−</span>}<Frac n={Math.abs(n)} d={d} /></span>;
+  return <span className={`inline-flex items-center gap-x-[0.1em] ${className}`} style={style}>{n < 0 && <span>−</span>}{d === 1 ? <span className="font-sans">{Math.abs(n)}</span> : <Frac n={Math.abs(n)} d={d} />}</span>;
 };
 export const FracLine = ({ q, answer, pad = '0rem' }: { q: Question; answer: ReactNode; pad?: string }) => {
   const [n1, d1, n2, d2] = q.fr ?? [0, 1, 0, 1];
-  const one = (k: 0 | 1) => { const f = <Frac n={k ? n2 : n1} d={k ? d2 : d1} />; return q.fs ? <Signed s={q.fs[k]}>{f}</Signed> : f; };
+  const one = (k: 0 | 1) => { const f = (k ? d2 : d1) === 1 ? <span className="font-sans">{k ? n2 : n1}</span> : <Frac n={k ? n2 : n1} d={k ? d2 : d1} />; return q.fs ? <Signed s={q.fs[k]}>{f}</Signed> : f; };
   return (<><FracBars q={q} />
     <div className="flex items-center gap-x-[0.35em] font-black leading-none text-[#cbe1e7] tabular-nums"
       style={{ fontSize: `min(2rem, calc((100cqw - 1rem - ${pad}) / ${q.fs ? 11 : 8}))` }}>

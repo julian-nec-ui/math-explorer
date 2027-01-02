@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 2 Jan 2027, after iteration 1253) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 2 Jan 2027, after iteration 1254) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -386,6 +386,23 @@ mai facem, unde e în cod. Cele mai noi sus.
 - The child moves it: the last tower (The mean), the frame over the crowd (Fair or not?), both ends of the line (A line: how far off it is, on average); a slider for the rest.
 - The numbers are made, not free: a mean, a median and a mean distance are always whole (`UNEVEN`, `DEVS`, `AROUND`), one number comes most often (`COUNTS`), the five numbers of a box never touch (`eleven`), the good line is clearly the best of the three.
 - A percent is worked out with `pct(k, n)`, never `k / n * 100` (55.00000000000001).
+
+### R54 — ⚠ CUSTOM IN GRADE 5: Fractions, and Decimals in + − × ÷ (it. 1254, 2 Jan 2027)
+- All of R48, R50 to R53 holds: the same three tabs, columns, keys, colours.
+- **Files**: `decRules.ts` (the four rules of Decimals, `decRule(op)`; `hintOf`, `places`), `frac5Rules.tsx` (`frac5`). `sumRule(op, 5)` gives the decimals; AdditionTest.tsx gives `frac5` in grade 5. `hasCustom`: the sums of grade 5 have Custom only when the topic is Decimals (`savedTopic()`, roadmap/grades.ts).
+- **Decimals: how the numbers are kept.** In ten-thousandths, whole (`DEC4`, `dec4`: 2.5 is 25000), in the test that is kept, in the question and in the answer. Nothing is ever lost to floating point. In a question: `dl` (on one line), `hint` (« Think: 25 × 14 = 350 »). In a column (+ and −) they go as the ordinary test has them: whole numbers on one footing, `da`, `db`; the 0 that is missing is written by the student.
+- **Decimals: how they are typed.** `dec` in the rule. The keypad keeps its three columns: 0 and the point share the first one of the last row. One point, up to two digits after it, up to four in all. In its box the point is only a dot, with no tile. The keyboard: . or ,
+- **By hand, with a point**: HandPad finds the small dots, takes them out, reads the rest with the same reader as before, and puts each point between its digits (`points`, `pointed`). In ÷ the two dots of the sign are told apart (over or under its line). A 0 in front of a point is not asked about.
+- Six kinds each. +: Tenths, With a carry, Hundredths, Missing number, Different lengths, A whole number. −: the same with borrowing, From a whole one. ×: By 10 and 100, By a whole number, Less than one, Missing number, Two decimals, With hundredths. ÷: By 10 and 100, By a whole number, By tenths, Missing number, A decimal comes out, By hundredths.
+- + and − stand in a column to begin with; × and ÷ on a line, with a hint that can be shown (Options, Hint).
+- Why two numbers can't go together is said: « This division never ends. » (1 ÷ 3), « Give one a point, like 2.5. ». **These lines have up to 28 letters**: on 340 px a longer one takes two rows and moves the keys.
+- **Fractions**, three sides on the three columns of the tabs: Add | Take away | Multiply. Two fractions, each with its own bottom, 1 to 12. **A bottom of 1 is a whole number**: 3 over 1 is shown as 3 (box kind `whole`). The answer is shown in its simplest form, any fraction equal to it is right; where it is a whole number the student may leave the bottom empty (in the ordinary test, too).
+  - Add, Take away: One bottom fits, Different bottoms, Harder bottoms, Missing top, A whole number (From a whole), Then simplify. Multiply: A part of a part, Two fractions, Over a whole, Missing top, A whole number, Then simplify.
+  - The line under the boxes says why it is hard: « One bottom for both: 6 ».
+  - Option Picture: two bars, each cut into its own parts (2 is two bars); × has a square cut both ways, the part where the two meet is the answer.
+- Pick one, decimals: the point one place off; the digits added as if the points did not count (2.5 + 1.25 = 1.5); one step too many or too few. After a wrong one: « The digits are right, the point is not: your answer is 10 times too big. »
+- `Rule.sides` and `signs` may be three now (`.cs-pen.is-3`).
+- How to use: `FRAC5` and `DEC2` in customStops.ts; the hand writes 3.5 + 5 (`INK5`).
 
 ### R53 — ⚠ CUSTOM IN GRADE 4: Multiplication, Division, Equal fractions, Tenths & hundredths (it. 1253, 2 Jan 2027)
 - All of R48, R50, R51, R52 holds: the same three tabs, columns, keys, colours. Nothing new to learn for the grown-up.
@@ -1097,7 +1114,7 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Open items
 - **What is missing, in the order proposed to Julian (1 Jan 2027, he asked "what else?"):** 1. real accounts on a server (everything else waits for it); 2. « What now? »: which level or subject comes next; 3. the mistakes used: done right after a test (R49), not yet kept and given again days later; 4. a page for the parent; then word problems in the lower grades, ten quiet minutes a day, the question read aloud in tests. Also proposed: a test sent by a link. He has not decided on these. (A simpler Custom: done, it. 1249.)
-- **Custom tests (R48) go on (Julian, 1 Jan 2027: "putem să începem cu prima lecție de la clasa 1 și de acolo să urmăm un exemplu").** Done: all of grades 1 to 4 (R48, R50, R51, R52, R53). **Next, after he has looked at it:** grade 5 (Fractions, Decimals), then grade by grade; proposed to him: Cloudflare first. Not tried: a real finger.
+- **Custom tests (R48) go on (Julian, 1 Jan 2027: "putem să începem cu prima lecție de la clasa 1 și de acolo să urmăm un exemplu").** Done: all of grades 1 to 5 (R48, R50, R51, R52, R53, R54). **Next, after he has looked at it:** grade 6, then grade by grade; proposed to him: Cloudflare first. Not tried: a real finger.
 - **Hosting: off GitHub Pages, soon (Julian, 1 Jan 2027: "in curând"; not begun).** Why: free Pages needs the repository public; he wants the source hidden. Proposed: Cloudflare Pages (free, private repositories, publishes on every push). Order: Cloudflare up and seen working, THEN the repository private (that takes the Pages site down). He makes the account and the link to GitHub; here: the static export's settings (today only in `.github/workflows/nextjs.yml`; no base path there). Before real users: the test accounts' password (lib/accounts.ts).
 - **(Julian, 29 Dec 2026, "maybe, in the future")** no texts to read in grades 1 and 2 anywhere, only the voice; reading from grade 3 on. Not decided for the rest; today: Write it, and Explain to Me in grade 1's Addition and Subtraction (it. 1175, `heard`).
 - **⚠ The American curriculum, grades 6–8 (31 Dec 2026; Common Core; proposed to Julian, he begins with what he picks).** Step 1, what we have, at the right grade: **Two-Step Equations in grade 7: done (it. 1209, R33); One-Step Equations in grade 6: done (it. 1210, R34); Two-Step Inequalities in grade 7: done (it. 1217, R36); Like Terms in grade 7, as Simplify Expressions: done (it. 1218, R37); Circles in grade 7: done (it. 1219, R38; grade 6's Flat Shapes keeps its circle, said to be an extra); Volume and Areas of boxes and prisms, as Boxes (6) and Prisms (7): done (it. 1220, 1221, R39). Step 1 is done. Step 2: Percents (6) and Percent Change (7): done (it. 1222, 1223, R40); Number Line and Coordinate Plane (6): done (it. 1224, 1225, R41); Angles (7) and Parallel Lines (8): done (it. 1226, 1227, R42); Scale Drawings (7) and Transformations (8): done (it. 1228, 1229, R43); Powers (6) and Scientific Notation (8): done (it. 1230, 1231, R44). Data (6), Samples (7) and Scatter Plots (8): done (it. 1234–1236, R45). GCF & LCM (6): done (it. 1237, R46). Step 2 is done.** Step 2, new boards, in this order: Percents (6, 7), Number Line & Coordinate Plane (6), Angles (7, 8), Transformations with scale drawings (7, 8), Powers & Scientific Notation (6, 8), Data (6, 7), Scatter Plots (8), GCF & LCM (6). Quadratics, algebraic fractions, factoring and geometry in space are high school there: also to be shown in 9–10. Grade 8's Equations: done (it. 1207, 1208); its Pro test is harder now: done (it. 1238, R46). **The whole plan is done; Julian says what comes next.** After step 1: Write it for equations (first x with every left and right side, number or expression, then parentheses and fractions, then systems; about 10 x and 10 y drawn by Julian). The Romanian grade 8 subjects and lessons stay as they are.
@@ -1137,6 +1154,12 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
+
+### 1254 — Custom in grade 5: Fractions, Decimals
+- Julian: "on the same pattern: keys, arrangement, animation, voice, How to use included; everything flawless, attractive, interactive, a high academic level". R54.
+- Checked: 300,000 questions, each answer worked out again, exactly one right among those to pick from, every pair of fractions that the boxes can hold; grade 4 again, 72,000. Whole tests in all five: written in all; picked in all but Subtraction; with and without column, hint and picture; also all wrong, and the PDF window (Division). Written by hand: 13 sums with points, in all four signs, drawn by a script, read right. Columns and keys nothing moving: Fractions and Addition on 340 × 740, 412 × 860, 740 × 340, 768 × 1024, 1180 × 820; the other three on most of these, and on 915 × 412, 820 × 1180, 1280 × 720. How to use: Addition on a phone whole, Fractions on a phone on its side and Multiplication on a phone their own stops; Subtraction and Division not watched. Missing pieces of the picture (R14, MEM 21): 0 on the tabs, while scrolling and in the test; 2 frames as a window opens
+- Found and mended: the answer of a decimal stood as 35000 in the results and where it is picked; a 0 among the tops to pick from; « » » went off a phone's edge after « different denominators · addition · 2 p » (now without « addition »: the sign is there); on a low laptop (1280 × 720) Start test was cut by 10 px, in grades 3 and 4, too (the six kinds a little lower)
+- To check by Julian: a real finger writing a decimal; dragging the point.
 
 ### 1253 — Custom in grade 4: Multiplication, Division, Equal fractions, Tenths & hundredths
 - Julian: "on the same principle, the same workshop, the same pattern; the keys arranged, no overlap, no flicker; desktop, tablet, phone; the colours matched, discreet". R53.
@@ -1214,7 +1237,4 @@ The rules: R48.
 ### 1240 — Write it for Division, grades 3 and 4: 12 ÷ 3 =, the long one, the remainder
 Julian wrote the signs (51, all of them), then: „Poți să-i dai drumul”. The rules: R47.
 - Seen: a row and a long one at 320, 390, 820, 844, 1280; right, wrong, almost, by 0, too long, no points; « Step by step » to the big board; « ? » and How to use.
-
-### 1239 — Write it in grade 2: Addition and Subtraction
-No new signs; the same window as in grade 1. Seen: 347 + 285, 52 − 17 = 35.
 

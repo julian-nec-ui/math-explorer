@@ -6,7 +6,7 @@ import type { Asked, Rule } from './customRules';
 
 const from = (lo: number, hi: number): number => lo + rand(hi - lo + 1), pick = (...l: number[]): number => l[rand(l.length)];
 const PARTS = ['', '', 'half', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
-const parts = (n: number, d: number): string => `${n} ${d === 2 && n !== 1 ? 'halves' : `${PARTS[d]}${n === 1 ? '' : 's'}`}`;
+export const parts = (n: number, d: number): string => `${n} ${d === 2 && n !== 1 ? 'halves' : `${PARTS[d]}${n === 1 ? '' : 's'}`}`;
 const top = (a: number, b: number, k?: string): number => (k === 'sub' ? a - b : a + b);
 /** one over the other, a lying line between them */
 export const Fr = ({ n, d }: { n: ReactNode; d: ReactNode }): ReactElement => <span className="cs-f"><b>{n}</b><i aria-hidden="true" /><b>{d}</b></span>;

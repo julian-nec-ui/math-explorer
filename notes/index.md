@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1254 — Custom in grade 5: Fractions, Decimals — – — NOTES-CLAUDE.md
 - 1253 — Custom in grade 4: Multiplication, Division, Equal fractions, Tenths & hundredths — – — NOTES-CLAUDE.md
 - 1252 — Custom in grade 3: Multiplication, Division, First fractions — – — NOTES-CLAUDE.md
 - 1251 — Custom in grade 2: Addition, Subtraction, Money & Time — – — NOTES-CLAUDE.md
@@ -14,7 +15,7 @@
 - 1242 — The top right: the user and Log out go darker each by itself, never dimmed at rest; Custom turquoise — OperationTabs.tsx, header.css — NOTES-CLAUDE.md
 - 1241 — Testing: a fifth level, Custom: a parent or a tutor makes the test (Addition, grade 1) — – — NOTES-CLAUDE.md
 - 1240 — Write it for Division, grades 3 and 4: 12 ÷ 3 =, the long one, the remainder — – — NOTES-CLAUDE.md
-- 1239 — Write it in grade 2: Addition and Subtraction — – — NOTES-CLAUDE.md
+- 1239 — Write it in grade 2: Addition and Subtraction — – — notes/history-1054-.md
 - 1238 — Equations, grade 8: a harder Pro test, four lessons more — – — notes/history-1054-.md
 - 1237 — GCF & LCM, grade 6: rows, lists, jumps, a tree, two circles, a factor pulled out; 12 lessons, tests — – — notes/history-1054-.md
 - 1236 — Scatter Plots, grade 8: a cloud of points, a line through it, a table of two questions; 12 lessons, tests — – — notes/history-1054-.md

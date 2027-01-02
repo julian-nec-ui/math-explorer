@@ -24,13 +24,19 @@ const SHOW: Record<string, Tale> = {
   div4: { ...ADD, items: [q('t1', 85, 5, 'sum', 1), q('t2', 96, 12, 'b', 3), q('t3', 15, 3, 'sum', 1)], r: 'The answer, 17,', ask: '96 divided by what makes 8?', asked: /96 divided/, kind: 4, hand: '15 divided by 3', write: /15 divided/, shown: 'The numbers stand the long way, or on a line.', look: /on a line/ },
   equal: { items: [{ ...q('t1', 2, 8, 'b', 2), k: 'eq', d: 3, e: 12 }, { ...q('t2', 2, 3, 'sum', 3), k: 'cmp', d: 3, e: 4 }, { ...q('t3', 1, 2, 'b', 1), k: 'eq', d: 2, e: 4 }], drag: BOXES, r: '', move: '', ask: '', asked: /./, kind: 3, hand: '', write: /./, shown: 'The fractions stand alone, or with their bars.', look: /with their bars/ },
   tenths: { items: [{ ...q('t1', 4, 7, 'sum', 2), k: 'read' }, { ...q('t2', 15, 145, 'sum', 3), k: 'cmp' }, { ...q('t3', 3, 0, 'sum', 1), k: 'toFrac' }], drag: BOXES, r: '', move: '', ask: '', asked: /./, kind: 1, hand: '', write: /./, shown: 'The questions stand alone, or with a colored square.', look: /colored square/ },
+  // (it. 1254) the 5th grade: decimals (kept in ten-thousandths: 2.5 is 25000), fractions with two bottoms
+  add5: { ...ADD, items: [q('t1', 25000, 12500, 'sum', 3), q('t2', 25000, 15000, 'b', 2), q('t3', 35000, 50000, 'sum', 2)], r: 'The answer, 3.75,', ask: '2.5 plus what makes 4?', asked: /2.5 plus/, kind: 4, hand: '3.5 plus 5', write: /3.5 plus/, shown: 'The numbers stand in a column, or on a line.', look: /on a line/ },
+  sub5: { ...ADD, items: [q('t1', 55000, 22500, 'sum', 3), q('t2', 60000, 35000, 'b', 3), q('t3', 53000, 30000, 'sum', 2)], r: 'The answer, 3.25,', ask: '6 minus what makes 2.5?', asked: /6 minus/, kind: 4, hand: '5.3 minus 3', write: /5.3 minus/, shown: 'The numbers stand in a column, or on a line.', look: /on a line/ },
+  mul5: { ...ADD, items: [q('t1', 25000, 14000, 'sum', 3), q('t2', 4000, 60000, 'b', 2), q('t3', 35000, 50000, 'sum', 1)], r: 'The answer, 3.5,', ask: '0.4 times what makes 2.4?', asked: /0.4 times/, kind: 4, hand: '3.5 times 5', write: /3.5 times/, shown: 'A hint can stand under the question: the same with whole numbers.', look: /with whole numbers/ },
+  div5: { ...ADD, items: [q('t1', 48000, 6000, 'sum', 2), q('t2', 72000, 30000, 'b', 3), q('t3', 35000, 50000, 'sum', 2)], r: 'The answer, 8,', ask: '7.2 divided by what makes 2.4?', asked: /7.2 divided/, kind: 2, hand: '3.5 divided by 5', write: /3.5 divided/, shown: 'A hint can stand under the question: the same with whole numbers.', look: /with whole numbers/ },
+  frac5: { items: [{ ...q('t1', 1, 1, 'sum', 2), k: 'add', d: 2, e: 3 }, { ...q('t2', 1, 2, 'b', 3), k: 'mul', d: 3, e: 5 }, { ...q('t3', 3, 2, 'sum', 1), k: 'mul', d: 1, e: 7 }], drag: BOXES, r: 'The answer, 5 sixths,', move: MOVE, ask: '', asked: /./, kind: 1, hand: '', write: /./, shown: 'The fractions stand alone, or with a picture.', look: /with a picture/ },
   place: { items: [{ ...q('t1', 4, 7, 'sum', 1), k: 'build' }, { ...q('t2', 6, 2, 'b', 1), k: 'ones' }, { ...q('t3', 3, 5, 'sum', 1), k: 'build' }], drag: ['the tens', 'the ones'], r: 'The number, 47,', move: 'We can drag it onto the ones.', ask: 'how many ones are in 62?', asked: /how many ones/, kind: 2, hand: '35', write: /35/, shown: 'The blocks stand beside a question, or stay hidden.', look: /stay hidden/ },
   // (Money & Time: coins in place of the digits, a clock in place of the paper; its own stops below)
   money: { items: [{ ...q('t1', 1100, 0, 'sum', 2), k: 'coins' }, { ...q('t2', 3, 25, 'b', 2), k: 'minutes' }, { ...q('t3', 7, 30, 'sum', 1), k: 'readClock' }], drag: BOXES, r: 'The money, 35 cents,', move: 'We can drag it onto the minutes.', ask: 'how many minutes after the hour?', asked: /how many minutes/, kind: 2, hand: '', write: /./, shown: 'The coins stand in order, or mixed up.', look: /mixed up/ },
 };
 const taleOf = (op: COp): Tale => SHOW[`${op}${shopTour.grade ?? ''}`] ?? SHOW[op];
 const readyIn = (op: COp) => (items: CustomItem[], s: Partial<Shop> = {}, t: Partial<Shop['test']> = {}) => () => {
-  shopTour.set?.({ page: 'make', way: 'tiles', a: '', b: '', d: '', e: '', find: shopTour.rule?.ask?.(s.side ?? 0) ?? 'sum', on: 'a', edit: null, side: 0, purse: [], kind: shopTour.rule?.kinds[taleOf(op).kind].id ?? '', many: 3, test: { ...emptyTest(op, null), items, ...t }, ...s });
+  shopTour.set?.({ page: 'make', way: 'tiles', a: '', b: '', d: '', e: '', find: shopTour.rule?.ask?.(s.side ?? 0) ?? 'sum', on: 'a', edit: null, side: 0, purse: [], kind: shopTour.rule?.kinds[taleOf(op).kind].id ?? '', many: 3, test: { ...emptyTest(op, null, '', shopTour.rule?.look.of[0][0]), items, ...t }, ...s });
   return () => {};
 };
 const fire = (t: string, to: EventTarget, x: number, y: number) => to.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 77, pointerType: 'touch', isPrimary: true, button: 0, buttons: t === 'pointerup' ? 0 : 1, clientX: x, clientY: y }));
@@ -60,10 +66,15 @@ const THREE_AT = [[[4, 12], [30, -2], [60, 16], [50, 40], [24, 46], [56, 54], [7
 const along = (ls: number[][][], x: number): number[][][] => ls.map(l => l.map(p => [p[0] + x, p[1]]));
 const INK: Record<string, number[][][]> = { add: [...THREE_AT, [[99, 50], [157, 50]], [[128, 20], [128, 82]], ...along(FIVE_AT, 192)], sub: [...FIVE_AT, [[99, 50], [157, 50]], ...along(THREE_AT, 188)], mul: [...THREE_AT, [[106, 26], [150, 74]], [[150, 26], [106, 74]], ...along(FIVE_AT, 192)],
   div: [[[-8, 0], [-8, 48], [-8, 94]], ...along(FIVE_AT, 18), [[108, 50], [160, 50]], [[133, 24], [135, 25]], [[133, 75], [135, 76]], ...along(THREE_AT, 190)], place: along([...THREE_AT, ...along(FIVE_AT, 96)], 48) };
+/** a dot of the pen: the decimal point */
+const DOT = (x: number): number[][] => [[x, 90], [x + 1, 91]];
+/** (it. 1254) the same signs with a point, 3.5 + 5: a little wider, so a little smaller */
+const INK5: Record<string, number[][][]> = { add: [...THREE_AT, DOT(84), ...along(FIVE_AT, 100), [[190, 50], [240, 50]], [[215, 24], [215, 78]], ...along(FIVE_AT, 268)], sub: [...FIVE_AT, DOT(82), ...along(THREE_AT, 98), [[192, 50], [242, 50]], ...along(THREE_AT, 268)],
+  mul: [...THREE_AT, DOT(84), ...along(FIVE_AT, 100), [[193, 28], [235, 74]], [[235, 28], [193, 74]], ...along(FIVE_AT, 268)], div: [...THREE_AT, DOT(84), ...along(FIVE_AT, 100), [[190, 50], [242, 50]], [[215, 24], [217, 25]], [[215, 75], [217, 76]], ...along(FIVE_AT, 268)] };
 const write = async (a: Act, op: COp): Promise<boolean> => {
-  const c = one('.cs-pad canvas'); if (!c) return a.wait(300); const r = c.getBoundingClientRect(), k = Math.min(1, r.height / 125), x0 = r.left + r.width / 2 - 128 * k, y0 = r.top + (r.height - 96 * k) / 2;
+  const c = one('.cs-pad canvas'); if (!c) return a.wait(300); const r = c.getBoundingClientRect(), ink = shopTour.rule?.dec ? INK5[op] : INK[op], wide = shopTour.rule?.dec ? 332 : 256, k = Math.min(1, r.height / 125, (r.width - 16) / wide), x0 = r.left + (r.width - wide * k) / 2, y0 = r.top + (r.height - 96 * k) / 2;
   const px = (p: number[]): [number, number] => [x0 + p[0] * k, y0 + p[1] * k]; let down = false; a.onLeave(() => { if (down) fire('pointercancel', c, 0, 0); });
-  for (const l of INK[op]) {
+  for (const l of ink) {
     fire('pointerdown', c, ...px(l[0])); down = true;
     for (let i = 1; i < l.length; i++) for (let j = 1; j <= 4; j++) { const u = j / 4; fire('pointermove', c, ...px([l[i - 1][0] + (l[i][0] - l[i - 1][0]) * u, l[i - 1][1] + (l[i][1] - l[i - 1][1]) * u])); await new Promise(f => { requestAnimationFrame(f); }); }
     fire('pointerup', c, ...px(l[l.length - 1])); down = false; if (!(await a.wait(100))) return false;
@@ -72,7 +83,7 @@ const write = async (a: Act, op: COp): Promise<boolean> => {
 };
 
 export const customStops = (op: COp): Stop[] => {
-  const { items: [ONE, TWO, THREE], drag, r, move, ask, asked, kind, hand, write: writes, shown, look } = taleOf(op), rule = shopTour.rule, ready = readyIn(op), [A, B] = [String(ONE.a), String(ONE.b)], first = rule?.kinds[0].id ?? '', coins = !!rule?.coins, low3 = String(ONE.d ?? '');
+  const { items: [ONE, TWO, THREE], drag, r, move, ask, asked, kind, hand, write: writes, shown, look } = taleOf(op), rule = shopTour.rule, ready = readyIn(op), text = (n: number): string => rule?.open?.(n, 0) ?? String(n), [A, B] = [text(ONE.a), text(ONE.b)], first = rule?.kinds[0].id ?? '', coins = !!rule?.coins, low3 = String(ONE.d ?? '');
   const two = (n: string) => [...n].join(' and '), put = async (a: Act, n: string, to: string): Promise<boolean> => { for (const d of n) if (!(await carry(a, tile(`d:${d}`), box(to)))) return false; return true; };
   const side = (n: number) => pick(rule?.sides?.join(' or ') ?? '', n);
   // (the coins: dragged into the box; the clock: its two boxes, then the ? on the minutes)
@@ -135,6 +146,25 @@ export const customStops = (op: COp): Stop[] => {
       kid: 'On Use it we write two decimals: a 5 here, then 4 and 5 there. Which one is bigger? The student finds the sign.',
       act: async a => (await press(a, side(1))) && (await a.at(/a 5/)) && (await press(a, tile('d:5'))) && (await a.at(/then 4/)) && (await press(a, box('b'))) && (await press(a, tile('d:4'))) && (await press(a, tile('d:5'))) && (await a.at(/the sign/)) && a.point(box('sum')) },
   ];
+  // (it. 1254, two fractions with their own bottoms: four boxes, one after the other; the ? on a top; a whole number, and the third side)
+  const FRAC5: Stop[] = [
+    { find: () => els(one('.cs-bench')), intro: bench, prep: ready([], { way: 'made' }),
+      kid: 'Or we write our own. We drag a 1 over a 2. Then a 1 over a 3: a tap works, too.',
+      act: async a => (await press(a, way(1))) && (await a.at(/We drag/)) && (await put(a, '1', 'a')) && (await put(a, '2', 'd')) && (await a.at(/Then a/)) && (await press(a, tile('d:1'))) && press(a, tile('d:3')) },
+    { find: () => els(one('.cs-bench')), intro: bench, prep: ready([], { a: '1', d: '2', b: '1', e: '3', on: 'e' }),
+      kid: `${r} is worked out for us. The stars say how hard it is, and why: both need the same bottom, 6. We add it to the test.`,
+      act: async a => (await a.point(box('sum'))) && (await a.at(/stars/)) && (await a.point(one('.cs-own .cs-stars'))) && (await a.at(/We add/)) && press(a, one('[data-add]')) },
+    { find: () => els(one('.cs-bench')), intro: bench, prep: ready([ONE], { side: 2, a: '1', d: '3', b: '2', e: '5', on: 'e' }),
+      kid: 'The question mark is what the student finds. We can drag it onto a top: 1 third times how many fifths makes 2 fifteenths?',
+      act: async a => (await a.at(/We can drag/)) && (await carry(a, tile('q:'), box('b'))) && (await a.at(/how many fifths/)) && a.point(one('.cs-eq'), 0.3, 0.75) },
+    { find: () => els(one('.cs-bench')), intro: bench, prep: ready([ONE, TWO], { way: 'tiles' }),
+      kid: 'Multiply has whole numbers, too. We tap 3, and a 1 under it: that is just 3. Then 2 sevenths.',
+      act: async a => (await press(a, side(2))) && (await a.at(/We tap 3/)) && (await press(a, tile('d:3'))) && (await a.at(/a 1 under/)) && (await press(a, tile('d:1'))) && (await a.at(/Then 2/)) && (await press(a, box('b'))) && (await press(a, tile('d:2'))) && press(a, tile('d:7')) },
+  ];
+  // (decimals: as the sums, but the point has its key; the second number is tapped)
+  const DEC2: Stop = { find: () => els(one('.cs-bench')), intro: bench, prep: ready([], { way: 'made' }),
+    kid: `Or we write our own, one question at a time. We drag the ${A[0]} into the first box. Then we tap the point, and the ${A[2]}. The second number is ${B}.`,
+    act: async a => { const tap = async (n: string): Promise<boolean> => { for (const d of n) if (!(await press(a, tile(`d:${d}`)))) return false; return true; }; return (await press(a, way(1))) && (await a.at(/We drag/)) && (await put(a, A[0], 'a')) && (await a.at(/Then we/)) && (await tap(A.slice(1))) && (await a.at(/The second/)) && (await press(a, box('b'))) && tap(B); } };
   const all10: Stop[] = [
   { find: () => els(one('.cs-bench')), intro: bench, prep: ready([], { way: 'made', kind: first, many: 2 }),
     kid: 'Let us build a test together. The quickest way: questions made for us. We choose a kind, then how many, and add them all at once.',
@@ -148,7 +178,7 @@ export const customStops = (op: COp): Stop[] => {
       if (!(await a.point(box('sum'))) || !(await a.at(/stars/)) || !(await a.point(one('.cs-say .cs-stars')))) return false;
       return (await a.at(/add it/)) && press(a, one('[data-add]'));
     } },
-  { find: () => els(one('.cs-bench')), intro: bench, prep: ready([ONE], { a: String(TWO.a), b: String(TWO.b), on: 'b' }),
+  { find: () => els(one('.cs-bench')), intro: bench, prep: ready([ONE], { a: text(TWO.a), b: text(TWO.b), on: 'b' }),
     kid: `The question mark is what the student has to find. ${move} Now the question is: ${ask}`,
     act: async a => (await a.at(/We can drag/)) && (await carry(a, tile('q:'), box('b'))) && (await a.at(asked)) && a.point(one('.cs-eq'), 0.3, 0.75) },
   { find: () => els(one('.cs-bench')), intro: bench, prep: ready([ONE, TWO]),
@@ -171,6 +201,7 @@ export const customStops = (op: COp): Stop[] => {
     act: async a => (await a.point(one('.cs-name input'), 0.3)) && (await a.at(/My tests/)) && a.point(one('.cs-top [role="tab"]:nth-child(2)')) },
   ];
   // (stops 2 to 5 are the digits and the paper)
-  const OWN = coins ? MONEY : rule?.four ? EQUAL : rule?.pack ? TENTHS : rule?.under ? FRAC : null;
+  if (rule?.dec) return [all10[0], DEC2, ...all10.slice(2)];
+  const OWN = coins ? MONEY : rule?.four ? (rule.sides?.length === 3 ? FRAC5 : EQUAL) : rule?.pack ? TENTHS : rule?.under ? FRAC : null;
   return OWN ? [all10[0], ...OWN, ...all10.slice(5)] : all10;
 };

@@ -2,6 +2,8 @@
 // itself (CustomShop.tsx) is one for all: a new operation is a new entry here (and its words on the shield, customShield.ts, and in the guide, explorer/customStops.ts)
 import { hasBorrow, hasCarry, hasMulCarry, type Find } from '../model/additionModel';
 import { rand } from '../model/choices';
+import { savedTopic } from '../../roadmap/grades';
+import { decRule } from './decRules';
 import type { ReactNode } from 'react';
 
 export type COp = 'add' | 'sub' | 'mul' | 'div' | 'frac' | 'place' | 'money' | 'equal' | 'tenths';
@@ -25,13 +27,14 @@ export type Rule = {
   /** the most digits in each box */ most?: readonly [number, number]; /** the words under the three boxes */ boxes?: readonly [string, string, string];
   /** what the boxes ask, if it was `k` before */ kindOf?: (a: number, b: number, find: Spot, k?: string, side?: number) => string; /** the boxes can hold this kind; the others change into another one like them */ boxed?: (k: string, i?: Asked) => boolean;
   // ——— (it. 1251) two sides under the same three tabs (Money, Clocks): the first made of coins, the second of the two boxes ———
-  sides?: readonly [string, string]; coins?: { all: readonly string[]; most: number; code: (l: string[]) => number; open: (n: number) => string[]; pic: (c: string, big?: boolean) => ReactNode; name: (c: string) => string; sum: (l: string[]) => string; kind: string; no: (l: string[]) => string };
+  sides?: readonly string[]; coins?: { all: readonly string[]; most: number; code: (l: string[]) => number; open: (n: number) => string[]; pic: (c: string, big?: boolean) => ReactNode; name: (c: string) => string; sum: (l: string[]) => string; kind: string; no: (l: string[]) => string };
   /** what the third box says: 3:25 */ total?: (a: number, b: number, d?: number, k?: string, e?: number) => ReactNode; /** the same in words, where it is not a number: 3 fifths */ said?: (a: number, b: number, d?: number, k?: string, e?: number) => string; /** the first box has all it can hold: on to the second */ jump?: (v: string) => boolean; /** the most it can say: a digit too many begins the second */ top?: number; /** the second box is not done yet: 2 of 25 */ wait?: (v: string) => boolean;
   // ——— (it. 1252) two fractions: a third box, the bottom of both; its two sides are two signs, both made of the boxes ———
-  /** its words */ under?: string; signs?: readonly [string, string]; /** on which side a kind stands */ sideOf?: (k: string) => number;
+  /** its words */ under?: string; signs?: readonly string[]; /** on which side a kind stands */ sideOf?: (k: string) => number;
   // ——— (it. 1253) what each side asks for itself: two fractions with their own bottoms, two decimals ———
   /** the second fraction has a bottom of its own, `e` */ four?: boolean; /** the boxes as they are filled */ order?: (side: number, find: Spot) => readonly ('a' | 'b' | 'd' | 'e')[];
-  /** what a box holds: one digit (then on to the next); a bottom, 2 to 12; two digits */ box?: (to: 'a' | 'b' | 'd' | 'e', side: number) => 'one' | 'low' | 'two';
+  /** what a box holds: one digit (then on to the next); a bottom, 2 to 12; two digits */ box?: (to: 'a' | 'b' | 'd' | 'e', side: number) => 'one' | 'low' | 'two' | /** (it. 1254) a bottom, 1 to 12: a 1 is a whole number */ 'whole';
+  /** (it. 1254) decimals: the keypad and the paper have a point */ dec?: boolean;
   /** the number that the student finds, worked out of the others; null: there is none */ solve?: (v: Box4, find: Spot, side: number) => Box4 | null;
   /** where the ? stands to begin with, where it can go, what is said when it can't */ ask?: (side: number) => Spot; spots?: (side: number) => readonly Spot[]; spotNo?: string;
   /** the words under the boxes, under the third one; the sign after the second box, if it is no = */ named?: (side: number) => readonly [string, string]; third?: (side: number) => string; after?: readonly [string, string];
@@ -206,7 +209,7 @@ const div4: Rule = {
   },
 };
 /** the rules of a sum, in its grade. The other subjects bring theirs (fracRules.tsx, placeTest.ts, moneyTest.ts, equalTest.ts, tenthsTest.ts), so this file stays light */
-export const sumRule = (op: string, grade: number | null): Rule => (op === 'mul' ? (grade === 4 ? mul4 : mul) : op === 'div' ? (grade === 4 ? div4 : div) : op === 'sub' ? (grade === 2 ? sub2 : sub) : grade === 2 ? add2 : add);
+export const sumRule = (op: string, grade: number | null): Rule => (grade === 5 ? decRule(op) : op === 'mul' ? (grade === 4 ? mul4 : mul) : op === 'div' ? (grade === 4 ? div4 : div) : op === 'sub' ? (grade === 2 ? sub2 : sub) : grade === 2 ? add2 : add);
 /** the subjects with a Custom level, and the grades it is ready for */
-const READY: Record<COp, readonly number[]> = { add: [1, 2], sub: [1, 2], mul: [3, 4], div: [3, 4], frac: [3], place: [1], money: [2], equal: [4], tenths: [4] };
-export const hasCustom = (op: string, grade: number | null): op is COp => op in READY && grade !== null && READY[op as COp].includes(grade);
+const READY: Record<COp, readonly number[]> = { add: [1, 2, 5], sub: [1, 2, 5], mul: [3, 4, 5], div: [3, 4, 5], frac: [3, 5], place: [1], money: [2], equal: [4], tenths: [4] };
+export const hasCustom = (op: string, grade: number | null): op is COp => op in READY && grade !== null && READY[op as COp].includes(grade) && (grade !== 5 || op === 'frac' || savedTopic() === 'decimals'); // (the sums of the 5th grade are those of Decimals)

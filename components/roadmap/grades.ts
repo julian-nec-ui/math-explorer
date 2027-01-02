@@ -57,7 +57,7 @@ export const TOPIC_OPS: Record<Topic, MathOp[]> = {
 };
 export const TOPIC_LABEL: Record<Topic, string> = { decimals: 'Decimals', negatives: 'Negative numbers' };
 const TKEY = 'mx-topic';
-const readTopic = (): Topic | null => {
+export const savedTopic = (): Topic | null => {
   try { const t = sessionStorage.getItem(TKEY); return t === 'decimals' || t === 'negatives' ? t : null; } catch { return null; }
 };
 export function setTopic(t: string | null): void {
@@ -66,7 +66,7 @@ export function setTopic(t: string | null): void {
 }
 /** The topic chosen on the roadmap when it is one of several operations, or null */
 export function useTopic(): Topic | null {
-  return useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f); }; }, readTopic, () => null);
+  return useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f); }; }, savedTopic, () => null);
 }
 /** The operations the explorer may show: a topic's, else the grade's (null: all) */
 export const allowedOps = (grade: number | null, topic: Topic | null): MathOp[] | null =>

@@ -1,5 +1,8 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1239 — Write it in grade 2: Addition and Subtraction
+No new signs; the same window as in grade 1. Seen: 347 + 285, 52 − 17 = 35.
+
 ### 1238 — Equations, grade 8: a harder Pro test, four lessons more
 The rules: R46.
 - Two parentheses, parentheses on both sides, x in two fractions, decimals on both sides, which plan, find the mistake; lessons 13–16. 600 questions of each kind: every line of the working put to the test with its x.

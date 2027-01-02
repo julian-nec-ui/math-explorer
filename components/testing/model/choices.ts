@@ -1,5 +1,5 @@
 // (it. 494, refactor) part of the tests' model, moved out of additionModel.ts unchanged
-import { type Find, fopOf, DIV_SCALE, gcd, fracOf, fracVal, fracCalc, hasBorrow, resultOf, decOf, type FOp, type Op } from './additionModel';
+import { type Find, fopOf, DEC4, DIV_SCALE, gcd, fracOf, fracVal, fracCalc, hasBorrow, resultOf, decOf, type FOp, type Op } from './additionModel';
 
 // Multiple choice (Julian): 4 answers, 3 of them wrong — wrong the way a child gets it wrong: the carry forgotten,
 // a ten or a unit too many or too few, the digits turned round
@@ -119,7 +119,15 @@ const nearChoices = (q: { a: number; b: number; find?: Find; op?: Op }): number[
   // (× ÷: 6 × ? = 42 with the 6 taken away, 36; ? ÷ 7 = 8 with the two added, 15. Fractions: the tops in sight added)
   // (− : 42 − 17 with the smaller digit from the bigger, 35; 12 − ? = 5 with both numbers seen added, 17; ? − 5 = 7 with one taken from the other, 2)
   const r = resultOf(q), tens = r >= 10 ? [r + 10, r - 10] : [], all = q.op === 'mul' ? [Math.abs(q.a * q.b - (q.find === 'a' ? q.b : q.a)), r + 1, r - 1, r + 2, r - 2] : q.op === 'div' ? (q.find === 'a' ? [q.b + q.a / q.b, r + q.b, r - q.b, r + 1, r - 1] : [q.a - q.a / q.b, r + 1, r - 1, r + 2, r - 2]) : q.op === 'frac' ? [(q as { fop?: FOp }).fop === 'sub' ? (q.find === 'a' ? Math.abs(q.a - 2 * q.b) : 2 * q.a - q.b) : q.a + q.b + (q.find === 'a' ? q.b : q.a), r + 1, r - 1, r + 2, r - 2] : q.op === 'sub' ? [q.find === 'sum' ? (hasBorrow(q.a, q.b) ? smallFromBig(q.a, q.b) : r + 1) : q.find === 'b' ? q.a + (q.a - q.b) : Math.abs(q.a - 2 * q.b), r + 1, r - 1, r + 2, r - 2, ...tens] : q.find === 'sum' ? [withoutCarry(q.a, q.b), r + 1, r - 1, r + 2, ...tens] : [q.a + q.b + (q.find === 'a' ? q.b : q.a), r + 1, r - 1, r + 2, r - 2, ...tens], wrong: number[] = [];
-  for (const v of [all[0], ...shuffle(all.slice(1)), r + 3, r + 4, r + 5]) if (v >= 0 && v !== r && !wrong.includes(v) && wrong.length < 3) wrong.push(v);
+  for (const v of [all[0], ...shuffle(all.slice(1)), r + 3, r + 4, r + 5]) if (v >= (q.op === 'frac' ? 1 : 0) && v !== r && !wrong.includes(v) && wrong.length < 3) wrong.push(v);
+  return shuffle([r, ...wrong]);
+};
+/** (it. 1254) two decimals: the point one place off, the digits put together as if the points did not count (2.5 + 1.25 = 1.5), one step too many or too few. None equal to the right one */
+const decChoices = (q: { a: number; b: number; find?: Find; op?: Op }): number[] => {
+  const r = resultOf({ ...q, dl: true } as Parameters<typeof resultOf>[0]), step = [1000, 100, 10, 1].map(p => p * 10).find(p => r % p === 0) ?? 1, places = (v: number) => String(v / DEC4).split('.')[1]?.length ?? 0, D = Math.max(places(q.a), places(q.b));
+  const raw = (v: number) => Math.round((v / DEC4) * 10 ** places(v)), blind = q.find !== 'sum' ? (q.op === 'sub' || q.op === 'div' ? q.a + q.b : Math.abs(q.a - q.b)) : q.op === 'sub' ? (Math.abs(raw(q.a) - raw(q.b)) * DEC4) / 10 ** D : q.op === 'add' || !q.op ? ((raw(q.a) + raw(q.b)) * DEC4) / 10 ** D : 0;
+  const times = q.op === 'mul' || q.op === 'div', wrong: number[] = [], l = times ? [r * 10, r / 10, r * 100, r + step, r - step] : [blind, ...shuffle([r + step, r - step, r + 10 * step, r - 10 * step]), r * 10, r + 2 * step];
+  for (const v of [...l, r + 3 * step, r + 4 * step, r + 5 * step]) if (v > 0 && Number.isInteger(v) && v !== r && !wrong.includes(v) && wrong.length < 3) wrong.push(v);
   return shuffle([r, ...wrong]);
 };
 /** (it. 1252) two fractions with one bottom number: the bottoms added, too (1/5 + 2/5 = 3/10), a top too many or too few, the other sign; none equal to the right one */
@@ -128,7 +136,8 @@ const sameChoices = (q: { a: number; b: number; carry: boolean; fr?: [number, nu
   for (const [n, m] of l) { const v = fracVal(n, m); if (n > 0 && n * d !== t * m && !wrong.some(w => { const [x, y] = fracOf(w); return x * m === n * y; }) && wrong.length < 3) wrong.push(v); }
   return shuffle([fracVal(t, d), ...wrong]);
 };
-export function makeChoices(q: { find?: Find; same?: boolean; a: number; b: number; carry: boolean; digits: number; da?: number; db?: number; op?: Op; dm?: boolean; fr?: [number, number, number, number]; fop?: FOp; fs?: [number, number] }): number[] {
+export function makeChoices(q: { find?: Find; same?: boolean; dl?: boolean; a: number; b: number; carry: boolean; digits: number; da?: number; db?: number; op?: Op; dm?: boolean; fr?: [number, number, number, number]; fop?: FOp; fs?: [number, number] }): number[] {
+  if (q.dl) return decChoices(q);
   if (q.find === 'a' || q.find === 'b' || (q.find && (q.op ?? 'add') !== 'mul')) return nearChoices(q);
   if (q.same) return sameChoices(q);
   if (q.op === 'frac') return fracChoices(q);

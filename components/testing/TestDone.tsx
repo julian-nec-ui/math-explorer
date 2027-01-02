@@ -2,7 +2,7 @@
 
 import type { ReactElement } from 'react';
 import { formatElapsed } from '../math/SevenSeg';
-import { type Question, carriesOf, carryExpectedText, carryRight, carryText, decOf, fopOf, answerRight, answerText, groupLabel, isMul2, isRight, lineOf, markBoxes, partialsOf, resultOf, sameTop } from './model/additionModel';
+import { type Question, carriesOf, carryExpectedText, carryRight, carryText, decOf, fopOf, answerRight, answerText, groupLabel, isMul2, isRight, lineOf, markBoxes, partialsOf, resultOf, dec4 } from './model/additionModel';
 import { ResultChart } from './ResultChart';
 import { DoneKeys, QSquares } from './DoneParts';
 import { endingOf } from './testEnding';
@@ -36,6 +36,11 @@ const whyOff = (q: Question, given: string, right: string): string => {
   const by = Number(g) - Number(r);
   return `Your answer is ${Math.abs(by).toLocaleString('en-US')} too ${by > 0 ? 'big' : 'small'}.`;
 };
+/** (it. 1254) a decimal that is not right: the point in the wrong place, or by how much */
+const decOff = (g: number, r: number, right: string): string => {
+  const off = [10, 100, 1000].find(p => g === r * p || g * p === r); if (off && r) return `The digits are right, the point is not: your answer is ${off} times too ${g > r ? 'big' : 'small'}.`;
+  return `Your answer is ${dec4(Math.abs(g - r))} too ${g > r ? 'big' : 'small'}; it is ${right}.`;
+};
 /** (it. 1241) a custom test with points: made, out of how many */
 const pointsMade = (t: AdditionTest): [number, number] | undefined => t.level === 'custom' && t.questions.some(x => (x.pts ?? 1) > 1) ? [t.questions.reduce((n, x, i) => n + (isRight(x, t.answers[i], t.carries[i]) ? x.pts ?? 1 : 0), 0), t.questions.reduce((n, x) => n + (x.pts ?? 1), 0)] : undefined;
 const columnRun = (t: AdditionTest): TestRun => {
@@ -49,7 +54,7 @@ const columnRun = (t: AdditionTest): TestRun => {
       const none = g === null || g === undefined, right = answerText(q, resultOf(q));
       return { ask: line(q), given: none ? null : answerText(q, g), right, ok, ...(res && !ok ? { note: `The result is right, the ${markWord(q)} are not` } : {}),
         // (no answer: the right one beside it says it all)
-        why: none ? undefined : q.find && q.op === 'frac' && q.fr ? <>{fracNodes(`${exprText(q)} = ${sameTop(q)}/${q.fr[1]}`)}, so it is <b style={{ color: '#86efac' }}>{right}</b>.</> : q.find ? <>{q.a} {lineOf(q).sign} {q.b} = {lineOf(q).r}, so it is <b style={{ color: '#86efac' }}>{right}</b>.</> : <>{exprText(q).replace(' : ', ' ÷ ')} = <b style={{ color: '#86efac' }}>{right}</b>. {res && !ok ? <>The result is right, but the {markWord(q)} are not: you wrote {carryText(q, t.carries[i])}, they are <b style={{ color: '#86efac' }}>{carryExpectedText(q)}</b>.</> : whyOff(q, answerText(q, g), right)}</> };
+        why: none ? undefined : q.find && q.op === 'frac' && q.fr ? <>{fracNodes(askText({ ...q, find: undefined }).replace('?', answerText({ ...q, find: undefined }, resultOf({ ...q, find: undefined } as Question))))}, so it is <b style={{ color: '#86efac' }}>{right}</b>.</> : q.dl ? <>{askText({ ...q, find: 'sum' }).replace('?', answerText(q, resultOf({ ...q, find: 'sum' })))}{q.find === 'sum' ? '. ' : <>, so it is <b style={{ color: '#86efac' }}>{right}</b>. </>}{decOff(g ?? 0, resultOf(q), right)}</> : q.find ? <>{q.a} {lineOf(q).sign} {q.b} = {lineOf(q).r}, so it is <b style={{ color: '#86efac' }}>{right}</b>.</> : <>{exprText(q).replace(' : ', ' ÷ ')} = <b style={{ color: '#86efac' }}>{right}</b>. {res && !ok ? <>The result is right, but the {markWord(q)} are not: you wrote {carryText(q, t.carries[i])}, they are <b style={{ color: '#86efac' }}>{carryExpectedText(q)}</b>.</> : whyOff(q, answerText(q, g), right)}</> };
     }),
   };
 };
@@ -85,7 +90,7 @@ export function Done({ t }: { t: AdditionTest }): ReactElement {
         <div className="flex flex-wrap items-end gap-6">
           {/* (Julian, write) "Correct" on the left of the right result, on its line; "Your answer" on the same line, on the right */}
           <Fit dep={t.review} className={q.choice || q.find || q.op === 'div' || q.op === 'frac' ? '' : 'pl-[4.4rem] sm:pl-[5.4rem]'}>
-          {q.find ? <FindLine q={q} answer={<span style={{ color: RIGHT }}>{resultOf(q)}</span>} /> : q.op === 'div' && q.long ? <LongDone q={q} text={answerText(q, resultOf(q))} color={RIGHT} /> : q.op === 'frac' ? (
+          {q.find ? <FindLine q={q} answer={<span style={{ color: RIGHT }}>{q.dl ? answerText(q, resultOf(q)) : resultOf(q)}</span>} /> : q.op === 'div' && q.long ? <LongDone q={q} text={answerText(q, resultOf(q))} color={RIGHT} /> : q.op === 'frac' ? (
             // (fractions: the right answer, simplified, green)
             <FracLine q={q} answer={<SFrac v={resultOf(q)} style={{ color: RIGHT }} />} />
           ) : q.op === 'div' ? (
