@@ -3,6 +3,7 @@ import type { ProbCustom } from '../probTry';
 import { rngOf, type Rng } from '../model/probModel';
 import { placeOf, type PlaceKind } from '../model/pvModel';
 import type { CustomItem } from './customModel';
+import { place } from './placeRules';
 
 /** four to pick from: the right one and the usual mistakes (the digits the other way round, added up, 14 ones written as they are), never below zero */
 const near = ({ k, a, b }: CustomItem, v: number, r: Rng): string[] => {
@@ -13,7 +14,7 @@ const near = ({ k, a, b }: CustomItem, v: number, r: Rng): string[] => {
   return r.shuffle([v, ...wrong].map(String));
 };
 export const placeTest: ProbCustom = {
-  op: 'place',
+  op: 'place', rule: place,
   make: (t, seed) => {
     const r = rngOf(seed), items = t.mix ? r.shuffle(t.items) : t.items;
     return { pts: items.map(i => i.pts), qs: items.map(i => { const q = placeOf({ k: (i.k ?? 'build') as PlaceKind, a: i.a, b: i.b, find: i.find }, t.view !== 'bare'); return t.answer === 'choice' && q.ans.t === 'num' ? { ...q, ans: { t: 'choice', v: String(q.ans.v), opts: near(i, q.ans.v, r) } } : q; }) };

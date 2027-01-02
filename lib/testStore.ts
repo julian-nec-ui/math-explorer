@@ -67,12 +67,13 @@ export function dropCustom(id: string): void {
   try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(allCustom().filter(x => x.id !== id))); } catch { /* storage off */ }
 }
 // (it. 1246) each operation its own draft: one begun in Subtraction doesn't push out the one of Addition (which keeps the first key)
-const draftKey = (op: string): string => (op === 'add' ? DRAFT_KEY : `${DRAFT_KEY}-${op}`);
+// (it. 1251) and each grade, from the 2nd up
+const draftKey = (op: string, grade: number | null): string => `${op === 'add' ? DRAFT_KEY : `${DRAFT_KEY}-${op}`}${grade && grade > 1 ? `-g${grade}` : ''}`;
 export function loadDraft(op: string, grade: number | null): CustomTest | null {
-  try { const t = JSON.parse(localStorage.getItem(draftKey(op)) ?? 'null'); return fine(t) && t.op === op && t.grade === grade ? t : null; } catch { return null; }
+  try { const t = JSON.parse(localStorage.getItem(draftKey(op, grade)) ?? 'null'); return fine(t) && t.op === op && t.grade === grade ? t : null; } catch { return null; }
 }
-export function saveDraft(op: string, t: CustomTest | null): void {
-  try { if (t) localStorage.setItem(draftKey(op), JSON.stringify(t)); else localStorage.removeItem(draftKey(op)); } catch { /* storage off */ }
+export function saveDraft(op: string, grade: number | null, t: CustomTest | null): void {
+  try { if (t) localStorage.setItem(draftKey(op, grade), JSON.stringify(t)); else localStorage.removeItem(draftKey(op, grade)); } catch { /* storage off */ }
 }
 
 // (it. 492, Julian) Probabilities' own test (probTry.tsx ProbTest): its results and the test under way, kept apart from

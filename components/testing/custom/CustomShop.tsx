@@ -13,7 +13,7 @@ import { CUSTOM, type Find } from '../model/additionModel';
 import { CHECK, NEXT, SHOW_ME, START_TEST, Stepper } from '../testUi';
 import { TestDialog } from '../ui/dialogs';
 import { clock, EACH, emptyTest, fill, MOST_DIGITS, MOST_ITEMS, newId, pointsOf, timeSay, WHOLE, type COp, type CustomItem, type CustomTest, type Points } from './customModel';
-import { RULES, type Look } from './customRules';
+import type { Look, Rule } from './customRules';
 import { HowToUseButton } from '../../explorer/HowToUseButton';
 import { shopTour } from './shopTour';
 import { HandPad } from './HandPad';
@@ -27,63 +27,72 @@ function Pick<T extends string>({ name, label = name, value, of, set }: { name: 
   return <div className="cs-pick"><span>{name}</span><div className="mxp-tray" role="radiogroup" aria-label={label}>{of.map(([v, say, title]) => <button key={v} type="button" role="radio" aria-checked={v === value} title={title} className={`mxp ${v === value ? 'is-on' : ''}`} onClick={() => set(v)}>{say}</button>)}</div></div>;
 }
 /** 7 + [?] = 12, as it stands in the list */
-const Shown = ({ i, op }: { i: CustomItem; op: COp }): ReactElement => { const own = RULES[op].shown; if (own) return <>{own(i)}</>; const n = (w: Find, v: number) => (i.find === w ? <i className="cs-q">?</i> : <b>{v}</b>); return <span className="cs-shown">{n('a', i.a)}<em>{RULES[op].sign}</em>{n('b', i.b)}<em>=</em>{n('sum', RULES[op].of(i.a, i.b))}</span>; };
+const Shown = ({ i, R }: { i: CustomItem; R: Rule }): ReactElement => { const own = R.shown; if (own) return <>{own(i)}</>; const n = (w: Find, v: number) => (i.find === w ? <i className="cs-q">?</i> : <b>{v}</b>); return <span className="cs-shown">{n('a', i.a)}<em>{R.sign}</em>{n('b', i.b)}<em>=</em>{n('sum', R.of(i.a, i.b))}</span>; };
 
 /** the test it is made for: the five operations' (useAdditionTest.ts), or a question test's (probTry.tsx) */
-export type ShopHost = { op: string; making: false | 'new' | 'list'; startCustom: (t: CustomTest) => void; newTest: () => void };
+export type ShopHost = { op: string; /** its subject's, in this grade */ rule: Rule; making: false | 'new' | 'list'; startCustom: (t: CustomTest) => void; newTest: () => void };
 export function CustomShop({ t }: { t: ShopHost }): ReactElement {
-  const grade = useGrade(), op = t.op as COp, R = RULES[op], [mine, setMine] = useState<CustomTest[]>(() => loadCustom(op, grade)), [page, setPage] = useState<'make' | 'list'>(t.making === 'list' ? 'list' : 'make');
+  const grade = useGrade(), op = t.op as COp, R = t.rule, [mine, setMine] = useState<CustomTest[]>(() => loadCustom(op, grade)), [page, setPage] = useState<'make' | 'list'>(t.making === 'list' ? 'list' : 'make');
   const [test, setTest] = useState<CustomTest>(() => loadDraft(op, grade) ?? emptyTest(op, grade));
   // ——— the question being made: its two numbers as they are written, which one the child finds, which box the digits go to ———
   const [a, setA] = useState(''), [b, setB] = useState(''), [find, setFind] = useState<Find>('sum'), [on, setOn] = useState<Box>('a'), [edit, setEdit] = useState<string | null>(null), [was, setWas] = useState<string | undefined>(); // (`was`: the kind of the one being changed)
   const [way, setWay] = useState<'tiles' | 'hand' | 'made' | 'opts'>('made'), [kind, setKind] = useState<string>(R.kinds[0].id), [many, setMany] = useState(5), [word, setWord] = useState(''), [fresh, setFresh] = useState<string[]>([]), [ask, setAsk] = useState<string | null>(null);
+  // (it. 1251) a subject with two sides (Money, Clocks): which one is in front, in both tabs; the coins in the box
+  const [side, setSide] = useState(0), [purse, setPurse] = useState<string[]>([]), C = R.sides && side === 0 ? R.coins : undefined;
+  const turn = (s: number) => { setSide(s); const k = R.kinds.find(x => x.side === s); if (k) setKind(k.id); };
   const tab = way === 'made' || way === 'opts' ? way : 'own'; // (the three tabs; on « Write your own » the digits or the paper)
-  const root = useRef<HTMLDivElement>(null), list = useRef<HTMLOListElement>(null), { items } = test, both = a !== '' && b !== '', no = both ? R.no(Number(a), Number(b), find) : '', ready = both && !no, full = items.length >= MOST_ITEMS;
+  const root = useRef<HTMLDivElement>(null), list = useRef<HTMLOListElement>(null), { items } = test, both = a !== '' && b !== '', wait = !C && !!R.wait?.(b), no = C ? C.no(purse) : both && !wait ? R.no(Number(a), Number(b), find) : '', ready = C ? purse.length > 0 && !no : both && !no && !wait, full = items.length >= MOST_ITEMS;
   const put = (f: (x: CustomTest) => Partial<CustomTest>) => setTest(x => ({ ...x, ...f(x) }));
   // (kept as it is made: left and opened again, it is still there)
-  useEffect(() => { if (items.length && !shopTour.on) saveDraft(op, test); }, [op, test, items.length]);
+  useEffect(() => { if (items.length && !shopTour.on) saveDraft(op, grade, test); }, [op, grade, test, items.length]);
   useEffect(() => { if (!word) return; const id = window.setTimeout(() => setWord(''), 2600); return () => window.clearTimeout(id); }, [word]);
 
   const val = { a, b }, setOf = { a: setA, b: setB }, most = { a: R.most?.[0] ?? MOST_DIGITS, b: R.most?.[1] ?? MOST_DIGITS };
   const type = (d: string, to: Box = on) => {
     // (a box for one digit: the new one takes its place, and the next box is lit)
     if (most[to] === 1) { setOf[to](d); setOn(to === 'a' ? 'b' : to); return; }
-    const v = val[to], n = v === '0' ? d : v + d; if (n.length > most[to]) { setWord(`Up to ${most[to]} digits ${R.boxes ? 'here' : 'in a number'}.`); return; } setOf[to](n); setOn(to); };
-  const back = () => { const k: Box = val[on] ? on : on === 'b' && a ? 'a' : on; setOf[k](val[k].slice(0, -1)); setOn(k); };
-  const clean = () => { setA(''); setB(''); setFind('sum'); setOn('a'); setEdit(null); setWas(undefined); };
-  const item = ready ? { a: Number(a), b: Number(b), find, ...(R.kindOf ? { k: R.kindOf(Number(a), Number(b), find, was) } : {}) } : null, hard = item && R.hard(item);
+    if (C) return;
+    const v = val[to], n = v === '0' && !R.jump ? d : v + d; if (to === 'a' && v && R.top && Number(n) > R.top) { setB(d); setOn('b'); return; } if (n.length > most[to]) { setWord(`Up to ${most[to]} digits ${R.boxes ? 'here' : 'in a number'}.`); return; } setOf[to](n); setOn(to === 'a' && R.jump && (n.length === most.a || R.jump(n)) ? 'b' : to); };
+  const coin = (c: string) => { if (!C) return; if (purse.length >= C.most) { setWord(`Up to ${C.most} coins.`); return; } setPurse(l => [...l, c]); };
+  const back = () => { if (C) { setPurse(l => l.slice(0, -1)); return; } const k: Box = val[on] ? on : on === 'b' && a ? 'a' : on; setOf[k](val[k].slice(0, -1)); setOn(k); };
+  const clean = () => { setA(''); setB(''); setFind('sum'); setOn('a'); setEdit(null); setWas(undefined); setPurse([]); };
+  const item: Omit<CustomItem, 'id' | 'pts'> | null = C ? (ready ? { a: C.code(purse), b: 0, find: 'sum', k: C.kind } : null) : ready ? { a: Number(a), b: Number(b), find, ...(R.kindOf ? { k: R.kindOf(Number(a), Number(b), find, was) } : {}) } : null, hard = item && R.hard(item);
   const add = () => {
     if (!item || !hard) return;
     if (edit) { put(x => ({ items: x.items.map(i => (i.id === edit ? { ...i, ...item, pts: i.a === item.a && i.b === item.b && i.find === item.find && i.k === item.k ? i.pts : hard.pts } : i)) })); setFresh([edit]); clean(); return; }
     if (full) { setWord(`That is ${MOST_ITEMS} questions, the most a test can have.`); return; }
     const id = newId(); put(x => ({ items: [...x.items, { id, ...item, pts: hard.pts }] })); setFresh([id]); clean();
   };
-  const addMade = () => { const l = fill(op, kind, Math.min(many, MOST_ITEMS - items.length), items); if (!l.length) { setWord(`That is ${MOST_ITEMS} questions, the most a test can have.`); return; } put(x => ({ items: [...x.items, ...l] })); setFresh(l.map(i => i.id)); };
+  const addMade = () => { const l = fill(R, kind, Math.min(many, MOST_ITEMS - items.length), items); if (!l.length) { setWord(`That is ${MOST_ITEMS} questions, the most a test can have.`); return; } put(x => ({ items: [...x.items, ...l] })); setFresh(l.map(i => i.id)); };
   // (the new ones are brought into sight)
   useEffect(() => { if (!fresh.length) return; const el = list.current, row = el?.querySelector<HTMLElement>(`[data-row="${fresh[fresh.length - 1]}"]`); if (el && row) el.scrollTo({ top: row.offsetTop - el.clientHeight + row.offsetHeight + 8, behavior: 'smooth' }); const id = window.setTimeout(() => setFresh([]), 1100); return () => window.clearTimeout(id); }, [fresh]);
   const open = (i: CustomItem) => {
     // (two numbers to compare, 10 more: not for the two boxes. Another one like it comes in its place)
-    if (i.k && R.boxed && !R.boxed(i.k)) { const [n] = fill(op, i.k, 1, items); if (n) { put(x => ({ items: x.items.map(z => (z.id === i.id ? { ...n, id: i.id } : z)) })); setFresh([i.id]); setWord('Here is another one like it.'); } return; }
+    if (i.k && R.coins && i.k === R.coins.kind) { clean(); setSide(0); setPurse(R.coins.open(i.a)); setEdit(i.id); if (tab !== 'own') setWay('tiles'); return; }
+    if (i.k && R.boxed && !R.boxed(i.k)) { const [n] = fill(R, i.k, 1, items); if (n) { put(x => ({ items: x.items.map(z => (z.id === i.id ? { ...n, id: i.id } : z)) })); setFresh([i.id]); setWord('Here is another one like it.'); } return; }
+    if (R.sides) { setSide(1); setPurse([]); }
     setWas(i.k); setA(String(i.a)); setB(String(i.b)); setFind(i.find); setEdit(i.id); setOn('a'); if (tab !== 'own') setWay('tiles'); };
   const drop1 = (id: string) => { put(x => ({ items: x.items.filter(i => i.id !== id) })); if (edit === id) clean(); };
 
   // (How to use: explorer/customStops.ts)
   useEffect(() => {
-    shopTour.now = () => ({ page, way, a, b, find, on, edit, kind, many, test });
-    shopTour.set = s => { if (s.page) setPage(s.page); if (s.way) setWay(s.way); if (s.a !== undefined) setA(s.a); if (s.b !== undefined) setB(s.b); if (s.find) setFind(s.find); if (s.on) setOn(s.on); if (s.edit !== undefined) setEdit(s.edit); if (s.kind) setKind(s.kind); if (s.many) setMany(s.many); if (s.test) setTest({ ...s.test, grade: test.grade }); setWord(''); };
+    shopTour.rule = R; shopTour.grade = grade;
+    shopTour.now = () => ({ page, way, side, purse, a, b, find, on, edit, kind, many, test });
+    shopTour.set = s => { if (s.page) setPage(s.page); if (s.way) setWay(s.way); if (s.side !== undefined) setSide(s.side); if (s.purse) setPurse(s.purse); if (s.a !== undefined) setA(s.a); if (s.b !== undefined) setB(s.b); if (s.find) setFind(s.find); if (s.on) setOn(s.on); if (s.edit !== undefined) setEdit(s.edit); if (s.kind) setKind(s.kind); if (s.many) setMany(s.many); if (s.test) setTest({ ...s.test, grade: test.grade }); setWord(''); };
   });
-  useEffect(() => () => { shopTour.now = shopTour.set = shopTour.leave = undefined; }, []);
+  useEffect(() => () => { shopTour.now = shopTour.set = shopTour.leave = shopTour.rule = undefined; }, []);
 
   useTiles(root, {
     drop: (tile, place) => {
       const [what, x, y] = tile.split(':');
+      if (place === 'purse') { if (what !== 'c') return false; coin(x); return true; }
       if (what === 'q') { setFind(place as Find); return true; }
       if (place === 'sum') { setWord(`${R.boxes ? 'The number' : 'The answer'} is worked out for you. Only the ? can go there.`); return false; }
       const to = place as Box; if (what === 'd') { type(x, to); return true; }
       if (what === 'in') { const from = x as Box, d = val[from][Number(y)]; if (from === to) return false; if (val[to].length >= most[to]) return false; setOf[from](val[from].slice(0, Number(y)) + val[from].slice(Number(y) + 1)); setOf[to](val[to] + d); setOn(to); return true; }
       return false;
     },
-    out: tile => { const [, x, y] = tile.split(':'), from = x as Box; setOf[from](val[from].slice(0, Number(y)) + val[from].slice(Number(y) + 1)); setOn(from); },
+    out: tile => { const [, x, y] = tile.split(':'), from = x as Box; if (x === 'purse') { setPurse(l => l.filter((_, i) => i !== Number(y))); return; } setOf[from](val[from].slice(0, Number(y)) + val[from].slice(Number(y) + 1)); setOn(from); },
     over: (tile, row, after) => { const id = tile.slice(4); if (id === row) return; put(x => { const me = x.items.find(i => i.id === id); if (!me) return {}; const l = x.items.filter(i => i.id !== id), k = l.findIndex(i => i.id === row) + (after ? 1 : 0), n = [...l.slice(0, k), me, ...l.slice(k)]; return n.every((i, j) => i === x.items[j]) ? {} : { items: n }; }); },
   });
 
@@ -103,18 +112,18 @@ export function CustomShop({ t }: { t: ShopHost }): ReactElement {
   const named = (): CustomTest => ({ ...test, at: Date.now(), name: test.name.trim() || `Test ${mine.filter(m => m.id !== test.id).length + 1}` });
   const [kept, setKept] = useState(false);
   useEffect(() => { setKept(false); }, [test]);
-  const save = (): CustomTest => { const n = named(); if (!saveCustom(n)) setWord('This browser keeps nothing: the test can only be started.'); setMine(loadCustom(op, grade)); saveDraft(op, null); return n; };
+  const save = (): CustomTest => { const n = named(); if (!saveCustom(n)) setWord('This browser keeps nothing: the test can only be started.'); setMine(loadCustom(op, grade)); saveDraft(op, grade, null); return n; };
   const keep = () => { const n = save(); setTest(n); window.setTimeout(() => setKept(true), 0); };
-  const start = (c: CustomTest) => { saveDraft(op, null); t.startCustom(c); };
-  const anew = () => { saveDraft(op, null); setTest(emptyTest(op, grade)); clean(); setWay('made'); setPage('make'); };
+  const start = (c: CustomTest) => { saveDraft(op, grade, null); t.startCustom(c); };
+  const anew = () => { saveDraft(op, grade, null); setTest(emptyTest(op, grade)); clean(); setWay('made'); setPage('make'); };
   const change = (c: CustomTest) => { setTest(c); clean(); setPage('make'); };
   const { time } = test, span = time.how === 'all' ? WHOLE : EACH;
   const setHow = (how: CustomTest['time']['how']) => put(x => ({ time: how === 'all' ? { how, secs: Math.max(60, Math.ceil((x.items.length * EACH.first) / 30) * 30) } : { how, secs: EACH.first } }));
   const points = useMemo(() => pointsOf(test), [test]);
 
   // ——— Exit: a test that is not kept is asked about ———
-  const same = mine.find(m => m.id === test.id), unsaved = a !== '' || b !== '' || (items.length > 0 && (!same || JSON.stringify([same.items, same.time, same.answer, same.view, same.mix, same.name]) !== JSON.stringify([items, test.time, test.answer, test.view, test.mix, test.name])));
-  const [quit, setQuit] = useState<false | 'exit' | 'new'>(false), out = () => { saveDraft(op, null); t.newTest(); }, leave = () => { if (unsaved) setQuit('exit'); else out(); }, again = () => { if (unsaved) setQuit('new'); else anew(); };
+  const same = mine.find(m => m.id === test.id), unsaved = a !== '' || b !== '' || purse.length > 0 || (items.length > 0 && (!same || JSON.stringify([same.items, same.time, same.answer, same.view, same.mix, same.name]) !== JSON.stringify([items, test.time, test.answer, test.view, test.mix, test.name])));
+  const [quit, setQuit] = useState<false | 'exit' | 'new'>(false), out = () => { saveDraft(op, grade, null); t.newTest(); }, leave = () => { if (unsaved) setQuit('exit'); else out(); }, again = () => { if (unsaved) setQuit('new'); else anew(); };
   useEffect(() => { shopTour.leave = leave; });
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => { const q = window.matchMedia('(min-width: 48rem) and (min-height: 37.5rem)'), f = () => setSlot(q.matches ? document.querySelector<HTMLElement>('[data-frame-row]') : null); f(); q.addEventListener('change', f); return () => q.removeEventListener('change', f); }, []);
@@ -129,7 +138,8 @@ export function CustomShop({ t }: { t: ShopHost }): ReactElement {
       </div>
     );
   };
-  const sum = ready ? R.of(Number(a), Number(b)) : null;
+  const sum = C ? (purse.length && !no ? C.sum(purse) : null) : ready ? R.total?.(Number(a), Number(b)) ?? R.of(Number(a), Number(b)) : null, third = C ? 'how much' : R.boxes?.[2] ?? 'the answer';
+  const sides = R.sides && <div className="cs-pen"><Pick name="" label={R.sides.join(' or ')} value={String(side)} set={v => turn(Number(v))} of={R.sides.map((s, i) => [String(i), s] as const)} /></div>;
   const total = <p className="cs-total" aria-live="polite"><b>{items.length}</b> question{items.length === 1 ? '' : 's'} · <b>{points}</b> point{points === 1 ? '' : 's'}</p>;
   const vars = { '--c': CUSTOM.color, '--p': `color-mix(in srgb, ${CUSTOM.color} 42%, #1f242e)` } as CSSProperties;
   const top = (
@@ -158,7 +168,7 @@ export function CustomShop({ t }: { t: ShopHost }): ReactElement {
       {page === 'list' ? (
         mine.length ? <ul className="cs-tests">{mine.map(m => (
           <li key={m.id}>
-            <div><h4>{m.name}</h4><p>{m.items.length} question{m.items.length === 1 ? '' : 's'} · {pointsOf(m)} points · {timeSay(m.time)}</p><p className="cs-few">{m.items.slice(0, 3).map(i => <Shown key={i.id} i={i} op={op} />)}{m.items.length > 3 && <span>…</span>}</p></div>
+            <div><h4>{m.name}</h4><p>{m.items.length} question{m.items.length === 1 ? '' : 's'} · {pointsOf(m)} points · {timeSay(m.time)}</p><p className="cs-few">{m.items.slice(0, 3).map(i => <Shown key={i.id} i={i} R={R} />)}{m.items.length > 3 && <span>…</span>}</p></div>
             <div className="cs-row"><button type="button" data-start-mine className="mxk mxk-mini mxk-ck" onClick={() => start(m)}><KeyWords n="play" t="Start" /></button><button type="button" className="mxk mxk-mini mxk-nv" onClick={() => change(m)}><KeyWords n="pencil" t="Change" /></button><button type="button" className="mxk mxk-mini mxk-dk" onClick={() => setAsk(m.id)}><KeyWords n="close" t="Delete" /></button></div>
           </li>))}</ul>
           : <p className="cs-none">No tests kept yet. Build the first one.</p>
@@ -169,24 +179,29 @@ export function CustomShop({ t }: { t: ShopHost }): ReactElement {
             {/* (it. 1249) three sheets in one place, as high as the highest: nothing moves as we go from one to another */}
             <div className={`cs-pan cs-pre ${tab === 'made' ? '' : 'is-off'}`} inert={tab !== 'made'}>
               <p className="cs-say" role="status">{word ? <b>{word}</b> : 'Choose a kind, and how many.'}</p>
-              <div className="cs-3 cs-made" role="radiogroup" aria-label="What kind of questions">{R.kinds.map(k => <button key={k.id} type="button" role="radio" aria-checked={k.id === kind} className={`mxq is-row ${k.id === kind ? 'is-on' : ''}`} onClick={() => setKind(k.id)}><span>{k.say}</span><em>{k.eg}</em></button>)}</div>
+              {sides}
+              <div className="cs-3 cs-made" role="radiogroup" aria-label="What kind of questions">{R.kinds.filter(k => !R.sides || k.side === side).map(k => <button key={k.id} type="button" role="radio" aria-checked={k.id === kind} className={`mxq is-row ${k.id === kind ? 'is-on' : ''}`} onClick={() => setKind(k.id)}><span>{k.say}</span><em>{k.eg}</em></button>)}</div>
               <div className="cs-3 cs-row"><div className="cs-many"><Stepper label="One less" onClick={() => setMany(n => n - 1)} disabled={many <= 1}>−</Stepper><b>{many}</b><Stepper label="One more" onClick={() => setMany(n => n + 1)} disabled={many >= 20}>+</Stepper></div><button type="button" data-made className={CHECK} disabled={full} onClick={addMade}><KeyWords n="plus" t={`Add ${many} of these`} /></button></div>
             </div>
             <div className={`cs-pan cs-own ${tab === 'own' ? '' : 'is-off'}`} inert={tab !== 'own'}>
-              <div className="cs-eq" data-op={op}>{number('a')}<span className="cs-op">{R.sign}</span>{number('b')}<span className="cs-op">=</span>
-                <div className={`cs-box is-sum ${find === 'sum' ? 'is-hid' : ''}`} data-drop="sum"><div className="cs-in">{find === 'sum' ? <span className="cs-tile is-ask">?</span> : <span className="cs-tile is-given">{sum ?? ''}</span>}</div><small>{find === 'sum' ? (sum === null ? R.boxes?.[2] ?? 'the answer' : `it is ${sum}`) : R.boxes?.[2] ?? 'the answer'}</small></div>
+              <div className="cs-eq" data-op={op}>{C ? <div className="cs-box cs-purse is-on" data-drop="purse"><div className="cs-in">{purse.length ? purse.map((c, i) => <button key={`${i}${c}`} type="button" data-tile={`in:purse:${i}`} className="cs-coin" aria-label={`Take out a ${C.name(c)}`} onClick={() => setPurse(l => l.filter((_, j) => j !== i))}>{C.pic(c)}</button>) : <span className="cs-tile is-empty" />}</div><small>the coins</small></div> : <>{number('a')}<span className="cs-op">{R.sign}</span>{number('b')}</>}<span className="cs-op">=</span>
+                <div className={`cs-box is-sum ${find === 'sum' ? 'is-hid' : ''}`} data-drop="sum"><div className="cs-in">{find === 'sum' ? <span className="cs-tile is-ask">?</span> : <span className="cs-tile is-given">{sum ?? ''}</span>}</div><small>{find === 'sum' ? (sum === null ? third : `it is ${sum}`) : third}</small></div>
               </div>
-              <p className="cs-say" role="status">{word || no ? <b>{word || no}</b> : hard ? <>{hard.say[0].toUpperCase() + hard.say.slice(1)}<span className="cs-stars">{[1, 2, 3].map(n => <Star key={n} on={n <= hard.pts} />)}</span></> : way === 'hand' ? (R.boxes ? 'Write a number on the paper.' : 'Write a question on the paper.') : 'Drag or tap the digits.'}</p>
-              <div className="cs-pen"><Pick name="" label="Digits or by hand" value={way === 'hand' ? 'hand' : 'tiles'} set={setWay} of={[['tiles', 'Digits'], ['hand', 'By hand']]} /></div>
+              <p className="cs-say" role="status">{word || no ? <b>{word || no}</b> : hard ? <>{hard.say[0].toUpperCase() + hard.say.slice(1)}<span className="cs-stars">{[1, 2, 3].map(n => <Star key={n} on={n <= hard.pts} />)}</span></> : C ? 'Drag or tap the coins.' : way === 'hand' ? (R.boxes ? 'Write a number on the paper.' : 'Write a question on the paper.') : 'Drag or tap the digits.'}</p>
+              {sides || <div className="cs-pen"><Pick name="" label="Digits or by hand" value={way === 'hand' ? 'hand' : 'tiles'} set={setWay} of={[['tiles', 'Digits'], ['hand', 'By hand']]} /></div>}
               <div className="cs-ways">
-                <div className={`cs-tray ${way === 'hand' ? 'is-off' : ''}`} inert={way === 'hand'}>
+                {R.coins && <div className={`cs-tray is-coins ${C ? '' : 'is-off'}`} inert={!C}>
+                  {R.coins.all.map(c => <button key={c} type="button" data-tile={`c:${c}`} className="cs-tile is-coin" aria-label={`A ${R.coins!.name(c)}`} onClick={() => coin(c)}>{R.coins!.pic(c, true)}</button>)}
+                  <button type="button" className="cs-tile is-key" aria-label="Take back the last coin" onClick={back} disabled={!purse.length}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6.500-7zM12 9.500l5 5M17 9.500l-5 5" /></svg></button>
+                </div>}
+                <div className={`cs-tray ${way === 'hand' || C ? 'is-off' : ''}`} inert={way === 'hand' || !!C}>
                   {DIGITS.map(d => <button key={d} type="button" data-tile={`d:${d}`} className="cs-tile" onClick={() => type(d)}>{d}</button>)}
                   <button type="button" data-tile="q:" className="cs-tile is-ask" title="What the student has to find: drag it to a number" aria-label="The question mark: what the student has to find" onClick={() => setFind(find === 'sum' ? 'b' : find === 'b' ? 'a' : 'sum')}>?</button>
                   <button type="button" className="cs-tile is-key" aria-label="Take back the last digit" onClick={back} disabled={!a && !b}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6.500-7zM12 9.500l5 5M17 9.500l-5 5" /></svg></button>
                 </div>
-                <div className={way === 'hand' ? '' : 'is-off'} inert={way !== 'hand'}><HandPad on={way === 'hand'} sign={R.sign || '+'} eg={R.eg} start={R.start} onNumbers={(x, y) => { const got = R.hand?.(x, y) ?? null; if (typeof got === 'string') { setWord(got); return; } if (got) { setA(got[0]); setB(got[1]); setOn('b'); } else if (y !== null) { setA(x); setB(y); setOn('b'); } else if (on === 'b' || (a && !b)) { setB(x); setOn('b'); } else { setA(x); setOn('b'); } }} /></div>
+                {!R.sides && <div className={way === 'hand' ? '' : 'is-off'} inert={way !== 'hand'}><HandPad on={way === 'hand'} sign={R.sign === '−' ? '−' : '+'} eg={R.eg} start={R.start} onNumbers={(x, y) => { const got = R.hand?.(x, y) ?? null; if (typeof got === 'string') { setWord(got); return; } if (got) { setA(got[0]); setB(got[1]); setOn('b'); } else if (y !== null) { setA(x); setB(y); setOn('b'); } else if (on === 'b' || (a && !b)) { setB(x); setOn('b'); } else { setA(x); setOn('b'); } }} /></div>}
               </div>
-              <div className="cs-row"><button type="button" data-add className={CHECK} disabled={!ready} onClick={add}><KeyWords n={edit ? 'check' : 'plus'} t={edit ? 'Change it' : 'Add to the test'} /></button><button type="button" className={NEXT} disabled={!a && !b && !edit} onClick={clean}><KeyWords n="again" t={edit ? 'Leave it' : 'Clear'} /></button></div>
+              <div className="cs-row"><button type="button" data-add className={CHECK} disabled={!ready} onClick={add}><KeyWords n={edit ? 'check' : 'plus'} t={edit ? 'Change it' : 'Add to the test'} /></button><button type="button" className={NEXT} disabled={!a && !b && !edit && !purse.length} onClick={clean}><KeyWords n="again" t={edit ? 'Leave it' : 'Clear'} /></button></div>
             </div>
             {/* (Julian: never the word « Time »: No time, Whole test, Each question say it themselves) */}
             <div className={`cs-pan cs-o ${tab === 'opts' ? '' : 'is-off'}`} inert={tab !== 'opts'}>
@@ -204,7 +219,7 @@ export function CustomShop({ t }: { t: ShopHost }): ReactElement {
             {items.length ? <ol ref={list} data-roll>{items.map((i, n) => (
               <li key={i.id} data-row={i.id} data-whole className={`${fresh.includes(i.id) ? 'is-new' : ''} ${edit === i.id ? 'is-open' : ''}`}>
                 <span data-tile={`row:${i.id}`} className="cs-grip" title="Drag it to another place" aria-hidden="true"><svg viewBox="0 0 10 16"><path d="M2.500 3h.01M7.500 3h.01M2.500 8h.01M7.500 8h.01M2.500 13h.01M7.500 13h.01" /></svg>{n + 1}</span>
-                <button type="button" className="cs-it" aria-label={`Question ${n + 1}: ${i.k && R.boxed && !R.boxed(i.k) ? 'another one like it' : 'change it'}`} onClick={() => open(i)}><Shown i={i} op={op} /></button>
+                <button type="button" className="cs-it" aria-label={`Question ${n + 1}: ${i.k && i.k !== R.coins?.kind && R.boxed && !R.boxed(i.k) ? 'another one like it' : 'change it'}`} onClick={() => open(i)}><Shown i={i} R={R} /></button>
                 <button type="button" className="cs-stars" aria-label={`${i.pts} point${i.pts > 1 ? 's' : ''}: change`} title="How many points it is worth" onClick={() => put(x => ({ items: x.items.map(z => (z.id === i.id ? { ...z, pts: (z.pts % 3 + 1) as Points } : z)) }))}>{[1, 2, 3].map(s => <Star key={s} on={s <= i.pts} />)}</button>
                 <button type="button" className="cs-off" aria-label={`Take question ${n + 1} out`} title="Take it out" onClick={() => drop1(i.id)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
               </li>))}</ol>

@@ -2,11 +2,11 @@
 // test is made of, and how it becomes the questions of the ordinary test (../useAdditionTest.ts). Begun with Addition in the 1st grade
 import { hasBorrow, hasCarry, makeChoices, type Find, type Question } from '../model/additionModel';
 import { rand } from '../model/choices';
-import { RULES, type COp, type Look, type Points } from './customRules';
+import type { COp, Look, Points, Rule } from './customRules';
 
 export type { COp, Points };
 /** one question: both its numbers are always known here; `find`: the one that the student doesn't see (`sum`: the answer, in every operation) */
-export type CustomItem = { id: string; a: number; b: number; find: Find; pts: Points; /** (it. 1250) its kind, where a subject has more than one (placeRules.tsx) */ k?: string };
+export type CustomItem = { id: string; a: number; b: number; find: Find; pts: Points; /** (it. 1250) its kind, where a subject has more than one (placeRules.tsx); made from a seed (moneyRules.tsx): its few words in the list */ k?: string; say?: string };
 /** no time; for the whole test; for each question, one after the other, with no way back */
 export type CustomTime = { how: 'none' | 'all' | 'each'; secs: number };
 export type CustomTest = {
@@ -22,11 +22,11 @@ export const newId = (): string => `${Date.now().toString(36)}${(n++).toString(3
 export const emptyTest = (op: COp, grade: number | null, name = ''): CustomTest => ({ v: 1, id: newId(), name, op, grade, at: Date.now(), items: [], time: { how: 'none', secs: EACH.first }, answer: 'write', view: 'line', mix: false });
 
 // ——— questions made for the grown-up, a few at a time: the kinds of each operation are in customRules.ts ———
-const key = (i: Pick<CustomItem, 'a' | 'b' | 'find' | 'k'>): string => `${i.a},${i.b}:${i.find}${i.k ?? ''}`;
+const key = (i: Pick<CustomItem, 'a' | 'b' | 'find' | 'k' | 'say'>): string => `${i.say ?? `${i.a},${i.b}`}:${i.find}${i.k ?? ''}`;
 /** `count` of a kind, none that is there already (as long as there are others) */
-export const fill = (op: COp, k: string, count: number, have: readonly CustomItem[]): CustomItem[] => {
-  const { one, hard } = RULES[op], seen = new Set(have.map(key)), out: CustomItem[] = [];
-  for (let i = 0; i < count; i++) { const next = () => { const [a, b, find, kind] = one(k); return { a, b, find, ...(kind ? { k: kind } : {}) }; }; let q = next(); for (let j = 0; j < 60 && seen.has(key(q)); j++) q = next(); seen.add(key(q)); out.push({ id: newId(), ...q, pts: hard(q).pts }); }
+export const fill = (rule: Rule, k: string, count: number, have: readonly CustomItem[]): CustomItem[] => {
+  const { one, hard } = rule, seen = new Set(have.map(key)), out: CustomItem[] = [];
+  for (let i = 0; i < count; i++) { const next = () => { const [a, b, find, kind, say] = one(k); return { a, b, find, ...(kind ? { k: kind } : {}), ...(say ? { say } : {}) }; }; let q = next(); for (let j = 0; j < 60 && seen.has(key(q)); j++) q = next(); seen.add(key(q)); out.push({ id: newId(), ...q, pts: hard(q).pts }); }
   return out;
 };
 

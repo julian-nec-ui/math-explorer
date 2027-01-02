@@ -4,25 +4,30 @@ import type { DrumLevel } from '../reel/drumKinds';
 import { CUSTOM } from '../model/additionModel';
 import type { COp } from './customRules';
 
-// (what the card says in each operation's own numbers)
-const SAY: Record<COp, { eg: string; ask: string; drag: string; over: string; miss: string }> = {
-  add: { eg: '7 + 5', ask: '7 + 5 = ?', drag: 'Put the digits in the two boxes. The answer is worked out for you.', over: 'over 10', miss: 'Drag it to the number the student has to find: 7 + ? = 12.' },
-  sub: { eg: '7 − 5', ask: '7 − 5 = ?', drag: 'Put the digits in the two boxes, the bigger number first. The answer is worked out for you.', over: 'past 10', miss: 'Drag it to the number the student has to find: 12 − ? = 5.' },
-  place: { eg: '47', ask: '4 tens 7 ones = ?', drag: 'Put the tens in one box, the ones in the other. The number is worked out for you.', over: 'which is bigger', miss: 'Drag it to what the student has to find: the number, its tens or its ones.' },
+// (what the card says in each subject's own numbers; `hand`: what is written on its paper, if it has one)
+type Words = { ask: string; make: string; drag: string; hand?: string; over: string; miss: string };
+const SAY: Record<string, Words> = {
+  add: { ask: '7 + 5 = ?', make: 'drag the numbers, or write', drag: 'Put the digits in the two boxes. The answer is worked out for you.', hand: '7 + 5', over: 'over 10', miss: 'Drag it to the number the student has to find: 7 + ? = 12.' },
+  add2: { ask: '48 + 37 = ?', make: 'drag the numbers, or write', drag: 'Put the digits in the two boxes. The answer is worked out for you.', hand: '48 + 37', over: 'past 100', miss: 'Drag it to the number the student has to find: 48 + ? = 85.' },
+  sub: { ask: '7 − 5 = ?', make: 'drag the numbers, or write', drag: 'Put the digits in the two boxes, the bigger number first. The answer is worked out for you.', hand: '7 − 5', over: 'past 10', miss: 'Drag it to the number the student has to find: 12 − ? = 5.' },
+  sub2: { ask: '72 − 38 = ?', make: 'drag the numbers, or write', drag: 'Put the digits in the two boxes, the bigger number first. The answer is worked out for you.', hand: '72 − 38', over: 'with borrowing', miss: 'Drag it to the number the student has to find: 72 − ? = 34.' },
+  place: { ask: '4 tens 7 ones = ?', make: 'drag the numbers, or write', drag: 'Put the tens in one box, the ones in the other. The number is worked out for you.', hand: '47', over: 'which is bigger', miss: 'Drag it to what the student has to find: the number, its tens or its ones.' },
+  money: { ask: '2 dimes = ?', make: 'coins and clocks', drag: 'Put coins in the box: the money is counted for you. On Clocks, the hour and the minutes: the clock is set for you.', over: 'change from $1', miss: 'On Clocks, drag it to what the student has to find: the whole time, the hour or the minutes.' },
 };
-export const customShield = (op: COp): DrumLevel => ({
+const of = (op: COp, grade: number | null): Words => SAY[`${op}${grade ?? ''}`] ?? SAY[op];
+export const customShield = (op: COp, grade: number | null): DrumLevel => ({
   label: CUSTOM.label, color: CUSTOM.color, icon: 'sliders', tag: 'Made by you', rest: 'any length',
   say: 'A parent or a tutor makes it: for this student, for today.',
-  k: [['drag', 'Your questions', 'drag the numbers, or write', SAY[op].ask], ['clock', 'Your time', 'none, for all, or for each', '20 seconds each'], ['star', 'Your points', 'a harder one counts more', '1, 2 or 3 points']],
+  k: [['drag', 'Your questions', of(op, grade).make, of(op, grade).ask], ['clock', 'Your time', 'none, for all, or for each', '20 seconds each'], ['star', 'Your points', 'a harder one counts more', '1, 2 or 3 points']],
 });
 const l = (t: string, d: string) => ({ t, d });
-export const aboutCustom = (op: COp, levels: readonly DrumLevel[], level: number, past: readonly Past[]): Fact[] => [
+export const aboutCustom = (op: COp, grade: number | null, levels: readonly DrumLevel[], level: number, past: readonly Past[]): Fact[] => [
   { icon: 'steps', name: 'The five levels', wide: true, lines: levels.map((s, i) => ({ t: s.label, d: s.say, tint: s.color, on: i === level })) },
   { icon: 'drag', name: 'The questions', lines: [
-    l('Drag, or tap', SAY[op].drag),
-    l('By hand', `Write ${SAY[op].eg} with a finger or the mouse. It turns into print.`),
-    l('Made for you', `Choose a kind, like ${SAY[op].over}, and how many. You can change each one.`),
-    l('The ?', SAY[op].miss),
+    l('Drag, or tap', of(op, grade).drag),
+    ...(of(op, grade).hand ? [l('By hand', `Write ${of(op, grade).hand} with a finger or the mouse. It turns into print.`)] : []),
+    l('Made for you', `Choose a kind, like ${of(op, grade).over}, and how many. You can change each one.`),
+    l('The ?', of(op, grade).miss),
   ] },
   { icon: 'star', name: 'The points', lines: [
     l('1, 2 or 3', 'A harder question starts with more points. Tap the stars to change them.'),

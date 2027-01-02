@@ -4,7 +4,7 @@
 // examples), Try it and the test (probTry's ProbAsk / ProbTry / ProbTest, `make = makeMt`). From easy to tough, with the
 // traps children fall into: more coins is not always more money; the short and the long hand swapped; 7:05 said
 // "seven oh five"; 12 PM is noon; 1600 hours is 4 PM, not 6 PM; 0705 keeps its 0
-import { type ProbQ, type Rng, freshRng } from './probModel';
+import { type ProbQ, type Rng, freshRng, rngOf } from './probModel';
 import { ApC, ClockPic, CoinRow, DigiPic, HourC, MilC, MilPic, MinC, MoneyC, MtRow } from '../pics/mtPics';
 import { NAME, VALUE, coinsFor, dollarsOf, mil24, milText, milWords, minWords, partOfDay, timeText, timeWords, type Clock, type Coin } from '../../operations/moneytime/MoneyTimeBoard';
 import { Ok, hlOf } from './askUi';
@@ -32,6 +32,32 @@ const opts = (r: Rng, right: string, wrong: string[]) => r.shuffle([right, ...[.
 const aClock = (r: Rng, lv: number): Clock => ({ hour: r.int(1, 12), min: lv <= 0 ? r.pick([0, 30]) : r.int(0, 11) * 5, pm: r.int(0, 1) === 1 });
 const NAMES = ['Mia', 'Leo', 'Ava', 'Sam', 'Zoe', 'Max'];
 
+// ——— a handful of coins: how much money it is (the makers below; and Custom's own coins, it. 1251) ———
+const sameQ = (k: Coin, n: number): ProbQ => {
+  const cs = rep(k, n), v = sum(cs);
+  return { kind: 'countSame', ask: <>Here are {nm(k, n)}. <Hl>How many cents in all?</Hl></>,
+    pic: <CoinRow coins={cs} />,
+    ans: { t: 'num', v }, answer: `${countOn(cs)}: ${v}¢`,
+    steps: [{ text: <>Count by {VALUE[k]}s: <MoneyC>{countOn(cs)}</MoneyC>. That is <Ok>{v}¢</Ok>.</>, pic: <CoinRow coins={cs} /> }] };
+};
+const mixQ = (cs: Coin[], shown: Coin[]): ProbQ => {
+  const v = sum(cs);
+  return { kind: 'countMix', ask: <><Hl>How much money is this?</Hl> Answer in cents.</>,
+    pic: <CoinRow coins={shown} />,
+    ans: { t: 'num', v }, answer: `${countOn(cs)}: ${v}¢`,
+    steps: [
+      { text: <>Start with the biggest coins: {coinWords(cs)}.</>, pic: <CoinRow coins={sortBig(cs)} /> },
+      { text: <>Count on: <MoneyC>{countOn(cs)}</MoneyC>. That is <Ok>{v}¢</Ok>.</>, pic: <CoinRow coins={sortBig(cs)} /> },
+    ], answerStep: 1 };
+};
+const dollarQ = (cs: Coin[], shown: Coin[] = cs): ProbQ => {
+  const v = sum(cs);
+  return { kind: 'countDollar', ask: <>A dollar bill and some coins. <Hl>How many cents in all?</Hl></>,
+    pic: <CoinRow coins={shown} />,
+    ans: { t: 'num', v }, answer: `${countOn(cs)}: ${v}¢ = ${dollarsOf(v)}`,
+    steps: [{ text: <>A dollar is 100¢. Count on from 100: <MoneyC>{countOn(cs)}</MoneyC>. That is <Ok>{v}¢</Ok>, or {dollarsOf(v)}.</>, pic: <CoinRow coins={sortBig(cs)} /> }] };
+};
+
 export function makeMt(kind: MtKind, r: Rng = freshRng(), lv = 1): ProbQ {
   switch (kind) {
     // ——— money ———
@@ -44,11 +70,7 @@ export function makeMt(kind: MtKind, r: Rng = freshRng(), lv = 1): ProbQ {
     }
     case 'countSame': {
       const k = r.pick(['dime', 'nickel', 'quarter'] as Coin[]), n = k === 'quarter' ? r.int(2, 4) : r.int(3, lv >= 2 ? 9 : 6);
-      const cs = rep(k, n), v = sum(cs);
-      return { kind, ask: <>Here are {nm(k, n)}. <Hl>How many cents in all?</Hl></>,
-        pic: <CoinRow coins={cs} />,
-        ans: { t: 'num', v }, answer: `${countOn(cs)}: ${v}¢`,
-        steps: [{ text: <>Count by {VALUE[k]}s: <MoneyC>{countOn(cs)}</MoneyC>. That is <Ok>{v}¢</Ok>.</>, pic: <CoinRow coins={cs} /> }] };
+      return sameQ(k, n);
     }
     case 'countMix': {
       let cs: Coin[] = [];
@@ -56,23 +78,12 @@ export function makeMt(kind: MtKind, r: Rng = freshRng(), lv = 1): ProbQ {
         cs = [...rep('quarter', r.int(0, 2)), ...rep('dime', r.int(0, 3)), ...rep('nickel', r.int(0, 2)), ...rep('penny', r.int(0, 4))];
       } while (cs.length < 3 || new Set(cs).size < 2 || sum(cs) >= 100);
       // (from level 2 the coins come mixed up: first put them in order)
-      const shown = lv >= 2 ? r.shuffle(cs) : sortBig(cs), v = sum(cs);
-      return { kind, ask: <><Hl>How much money is this?</Hl> Answer in cents.</>,
-        pic: <CoinRow coins={shown} />,
-        ans: { t: 'num', v }, answer: `${countOn(cs)}: ${v}¢`,
-        steps: [
-          { text: <>Start with the biggest coins: {coinWords(cs)}.</>, pic: <CoinRow coins={sortBig(cs)} /> },
-          { text: <>Count on: <MoneyC>{countOn(cs)}</MoneyC>. That is <Ok>{v}¢</Ok>.</>, pic: <CoinRow coins={sortBig(cs)} /> },
-        ], answerStep: 1 };
+      return mixQ(cs, lv >= 2 ? r.shuffle(cs) : sortBig(cs));
     }
     case 'countDollar': {
       let cs: Coin[] = [];
       do { cs = ['dollar', ...rep('quarter', r.int(0, 3)), ...rep('dime', r.int(0, 2)), ...rep('nickel', r.int(0, 1)), ...rep('penny', r.int(0, 3))]; } while (cs.length < 3);
-      const v = sum(cs);
-      return { kind, ask: <>A dollar bill and some coins. <Hl>How many cents in all?</Hl></>,
-        pic: <CoinRow coins={cs} />,
-        ans: { t: 'num', v }, answer: `${countOn(cs)}: ${v}¢ = ${dollarsOf(v)}`,
-        steps: [{ text: <>A dollar is 100¢. Count on from 100: <MoneyC>{countOn(cs)}</MoneyC>. That is <Ok>{v}¢</Ok>, or {dollarsOf(v)}.</>, pic: <CoinRow coins={cs} /> }] };
+      return dollarQ(cs);
     }
     case 'dollarForm': {
       const v = r.int(1, 39) * 5 + (lv >= 2 ? r.int(0, 4) : 0);
@@ -234,6 +245,18 @@ export function makeMt(kind: MtKind, r: Rng = freshRng(), lv = 1): ProbQ {
           pic: <MtRow><MilPic c={c} /><span className="text-zinc-400">→</span><DigiPic c={c} /></MtRow> }] };
     }
   }
+}
+
+// (it. 1251, Custom) a question of these coins, of this clock (`a`: the hour, `b`: the minutes), or the one that came from a seed (`a`, at the level `b`). The clock's maker takes the
+// numbers in the order in which it would have drawn them; the answers to pick from are mixed by `r`
+export function mtOf({ k, a, b }: { k: MtKind | 'coins'; a: number; b: number }, { coins = [], mixed = false, r = freshRng() }: { coins?: Coin[]; mixed?: boolean; r?: Rng } = {}): ProbQ {
+  if (k === 'coins') {
+    const cs = sortBig(coins), shown = mixed ? r.shuffle(cs) : cs;
+    return cs.includes('dollar') ? dollarQ(cs, shown) : cs.length > 1 && new Set(cs).size === 1 ? sameQ(cs[0], cs.length) : mixQ(cs, shown);
+  }
+  if (k !== 'readClock' && k !== 'minutes' && k !== 'hourHand') return makeMt(k, rngOf(a), b);
+  const l = [a, b / 5, 0]; let i = 0;
+  return makeMt(k, { int: () => l[i++] ?? 0, shuffle: x => r.shuffle(x), pick: x => x[0] }, 2);
 }
 
 export const MT_LEVELS: { id: string; label: string; color: string; kinds: MtKind[]; lv: number; what: string }[] = [

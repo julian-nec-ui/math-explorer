@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 1 Jan 2027, after iteration 1250) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 2 Jan 2027, after iteration 1251) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -386,6 +386,17 @@ mai facem, unde e în cod. Cele mai noi sus.
 - The child moves it: the last tower (The mean), the frame over the crowd (Fair or not?), both ends of the line (A line: how far off it is, on average); a slider for the rest.
 - The numbers are made, not free: a mean, a median and a mean distance are always whole (`UNEVEN`, `DEVS`, `AROUND`), one number comes most often (`COUNTS`), the five numbers of a box never touch (`eleven`), the good line is clearly the best of the three.
 - A percent is worked out with `pct(k, n)`, never `k / n * 100` (55.00000000000001).
+
+### R51 — ⚠ CUSTOM IN GRADE 2: Addition, Subtraction, Money & Time (it. 1251, 2 Jan 2027)
+- All of R48 and R50 holds: the same three tabs, columns, keys. What differs is the rule (`Rule` in custom/customRules.ts).
+- **A rule for each grade**: `sumRule(op, grade)` for + and −; the other subjects bring theirs with their test (`rule` in placeTest.ts, moneyTest.ts), so TestSetup and the guide don't load coins and boards. `READY` says which subject has Custom in which grade. The workshop gets the rule from its host (`t.rule`), the guide from `shopTour.rule`, `shopTour.grade`. The draft is kept for each grade apart.
+- **Addition, Subtraction**: Tens and ones, With a carry / borrowing, Past 100 / From past 100, Missing number (two digits), Three digits, Three with a carry / borrowing. Never over 1,000, never below zero.
+- **Money & Time: two sides**, Money | Clocks (`sides`), under Made for you and under Write your own, in the place of Digits | By hand. (« Clocks », not « Time »: that word stays out of Custom.) Nine kinds on each side: all nineteen of mtModel (AM or PM holds noon and midnight, too).
+  - Money: coins dragged or tapped into one box, as wide as two columns; a tap on a coin takes it out. Up to 12, one dollar bill, and a coin beside it. Kept as one number (`code`: how many of each).
+  - Clocks: hour : minutes = the clock. The hour goes on by itself (2–12), the minutes by fives; the ? on the whole, on the minutes, on the hour (only when the minutes are 0). Typed half-way, nothing is said (`wait`).
+  - The rest (change, later, AM or PM …) comes from a seed (`a`, its level `b`) and a few words for the list (`say`): `mtOf` in mtModel.tsx makes the same question again. **This way any subject can have a Custom, even one that no boxes can hold**: tapped in the list, another one like it comes.
+  - Options: Coins, In order or Mixed up. The coins in the list are as big as the row lets them (`--n`).
+- How to use: each subject and grade with its own numbers (`SHOW`: add2, sub2, money); Money & Time has four stops of its own (coins, the money, the clock, the ?).
 
 ### R50 — ⚠ CUSTOM FOR PLACE VALUE, grade 1, and for EVERY QUESTION TEST (probTry.tsx) after it (it. 1250, 1 Jan 2027)
 - Grade 1 has Custom on all its subjects now. Place Value's test is not the five operations' (useAdditionTest.ts) but ProbTest (testing/probTry.tsx), as is nearly every other subject up to grade 8: what was built here serves them all.
@@ -1055,7 +1066,7 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Open items
 - **What is missing, in the order proposed to Julian (1 Jan 2027, he asked "what else?"):** 1. real accounts on a server (everything else waits for it); 2. « What now? »: which level or subject comes next; 3. the mistakes used: done right after a test (R49), not yet kept and given again days later; 4. a page for the parent; then word problems in the lower grades, ten quiet minutes a day, the question read aloud in tests. Also proposed: a test sent by a link. He has not decided on these. (A simpler Custom: done, it. 1249.)
-- **Custom tests (R48) go on (Julian, 1 Jan 2027: "putem să începem cu prima lecție de la clasa 1 și de acolo să urmăm un exemplu").** Done: all of grade 1 (Addition, Subtraction, Place Value: R48, R50). **Next, after he has looked at it:** grade 2 (Addition, Subtraction, Money & Time), then grade by grade; proposed to him: Cloudflare before grade 2. Not tried: a real finger.
+- **Custom tests (R48) go on (Julian, 1 Jan 2027: "putem să începem cu prima lecție de la clasa 1 și de acolo să urmăm un exemplu").** Done: all of grades 1 and 2 (R48, R50, R51). **Next, after he has looked at it:** grade 3 (Multiplication, Division, First fractions), then grade by grade; proposed to him: Cloudflare first. Not tried: a real finger.
 - **Hosting: off GitHub Pages, soon (Julian, 1 Jan 2027: "in curând"; not begun).** Why: free Pages needs the repository public; he wants the source hidden. Proposed: Cloudflare Pages (free, private repositories, publishes on every push). Order: Cloudflare up and seen working, THEN the repository private (that takes the Pages site down). He makes the account and the link to GitHub; here: the static export's settings (today only in `.github/workflows/nextjs.yml`; no base path there). Before real users: the test accounts' password (lib/accounts.ts).
 - **(Julian, 29 Dec 2026, "maybe, in the future")** no texts to read in grades 1 and 2 anywhere, only the voice; reading from grade 3 on. Not decided for the rest; today: Write it, and Explain to Me in grade 1's Addition and Subtraction (it. 1175, `heard`).
 - **⚠ The American curriculum, grades 6–8 (31 Dec 2026; Common Core; proposed to Julian, he begins with what he picks).** Step 1, what we have, at the right grade: **Two-Step Equations in grade 7: done (it. 1209, R33); One-Step Equations in grade 6: done (it. 1210, R34); Two-Step Inequalities in grade 7: done (it. 1217, R36); Like Terms in grade 7, as Simplify Expressions: done (it. 1218, R37); Circles in grade 7: done (it. 1219, R38; grade 6's Flat Shapes keeps its circle, said to be an extra); Volume and Areas of boxes and prisms, as Boxes (6) and Prisms (7): done (it. 1220, 1221, R39). Step 1 is done. Step 2: Percents (6) and Percent Change (7): done (it. 1222, 1223, R40); Number Line and Coordinate Plane (6): done (it. 1224, 1225, R41); Angles (7) and Parallel Lines (8): done (it. 1226, 1227, R42); Scale Drawings (7) and Transformations (8): done (it. 1228, 1229, R43); Powers (6) and Scientific Notation (8): done (it. 1230, 1231, R44). Data (6), Samples (7) and Scatter Plots (8): done (it. 1234–1236, R45). GCF & LCM (6): done (it. 1237, R46). Step 2 is done.** Step 2, new boards, in this order: Percents (6, 7), Number Line & Coordinate Plane (6), Angles (7, 8), Transformations with scale drawings (7, 8), Powers & Scientific Notation (6, 8), Data (6, 7), Scatter Plots (8), GCF & LCM (6). Quadratics, algebraic fractions, factoring and geometry in space are high school there: also to be shown in 9–10. Grade 8's Equations: done (it. 1207, 1208); its Pro test is harder now: done (it. 1238, R46). **The whole plan is done; Julian says what comes next.** After step 1: Write it for equations (first x with every left and right side, number or expression, then parentheses and fractions, then systems; about 10 x and 10 y drawn by Julian). The Romanian grade 8 subjects and lessons stay as they are.
@@ -1095,6 +1106,12 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
+
+### 1251 — Custom in grade 2: Addition, Subtraction, Money & Time
+- Julian: "you know now how to do them; the right colours, the keys arranged, on the phone and the tablet". R51.
+- Checked: 24,000 sums made, each of its kind and within its limits; 22,500 money and clock questions, the coins' and the clocks' answers worked out again, the answers to pick from all different; every kind of Money & Time in one test, 20 of 20; the columns 0 px off and nothing moving on five screens (Addition, Subtraction on three); How to use on a phone both ways and a laptop; grade 1 as before.
+- Found and mended: the guide's words over the keys at 340 px; the coins under the stars on a phone and a tablet; a warning while the minutes were still being typed; 13 for an hour.
+- To check by Julian: a real finger on the coins.
 
 ### 1250 — Custom for Place Value, grade 1: tens, ones, the number; nine kinds made for you
 - Julian: "the pattern and the plan we have, all we learnt: phone, tablet, desktop, the keys in line and apart". R50.
@@ -1166,9 +1183,4 @@ The rules: R46.
 Julian: "proportions, colours in harmony, fluid on every device, the keys metallic, with shadows". The rules: R46.
 - Six tabs, 12 lessons, 18 kinds of questions (factors, multiples, how many factors, primes, the GCF, the LCM, prime factors, out of the primes, bags, buses, which of the two, three numbers, GCF · LCM, a fraction in one step, a factor out of a sum, find the mistake).
 - Seen: every tab and step at 320, 390, 667, 820, 844, 1280 (nothing over anything else), Explain to Me on all tabs to its end, all lessons at 390×844, by sample at 820×1180; tests by sample.
-
-### 1236 — Scatter Plots, grade 8: a cloud of points, a line through it, a table of two questions; 12 lessons, tests
-The rules: R45.
-- Six tabs, 12 lessons, 17 kinds of questions (read a point, up or down, the one far away, linear or not, the best line of three, the slope and the beginning, predict and back, the equation, how far off, a missing number in a table, percents of a row, is there an association, together or because, find the mistake).
-- Seen: the three boards, every tab and step at 320, 390, 667, 820, 844, 1280 (the inventory: nothing over anything else), the three things that move, with a finger and with the mouse; Explain to Me on all 18 tabs to its end; every lesson of the three at 390×844 and by sample at 667×375 and 1280, tests by sample. 500 questions of each kind worked out again from their words.
 

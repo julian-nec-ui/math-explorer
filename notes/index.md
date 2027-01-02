@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1251 — Custom in grade 2: Addition, Subtraction, Money & Time — – — NOTES-CLAUDE.md
 - 1250 — Custom for Place Value, grade 1: tens, ones, the number; nine kinds made for you — – — NOTES-CLAUDE.md
 - 1249 — Custom, simpler: three tabs, Made for you first (Addition and Subtraction, grade 1) — – — NOTES-CLAUDE.md
 - 1248 — The picture behind the site no longer flickers, on a phone and on a tablet — – — NOTES-CLAUDE.md
@@ -14,7 +15,7 @@
 - 1239 — Write it in grade 2: Addition and Subtraction — – — NOTES-CLAUDE.md
 - 1238 — Equations, grade 8: a harder Pro test, four lessons more — – — NOTES-CLAUDE.md
 - 1237 — GCF & LCM, grade 6: rows, lists, jumps, a tree, two circles, a factor pulled out; 12 lessons, tests — – — NOTES-CLAUDE.md
-- 1236 — Scatter Plots, grade 8: a cloud of points, a line through it, a table of two questions; 12 lessons, tests — – — NOTES-CLAUDE.md
+- 1236 — Scatter Plots, grade 8: a cloud of points, a line through it, a table of two questions; 12 lessons, tests — – — notes/history-1054-.md
 - 1235 — Samples, grade 7: a few for everyone, is it fair, two groups; 12 lessons, tests — – — notes/history-1054-.md
 - 1234 — Data, grade 6: dots, the median, the mean, a box plot, a histogram; 12 lessons, tests — – — notes/history-1054-.md
 - 1233 — The lessons on a small phone held sideways, and the sum beside its words — globals.css, media.ts — notes/history-1054-.md

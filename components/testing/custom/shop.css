@@ -87,6 +87,18 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
 .cs-pan.cs-own > .cs-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cs-pan > .cs-row > .mxk { width: 100%; padding-inline: 0.3rem; }
 .cs-tests .cs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
 
+/* ——— (it. 1251, Money & Time) coins: the box that holds them, as wide as two columns; their keys, three to a row; in the list ——— */
+.mt-coin { display: block; width: 100%; height: 100%; overflow: visible; }
+.cs-box.cs-purse { grid-column: 1 / 3; width: calc(100% - 1.5rem); padding-inline: 0; cursor: default; } .cs-purse .cs-in { width: 100%; height: calc(var(--ts) + 0.9rem); align-items: center; justify-content: center; gap: 0.15rem; padding: 0.2rem 0.5rem !important; }
+.cs-coin { flex: 0 1 calc(var(--ts) * 0.82); min-width: 0; height: calc(var(--ts) * 0.82); cursor: pointer; animation: cs-pop 0.32s cubic-bezier(0.3, 1.4, 0.5, 1) both; } .cs-coin:has([data-coin='dollar']) { flex-basis: calc(var(--ts) * 1.5); } .cs-coin .mt-coin { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5)); } .cs-coin:focus-visible { outline: 2px solid #dbe6f0; outline-offset: 1px; border-radius: 0.5rem; }
+.cs-eq:has(.cs-purse) > .cs-op { grid-column: 2 / 4; } .cs-eq:has(.cs-purse) > .is-sum { grid-column: 3; }
+.cs .cs-tray.is-coins { --g: 0.5rem; --k: min(4.9rem, calc((100cqh - var(--g)) / 2)); grid-template-columns: repeat(3, minmax(0, 1fr)); } .cs-tile.is-coin { --m: #20262f; --t: #353d4a; } .cs-tile.is-coin svg { stroke: none; stroke-width: 1; fill: revert; } .cs-tile.is-coin .mt-coin { width: auto; height: min(calc(var(--k) * 0.8), 3.7rem); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.55)); } .cs-tile.is-coin .mt-coin[data-coin='dollar'] { height: min(calc(var(--k) * 0.62), 2.9rem); max-width: 92%; } .cs-tray.is-coins .is-key svg { width: 1.7rem; } .cs-copy.is-coin svg { max-width: 92%; }
+.mt-few { display: inline-flex; align-items: center; gap: 0.12em; } .mt-few .mt-coin { width: auto; height: 1.35em; } .mt-dial { width: 1.45em; height: 1.45em; fill: #10161d; stroke: #8f9aa8; stroke-width: 1.6; } .mt-dial path { stroke-linecap: round; } .mt-dial .h { stroke: #7dd3fc; stroke-width: 2.4; } .mt-dial .m { stroke: #ffb066; stroke-width: 1.9; }
+.cs-shown:has(.mt-few, .mt-dial) { align-items: center; } .cs-shown .mt-say { font-size: 0.86em; font-weight: 800; color: #e6e9ee; white-space: normal; line-height: 1.12; } .mt-few .mt-coin { overflow: hidden; }
+/* (a row of coins always whole beside its stars: `--n`, how many letters wide it is, moneyRules.tsx) */
+.cs-it { container-type: inline-size; } .cs-it .cs-shown.is-coins { font-size: clamp(0.6rem, 100cqw / var(--n), 1.15rem) !important; gap: 0.3em; }
+@container (max-width: 11.5rem) { .cs-it .cs-shown.is-coins > em, .cs-it .cs-shown.is-coins > .cs-q { display: none; } }
+
 /* ——— the test ——— */
 .cs-list { display: flex; flex-direction: column; } .cs-list ol { position: relative; flex: 1 1 0; min-height: 12rem; margin: 0; padding: 0 0.35rem 0 0; display: flex; flex-direction: column; gap: 0.4rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--c) 45%, #222) transparent; list-style: none; }
 .cs-list li, .cs-copy:is(li) { display: flex; align-items: center; gap: 0.35rem; flex: none; height: 2.75rem; padding: 0 0.35rem 0 0; border: 1px solid #2b323f; border-radius: 0.65rem; background: linear-gradient(180deg, #1c222d, #171c25); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 4px -1px rgba(0, 0, 0, 0.5); color: #e6e9ee; }
@@ -139,8 +151,8 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
   .cs-own > .cs-eq { grid-area: eq; } .cs-own > .cs-pen { grid-area: pen; } .cs-own > .cs-ways { grid-area: ways; align-self: stretch; }
   .cs-pan.cs-own > .cs-row { grid-area: keys; grid-template-columns: repeat(3, minmax(0, 1fr)); } .cs-own > .cs-say { grid-area: keys; width: calc((var(--w3) - 6px - 0.8rem) / 3); margin-left: calc((var(--w3) - 6px + 0.4rem) * 2 / 3); font-size: 0.85rem; line-height: 1.2; gap: 0.35rem; }
 }
-/* (a tall window: bigger digits, too) */
-@media (min-width: 48rem) and (min-height: 53rem) { .cs-main > .cs-bench { --bg: 0.9rem; } .cs .cs-eq { --ts: 3.4rem; } .cs .cs-tray { --cap: 3.3rem; --g: 0.8rem; } .cs-made .mxq { font-size: 1rem; } .cs-made { grid-auto-rows: minmax(3.4rem, 10rem); } .cs-made:has(> :nth-child(7)) { grid-auto-rows: minmax(3.4rem, 7.2rem); } .cs-set { row-gap: 1rem; } .cs-o > .cs-set { margin-top: 2rem; } }
+/* (a tall window: bigger digits and coins, too) */
+@media (min-width: 48rem) and (min-height: 53rem) { .cs-main > .cs-bench { --bg: 0.9rem; } .cs .cs-eq { --ts: 3.4rem; } .cs .cs-tray { --cap: 3.3rem; --g: 0.8rem; } .cs-made .mxq { font-size: 1rem; } .cs-made { grid-auto-rows: minmax(3.4rem, 10rem); } .cs-made:has(> :nth-child(7)) { grid-auto-rows: minmax(3.4rem, 7.2rem); } .cs .cs-tray.is-coins { --g: 0.7rem; --k: min(6.4rem, calc((100cqh - var(--g)) / 2)); } .cs-tile.is-coin .mt-coin { height: min(calc(var(--k) * 0.8), 4.6rem); } .cs-set { row-gap: 1rem; } .cs-o > .cs-set { margin-top: 2rem; } }
 @media (min-width: 100rem) and (min-height: 53rem) { .cs-main > .cs-bench { --w3: 34rem; } }
 /* (a phone on its side: the boxes and the digits side by side, so a digit is never dragged out of sight) */
 @media (max-height: 30rem) and (min-width: 36rem) {
@@ -148,7 +160,7 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
   .cs-main > .cs-bench { --w3: 27rem; --bg: 0.4rem; --c2: minmax(0, 1fr) minmax(0, 1fr); --tab: calc(var(--k-pick) + 1px); grid-template: "pick ." var(--tab) ". ." minmax(0, 1fr) / var(--c2); column-gap: 0.9rem; padding: 0.6rem; }
   .cs .cs-bench .mxp { font-size: min(0.84rem, 1.9cqw); }
   .cs-bench > .cs-pick { position: relative; z-index: 1; } .cs-pan { grid-area: 1 / 1 / 3 / 3; display: grid; gap: var(--bg) 0.9rem; justify-items: center; align-items: center; }
-  .cs-own { grid-template: ". ways" var(--tab) "eq ways" auto "say ways" minmax(0, 1fr) "pen keys" auto / var(--c2); } .cs-pre { grid-template: ". kinds" var(--tab) "say kinds" minmax(0, 1fr) "keys kinds" auto / var(--c2); } .cs-o { grid-template: ". set" var(--tab) "say set" minmax(0, 1fr) "time set" auto / var(--c2); }
+  .cs-own { grid-template: ". ways" var(--tab) "eq ways" auto "say ways" minmax(0, 1fr) "pen keys" auto / var(--c2); } .cs-pre { grid-template: ". kinds" var(--tab) "say kinds" minmax(0, 1fr) "keys kinds" auto / var(--c2); } .cs-pre:has(.cs-pen) { grid-template: ". kinds" var(--tab) "say kinds" minmax(0, 1fr) "pen kinds" auto "keys kinds" auto / var(--c2); } .cs-o { grid-template: ". set" var(--tab) "say set" minmax(0, 1fr) "time set" auto / var(--c2); }
   .cs-o > .cs-3 { margin-block: 0 !important; } .cs-pan > .cs-eq { grid-area: eq; } .cs-pan > .cs-say { grid-area: say; } .cs-pan > .cs-pen { grid-area: pen; } .cs-pan > .cs-ways { grid-area: ways; align-self: stretch; min-height: 8.4rem; } .cs-pan > .cs-row { grid-area: keys; } .cs-pan > .cs-made { grid-area: kinds; align-self: stretch; grid-auto-rows: minmax(0, 1fr); align-content: stretch; } .cs-pan > .cs-time { grid-area: time; } .cs-pan > .cs-set { grid-area: set; }
   .cs-eq { --ts: 2.5rem; } .cs-list ol { flex: none; min-height: 0; max-height: 12rem; } .cs-empty { min-height: 5rem; } .cs-sum .cs-total { display: none; }
 }

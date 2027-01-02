@@ -13,6 +13,8 @@ import { Done } from './TestDone';
 import { Running } from './TestRunning';
 import { Setup } from './TestSetup';
 import { CustomShop } from './custom/CustomShop';
+import { sumRule } from './custom/customRules';
+import { useGrade } from '../roadmap/grades';
 export { LeaveTestDialog, ResumeTestDialog, TestDialog, NEXT, START_TEST, SHOW_ME } from './testUi';
 export { Demo, markSaid, nodeText, saidMarker, type DemoLesson } from './TestDemo';
 export { widestOperand, widestResult } from './testUi';
@@ -22,9 +24,10 @@ export function AdditionTestView({ t: test }: { t: AdditionTest }): ReactElement
   const t: AdditionTest = { ...test, start: () => swapToTest(test.start), retake: () => swapToTest(test.retake), newTest: () => swapWindow(test.newTest), cancel: () => swapWindow(test.cancel), finishNow: () => swapWindow(test.finishNow),
     showMe: () => swapWindow(test.showMe, 0), endDemo: () => swapWindow(test.endDemo), setMaking: m => swapWindow(() => test.setMaking(m)), startCustom: c => swapToTest(() => test.startCustom(c)), practise: m => swapToTest(() => test.practise(m)) };
   // (the set-up animated only when coming back to it — not when Testing opens: the frame has its own entrance then)
+  const grade = useGrade();
   const view = t.phase === 'setup' ? (t.demo ? 'demo' : t.making ? 'make' : 'setup') : t.phase;
   const [seen, setSeen] = useState(view);
   const [back, setBack] = useState(false);
   if (seen !== view) { setSeen(view); setBack(view === 'setup'); }
-  return view === 'make' ? <CustomShop t={t} /> : view === 'demo' ? <Demo t={t} /> : view === 'setup' ? <Setup t={t} back={back} /> : view === 'running' ? <Running t={t} /> : <Done t={t} />;
+  return view === 'make' ? <CustomShop t={{ ...t, rule: sumRule(t.op, grade) }} /> : view === 'demo' ? <Demo t={t} /> : view === 'setup' ? <Setup t={t} back={back} /> : view === 'running' ? <Running t={t} /> : <Done t={t} />;
 }

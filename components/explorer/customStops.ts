@@ -1,21 +1,27 @@
 // How to use in Testing, Custom: the workshop where a parent or a tutor builds a test (it. 1243, Julian: "How to use, beside My tests"). The hand really
 // does it: drags with the same engine as a finger (custom/useTiles.ts), writes on the paper (custom/HandPad.tsx). Each stop puts the workshop where it needs it
 import { emptyTest, type COp, type CustomItem } from '../testing/custom/customModel';
-import { RULES } from '../testing/custom/customRules';
 import { shopTour, type Shop } from '../testing/custom/shopTour';
 import { all, els, one, type Act, type Stop } from './tourHelpers';
 
 const q = (id: string, a: number, b: number, find: CustomItem['find'], pts: CustomItem['pts']): CustomItem => ({ id, a, b, find, pts });
 /** the same ten stops, each subject with its own numbers and words: the first question, the one whose ? is moved, the one written by hand. `drag`: where the two digits go */
 type Tale = { items: [CustomItem, CustomItem, CustomItem]; drag: [string, string]; r: string; move: string; ask: string; asked: RegExp; kind: number; hand: string; write: RegExp; shown: string; look: RegExp };
-const BOXES: [string, string] = ['the first box', 'the second'], LINES = { shown: 'The numbers stand on a line, or in a column.', look: /in a column/ };
-const SHOW: Record<COp, Tale> = {
-  add: { items: [q('t1', 7, 5, 'sum', 2), q('t2', 12, 6, 'b', 3), q('t3', 3, 5, 'sum', 1)], drag: BOXES, r: 'The answer, 12,', move: 'We can drag it onto a number.', ask: '12 plus what makes 18?', asked: /12 plus/, kind: 1, hand: '3 plus 5', write: /3 plus/, ...LINES },
-  sub: { items: [q('t1', 9, 4, 'sum', 1), q('t2', 18, 6, 'b', 3), q('t3', 5, 3, 'sum', 1)], drag: BOXES, r: 'The answer, 5,', move: 'We can drag it onto a number.', ask: '18 minus what makes 12?', asked: /18 minus/, kind: 1, hand: '5 minus 3', write: /5 minus/, ...LINES },
+const BOXES: [string, string] = ['the first box', 'the second'], LINES = { shown: 'The numbers stand on a line, or in a column.', look: /in a column/ }, MOVE = 'We can drag it onto a number.';
+const ADD: Tale = { items: [q('t1', 7, 5, 'sum', 2), q('t2', 12, 6, 'b', 3), q('t3', 3, 5, 'sum', 1)], drag: BOXES, r: 'The answer, 12,', move: MOVE, ask: '12 plus what makes 18?', asked: /12 plus/, kind: 1, hand: '3 plus 5', write: /3 plus/, ...LINES };
+const SUB: Tale = { items: [q('t1', 9, 4, 'sum', 1), q('t2', 18, 6, 'b', 3), q('t3', 5, 3, 'sum', 1)], drag: BOXES, r: 'The answer, 5,', move: MOVE, ask: '18 minus what makes 12?', asked: /18 minus/, kind: 1, hand: '5 minus 3', write: /5 minus/, ...LINES };
+const SHOW: Record<string, Tale> = {
+  add: ADD, sub: SUB,
+  // (it. 1251) the 2nd grade, its own numbers; by hand the same few signs
+  add2: { ...ADD, items: [q('t1', 48, 37, 'sum', 2), q('t2', 48, 37, 'b', 3), q('t3', 3, 5, 'sum', 1)], r: 'The answer, 85,', ask: '48 plus what makes 85?', asked: /48 plus/ },
+  sub2: { ...SUB, items: [q('t1', 72, 38, 'sum', 2), q('t2', 72, 38, 'b', 3), q('t3', 5, 3, 'sum', 1)], r: 'The answer, 34,', ask: '72 minus what makes 34?', asked: /72 minus/ },
   place: { items: [{ ...q('t1', 4, 7, 'sum', 1), k: 'build' }, { ...q('t2', 6, 2, 'b', 1), k: 'ones' }, { ...q('t3', 3, 5, 'sum', 1), k: 'build' }], drag: ['the tens', 'the ones'], r: 'The number, 47,', move: 'We can drag it onto the ones.', ask: 'how many ones are in 62?', asked: /how many ones/, kind: 2, hand: '35', write: /35/, shown: 'The blocks stand beside a question, or stay hidden.', look: /stay hidden/ },
+  // (Money & Time: coins in place of the digits, a clock in place of the paper; its own stops below)
+  money: { items: [{ ...q('t1', 1100, 0, 'sum', 2), k: 'coins' }, { ...q('t2', 3, 25, 'b', 2), k: 'minutes' }, { ...q('t3', 7, 30, 'sum', 1), k: 'readClock' }], drag: BOXES, r: 'The money, 35 cents,', move: 'We can drag it onto the minutes.', ask: 'how many minutes after the hour?', asked: /how many minutes/, kind: 2, hand: '', write: /./, shown: 'The coins stand in order, or mixed up.', look: /mixed up/ },
 };
+const taleOf = (op: COp): Tale => SHOW[`${op}${shopTour.grade ?? ''}`] ?? SHOW[op];
 const readyIn = (op: COp) => (items: CustomItem[], s: Partial<Shop> = {}, t: Partial<Shop['test']> = {}) => () => {
-  shopTour.set?.({ page: 'make', way: 'tiles', a: '', b: '', find: 'sum', on: 'a', edit: null, kind: RULES[op].kinds[SHOW[op].kind].id, many: 3, test: { ...emptyTest(op, null), items, ...t }, ...s });
+  shopTour.set?.({ page: 'make', way: 'tiles', a: '', b: '', find: 'sum', on: 'a', edit: null, side: 0, purse: [], kind: shopTour.rule?.kinds[taleOf(op).kind].id ?? '', many: 3, test: { ...emptyTest(op, null), items, ...t }, ...s });
   return () => {};
 };
 const fire = (t: string, to: EventTarget, x: number, y: number) => to.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 77, pointerType: 'touch', isPrimary: true, button: 0, buttons: t === 'pointerup' ? 0 : 1, clientX: x, clientY: y }));
@@ -43,7 +49,7 @@ const way = (n: number) => pick('The way to make a question', n), row = (n: numb
 // 3 + 5 (5 − 3), as a hand writes it: for a paper 135 px tall
 const THREE_AT = [[[4, 12], [30, -2], [60, 16], [50, 40], [24, 46], [56, 54], [70, 78], [44, 100], [2, 88]]], FIVE_AT = [[[8, 2], [4, 42], [38, 36], [64, 60], [48, 92], [2, 92]], [[8, 2], [60, 2]]];
 const along = (ls: number[][][], x: number): number[][][] => ls.map(l => l.map(p => [p[0] + x, p[1]]));
-const INK: Record<COp, number[][][]> = { add: [...THREE_AT, [[99, 50], [157, 50]], [[128, 20], [128, 82]], ...along(FIVE_AT, 192)], sub: [...FIVE_AT, [[99, 50], [157, 50]], ...along(THREE_AT, 188)], place: along([...THREE_AT, ...along(FIVE_AT, 96)], 48) };
+const INK: Record<string, number[][][]> = { add: [...THREE_AT, [[99, 50], [157, 50]], [[128, 20], [128, 82]], ...along(FIVE_AT, 192)], sub: [...FIVE_AT, [[99, 50], [157, 50]], ...along(THREE_AT, 188)], place: along([...THREE_AT, ...along(FIVE_AT, 96)], 48) };
 const write = async (a: Act, op: COp): Promise<boolean> => {
   const c = one('.cs-pad canvas'); if (!c) return a.wait(300); const r = c.getBoundingClientRect(), k = Math.min(1, r.height / 125), x0 = r.left + r.width / 2 - 128 * k, y0 = r.top + (r.height - 96 * k) / 2;
   const px = (p: number[]): [number, number] => [x0 + p[0] * k, y0 + p[1] * k]; let down = false; a.onLeave(() => { if (down) fire('pointercancel', c, 0, 0); });
@@ -55,13 +61,32 @@ const write = async (a: Act, op: COp): Promise<boolean> => {
   return a.until(() => !!one('[data-drop="b"] .is-in'), 4000);
 };
 
-export const customStops = (op: COp): Stop[] => { const { items: [ONE, TWO, THREE], drag, r, move, ask, asked, kind, hand, write: writes, shown, look } = SHOW[op], ready = readyIn(op), [A, B] = [String(ONE.a), String(ONE.b)], first = RULES[op].kinds[0].id; return [
+export const customStops = (op: COp): Stop[] => {
+  const { items: [ONE, TWO, THREE], drag, r, move, ask, asked, kind, hand, write: writes, shown, look } = taleOf(op), rule = shopTour.rule, ready = readyIn(op), [A, B] = [String(ONE.a), String(ONE.b)], first = rule?.kinds[0].id ?? '', coins = !!rule?.sides;
+  const two = (n: string) => [...n].join(' and '), put = async (a: Act, n: string, to: string): Promise<boolean> => { for (const d of n) if (!(await carry(a, tile(`d:${d}`), box(to)))) return false; return true; };
+  const side = (n: number) => pick(rule?.sides?.join(' or ') ?? '', n);
+  // (the coins: dragged into the box; the clock: its two boxes, then the ? on the minutes)
+  const MONEY: Stop[] = [
+    { find: () => els(one('.cs-bench')), intro: bench, prep: ready([], { way: 'made' }),
+      kid: 'Or we write our own, one question at a time. We drag a quarter into the box. Then a dime. A tap works, too.',
+      act: async a => (await press(a, way(1))) && (await a.at(/drag a quarter/)) && (await carry(a, tile('c:quarter'), box('purse'))) && (await a.at(/a dime/)) && carry(a, tile('c:dime'), box('purse')) },
+    { find: () => els(one('.cs-bench')), intro: bench, prep: ready([], { purse: ['quarter', 'dime'] }),
+      kid: `${r} is worked out for us. The stars say how hard it is. When we like the question, we add it to the test.`,
+      act: async a => (await a.point(box('sum'))) && (await a.at(/stars/)) && (await a.point(one('.cs-own .cs-stars'))) && (await a.at(/add it/)) && press(a, one('[data-add]')) },
+    { find: () => els(one('.cs-bench')), intro: bench, prep: ready([ONE]),
+      kid: 'On Clocks we set the time. We tap 3 for the hour, then 2 and 5 for the minutes. The student reads the clock.',
+      act: async a => (await press(a, side(1))) && (await a.at(/tap 3/)) && (await press(a, tile('d:3'))) && (await a.at(/then 2/)) && (await press(a, tile('d:2'))) && (await press(a, tile('d:5'))) && (await a.at(/reads the clock/)) && a.point(box('sum')) },
+    { find: () => els(one('.cs-bench')), intro: bench, prep: ready([ONE], { side: 1, a: '3', b: '25', on: 'b' }),
+      kid: `The question mark is what the student finds. ${move.replace('.', ':')} ${ask}`,
+      act: async a => (await a.at(/We can drag/)) && (await carry(a, tile('q:'), box('b'))) && (await a.at(asked)) && a.point(one('.cs-eq'), 0.3, 0.75) },
+  ];
+  const all10: Stop[] = [
   { find: () => els(one('.cs-bench')), intro: bench, prep: ready([], { way: 'made', kind: first, many: 2 }),
     kid: 'Let us build a test together. The quickest way: questions made for us. We choose a kind, then how many, and add them all at once.',
     act: async a => (await a.at(/choose a kind/)) && (await press(a, pick('What kind of questions', kind))) && (await a.at(/how many/)) && (await press(a, one('.cs-many [aria-label="One more"]'))) && (await a.at(/add them/)) && press(a, one('[data-made]')) },
   { find: () => els(one('.cs-bench')), intro: bench, prep: ready([], { way: 'made' }),
-    kid: `Or we write our own, one question at a time. We drag a ${A} into ${drag[0]}. Then a ${B} into ${drag[1]}. A tap works, too.`,
-    act: async a => (await press(a, way(1))) && (await a.at(new RegExp(`drag a ${A}`))) && (await carry(a, tile(`d:${A}`), box('a'))) && (await a.at(new RegExp(`a ${B}`))) && (await carry(a, tile(`d:${B}`), box('b'))) },
+    kid: `Or we write our own, one question at a time. We drag ${A.length > 1 ? two(A) : `a ${A}`} into ${drag[0]}. Then ${B.length > 1 ? two(B) : `a ${B}`} into ${drag[1]}. A tap works, too.`,
+    act: async a => (await press(a, way(1))) && (await a.at(/We drag/)) && (await put(a, A, 'a')) && (await a.at(/Then/)) && put(a, B, 'b') },
   { find: () => els(one('.cs-bench')), intro: bench, prep: ready([], { a: A, b: B, on: 'b' }),
     kid: `${r} is worked out for us. The stars say how hard it is. When we like the question, we add it to the test.`,
     act: async a => {
@@ -82,11 +107,14 @@ export const customStops = (op: COp): Stop[] => { const { items: [ONE, TWO, THRE
     act: async a => (await press(a, way(2))) && (await a.at(/no clock/)) && (await a.point(pick('Time', 0))) && (await a.at(/one clock/)) && (await press(a, pick('Time', 1))) && (await a.at(/a clock for each/)) && (await press(a, pick('Time', 2))) && press(a, one('.cs-mins [aria-label="Less time"]')) },
   { find: () => els(one('.cs-set')), intro: bench, prep: ready([ONE, TWO, THREE], { way: 'opts' }),
     kid: `The student writes the answer, or picks it from four. ${shown} And the order can be a new one every time.`,
-    act: async a => (await a.at(/picks/)) && (await press(a, pick('Answers', 1))) && (await a.at(look)) && (await press(a, pick(RULES[op].look.name, 1))) && (await a.at(/order/)) && press(a, pick('Order', 1)) },
+    act: async a => (await a.at(/picks/)) && (await press(a, pick('Answers', 1))) && (await a.at(look)) && (await press(a, pick(rule?.look.name ?? '', 1))) && (await a.at(/order/)) && press(a, pick('Order', 1)) },
   { find: () => els(one('.cs-foot')), intro: bring('.cs-foot'), prep: ready([ONE, TWO, THREE]),
     kid: 'Press Start test, and the student can begin. The points come at the end. Save keeps the test for later. New test starts an empty one. Exit leaves. If our test is not saved, we are asked first.',
     act: async a => (await a.point(one('[data-start-custom]'))) && (await a.at(/Save/)) && (await a.point(one('[data-save]'))) && (await a.at(/New test/)) && (await a.point(one('[data-new]'))) && (await a.at(/Exit/)) && a.point(one('[data-exit]')) },
   { find: () => els(one('.cs-top')), intro: bring('.cs-top'), prep: ready([ONE, TWO, THREE]),
     kid: 'We can give the test a name. Every test we save stays in My tests, on this device. There we start it again, or change it.',
     act: async a => (await a.point(one('.cs-name input'), 0.3)) && (await a.at(/My tests/)) && a.point(one('.cs-top [role="tab"]:nth-child(2)')) },
-]; };
+  ];
+  // (stops 2 to 5 are the digits and the paper)
+  return coins ? [all10[0], ...MONEY, ...all10.slice(5)] : all10;
+};

@@ -33,7 +33,7 @@ export function Setup({ t, back = false }: { t: AdditionTest; back?: boolean }):
   // (it. 1166, Julian) what is picked belongs to the level in front: the others ask what they ask at first
   const plus = (t.op === 'add' || t.op === 'sub') && !!t.setFloat, always = !plus && t.float;
   const first = useMemo(() => shieldsFrom(basicWords(t.op, { float: always, dm: false, signs: false }), LEVELS), [t.op, always]), also = useMemo(() => shieldsFrom(basicWords(t.op, { float: always || plus, dm: true, signs: true }), LEVELS), [t.op, always, plus]);
-  const withOwn = useMemo(() => (hasCustom(t.op, grade) ? [customShield(t.op)] : []), [t.op, grade]);
+  const withOwn = useMemo(() => (hasCustom(t.op, grade) ? [customShield(t.op, grade)] : []), [t.op, grade]);
   const other = (plus && t.float) || dm || t.fracSigns, shields = useMemo(() => [...(other ? first.map((l, i) => (i === at ? also[i] : l)) : first), ...withOwn], [first, also, other, at, withOwn]), alsoAll = useMemo(() => [...also, ...withOwn], [also, withOwn]);
   const perQ = (grade ? PER_Q[grade] ?? 12 : 15) * (LEVEL_X[t.level] ?? 1);
   const least = Math.round(t.count * perQ);
@@ -57,7 +57,7 @@ export function Setup({ t, back = false }: { t: AdditionTest; back?: boolean }):
     <LevelReel shields={shields} also={alsoAll} level={at} onLevel={n => { t.setLevel(all[n].id); t.freshPicks(); }} count={t.count} onCount={t.setCount} more={manyQuestions(TAB[t.op], grade)}
       time={timeWords(t.timerOn, t.minutes)} hint="Write the answers or pick them, with a timer or without." spin={!back} onStart={t.start} onShow={t.showMe}
       own={byHand ? shieldFoot(mine, t.setMaking) : undefined}
-      about={n => all[n].id === 'custom' ? aboutCustom(t.op as COp, shields, n, t.history.filter(h => h.level === 'custom').map(h => ({ ...h, time: formatElapsed(h.ms) }))) : aboutTest({ shields, level: n, answer: answerOf(t.op, plus || t.op === 'div' || t.op === 'frac'), timer: `${FIRST_MINUTES} minutes`, same: true, past: t.history.filter(h => h.level === all[n].id).map(h => ({ ...h, time: formatElapsed(h.ms) })) })}
+      about={n => all[n].id === 'custom' ? aboutCustom(t.op as COp, grade, shields, n, t.history.filter(h => h.level === 'custom').map(h => ({ ...h, time: formatElapsed(h.ms) }))) : aboutTest({ shields, level: n, answer: answerOf(t.op, plus || t.op === 'div' || t.op === 'frac'), timer: `${FIRST_MINUTES} minutes`, same: true, past: t.history.filter(h => h.level === all[n].id).map(h => ({ ...h, time: formatElapsed(h.ms) })) })}
       fitKey={`${plus}${t.op}`} timer={timer(t)} options={picks(t)} plain={{ options: picks(FIRST_PICKS), timer: timer(FIRST_PICKS) }} note={timeNote({ on: t.timerOn, short: tooShort, perQ, count: t.count, grade, avg })}
       last={t.history.map(h => { const l = levelOf(h.level); return { at: h.at, body: <>{new Date(h.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · <span style={{ color: l?.color }}>{l?.label}{h.name ? ` · ${h.name}` : ''}</span> · <b>{h.score} / {h.total}</b> · {formatElapsed(h.ms)}{h.float ? ' · float' : ''}{h.dm ? ' · decimals' : ''}{h.sg ? ' · + / −' : ''}{h.choice ? ' · choice' : ''}{h.timeUp ? " · time's up" : ''}</> }; })} />
   );

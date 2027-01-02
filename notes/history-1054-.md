@@ -1,5 +1,10 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1236 — Scatter Plots, grade 8: a cloud of points, a line through it, a table of two questions; 12 lessons, tests
+The rules: R45.
+- Six tabs, 12 lessons, 17 kinds of questions (read a point, up or down, the one far away, linear or not, the best line of three, the slope and the beginning, predict and back, the equation, how far off, a missing number in a table, percents of a row, is there an association, together or because, find the mistake).
+- Seen: the three boards, every tab and step at 320, 390, 667, 820, 844, 1280 (the inventory: nothing over anything else), the three things that move, with a finger and with the mouse; Explain to Me on all 18 tabs to its end; every lesson of the three at 390×844 and by sample at 667×375 and 1280, tests by sample. 500 questions of each kind worked out again from their words.
+
 ### 1235 — Samples, grade 7: a few for everyone, is it fair, two groups; 12 lessons, tests
 The rules: R45.
 - Six tabs, 12 lessons, 14 kinds of questions (who is asked, a fair sample, its share, an estimate for everyone, bigger is closer, the mean of many samples, two means, in mean distances, two box plots, fish in a pond, what we can say, find the mistake).

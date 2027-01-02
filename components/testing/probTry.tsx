@@ -32,7 +32,7 @@ import { COUNTS, LevelReel, shieldsOf } from './reel/LevelReel';
 import { CUSTOM } from './model/additionModel';
 import { CustomShop } from './custom/CustomShop';
 import type { CustomTest } from './custom/customModel';
-import { hasCustom, type COp } from './custom/customRules';
+import { hasCustom, type COp, type Rule } from './custom/customRules';
 import { aboutCustom, customShield } from './custom/customShield';
 import { shieldFoot } from './custom/ShieldFoot';
 import { manyQuestions, useGrade } from '../roadmap/grades';
@@ -250,7 +250,7 @@ export const PROB_LEVELS: Level[] = [
   { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['or', 'and', 'tree', 'exp', 'predict', 'not'], lv: 3, what: 'everything, experiments and predictions' },
 ];
 // (it. 1250) a fifth level, Custom: the subject's rules (custom/customRules.ts) and how its test becomes questions; the same seed, the same order and the same four to pick from
-export type ProbCustom = { op: COp; make: (t: CustomTest, seed: number) => { qs: ProbQ[]; pts: number[] } };
+export type ProbCustom = { op: COp; rule: Rule; make: (t: CustomTest, seed: number) => { qs: ProbQ[]; pts: number[] } };
 const OWN: Level = { id: CUSTOM.id, label: CUSTOM.label, color: CUSTOM.color, kinds: [], lv: 0, what: 'made by you' };
 // (it. 1161) the least seconds for a question, by the level (our estimate: a figure to look at, words to read)
 const LEAST = [20, 25, 30, 40];
@@ -264,7 +264,7 @@ export function ProbTest({ op = '', custom, showMe, onRun, make = makeProb, leve
   const grade = useGrade(), more = manyQuestions(op, grade);
   // (it. 1250) Custom: its card after the others; the test that runs (`cust`); its workshop on the list or on a new one
   const own = custom && hasCustom(custom.op, grade) ? custom : undefined, all = useMemo(() => (own ? [...levels, OWN] : levels), [levels, own]);
-  const shields = useMemo(() => [...shieldsOf(op, levels), ...(own ? [customShield(own.op)] : [])], [op, levels, own]);
+  const shields = useMemo(() => [...shieldsOf(op, levels), ...(own ? [customShield(own.op, grade)] : [])], [op, levels, own, grade]);
   const [cust, setCust] = useState<CustomTest | null>(null), [making, setMaking] = useState<'new' | 'list'>('new');
   const [run, setRun] = useState(0);
   const L = all[lvl] ?? all[0], byHand = L === OWN;
@@ -329,7 +329,7 @@ export function ProbTest({ op = '', custom, showMe, onRun, make = makeProb, leve
   const fresh = () => { setTotal(COUNTS[0]); setLate(false); setTimerOn(false); setMins(null); };
   home.current = () => { voiceHush(); store.discard(); fresh(); setPhase('setup'); };
   const toSetup = () => { voiceHush(); swapWindow(() => home.current()); };
-  if (phase === 'make' && own) return <CustomShop t={{ op: own.op, making, startCustom, newTest: toSetup }} />;
+  if (phase === 'make' && own) return <CustomShop t={{ op: own.op, rule: own.rule, making, startCustom, newTest: toSetup }} />;
   if (phase === 'show') return <>{showMe(L.kinds, L.lv, toSetup)}</>;
   if (phase === 'setup') {
     // (it. 895's rule: a note when the time is too little — our estimate —, else the child's own pace, from the last tests of the level without a timer)
@@ -343,7 +343,7 @@ export function ProbTest({ op = '', custom, showMe, onRun, make = makeProb, leve
     <LevelReel shields={shields} level={lvl} onLevel={k => { setLvl(k); fresh(); }} count={total} onCount={setTotal} more={more} hint={hint} spin={first}
       time={timeWords(more && timerOn, minutes)} note={more ? timeNote({ on: timerOn, short, perQ, count: total, grade: null, avg }) : undefined}
       own={own ? shieldFoot(loadCustom(own.op, grade), what => { voiceHush(); swapWindow(() => { setFirst(false); setMaking(what); setPhase('make'); }); }) : undefined}
-      about={n => all[n] === OWN && own ? aboutCustom(own.op, shields, n, hist.filter(h => h.level === OWN.id).map(h => ({ ...h, time: mmss(Math.round(h.ms / 1000)) }))) : aboutTest({ shields, level: n, answer: answerBy(hint, more), timer: more ? 'one minute for each question' : undefined, same: false, past: hist.filter(h => h.level === all[n].id).map(h => ({ ...h, time: mmss(Math.round(h.ms / 1000)) })) })}
+      about={n => all[n] === OWN && own ? aboutCustom(own.op, grade, shields, n, hist.filter(h => h.level === OWN.id).map(h => ({ ...h, time: mmss(Math.round(h.ms / 1000)) }))) : aboutTest({ shields, level: n, answer: answerBy(hint, more), timer: more ? 'one minute for each question' : undefined, same: false, past: hist.filter(h => h.level === all[n].id).map(h => ({ ...h, time: mmss(Math.round(h.ms / 1000)) })) })}
       options={picks(late)} timer={timer(timerOn, minutes)} plain={{ options: picks(false), timer: timer(false, COUNTS[0]) }}
       onStart={start} onShow={() => { voiceHush(); swapWindow(() => { setFirst(false); setPhase('show'); }, 0); }}
       last={hist.map(h => { const lv = all.find(x => x.id === h.level) ?? (h.level === OWN.id ? OWN : undefined); return { at: h.at, body: <>{new Date(h.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · <span style={{ color: lv?.color }}>{lv?.label ?? h.level}{h.name ? ` · ${h.name}` : ''}</span> · <b>{h.score} / {h.total}</b> · {mmss(Math.round(h.ms / 1000))}{h.timeUp ? " · time's up" : ''}</> }; })} />
