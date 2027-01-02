@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 1 Jan 2027, after iteration 1247) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 1 Jan 2027, after iteration 1248) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -141,6 +141,7 @@ Stack: Next.js 15 (app router), React 19, Tailwind CSS 4, TypeScript strict, pnp
 | **Exported PDF** | testing/pdf/: the windows ExportPdf (lessons), TestPdf (tests); what they do and show alike: useExportRun, ExportParts; the pages: LessonPages, TestPages, pdfPage (A4, tools); PdfContents, PdfIcon, PdfHead, PdfStamp, PdfCount + PdfProgress (the waiting), Fixed, pdfName; lib/pdfWrite.ts, lib/exportStamp.ts |
 | **Home**: Sign in, tabs, background | app/(site)/, site/SiteShell.tsx, SiteTabs.tsx, TabIcon.tsx, MathLogo.tsx, TitleArc.tsx, fields.tsx, signInGate.ts; css: site/css/ (frame, fields, tabs, pages, windows, emblem, title, ring, carousels) |
 | Learn · Explain · Explore | site/GradeChips.tsx, chipsTurn.ts (one window turns into the next), chipsParts.tsx (their words, times), TabMetal.tsx, PlayCut.tsx (⚠ R14, R1 first) |
+| The emblem behind the site's pages (ring, formulas, solids) | site/MathLogo.tsx, SiteShell.tsx, css/ring.css; a phone, a tablet: useEmblemPicture.ts (⚠ R14 first) |
 | Explore math's carousels · How it works | site/GradeCarousel.tsx, CardScroll.tsx (the bar of a turned card), guideHand.ts · site/tour/ |
 | **Roadmap** | roadmap/GradesRoadmap.tsx, roadmapScript.ts, units.ts, roadmap.css |
 | animations and css of the app's page | explorer/css/: lessons, coming-in (a mode, a subject comes in), balloon-test, windows, volume, voice |
@@ -824,6 +825,15 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 - STARE: verificat în Chrome cu limita telefonului; Julian, 21 Dec 2026, 22:37: „glitch-ul se pare că a dispărut”. Banda era
   la întâmplare (~50%), deci dacă revine: întreabă rezoluția ecranului (QHD+ / FHD+, încă neștiută; la FHD+ testul nu arăta
   dale lipsă nici înainte), rulează testul, micșorează straturile.
+- ⚠ (it. 1248, 1 Ian 2027) ÎNAPOI, pe toate taburile și la orice atingere (Julian: „orice apeși, flicăre”). Patru cauze, toate reparate:
+  1. regula telefonului din `css/ring.css` mergea doar vertical: acum și pe telefonul culcat și pe orice tabletă (`hover: none` + `pointer: coarse`);
+  2. animațiile de intrare cu `both` țineau câte un strat pentru totdeauna: acum `backwards`. REGULĂ: niciodată `both` / `forwards` la o intrare;
+  3. inelul era desenat într-o cutie cât emblema: acum în cutia lui (`RING`, MathLogo.tsx);
+  4. cea mai grea: emblema fixă, un SVG de peste 40 MB la 3,5×. Pe telefon și tabletă, ea și inelul sunt desenate O DATĂ în câte o imagine (canvas, `useEmblemPicture.ts`),
+     care nu intră în cei 256 MB. Pe calculator rămâne SVG-ul; dacă desenarea nu reușește, rămâne și pe telefon.
+  Încercat și fără folos: o fereastră cât ecranul peste emblemă (overflow: hidden) — dalele se numără la fel.
+- TEST la orice schimbare pe site: claude-tools/site-tiles.cjs (taburi, câmpuri, Learn, Explore). it. 1248: 0 lipsuri la 412×860 și 915×380 (QHD+), 820×1180, 1180×820;
+  înainte, pe telefonul vertical, lipsuri la fiecare tab (7/11, 12/15, 10/14, 9/14).
 
 ### R13 — Volume (clasa a 8-a): tabla 3D, How it is built, piramidele pe 7 baze, triunghiurile Pitagora (it. 950–995)
 - Fișiere: `components/operations/grade8/` — `VolumeBoard.tsx` (tabla: taburi, formule `linesOf`, Explain to Me), `volGeo.tsx`
@@ -1075,6 +1085,12 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
 
+### 1248 — The picture behind the site no longer flickers, on a phone and on a tablet
+- Julian: on his phone the sphere, the ring and its edge flickered on every page of the site, at any tap, on entering the password and on leaving it; "test on a tablet too".
+- Why: the page went over the picture memory Chrome gives it, and frames were drawn with pieces missing. What was done: R14 (four causes, the rules, the new test).
+- Looks the same: compared with the picture before, upright, sideways and on a tablet. The pages open as they did; a computer keeps the drawing it had.
+- To check on Julian's phone: the test stands for it, it is not it.
+
 ### 1247 — Practice what you missed: after a test, the mistakes again, and others like them (Addition and Subtraction, grade 1)
 Julian: "what else are we missing?"; of the list, this one first. The rules: R49.
 - Found on the way: in the results of a column test with numbers of two digits at most, « Correct: 11 » broke in two rows.
@@ -1141,9 +1157,3 @@ The rules: R45.
 Julian: "the same care for proportions, keys, fluidity; tablet, phone, desktop, laptop; harmonious colours, not loud, metallic". The rules: R45.
 - Six tabs, 12 lessons, 18 kinds of questions (one answer or many, read a dot plot, most often, so many or more, the range, the median, two in the middle, the mean, a histogram, the mean distance, a box plot and its quarters, the quartiles, a missing number, mean or median, find the mistake).
 
-### 1233 — The lessons on a small phone held sideways, and the sum beside its words
-Julian, asked about the iPhone SE on its side (667×375), where the balloon covered the picture: "No, put all the lessons right now."
-- **A new breakpoint `low`** (app/globals.css; JS twin `LOW_QUERY`, math/media.ts): on its side, from 35rem wide, under 37.5rem high. `land` (48rem) stays for everything that is not a lesson. The lessons (Learn, Show me, Try it, their frame, dock and PDF window) follow `low`: from 560px wide the picture stands at the left and words, keys at the right; the frame takes the whole width under the switch; a lesson's title on two lines, "Lesson" left out; under 40rem "Back" alone.
-- **Show me of + − × ÷ and Fractions** (TestDemo, useDemoArrow `beside`; Testing's Show me how too), on every phone on its side: the balloon stood UNDER the sum and pushed the sum's first rows off the screen (844×390 too). Now it stands beside it, one pointer to the left at the height of what it speaks of; Check and the times table under it; the heading row is one row (keys, then "Example 1 of 3").
-- **« Back / Next »** under a long explanation (Volume's lesson 14, 844×390): with the figure beside the words and no line written yet the page never moved up for it (LearnPages `see`); now it does.
-- Seen: every subject's lessons at 667×375 (`lsw`: the balloon over the picture, anything out of its frame: none); 568×320, 740×360, 844×390, 390×844, 820×1180 and the tests by sample.

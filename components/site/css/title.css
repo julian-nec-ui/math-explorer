@@ -95,7 +95,7 @@ nav[data-noic] .site-tab-ic { display: none; }
   15% { opacity: 1; }
   100% { translate: 0 0; scale: 1 1; opacity: 1; }
 }
-.site-title-cap { transform-box: fill-box; transform-origin: 50% 0; animation: siteCapDrop 1.2s cubic-bezier(0.45, 0, 0.15, 1) both; }
+.site-title-cap { transform-box: fill-box; transform-origin: 50% 0; animation: siteCapDrop 1.2s cubic-bezier(0.45, 0, 0.15, 1) backwards; }
 @media (prefers-reduced-motion: reduce) { .site-title-cap { animation: none; } }
 .site-title-arc-svg { position: absolute; overflow: visible; pointer-events: none; user-select: none;
   filter: drop-shadow(0 0 10px rgba(5, 15, 25, 0.95)) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.85)) drop-shadow(0 2px 10px rgba(0, 204, 204, 0.26)); }

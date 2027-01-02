@@ -13,6 +13,7 @@ import { TitleArc } from './TitleArc';
 import { SITE_TABS, SiteTabs, tabOf } from './SiteTabs';
 import { useSwipeTabs } from './useSwipeTabs';
 import { useSmoothKeyboard } from './useSmoothKeyboard';
+import { useEmblemPicture } from './useEmblemPicture';
 import { TourHost, openTour, prefetchTour } from './tour/TourHost';
 import './css';
 
@@ -32,6 +33,9 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
   useSwipeTabs();
   // (it. 999) a phone held upright: no jump when its keyboard comes or goes
   useSmoothKeyboard();
+  // (it. 1248) a phone, a tablet: the emblem as two still pictures, or it flickered as the pages changed
+  const emblemRef = useRef<HTMLDivElement>(null);
+  useEmblemPicture(emblemRef);
   // (it. 615, Julian) the page loaded anew (a refresh, or opened straight) on What we do, Explore math or Contact us: it
   // starts on Home. Only for the document's own first page — a move inside the site (a tab, a swipe) is left alone
   const router = useRouter();
@@ -146,7 +150,7 @@ export function SiteShell({ children }: { children: ReactNode }): ReactElement {
           fading out — over the whole screen, on every size (it was a small emblem beside / under the title, it. 569–574).
           It takes no room and no clicks. (it. 576, Julian) on every tab: What we do, Explore math and Contact us fainter
           (12%, .site-logo-soft) — they have more words, in see-through cards */}
-      <div aria-hidden="true" className={`site-logo-full pointer-events-none fixed ${logoZ} ${full ? 'site-logo-soft' : ''}`}>
+      <div ref={emblemRef} aria-hidden="true" className={`site-logo-full pointer-events-none fixed ${logoZ} ${full ? 'site-logo-soft' : ''}`}>
         <div className="site-logo-flat">
           <MathLogo part="tools" className="absolute inset-0 w-full h-auto" />
           <MathLogo part="rest" className="relative block w-full h-auto" />

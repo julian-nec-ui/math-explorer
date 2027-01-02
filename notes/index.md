@@ -1,5 +1,6 @@
 # Index of all iterations (newest first) — made by claude-tools/make_index.py; grep it, then open the file named
 
+- 1248 — The picture behind the site no longer flickers, on a phone and on a tablet — – — NOTES-CLAUDE.md
 - 1247 — Practice what you missed: after a test, the mistakes again, and others like them (Addition and Subtraction, grade 1) — – — NOTES-CLAUDE.md
 - 1246 — Custom for Subtraction, grade 1 — customRules.ts — NOTES-CLAUDE.md
 - 1245 — Custom on a phone on its side: Exit under the minus, no word Time, the six choices as wide as each other — – — NOTES-CLAUDE.md
@@ -14,7 +15,7 @@
 - 1236 — Scatter Plots, grade 8: a cloud of points, a line through it, a table of two questions; 12 lessons, tests — – — NOTES-CLAUDE.md
 - 1235 — Samples, grade 7: a few for everyone, is it fair, two groups; 12 lessons, tests — – — NOTES-CLAUDE.md
 - 1234 — Data, grade 6: dots, the median, the mean, a box plot, a histogram; 12 lessons, tests — – — NOTES-CLAUDE.md
-- 1233 — The lessons on a small phone held sideways, and the sum beside its words — globals.css, media.ts — NOTES-CLAUDE.md
+- 1233 — The lessons on a small phone held sideways, and the sum beside its words — globals.css, media.ts — notes/history-1054-.md
 - 1232 — What lies over what: an inventory of the last two days, and the switches that shrank — drawKey.css — notes/history-1054-.md
 - 1231 — Scientific Notation, grade 8: exponents added, subtracted, below zero; a point that hops; 12 lessons, tests — – — notes/history-1054-.md
 - 1230 — Powers, grade 6: the same number again and again, squares, cubes, tens, what comes first; 12 lessons, tests — – — notes/history-1054-.md

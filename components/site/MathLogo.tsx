@@ -128,6 +128,8 @@ const D = (str: string, k: string) => str.split('·').flatMap((part, i) => (i ? 
 type Solid = 'cube' | 'sphere' | 'pyramid' | 'rad' | 'first';
 // (the sphere's box holds it in its three places: as drawn, moved on a phone upright, moved on a phone sideways)
 const CROP: Record<Solid, [number, number, number, number]> = { cube: [83, 83, 30, 32], sphere: [54, 5, 40, 34], pyramid: [-4, 62, 33, 33], rad: [54, 5, 40, 34], first: [51, 61, 36, 18] };
+// (it. 1248) the turning ring's own box: the formulas end at 38.7 from the middle (60, 60); site/css .site-ring-layer stands there
+const RING = '20 20 80 80';
 const isSolid = (p: string): p is Solid => p in CROP;
 const pc = (v: number) => `${(v * 100).toFixed(4)}%`;
 export function MathLogo({ simple = false, className, part = 'all' }: { simple?: boolean; className?: string; part?: 'all' | 'tools' | 'rest' | 'ring' | Solid }): ReactElement {
@@ -308,7 +310,7 @@ export function MathLogo({ simple = false, className, part = 'all' }: { simple?:
     </g>
   );
   return (
-    <svg viewBox={crop ? crop.join(' ') : '0 0 120 120'} className={className} aria-hidden="true" focusable="false"
+    <svg viewBox={crop ? crop.join(' ') : ringOnly ? RING : '0 0 120 120'} className={className} aria-hidden="true" focusable="false"
       style={crop ? { position: 'absolute', left: pc(crop[0] / 120), top: pc(crop[1] / 120), width: pc(crop[2] / 120), height: pc(crop[3] / 120),
         // (site/css: on a phone and an upright tablet the sphere fades by the emblem's own edge — the same circle, seen from its box)
         '--fade': `${pc(60 / crop[2])} ${pc(60 / crop[3])} at ${pc((60 - crop[0]) / crop[2])} ${pc((60 - crop[1]) / crop[3])}` } as CSSProperties : undefined}>

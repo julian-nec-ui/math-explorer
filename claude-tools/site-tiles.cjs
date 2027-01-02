@@ -1,0 +1,17 @@
+// (it. 1248) The site's pages on a phone or a tablet: does one run out of picture memory (NOTES R14) as the pages change, a field is tapped, Learn / Explore opens?
+// Runs in Claude's Linux workspace: needs Chrome, puppeteer-core and Xvfb, and a production build being served (npx next build && npx next start -p 3210):
+//   TOUCH=1 xvfb-run -a -s "-screen 0 1500x3100x24" node claude-tools/site-tiles.cjs name 412x860 21 [css to try]
+// The last number: 21 a phone at QHD+ (3.5), 37 at FHD+ (2.625), 64 a tablet at 2. TOUCH=1: a finger, not a mouse.
+// It prints, per tap: frames with pieces missing / all frames, and oom (times out of memory). Good = 0 everywhere
+const pp=require(process.env.PUPPETEER || '/opt/npm-tools/node_modules/puppeteer-core');const fs=require('fs'),os=require('os'),path=require('path');const W=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const [,,tag,size,mem,css]=process.argv,[w,h]=size.split('x').map(Number);const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mx-'));
+const b=await pp.launch({executablePath:'/usr/bin/google-chrome',headless:false,userDataDir:dir,defaultViewport:null,args:[...(process.env.TOUCH?['--blink-settings=primaryHoverType=1,availableHoverTypes=1,primaryPointerType=2,availablePointerTypes=2']:[]),'--no-sandbox','--enable-gpu-rasterization','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader','--use-gl=angle','--force-device-scale-factor=1',`--window-size=${w},${h}`,'--app=http://localhost:3210/',`--force-gpu-mem-available-mb=${mem}`]});
+await W(2500);const p=(await b.pages()).find(x=>/localhost/.test(x.url()))||(await b.pages())[0];await W(4500);if(css)await p.addStyleTag({content:css});await W(1500);
+const s=await p.createCDPSession();const rec=async(name,f)=>{const ev=[];const on=e=>ev.push(...e.value);s.on('Tracing.dataCollected',on);await s.send('Tracing.start',{transferMode:'ReportEvents',traceConfig:{includedCategories:['cc','cc.debug','benchmark'],recordMode:'recordAsMuchAsPossible'}});await f();const d=new Promise(r=>s.once('Tracing.tracingComplete',r));await s.send('Tracing.end');await d;s.off('Tracing.dataCollected',on);
+const F=ev.filter(e=>e.name==='LayerTreeHostImpl::CalculateRenderPasses'&&e.args['missing tiles']!==undefined),M=F.filter(e=>e.args['missing tiles']>0),oom=ev.filter(e=>e.name==='TileManager::AssignGpuMemoryToTiles'&&e.args.had_enough_memory_to_schedule_tiles_needed_now===false).length;
+out.push(`${name} ${M.length}/${F.length}${oom?' oom'+oom:''}`)};const out=[];
+const tab=x=>p.evaluate(x=>[...document.querySelectorAll('[data-site-header] a[data-tab], [data-site-header] a')].find(a=>new RegExp(x).test(a.textContent))?.click(),x);
+await rec('home still',()=>W(2500));await rec('field',async()=>{await p.evaluate(()=>document.querySelector('.site-card input')?.focus());await W(900);await p.evaluate(()=>document.activeElement.blur());await W(900)});
+for(const t of ['What we do','Explore','Contact','Home']){await rec('→'+t,async()=>{await tab(t);await W(2800)});await rec('still',()=>W(1500))}
+for(const t of ['Learn','Explore']){await rec(t,async()=>{await p.evaluate(t=>[...document.querySelectorAll('button')].find(x=>x.textContent.trim()===t)?.click(),t);await W(4500)})}
+console.log(tag,await p.evaluate(()=>innerWidth+'x'+innerHeight+' '+getComputedStyle(document.querySelector('.site-logo-full')).filter.slice(0,12)),'::',out.join(' | '));await b.close();fs.rmSync(dir,{recursive:true,force:true})})().catch(e=>{console.log('ERR',e.message.slice(0,300));process.exit(1)});

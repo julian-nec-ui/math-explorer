@@ -1,5 +1,12 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1233 — The lessons on a small phone held sideways, and the sum beside its words
+Julian, asked about the iPhone SE on its side (667×375), where the balloon covered the picture: "No, put all the lessons right now."
+- **A new breakpoint `low`** (app/globals.css; JS twin `LOW_QUERY`, math/media.ts): on its side, from 35rem wide, under 37.5rem high. `land` (48rem) stays for everything that is not a lesson. The lessons (Learn, Show me, Try it, their frame, dock and PDF window) follow `low`: from 560px wide the picture stands at the left and words, keys at the right; the frame takes the whole width under the switch; a lesson's title on two lines, "Lesson" left out; under 40rem "Back" alone.
+- **Show me of + − × ÷ and Fractions** (TestDemo, useDemoArrow `beside`; Testing's Show me how too), on every phone on its side: the balloon stood UNDER the sum and pushed the sum's first rows off the screen (844×390 too). Now it stands beside it, one pointer to the left at the height of what it speaks of; Check and the times table under it; the heading row is one row (keys, then "Example 1 of 3").
+- **« Back / Next »** under a long explanation (Volume's lesson 14, 844×390): with the figure beside the words and no line written yet the page never moved up for it (LearnPages `see`); now it does.
+- Seen: every subject's lessons at 667×375 (`lsw`: the balloon over the picture, anything out of its frame: none); 568×320, 740×360, 844×390, 390×844, 820×1180 and the tests by sample.
+
 ### 1232 — What lies over what: an inventory of the last two days, and the switches that shrank
 Julian: Whole | Decimal "gets very small, and N1 decimals lies over N2"; then "an inventory of what you added in the last 2 days: overlaps, how big and how small the buttons get".
 - **N1 / N2 Decimals** (+ − × ÷, ControlsRows `.mxr-dec`): on an upright phone a row of their own under the switches, which keep their width (180 of 180 px, they fell to 86); it opens and closes softly. On a small phone on its side all four on one row.

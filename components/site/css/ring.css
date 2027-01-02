@@ -17,7 +17,8 @@
    part="ring"): the graphics card turns it, the emblem is not redrawn at every frame. Same pace as before; held while
    the page moves and while the tour is open (tour.css: every animation in .site-logo-full) */
 @keyframes siteRingTurn { to { rotate: 360deg; } }
-.site-ring-layer { transform-origin: 50% 50%; animation: siteRingTurn 104.3s linear infinite; will-change: rotate; }
+/* (it. 1248: as big as what it draws, MathLogo RING: as big as the emblem it took more than twice the room in a phone's picture memory) */
+.site-ring-layer { inset: 16.6667%; transform-origin: 50% 50%; animation: siteRingTurn 104.3s linear infinite; will-change: rotate; }
 @media (max-width: 47.99rem), (max-height: 37.49rem) { .site-ring-layer { animation-duration: 96s; } }
 @media (prefers-reduced-motion: reduce) { .site-ring-layer { animation: none; } }
 .site-moving .site-ring-layer { animation-play-state: paused; }
@@ -25,15 +26,21 @@
 /* (it. 875, Julian — his tests on the phone: the flash as the Learn / Explain / Explore panel's halves came and went was
    the emblem's glow; without it (?gc=nofilter) nothing flashed) a phone held upright: the emblem's three layers without
    their glow (drop-shadow) — the costliest thing the graphics card had to keep for them; at 20% (the solids at 62%) on a
-   small screen it hardly shows. A phone sideways, a tablet, a desktop: as before */
-@media (width < 48rem) and (orientation: portrait) {
+   small screen it hardly shows. A desktop: as before.
+   (it. 1248, Julian: the sphere, the ring with the formulas and their edge flickered on a phone held sideways, on every page, at any tap) the same there: the ring turns inside
+   the big layer, so its glow and its fading edge were made again at every frame (emblem.css: the same query for a low screen); and on a tablet (a touch screen) */
+@media ((width < 48rem) and (orientation: portrait)) or ((orientation: landscape) and (height < 36rem)) or ((hover: none) and (pointer: coarse)) {
   .site-logo-full, .site-logo-full.site-logo-solids, .site-logo-full.site-logo-rad { filter: none; }
   /* (it. 1012, Julian: a dark band at the screen's foot, now and then, just as Learn's / Explore's halves met) measured: the
      emblem alone took five screen-sized layers, over half of the 256 MB Chrome on Android gives a page; the halves took the
      rest and, when they met, the lowest pieces of the page were left out for a moment. Its edge fades inside each layer
      (a fade over a turning part needs one more layer), and each solid is a layer of its own size (MathLogo CROP) */
   .site-logo-full { -webkit-mask-image: none; mask-image: none; }
-  .site-logo-flat, .site-ring-layer > svg { -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); }
+  .site-logo-flat { -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); }
+  /* (the same fade, seen from the ring's own box, 80 of the emblem's 120) */
+  .site-ring-layer > svg { -webkit-mask-image: radial-gradient(closest-side, #000 82.5%, transparent 150%); mask-image: radial-gradient(closest-side, #000 82.5%, transparent 150%); }
+  /* (drawn once into a picture, useEmblemPicture: its fading edge is in the picture already) */
+  .site-logo-flat:has(> canvas) { -webkit-mask-image: none; mask-image: none; }
   .site-logo-rad > svg { will-change: transform; }
   .site-logo-solids > svg { will-change: transform; }
 }
