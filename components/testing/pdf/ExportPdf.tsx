@@ -96,7 +96,7 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
           {/* (it. 891, Julian) it slides too: a finger (phone, tablet) or the mouse held down (desktop) drawn sideways over it —
               to the right: Grey, to the left: Colour, as soon as it has moved 14px; a click still picks a half as before
               (a slide does not also click) */}
-          <span role="radiogroup" aria-label="Colours" className="mx-cg-tray col-start-2 row-start-1 grid grid-cols-2 text-[0.8rem] touch-pan-y select-none"
+          <span role="radiogroup" aria-label="Colors" className="mx-cg-tray col-start-2 row-start-1 grid grid-cols-2 text-[0.8rem] touch-pan-y select-none"
             onPointerDown={e => { if (phase.at === 'run') return; slide.current = { x: e.clientX, id: e.pointerId, moved: false }; }}
             onPointerMove={e => {
               const sl = slide.current;
@@ -110,7 +110,7 @@ function ExportWindow({ list, at, opLabel, onClose }: { list: LessonDef[]; at: n
             onPointerUp={e => { const sl = slide.current; slide.current = null; if (sl?.moved) { dragged.current = true; window.setTimeout(() => { dragged.current = false; }, 0); } void e; }}
             onPointerCancel={() => { slide.current = null; }}
             onClickCapture={e => { if (dragged.current) { e.stopPropagation(); e.preventDefault(); dragged.current = false; } }}>
-            {([['Colour', false], ['Grey', true]] as const).map(([t, g]) => (
+            {([['Color', false], ['Gray', true]] as const).map(([t, g]) => (
               <button key={t} type="button" role="radio" aria-checked={grey === g} disabled={phase.at === 'run'} onClick={() => setGrey(g)}
                 className={`mx-cg-key ${g ? 'k-grey' : 'k-colour'} ${grey === g ? 'is-on' : ''}`}>{t}</button>
             ))}

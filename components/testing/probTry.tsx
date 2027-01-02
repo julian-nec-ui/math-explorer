@@ -244,7 +244,7 @@ export type Level = { id: string; label: string; color: string; kinds: readonly 
 // (it. 704) a test's own storage (Probabilities' or Slope & Lines')
 export type TestStore = { loadHistory: () => ProbResult[]; saveResult: (r: ProbResult) => void; saveProgress: (t: Omit<ProbUnfinished, 'v' | 'savedAt'>) => void; loadUnfinished: () => ProbUnfinished | null; discard: () => void; resume: { want: boolean } };
 export const PROB_LEVELS: Level[] = [
-  { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['one', 'scale', 'die'], lv: 0, what: 'one colour, how likely, a die' },
+  { id: 'beginner', label: 'Beginner', color: '#4ade80', kinds: ['one', 'scale', 'die'], lv: 0, what: 'one color, how likely, a die' },
   { id: 'medium', label: 'Medium', color: '#38bdf8', kinds: ['one', 'not', 'die', 'or'], lv: 1, what: 'not, or, a die' },
   { id: 'advanced', label: 'Advanced', color: '#a78bfa', kinds: ['not', 'or', 'and', 'tree'], lv: 2, what: 'or, and, trees' },
   { id: 'pro', label: 'Pro', color: '#fbbf24', kinds: ['or', 'and', 'tree', 'exp', 'predict', 'not'], lv: 3, what: 'everything, experiments and predictions' },

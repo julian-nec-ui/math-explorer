@@ -4,27 +4,38 @@ import { hasBorrow, hasCarry, hasMulCarry, type Find } from '../model/additionMo
 import { rand } from '../model/choices';
 import type { ReactNode } from 'react';
 
-export type COp = 'add' | 'sub' | 'mul' | 'div' | 'frac' | 'place' | 'money';
+export type COp = 'add' | 'sub' | 'mul' | 'div' | 'frac' | 'place' | 'money' | 'equal' | 'tenths';
+/** (it. 1253) where the ? can stand: on a number, on the answer, on a bottom */
+export type Spot = Find | 'd' | 'e';
+/** the four numbers of two fractions: a over d, b over e */
+export type Box4 = { a: number; b: number; d: number; e: number };
 export type Points = 1 | 2 | 3;
 /** `k` (it. 1250): a subject with more kinds of question than one says which this is */
-export type Asked = { a: number; b: number; find: Find; k?: string; /** (it. 1251) made from a seed: what it asks, in a few words */ say?: string; /** (it. 1252) the bottom number of both fractions */ d?: number };
+export type Asked = { a: number; b: number; find: Spot; k?: string; /** (it. 1251) made from a seed: what it asks, in a few words */ say?: string; /** (it. 1252) the bottom number of both fractions */ d?: number; /** (it. 1253) the second fraction's own */ e?: number };
 export type Look = 'line' | 'column' | 'bare';
 type Hard = { pts: Points; say: string };
 export type Rule = {
-  /** '': nothing between the boxes */ sign: '+' | '−' | '×' | '÷' | ':' | ''; /** the keys that go on to the second number */ key: string; of: (a: number, b: number) => number;
-  /** why these two can't go together; '' when they can */ no: (a: number, b: number, find: Find, d?: number, k?: string) => string;
+  /** '': nothing between the boxes */ sign: '+' | '−' | '×' | '÷' | ':' | '=' | ''; /** the keys that go on to the second number */ key: string; of: (a: number, b: number) => number;
+  /** why these two can't go together; '' when they can */ no: (a: number, b: number, find: Spot, d?: number, k?: string, e?: number) => string;
   /** how hard a question is, and what it asks of the student: the first points it gets, which can be changed */ hard: (q: Asked) => Hard;
-  kinds: readonly { id: string; say: string; eg: ReactNode; /** on which side it stands */ side?: number }[]; /** one question of a kind */ one: (kind: string) => [number, number, Find, string?, string?, number?];
+  kinds: readonly { id: string; say: string; eg: ReactNode; /** on which side it stands */ side?: number }[]; /** one question of a kind */ one: (kind: string) => [number, number, Spot, string?, string?, number?, number?];
   /** how it is written on the paper */ eg: string; /** the paper's first words, if others */ start?: string;
   /** the third setting: how a question is shown; `say`: the other way, in the words under the list */ look: { name: string; say: string; of: readonly (readonly [Look, string, string?])[] };
   // ——— (it. 1250) a subject that is not a sum: what differs ———
   /** the most digits in each box */ most?: readonly [number, number]; /** the words under the three boxes */ boxes?: readonly [string, string, string];
-  /** what the boxes ask, if it was `k` before */ kindOf?: (a: number, b: number, find: Find, k?: string, side?: number) => string; /** the boxes can hold this kind; the others change into another one like them */ boxed?: (k: string) => boolean;
+  /** what the boxes ask, if it was `k` before */ kindOf?: (a: number, b: number, find: Spot, k?: string, side?: number) => string; /** the boxes can hold this kind; the others change into another one like them */ boxed?: (k: string, i?: Asked) => boolean;
   // ——— (it. 1251) two sides under the same three tabs (Money, Clocks): the first made of coins, the second of the two boxes ———
   sides?: readonly [string, string]; coins?: { all: readonly string[]; most: number; code: (l: string[]) => number; open: (n: number) => string[]; pic: (c: string, big?: boolean) => ReactNode; name: (c: string) => string; sum: (l: string[]) => string; kind: string; no: (l: string[]) => string };
-  /** what the third box says: 3:25 */ total?: (a: number, b: number, d?: number, k?: string) => ReactNode; /** the same in words, where it is not a number: 3 fifths */ said?: (a: number, b: number, d?: number, k?: string) => string; /** the first box has all it can hold: on to the second */ jump?: (v: string) => boolean; /** the most it can say: a digit too many begins the second */ top?: number; /** the second box is not done yet: 2 of 25 */ wait?: (v: string) => boolean;
+  /** what the third box says: 3:25 */ total?: (a: number, b: number, d?: number, k?: string, e?: number) => ReactNode; /** the same in words, where it is not a number: 3 fifths */ said?: (a: number, b: number, d?: number, k?: string, e?: number) => string; /** the first box has all it can hold: on to the second */ jump?: (v: string) => boolean; /** the most it can say: a digit too many begins the second */ top?: number; /** the second box is not done yet: 2 of 25 */ wait?: (v: string) => boolean;
   // ——— (it. 1252) two fractions: a third box, the bottom of both; its two sides are two signs, both made of the boxes ———
-  /** its words */ under?: string; signs?: readonly ['+', '−']; /** on which side a kind stands */ sideOf?: (k: string) => number;
+  /** its words */ under?: string; signs?: readonly [string, string]; /** on which side a kind stands */ sideOf?: (k: string) => number;
+  // ——— (it. 1253) what each side asks for itself: two fractions with their own bottoms, two decimals ———
+  /** the second fraction has a bottom of its own, `e` */ four?: boolean; /** the boxes as they are filled */ order?: (side: number, find: Spot) => readonly ('a' | 'b' | 'd' | 'e')[];
+  /** what a box holds: one digit (then on to the next); a bottom, 2 to 12; two digits */ box?: (to: 'a' | 'b' | 'd' | 'e', side: number) => 'one' | 'low' | 'two';
+  /** the number that the student finds, worked out of the others; null: there is none */ solve?: (v: Box4, find: Spot, side: number) => Box4 | null;
+  /** where the ? stands to begin with, where it can go, what is said when it can't */ ask?: (side: number) => Spot; spots?: (side: number) => readonly Spot[]; spotNo?: string;
+  /** the words under the boxes, under the third one; the sign after the second box, if it is no = */ named?: (side: number) => readonly [string, string]; third?: (side: number) => string; after?: readonly [string, string];
+  /** what stands in a box before its digits: 0. ; the digits as one number, and back */ pre?: (side: number) => string; pack?: (v: string, side: number) => number; open?: (n: number, side: number) => string;
   /** a question in the list */ shown?: (q: Asked) => ReactNode; /** what was written by hand → the two boxes, why not, or null: one digit, for the box that is lit */ hand?: (x: string, y: string | null) => readonly [string, string] | string | null;
 };
 const from = (lo: number, hi: number): number => lo + rand(hi - lo + 1);
@@ -152,8 +163,50 @@ const div: Rule = {
   },
   hand: (_x, y) => (y !== null && y.length > 2 ? 'Up to two digits in the second number.' : null),
 };
-/** the rules of a sum, in its grade. The other subjects bring theirs (fracRules.tsx, placeTest.ts, moneyTest.ts), so this file stays light */
-export const sumRule = (op: string, grade: number | null): Rule => (op === 'mul' ? mul : op === 'div' ? div : op === 'sub' ? (grade === 2 ? sub2 : sub) : grade === 2 ? add2 : add);
+// ——— (it. 1253) the 4th grade: longer numbers, two rows, the long way. Shown in a column, or the long way, to begin with ———
+const other = (l: Rule['look'], say: string): Rule['look'] => ({ ...l, say, of: [l.of[1], l.of[0], ...l.of.slice(2)] });
+const digitsSay = ['', 'one digit', 'two digits', 'three digits', 'four digits'];
+const mul4: Rule = {
+  ...mul, most: [4, 2], look: other(column('47 × 36', 'the carries, or two rows'), 'on a line'),
+  no: (a, b, find) => (find !== 'sum' && a * b === 0 ? 'Times 0 is always 0: ask for the answer.' : a > 999 && b > 9 ? 'Four digits go with one digit.' : ''),
+  hard: ({ a, b, find }) => {
+    const m = find !== 'sum', big = Math.max(a, b), low = Math.min(a, b), n = Math.min(4, String(big).length);
+    if (low > 9) return low % 10 && big % 10 ? many('two rows', m, 3) : many('times tens', m, 2);
+    return big <= 10 ? many('the times table', m, 1) : many(`${digitsSay[n]}${hasMulCarry(big, low) ? ', with a carry' : ''}`, m, n > 2 ? 2 : 1);
+  },
+  kinds: [{ id: 'one2', say: 'Two by one', eg: '47 × 6' }, { id: 'one3', say: 'Three by one', eg: '236 × 4' }, { id: 'one4', say: 'Four by one', eg: '1352 × 3' },
+    { id: 'tens', say: 'Times tens', eg: '47 × 30' }, { id: 'rows', say: 'Two by two', eg: '34 × 26' }, { id: 'miss', say: 'Missing number', eg: '7 × ? = 84' }],
+  one: k => {
+    const digit = () => from(2, 9);
+    if (k === 'one2') return [from(1, 9) * 10 + digit(), from(3, 9), 'sum'];
+    if (k === 'one3') return [from(1, 9) * 100 + from(0, 9) * 10 + digit(), from(2, 9), 'sum'];
+    if (k === 'one4') return [from(1, 9) * 1000 + from(0, 9) * 100 + from(0, 9) * 10 + digit(), from(2, 9), 'sum'];
+    if (k === 'tens') return [from(1, 9) * 10 + digit(), from(2, 9) * 10, 'sum'];
+    if (k === 'rows') return [from(1, 9) * 10 + digit(), from(1, 9) * 10 + digit(), 'sum'];
+    return rand(3) ? [from(3, 9), from(11, 29), 'b'] : [from(11, 29), from(3, 9), 'a'];
+  },
+};
+const div4: Rule = {
+  ...div, most: [4, 2], look: other(div.look, 'on a line'),
+  hard: ({ a, b, find }) => {
+    const m = find !== 'sum', r = a % b, q = String(Math.floor(a / b)), n = Math.min(4, String(a).length);
+    if (Number(q) <= 10 && b <= 10) return many(r ? 'the times table, some left over' : 'the times table, backwards', m, r ? 2 : 1);
+    return many(q.includes('0') && q.length > 2 ? 'a 0 in the answer' : `${digitsSay[n]}${r ? ', some left over' : ''}`, m, n > 3 || r || (q.includes('0') && q.length > 2) ? 3 : n > 2 ? 2 : 1);
+  },
+  kinds: [{ id: 'two', say: 'Two digits', eg: '85 ÷ 5' }, { id: 'three', say: 'Three digits', eg: '738 ÷ 6' }, { id: 'four', say: 'Four digits', eg: '7384 ÷ 4' },
+    { id: 'left', say: 'Some left over', eg: '157 ÷ 6' }, { id: 'zero', say: 'A 0 in the answer', eg: '618 ÷ 6' }, { id: 'miss', say: 'Missing number', eg: '96 ÷ ? = 8' }],
+  one: k => {
+    const b = from(2, 9);
+    if (k === 'two') { const d = from(2, 8); return [d * from(11, Math.floor(99 / d)), d, 'sum']; }
+    if (k === 'three') return [b * from(Math.ceil(100 / b), Math.floor(999 / b)), b, 'sum'];
+    if (k === 'four') return [b * from(Math.ceil(1000 / b), Math.floor(9999 / b)), b, 'sum'];
+    if (k === 'left') { const q = from(Math.ceil(100 / b), Math.floor(999 / b) - 1); return [b * q + from(1, b - 1), b, 'sum']; }
+    if (k === 'zero') { const d = from(2, 8), q = from(1, Math.floor(9 / d)) * 100 + from(1, 9); return [d * q, d, 'sum']; }
+    const q = from(11, 19), d = from(3, 9); return [d * q, d, rand(3) ? 'b' : 'a'];
+  },
+};
+/** the rules of a sum, in its grade. The other subjects bring theirs (fracRules.tsx, placeTest.ts, moneyTest.ts, equalTest.ts, tenthsTest.ts), so this file stays light */
+export const sumRule = (op: string, grade: number | null): Rule => (op === 'mul' ? (grade === 4 ? mul4 : mul) : op === 'div' ? (grade === 4 ? div4 : div) : op === 'sub' ? (grade === 2 ? sub2 : sub) : grade === 2 ? add2 : add);
 /** the subjects with a Custom level, and the grades it is ready for */
-const READY: Record<COp, readonly number[]> = { add: [1, 2], sub: [1, 2], mul: [3], div: [3], frac: [3], place: [1], money: [2] };
+const READY: Record<COp, readonly number[]> = { add: [1, 2], sub: [1, 2], mul: [3, 4], div: [3, 4], frac: [3], place: [1], money: [2], equal: [4], tenths: [4] };
 export const hasCustom = (op: string, grade: number | null): op is COp => op in READY && grade !== null && READY[op as COp].includes(grade);

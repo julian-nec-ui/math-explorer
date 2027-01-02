@@ -1,5 +1,10 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1238 — Equations, grade 8: a harder Pro test, four lessons more
+The rules: R46.
+- Two parentheses, parentheses on both sides, x in two fractions, decimals on both sides, which plan, find the mistake; lessons 13–16. 600 questions of each kind: every line of the working put to the test with its x.
+- **Answers that are fractions: the keys are higher** (probTry, `tall`): the top number stood on the key's edge, in all subjects.
+
 ### 1237 — GCF & LCM, grade 6: rows, lists, jumps, a tree, two circles, a factor pulled out; 12 lessons, tests
 Julian: "proportions, colours in harmony, fluid on every device, the keys metallic, with shadows". The rules: R46.
 - Six tabs, 12 lessons, 18 kinds of questions (factors, multiples, how many factors, primes, the GCF, the LCM, prime factors, out of the primes, bags, buses, which of the two, three numbers, GCF · LCM, a fraction in one step, a factor out of a sum, find the mistake).

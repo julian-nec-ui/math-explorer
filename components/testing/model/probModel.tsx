@@ -13,7 +13,7 @@ import { Bag, Bars, type Br, COL, Coin, Dice, GOLD, K, P, Row, Scale, Table, Tre
 
 export type ProbKind = 'one' | 'scale' | 'not' | 'die' | 'or' | 'and' | 'tree' | 'exp' | 'predict';
 export const PROB_KINDS: { k: ProbKind; label: string }[] = [
-  { k: 'one', label: 'One colour' }, { k: 'scale', label: 'How likely' }, { k: 'not', label: 'Not' }, { k: 'die', label: 'A die' },
+  { k: 'one', label: 'One color' }, { k: 'scale', label: 'How likely' }, { k: 'not', label: 'Not' }, { k: 'die', label: 'A die' },
   { k: 'or', label: 'Or' }, { k: 'and', label: 'And' }, { k: 'tree', label: 'Tree' }, { k: 'exp', label: 'Experiment' }, { k: 'predict', label: 'Predict' },
 ];
 export const LIKELY = ['impossible', 'unlikely', 'even', 'likely', 'certain'] as const;
@@ -110,7 +110,7 @@ function makeProbRaw(kind: ProbKind, r: Rng, lv: number): ProbQ {
         { text: <>Now the <K c={c}>{c}</K> ones. Let&apos;s count them: {countTo(g)}</>, pic: besideBag(<Bag balls={balls} cOf={{ c: [c], g: 0 }} order={order} />) },
         { text: <>P ({c}) = the {c} balls out of all the balls = <b>{f(g, n)}</b>.</>, pic: besideBag(<Bag balls={balls} hl={[c]} order={order} />, <Slide k={c} wait={350}><PFrac what={c} c={c} n={g} d={n} /></Slide>) },
         ...others.map(([x, k]) => ({ text: <>And the <K c={x}>{x}</K> ones? Let&apos;s count them: {countTo(k)} P ({x}) = <b>{f(k, n)}</b>.</>, pic: besideBag(<Bag balls={balls} cOf={{ c: [x], g: 0 }} order={order} settled />, <Slide k={x} wait={k * 650 + 700}><PFrac what={x} c={x} n={k} d={n} /></Slide>) })),
-        { text: <>All the colours together: {all.map(([, k]) => f(k, n)).join(' + ')} = {f(n, n)} = <b>1</b>. Every ball has one of these colours, so one of them is sure to come out: together the probabilities always make <b>1</b>.</>,
+        { text: <>All the colors together: {all.map(([, k]) => f(k, n)).join(' + ')} = {f(n, n)} = <b>1</b>. Every ball has one of these colors, so one of them is sure to come out: together the probabilities always make <b>1</b>.</>,
           pic: besideBag(<Bag balls={balls} hl={order} order={order} />, <Slide k="all" wait={250}><Row>{all.map(([x, k], i) => <span key={x} className="flex items-center gap-2.5">{i ? <span>+</span> : null}<Frac n={k} d={n} c={TXT[x]} /></span>)} = <Frac n={n} d={n} /> = <span className="text-white">1</span></Row></Slide>) },
         // (it. 393, Julian: "adunate toate fac 1, but P de blue = 1/4 — să animezi aia și să arăți") back to the question: the
         // colour asked about, its balls lit in the bag, its fraction sliding in and glowing

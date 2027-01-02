@@ -65,7 +65,7 @@ export const arStops = (): Stop[] => {
       } },
     vo[4], vo[5],
     { find: () => els(num()), skip: () => !num(),
-      kid: 'Now the cone. Here is the working, line by line: Pythagoras for the slanted height s, the side, the base, and the area. Each piece has the colour it has on the net. A line with a little triangle can be tapped: its triangle comes out of the shape.',
+      kid: 'Now the cone. Here is the working, line by line: Pythagoras for the slanted height s, the side, the base, and the area. Each piece has the color it has on the net. A line with a little triangle can be tapped: its triangle comes out of the shape.',
       act: async a => {
         if (!(await press(a, tab('Cone')))) return false;
         if (!(await a.wait(900))) return false;

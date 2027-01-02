@@ -9,7 +9,7 @@ export const probKey = (name: string) => visible(all('[data-prob-key]').filter(b
 export const probStops = (): Stop[] => [
   tabsStop('probability', 'First, the tabs on top. Now we are in Probabilities: how likely something is to happen.'),
   { find: () => els(one('[role="radiogroup"][aria-label="Kind of problem"]')),
-    kid: 'Next, these keys choose the kind of problem: one colour from a jar, how likely, not, a die, or, and, a tree, an experiment, or a prediction. Look, I press A die.',
+    kid: 'Next, these keys choose the kind of problem: one color from a jar, how likely, not, a die, or, and, a tree, an experiment, or a prediction. Look, I press A die.',
     act: async a => {
       if (!(await a.point(probKey('ONE COLOUR')))) return false;
       if (!(await a.at(/a die/))) return false;
@@ -24,7 +24,7 @@ export const probStops = (): Stop[] => [
       if (!(await a.heard())) return false;
       if (!(await a.wait(1500))) return false;
       if (!(await a.point(probKey('ONE COLOUR')))) return false;
-      if (!(await a.say('Now a die problem is on the board. And back to One colour.'))) return false;
+      if (!(await a.say('Now a die problem is on the board. And back to One color.'))) return false;
       if (!(await a.at(/back/))) return false;
       if (!(await a.tap())) return false;
       probKey('ONE COLOUR')?.click();

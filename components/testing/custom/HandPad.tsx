@@ -10,7 +10,7 @@ import { readDiv } from '../../write/divRead';
 import { remember, teach } from '../../write/ownSigns';
 import { MOST_DIGITS } from './customModel';
 
-export function HandPad({ on, sign, eg, start, onNumbers }: { /** it is the one in sight */ on: boolean; /** the workshop's operation */ sign: '+' | '−' | '×' | '÷'; /** 7 + 5, as it is written here */ eg: string; /** its first words, if others */ start?: string; onNumbers: (a: string, b: string | null) => void }): ReactElement {
+export function HandPad({ on, sign, most = MOST_DIGITS, eg, start, onNumbers }: { /** it is the one in sight */ on: boolean; /** the workshop's operation */ sign: '+' | '−' | '×' | '÷'; /** the most digits of a number */ most?: number; /** 7 + 5, as it is written here */ eg: string; /** its first words, if others */ start?: string; onNumbers: (a: string, b: string | null) => void }): ReactElement {
   const START = start ?? `Write ${eg} here, or just one number.`, cv = useRef<HTMLCanvasElement>(null), ink = useRef<Stroke[]>([]), pen = useRef<(Stroke & { by: number }) | null>(null), fixed = useRef<Said>({}), uid = useRef(1), timer = useRef(0);
   const [say, setSay] = useState(START), [ask, setAsk] = useState<Sign | null>(null), [any, setAny] = useState(false), give = useRef(onNumbers);
   useEffect(() => { give.current = onNumbers; });
@@ -31,13 +31,13 @@ export function HandPad({ on, sign, eg, start, onNumbers }: { /** it is the one 
     if (unclear.length > 2 || r.state === 'odd') { setSay('I can’t read this. Write it again, a little bigger.'); return; }
     if (unclear.length) { setAsk(unclear[0]); setSay('Which one is it?'); return; }
     if (r.toks.some(t => t.o !== undefined && t.o !== '=' && t.o !== sign)) { setSay(`Only ${sign} here. Write it again.`); return; }
-    const n = r.toks.flatMap(t => (t.n !== undefined ? [String(Number(t.n))] : [])); if (n.some(x => x.length > MOST_DIGITS)) { setSay(`Numbers with up to ${MOST_DIGITS} digits, please.`); return; }
+    const n = r.toks.flatMap(t => (t.n !== undefined ? [String(Number(t.n))] : [])); if (n.some(x => x.length > most)) { setSay(`Numbers with up to ${most} digits, please.`); return; }
     if (n.length > 2) { setSay('Just two numbers, please.'); return; }
     if (n.length === 2 && r.state !== 'op') { into(n[0], n[1]); return; }
     // (one number: there may be more to come, a longer moment)
     if (n.length === 1 && r.toks.length === 1) { if (late) into(n[0], null); else timer.current = window.setTimeout(() => read(true), 900); return; }
     setSay('And one more number.');
-  }, [into, sign]);
+  }, [into, sign, most]);
   useEffect(() => { remember(); return () => window.clearTimeout(timer.current); }, []);
   useEffect(() => { draw(); }, [draw, any, on, say]);
   useEffect(() => { const c = cv.current; if (!c) return; const ro = new ResizeObserver(draw); ro.observe(c); return () => ro.disconnect(); }, [draw]);

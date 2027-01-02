@@ -308,7 +308,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
           <span className="basis-full h-0" aria-hidden="true" />
         </>) : (
         // (Fit: on a phone a long one — Pro with decimals — zooms down rather than run off the edge, "Carry" with it)
-        isLine ? <Fit dep={t.index}><FindLine q={q} pad="1rem" answer={<input ref={lnRef} value={ln} inputMode="numeric" enterKeyHint="go" autoComplete="off" maxLength={4} aria-label={`${askText(q)} The number that is missing`} onChange={e => setLn(e.target.value.replace(/\D/g, '').slice(0, 4))} onFocus={e => e.currentTarget.select()} className={`h-[1.3em] ${q.find === 'sum' && resultOf(q) > 999 ? 'w-[3.1em]' : 'w-[2.5em]'} rounded-[0.16em] border border-zinc-600 bg-zinc-950 p-0 text-center font-black leading-none text-amber-200 outline-none [font-family:inherit] focus:border-amber-400`} />} /></Fit>
+        isLine ? <Fit dep={t.index}><FindLine q={q} pad="1rem" answer={<input ref={lnRef} value={ln} inputMode="numeric" enterKeyHint="go" autoComplete="off" maxLength={5} aria-label={`${askText(q)} The number that is missing`} onChange={e => setLn(e.target.value.replace(/\D/g, '').slice(0, 5))} onFocus={e => e.currentTarget.select()} className={`h-[1.3em] ${q.find === 'sum' && resultOf(q) > 9999 ? 'w-[3.7em]' : q.find === 'sum' && resultOf(q) > 999 ? 'w-[3.1em]' : 'w-[2.5em]'} rounded-[0.16em] border border-zinc-600 bg-zinc-950 p-0 text-center font-black leading-none text-amber-200 outline-none [font-family:inherit] focus:border-amber-400`} />} /></Fit>
         : isFrac ? <Fit dep={t.index}><FracLine q={q} pad="1rem" answer={<span className="inline-flex items-center gap-x-[0.15em]">
           {q.fs && (
             // (the answer's sign: + or −, a tap changes it)

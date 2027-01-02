@@ -47,7 +47,7 @@ export default function TenthsBoard({ num1, run, onStatus, onDone, availableWidt
       await say(`One column is 10 small squares: one tenth of the whole. The first digit after the point is the tenths.`);
       if (!alive || !(await wait(1000))) return;
       if (t > 0) {
-        await say(`${cap(WORDS[t])} ${t === 1 ? 'tenth' : 'tenths'}: we colour ${t} whole ${t === 1 ? 'column' : 'columns'}.`);
+        await say(`${cap(WORDS[t])} ${t === 1 ? 'tenth' : 'tenths'}: we color ${t} whole ${t === 1 ? 'column' : 'columns'}.`);
         if (!alive) return;
         for (let i = 1; i <= t; i++) { setCols(i); if (!(await tick(450))) return; }
       } else {

@@ -29,7 +29,7 @@ export default function EqualFractionsBoard({ num1, run, onStatus, onDone, avail
   // the guide line, the equation (1: a/b = ?, 2: with ×k, 3: = the answer)
   const [second, setSecond] = useState(false);
   const [cut, setCut] = useState(0);
-  const [count, setCount] = useState<'none' | 'all' | 'coloured'>('none');
+  const [count, setCount] = useState<'none' | 'all' | 'colored'>('none');
   const [guide, setGuide] = useState(false);
   const [eq, setEq] = useState(1);
   const numRef = useRef<HTMLDivElement>(null);
@@ -44,7 +44,7 @@ export default function EqualFractionsBoard({ num1, run, onStatus, onDone, avail
       await Promise.resolve();
       if (!alive) return;
       setSecond(false); setCut(0); setCount('none'); setGuide(false); setEq(1);
-      await say(`Here is ${a}/${b}: one whole bar, cut into ${b} equal parts. ${a} of them ${a === 1 ? 'is' : 'are'} coloured.`);
+      await say(`Here is ${a}/${b}: one whole bar, cut into ${b} equal parts. ${a} of them ${a === 1 ? 'is' : 'are'} colored.`);
       if (!alive || !(await wait(1400))) return;
       await say(`Can we write the same amount with other numbers? Here is the same bar again.`, false, () => setSecond(true));
       if (!alive || !(await wait(1400))) return;
@@ -54,9 +54,9 @@ export default function EqualFractionsBoard({ num1, run, onStatus, onDone, avail
       if (!(await wait(1200))) return;
       await say(`${b} parts, each cut into ${k}: the bar has ${b} × ${k} = ${b * k} pieces now.`, false, () => setCount('all'));
       if (!alive || !(await wait(1800))) return;
-      await say(`The coloured part: ${a} ${a === 1 ? 'part' : 'parts'}, each cut into ${k}: ${a} × ${k} = ${a * k} pieces.`, false, () => setCount('coloured'));
+      await say(`The colored part: ${a} ${a === 1 ? 'part' : 'parts'}, each cut into ${k}: ${a} × ${k} = ${a * k} pieces.`, false, () => setCount('colored'));
       if (!alive || !(await wait(1800))) return;
-      await say(`Look: the coloured part is just as long as before. Nothing was added, nothing taken away.`, false, () => setGuide(true));
+      await say(`Look: the colored part is just as long as before. Nothing was added, nothing taken away.`, false, () => setGuide(true));
       if (!alive || !(await wait(1600))) return;
       await say(`So we multiplied the top and the bottom by the same number, ${k}.`, false, () => setEq(2));
       if (!alive || !(await wait(1600))) return;
@@ -84,7 +84,7 @@ export default function EqualFractionsBoard({ num1, run, onStatus, onDone, avail
   );
   // the pieces' numbers, under the second bar (all) or only under the coloured ones
   const labels = () => count === 'none' ? null : Array.from({ length: b * k }, (_, i) => {
-    if (count === 'coloured' && i >= a * k) return null;
+    if (count === 'colored' && i >= a * k) return null;
     const pieceW = G.w / (b * k);
     if (pieceW < 13 && (i + 1) % k !== 0 && i !== 0) return null; // (narrow pieces: only the counts at each part's end)
     return <text key={i} x={G.x + (i + 0.5) * pieceW} y={G.y2 + G.h + 16} textAnchor="middle" fontSize={G.tall ? 11 : 14} fontWeight={700}
@@ -110,9 +110,9 @@ export default function EqualFractionsBoard({ num1, run, onStatus, onDone, avail
         {bar(G.y1, 0, false)}
         <g style={{ opacity: second ? 1 : 0, translate: second ? '0 0' : '0 -24px', transition: 'opacity 0.8s, translate 0.9s cubic-bezier(0.22, 1, 0.36, 1)' }}>
           {G.tall
-            ? <text x={G.fx} y={G.y2 - 14} textAnchor="middle" fontSize={G.fs} fontWeight={800} fill={G4_PART.text} style={{ opacity: count !== 'none' ? 1 : 0, transition: 'opacity 0.7s' }}>{count === 'coloured' ? a * k : '?'}/{b * k}</text>
-            : fr(G.fx, G.y2 + 26, count === 'coloured' ? a * k : '?', b * k, count !== 'none')}
-          {bar(G.y2, cut, count === 'coloured')}
+            ? <text x={G.fx} y={G.y2 - 14} textAnchor="middle" fontSize={G.fs} fontWeight={800} fill={G4_PART.text} style={{ opacity: count !== 'none' ? 1 : 0, transition: 'opacity 0.7s' }}>{count === 'colored' ? a * k : '?'}/{b * k}</text>
+            : fr(G.fx, G.y2 + 26, count === 'colored' ? a * k : '?', b * k, count !== 'none')}
+          {bar(G.y2, cut, count === 'colored')}
           {labels()}
           {!G.tall && <text x={G.x + G.w + 32} y={(G.y1 + G.y2 + G.h) / 2 + 8} textAnchor="middle" fontSize={22} fontWeight={800} fill={G4_CUT} style={{ opacity: cut > 0 ? 1 : 0, transition: 'opacity 0.7s' }}>×{k}</text>}
         </g>

@@ -61,9 +61,9 @@ function TestWindow({ r, opLabel, onClose }: { r: TestRun; opLabel: string; onCl
             <button type="button" role="radio" aria-checked={!onlyMissed} disabled={phase.at === 'run'} className={`${key(!onlyMissed)} k-colour`} onClick={() => setOnlyMissed(false)}>All</button>
             <button type="button" role="radio" aria-checked={onlyMissed} disabled={phase.at === 'run' || missed === 0} className={`${key(onlyMissed)} k-grey`} onClick={() => setOnlyMissed(true)}>Missed</button>
           </span>
-          <span role="radiogroup" aria-label="Colours" className="mx-cg-tray grid grid-cols-2">
-            <button type="button" role="radio" aria-checked={!grey} disabled={phase.at === 'run'} className={`${key(!grey)} k-colour`} onClick={() => setGrey(false)}>Colour</button>
-            <button type="button" role="radio" aria-checked={grey} disabled={phase.at === 'run'} className={`${key(grey)} k-grey`} onClick={() => setGrey(true)}>Grey</button>
+          <span role="radiogroup" aria-label="Colors" className="mx-cg-tray grid grid-cols-2">
+            <button type="button" role="radio" aria-checked={!grey} disabled={phase.at === 'run'} className={`${key(!grey)} k-colour`} onClick={() => setGrey(false)}>Color</button>
+            <button type="button" role="radio" aria-checked={grey} disabled={phase.at === 'run'} className={`${key(grey)} k-grey`} onClick={() => setGrey(true)}>Gray</button>
           </span>
         </div>
         <div className="relative mt-5 flex items-end justify-between gap-3">

@@ -1,5 +1,6 @@
 // (it. 1250) a Custom test of Place Value → the questions of its own test (../probTry.tsx ProbTest): each made by the subject's maker from the numbers chosen in the workshop
 import type { ProbCustom } from '../probTry';
+import type { Find } from '../model/additionModel';
 import { rngOf, type Rng } from '../model/probModel';
 import { placeOf, type PlaceKind } from '../model/pvModel';
 import type { CustomItem } from './customModel';
@@ -17,6 +18,6 @@ export const placeTest: ProbCustom = {
   op: 'place', rule: place,
   make: (t, seed) => {
     const r = rngOf(seed), items = t.mix ? r.shuffle(t.items) : t.items;
-    return { pts: items.map(i => i.pts), qs: items.map(i => { const q = placeOf({ k: (i.k ?? 'build') as PlaceKind, a: i.a, b: i.b, find: i.find }, t.view !== 'bare'); return t.answer === 'choice' && q.ans.t === 'num' ? { ...q, ans: { t: 'choice', v: String(q.ans.v), opts: near(i, q.ans.v, r) } } : q; }) };
+    return { pts: items.map(i => i.pts), qs: items.map(i => { const q = placeOf({ k: (i.k ?? 'build') as PlaceKind, a: i.a, b: i.b, find: i.find as Find }, t.view !== 'bare'); return t.answer === 'choice' && q.ans.t === 'num' ? { ...q, ans: { t: 'choice', v: String(q.ans.v), opts: near(i, q.ans.v, r) } } : q; }) };
   },
 };

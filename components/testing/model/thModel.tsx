@@ -20,18 +20,30 @@ const hw = (h: number) => `${h} ${h === 1 ? 'hundredth' : 'hundredths'}`;
 const opts = (r: Rng, xs: string[]): string[] => r.shuffle([...new Set(xs)]);
 const CMP = ['<', '=', '>'] as const;
 
+/** two decimals (as hundredths, and as they are written) */
+const cmpQ = (a: number, b: number, aS: string, bS: string, trap: boolean): ProbQ => {
+  const s = a < b ? '<' : a > b ? '>' : '=';
+  return { kind: 'compare', ask: <>{aS} and {bS}. <Hl>Which sign goes between them?</Hl></>,
+    pic: <ThRow>{aS} <span className="text-[#7fbfcc]">?</span> {bS}</ThRow>,
+    ans: { t: 'choice', v: s, opts: CMP }, answer: `${aS} = ${d2(a)}, ${bS} = ${d2(b)}: ${aS} ${s} ${bS}`,
+    steps: [
+      { text: <>Write both with hundredths: {aS} = <b>{d2(a)}</b> ({a} hundredths) and {bS} = <b>{d2(b)}</b> ({b} hundredths).</>, pic: <ThRow><Grid t={Math.floor(a / 10)} h={a % 10} size={110} /><Grid t={Math.floor(b / 10)} h={b % 10} size={110} /></ThRow> },
+      { text: <>{a} hundredths {s === '<' ? 'is less than' : s === '>' ? 'is more than' : 'is the same as'} {b}: {aS} <Ok>{s}</Ok> {bS}.{trap ? <> More digits does not mean bigger!</> : null}</>, pic: <ThRow>{aS} {s} {bS}</ThRow> },
+    ], answerStep: 1 };
+};
+
 export function makeTh(kind: ThKind, r: Rng = freshRng(), lv = 1): ProbQ {
   switch (kind) {
     case 'readTenths': {
       const t = r.int(1, 9), right = `0.${t}`;
-      return { kind, ask: <>Each column is one tenth. <Hl>What decimal is coloured?</Hl></>,
+      return { kind, ask: <>Each column is one tenth. <Hl>What decimal is colored?</Hl></>,
         pic: <Grid t={t} h={0} size={160} />,
         ans: { t: 'choice', v: right, opts: opts(r, [right, `0.0${t}`, `${t}.0`]) }, answer: `${tw(t)} = ${right}`,
         steps: [{ text: <>Count the whole columns: <TenthC>{tw(t)}</TenthC>. Tenths go just after the point: <Ok>{right}</Ok>.</>, pic: <ThStack><Grid t={t} h={0} size={140} /><PlaceChart t={t} h={0} /></ThStack> }] };
     }
     case 'readHund': {
       const h = r.int(1, 9), t = lv < 1 ? 0 : r.int(0, 9), right = `0.${t}${h}`;
-      return { kind, ask: <>Each small square is one hundredth. <Hl>What decimal is coloured?</Hl></>,
+      return { kind, ask: <>Each small square is one hundredth. <Hl>What decimal is colored?</Hl></>,
         pic: <Grid t={t} h={h} size={160} />,
         ans: { t: 'choice', v: right, opts: opts(r, [right, ...[`0.${h}${t}`, `0.${h}`, `${h}.${t}`].filter(x => x !== right).slice(0, 2)]) }, answer: `${t ? `${tw(t)} and ` : ''}${hw(h)} = ${right}`,
         steps: [{ text: <>{t ? <><TenthC>{tw(t)}</TenthC> (whole columns) and </> : <>No whole column: 0 tenths. </>}<HundC>{hw(h)}</HundC> (single squares). The hundredths take the second place after the point: <Ok>{right}</Ok>.</>, pic: <ThStack><Grid t={t} h={h} size={140} /><PlaceChart t={t} h={h} /></ThStack> }] };
@@ -47,7 +59,7 @@ export function makeTh(kind: ThKind, r: Rng = freshRng(), lv = 1): ProbQ {
       const tenthOnly = lv < 2 && r.int(0, 2) === 0;
       const t = r.int(1, 9), h = tenthOnly ? 0 : r.int(1, 9), v = t * 10 + h;
       return { kind, ask: <><Hl>Write <Dec t={t} h={tenthOnly ? undefined : h} /> as a fraction.</Hl></>,
-        // (it. 905, Julian) Advanced / Pro: no coloured square — it would show the answer; the steps still draw it
+        // (it. 905, Julian) Advanced / Pro: no colored square — it would show the answer; the steps still draw it
         pic: lv >= 2 ? <ThRow><Dec t={t} h={tenthOnly ? undefined : h} big /></ThRow> : <Grid t={t} h={h} size={150} />,
         ans: tenthOnly ? { t: 'frac', n: t, d: 10 } : { t: 'frac', n: v, d: 100 }, answer: tenthOnly ? `0.${t} = ${t}/10` : `0.${t}${h} = ${v}/100`,
         steps: tenthOnly
@@ -97,14 +109,7 @@ export function makeTh(kind: ThKind, r: Rng = freshRng(), lv = 1): ProbQ {
       else if (k === 1) { const t = r.int(2, 9); a = t * 10; b = r.int(10, t * 10 - 1); if (b % 10 === 0) b += 1; aS = `0.${t}`; bS = d2(b); }
       else { a = r.int(1, 99); b = r.int(1, 99); if (a === b) b = a === 99 ? 98 : a + 1; aS = d2(a); bS = d2(b); }
       if (r.int(0, 1)) { [a, b] = [b, a]; [aS, bS] = [bS, aS]; }
-      const s = a < b ? '<' : a > b ? '>' : '=';
-      return { kind, ask: <>{aS} and {bS}. <Hl>Which sign goes between them?</Hl></>,
-        pic: <ThRow>{aS} <span className="text-[#7fbfcc]">?</span> {bS}</ThRow>,
-        ans: { t: 'choice', v: s, opts: CMP }, answer: `${aS} = ${d2(a)}, ${bS} = ${d2(b)}: ${aS} ${s} ${bS}`,
-        steps: [
-          { text: <>Write both with hundredths: {aS} = <b>{d2(a)}</b> ({a} hundredths) and {bS} = <b>{d2(b)}</b> ({b} hundredths).</>, pic: <ThRow><Grid t={Math.floor(a / 10)} h={a % 10} size={110} /><Grid t={Math.floor(b / 10)} h={b % 10} size={110} /></ThRow> },
-          { text: <>{a} hundredths {s === '<' ? 'is less than' : s === '>' ? 'is more than' : 'is the same as'} {b}: {aS} <Ok>{s}</Ok> {bS}.{k === 1 ? <> More digits does not mean bigger!</> : null}</>, pic: <ThRow>{aS} {s} {bS}</ThRow> },
-        ], answerStep: 1 };
+      return cmpQ(a, b, aS, bS, k === 1);
     }
     case 'money': {
       const v = r.pick([5, 10, 25, 50, 75, 30, 45, 60, 90, 15]);
@@ -114,6 +119,21 @@ export function makeTh(kind: ThKind, r: Rng = freshRng(), lv = 1): ProbQ {
         steps: [{ text: <>One cent is one hundredth of a dollar. {d2(v)} is {v} hundredths: <Ok>{v} cents</Ok>.</>, pic: <Grid t={Math.floor(v / 10)} h={v % 10} size={140} /> }] };
     }
   }
+}
+
+/** (it. 1253) what Custom asks (../custom/tenthsRules.tsx): `a` tenths and `b` hundredths, or two decimals to compare, as they are written (« 0.5 », « 0.45 »). The maker takes the numbers in the
+ *  order in which it would have drawn them. `show`: the colored square beside the question */
+export function thOf({ k, a, b, find, two }: { k: string; a: number; b: number; find: string; two?: readonly [string, string] }, show: boolean, r: Rng = freshRng()): ProbQ {
+  if (k === 'cmp' && two) { const [x, y] = two.map(s => Math.round(Number(s) * 100)), long = two[0].length !== two[1].length, q = cmpQ(x, y, two[0], two[1], long && (x > y) === (two[0].length < two[1].length) && x !== y); return show ? { ...q, pic: <ThStack>{q.pic}<ThRow><Grid t={Math.floor(x / 10)} h={x % 10} size={120} /><Grid t={Math.floor(y / 10)} h={y % 10} size={120} /></ThRow></ThStack> } : q; }
+  const v = a * 10 + b, draw = (kind: ThKind, l: number[], lv: number): ProbQ => { let i = 0; return makeTh(kind, { int: () => l[i++] ?? 0, shuffle: x => r.shuffle(x), pick: () => v as never }, lv); };
+  const square = (q: ProbQ): ProbQ => (show ? { ...q, pic: <ThStack>{q.pic}<Grid t={a} h={b} size={150} /></ThStack> } : q);
+  if (k === 'line') return b ? draw('line', [v], 2) : draw('line', [a], 1);
+  if (k === 'toFrac') { const q = draw('toFrac', b ? [1, a, b] : [0, a], 1); return show ? q : { ...q, pic: <ThRow><Dec t={a} h={b || undefined} big /></ThRow> }; }
+  if (k === 'fromFrac') { const q = draw('fromFrac', b ? [1, a, b] : [0, a], 1); return show ? q : { ...q, pic: <ThRow><Fr n={b ? v : a} d={b ? 100 : 10} big color={false} /></ThRow> }; }
+  if (k === 'add') return square(draw('addFrac', [a, b], 2));
+  if (k === 'money') return square(draw('money', [], 3));
+  if (k === 'digits') return square(draw('digits', [a, b, find === 'a' ? 1 : 0], 1));
+  return b ? draw('readHund', [b, a], 1) : draw('readTenths', [a], 1);
 }
 
 export const TH_LEVELS: { id: string; label: string; color: string; kinds: ThKind[]; lv: number; what: string }[] = [

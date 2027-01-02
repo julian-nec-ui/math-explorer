@@ -14,7 +14,7 @@ export const CutC = ({ children }: { children: ReactNode }) => <b style={{ color
 // a fraction, top over bottom (inline in the words, or `big` in a picture)
 export function Fr({ n, d, big = false, color = true }: { n: ReactNode; d: ReactNode; big?: boolean; color?: boolean }): ReactElement {
   return (
-    <span className={`inline-flex flex-col items-center align-middle font-extrabold leading-[1.05] mx-[0.12em] ${big ? 'text-[1.9rem]' : 'text-[0.95em]'}`}>
+    <span className={`inline-flex flex-col items-center align-middle font-extrabold leading-[1.05] mx-[0.12em] ${big ? 'text-[1.9rem]' : 'fr-in text-[0.95em]'}`}>
       <span className="px-[0.15em]" style={color ? { color: G4_PART.text } : undefined}>{n}</span>
       <span className={`self-stretch rounded bg-zinc-300 ${big ? 'h-[2.5px] my-[3px]' : 'h-[1.5px] my-[1px]'}`} />
       <span className="px-[0.15em]" style={color ? { color: G4_PART.soft } : undefined}>{d}</span>

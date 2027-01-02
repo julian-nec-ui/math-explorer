@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 2 Jan 2027, after iteration 1252) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 2 Jan 2027, after iteration 1253) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -386,6 +386,26 @@ mai facem, unde e în cod. Cele mai noi sus.
 - The child moves it: the last tower (The mean), the frame over the crowd (Fair or not?), both ends of the line (A line: how far off it is, on average); a slider for the rest.
 - The numbers are made, not free: a mean, a median and a mean distance are always whole (`UNEVEN`, `DEVS`, `AROUND`), one number comes most often (`COUNTS`), the five numbers of a box never touch (`eleven`), the good line is clearly the best of the three.
 - A percent is worked out with `pct(k, n)`, never `k / n * 100` (55.00000000000001).
+
+### R53 — ⚠ CUSTOM IN GRADE 4: Multiplication, Division, Equal fractions, Tenths & hundredths (it. 1253, 2 Jan 2027)
+- All of R48, R50, R51, R52 holds: the same three tabs, columns, keys, colours. Nothing new to learn for the grown-up.
+- **Files**: `mul4`, `div4` in customRules.ts (`sumRule(op, 4)`); `equalRules.tsx` + `equalTest.ts`; `tenthsRules.tsx` + `tenthsTest.ts`; the questions from given numbers: `efOf` (efModel.tsx), `thOf` (thModel.tsx). In efModel each question has become a function of its own (`missQ`, `divideQ`, `simplifyQ`, `equalQ`, `halfQ`, `cmpQ`): `makeEf` draws the numbers, `efOf` gets them; one text for both.
+- **Multiplication**: Two by one, Three by one, Four by one, Times tens, Two by two, Missing number. Up to 4 digits × 1, or 3 × 2. **Shown in a column to begin with** (here two rows are the lesson); on a line is the other way. 47 × 30 is always on a line: its first row would be a 0.
+- **Division**: Two, Three, Four digits, Some left over, A 0 in the answer (618 ÷ 6 = 103), Missing number. **The long way to begin with.**
+- A subject's first way to be shown is the first of its `look.of` (`emptyTest(…, view)`); the words under the list name only the other one.
+- **Equal fractions**, two sides:
+  - Equal, 2/3 = ?/12: three numbers are typed, **the fourth is worked out** (`solve`) and is the one the student finds. The ? stands on the second fraction's top or bottom (`spots`); moved, the number that it covered is written in. Down, too: 6/8 = ?/4. The third box says × 4 or ÷ 2.
+  - Compare, 2/3 or 3/4: the student finds the sign.
+  - Made for you, six on each side: Missing top, Missing bottom, Make it simpler, Simplest form, Equal or not, Bigger numbers | The same bottom, The same top, One bottom fits, Any two, One half, Near a whole.
+  - Each fraction has a bottom of its own: `four`, boxes a over d, b over e.
+- **Tenths & hundredths**, two sides:
+  - Read it, 0.47 from its two digits, the tenths teal and the hundredths violet, as on the board; the ? on the decimal (read from the coloured square), on its tenths or on its hundredths.
+  - Use it, 0.5 or 0.45: two decimals as they are written. Kept with a 1 in front (`pack`: 0.05 is 105, 0.50 is 150), so no 0 is lost.
+  - Six on each side: Tenths, Hundredths, The digits, On the line, To a fraction, From a fraction | Which is bigger, Longer not bigger, Equal or not, Close ones, Put together (3/10 + 4/100), Of a dollar.
+  - Option: Squares, hidden or shown; where the square is what is read, it always shows.
+- **What a rule can say for each of its sides** (new in `Rule`, all optional): `order` (the boxes as they are filled), `box` (what one holds: one digit, a bottom 2–12, two digits: how the next one is lit), `solve`, `ask` / `spots` / `spotNo` (where the ? stands), `named`, `third`, `after`, `pre` (« 0. » in a box), `pack` / `open`. Changing side empties the boxes where `ask` is there.
+- A number half-way typed is not scolded: with `solve`, why it can't be is said softly until two digits are there.
+- Pick one: the usual mistakes (as much added to the top as to the bottom; 3/10 + 4/100 = 7/100; 47/10).
 
 ### R52 — ⚠ CUSTOM IN GRADE 3: Multiplication, Division, First fractions (it. 1252, 2 Jan 2027)
 - All of R48, R50, R51 holds: the same three tabs, columns, keys. Multiplication and Division are in `sumRule` (customRules.ts), the fractions in `fracRules.tsx` (AdditionTest.tsx chooses).
@@ -1077,7 +1097,7 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Open items
 - **What is missing, in the order proposed to Julian (1 Jan 2027, he asked "what else?"):** 1. real accounts on a server (everything else waits for it); 2. « What now? »: which level or subject comes next; 3. the mistakes used: done right after a test (R49), not yet kept and given again days later; 4. a page for the parent; then word problems in the lower grades, ten quiet minutes a day, the question read aloud in tests. Also proposed: a test sent by a link. He has not decided on these. (A simpler Custom: done, it. 1249.)
-- **Custom tests (R48) go on (Julian, 1 Jan 2027: "putem să începem cu prima lecție de la clasa 1 și de acolo să urmăm un exemplu").** Done: all of grades 1, 2 and 3 (R48, R50, R51, R52). **Next, after he has looked at it:** grade 4, then grade by grade; proposed to him: Cloudflare first. Not tried: a real finger.
+- **Custom tests (R48) go on (Julian, 1 Jan 2027: "putem să începem cu prima lecție de la clasa 1 și de acolo să urmăm un exemplu").** Done: all of grades 1 to 4 (R48, R50, R51, R52, R53). **Next, after he has looked at it:** grade 5 (Fractions, Decimals), then grade by grade; proposed to him: Cloudflare first. Not tried: a real finger.
 - **Hosting: off GitHub Pages, soon (Julian, 1 Jan 2027: "in curând"; not begun).** Why: free Pages needs the repository public; he wants the source hidden. Proposed: Cloudflare Pages (free, private repositories, publishes on every push). Order: Cloudflare up and seen working, THEN the repository private (that takes the Pages site down). He makes the account and the link to GitHub; here: the static export's settings (today only in `.github/workflows/nextjs.yml`; no base path there). Before real users: the test accounts' password (lib/accounts.ts).
 - **(Julian, 29 Dec 2026, "maybe, in the future")** no texts to read in grades 1 and 2 anywhere, only the voice; reading from grade 3 on. Not decided for the rest; today: Write it, and Explain to Me in grade 1's Addition and Subtraction (it. 1175, `heard`).
 - **⚠ The American curriculum, grades 6–8 (31 Dec 2026; Common Core; proposed to Julian, he begins with what he picks).** Step 1, what we have, at the right grade: **Two-Step Equations in grade 7: done (it. 1209, R33); One-Step Equations in grade 6: done (it. 1210, R34); Two-Step Inequalities in grade 7: done (it. 1217, R36); Like Terms in grade 7, as Simplify Expressions: done (it. 1218, R37); Circles in grade 7: done (it. 1219, R38; grade 6's Flat Shapes keeps its circle, said to be an extra); Volume and Areas of boxes and prisms, as Boxes (6) and Prisms (7): done (it. 1220, 1221, R39). Step 1 is done. Step 2: Percents (6) and Percent Change (7): done (it. 1222, 1223, R40); Number Line and Coordinate Plane (6): done (it. 1224, 1225, R41); Angles (7) and Parallel Lines (8): done (it. 1226, 1227, R42); Scale Drawings (7) and Transformations (8): done (it. 1228, 1229, R43); Powers (6) and Scientific Notation (8): done (it. 1230, 1231, R44). Data (6), Samples (7) and Scatter Plots (8): done (it. 1234–1236, R45). GCF & LCM (6): done (it. 1237, R46). Step 2 is done.** Step 2, new boards, in this order: Percents (6, 7), Number Line & Coordinate Plane (6), Angles (7, 8), Transformations with scale drawings (7, 8), Powers & Scientific Notation (6, 8), Data (6, 7), Scatter Plots (8), GCF & LCM (6). Quadratics, algebraic fractions, factoring and geometry in space are high school there: also to be shown in 9–10. Grade 8's Equations: done (it. 1207, 1208); its Pro test is harder now: done (it. 1238, R46). **The whole plan is done; Julian says what comes next.** After step 1: Write it for equations (first x with every left and right side, number or expression, then parentheses and fractions, then systems; about 10 x and 10 y drawn by Julian). The Romanian grade 8 subjects and lessons stay as they are.
@@ -1117,6 +1137,12 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
+
+### 1253 — Custom in grade 4: Multiplication, Division, Equal fractions, Tenths & hundredths
+- Julian: "on the same principle, the same workshop, the same pattern; the keys arranged, no overlap, no flicker; desktop, tablet, phone; the colours matched, discreet". R53.
+- Checked: 72,000 questions made, each answer worked out again, exactly one right among those to pick from; every pair of numbers that the boxes of Equal can hold; whole tests in all four, written and picked, with and without bars and squares; the keyboard, the ? by key and by dragging, a question opened and changed, another one like it. Columns and keys nothing moving on 340 × 740, 412 × 860, 740 × 340, 915 × 412, 768 × 1024, 820 × 1180, 1180 × 820, 1280 × 720. How to use on a phone both ways (Equal fractions, Tenths & hundredths). Grades 2 and 3 as before. Missing pieces of the picture (R14, MEM 21): 0 on the tabs, while scrolling and in the test; only as a window opens, up to 3 frames
+- Found and mended: two decimals of two digits filled their columns, so « or » lay over them (narrower digits; no « or » on a phone or a tablet, where their words say which is which); « 0.47 hundredths » under the stars on a narrow screen; the marker under what is asked went through the bottom number of a fraction (every question test); the rows of the list a little off the middle; an old word stayed over the new one. « Color », « colored », « Gray » everywhere on the screen and in the voice (American): the lessons and the board of Equal fractions, Tenths, Probability, Percents, Areas, the PDF windows. Only names in the code keep the old spelling (the class `k-colour`)
+- To check by Julian: a real finger (dragging the digits, the ? from a top to a bottom).
 
 ### 1252 — Custom in grade 3: Multiplication, Division, First fractions
 - Julian: "on the same template, the same workshop; on the phone, the tablet, everything excellent; no flicker". R52.
@@ -1191,9 +1217,4 @@ Julian wrote the signs (51, all of them), then: „Poți să-i dai drumul”. Th
 
 ### 1239 — Write it in grade 2: Addition and Subtraction
 No new signs; the same window as in grade 1. Seen: 347 + 285, 52 − 17 = 35.
-
-### 1238 — Equations, grade 8: a harder Pro test, four lessons more
-The rules: R46.
-- Two parentheses, parentheses on both sides, x in two fractions, decimals on both sides, which plan, find the mistake; lessons 13–16. 600 questions of each kind: every line of the working put to the test with its x.
-- **Answers that are fractions: the keys are higher** (probTry, `tall`): the top number stood on the key's edge, in all subjects.
 

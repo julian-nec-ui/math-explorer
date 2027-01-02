@@ -4,15 +4,15 @@
 import type { ReactElement, ReactNode } from 'react';
 import { rand } from '../model/choices';
 import type { Find } from '../model/additionModel';
-import type { Asked, Rule } from './customRules';
+import type { Asked, Rule, Spot } from './customRules';
 
 const from = (lo: number, hi: number): number => lo + rand(hi - lo + 1);
 /** the kinds that two boxes can hold, and where their ? stands: on the number, or on one of its parts */
 const ON_SUM = ['count', 'build', 'order', 'regroup'], ON_PART = ['tens', 'ones', 'expanded', 'digit'];
-const fits = (k: string, a: number, b: number, find: Find): boolean =>
+const fits = (k: string, a: number, b: number, find: Spot): boolean =>
   (find === 'sum' ? ON_SUM : ON_PART).includes(k) && (k === 'regroup' ? b > 9 : b < 10) && (k === 'order' || k === 'expanded' || k === 'digit' ? b > 0 : true) && (k === 'digit' ? a !== b : true) && (k === 'tens' ? find === 'a' : k === 'ones' ? find === 'b' : true);
 /** what the boxes ask: the kind it was, as long as its numbers still make one */
-const kindOf = (a: number, b: number, find: Find, k?: string): string => (k && fits(k, a, b, find) ? k : find === 'sum' ? (b > 9 ? 'regroup' : 'build') : find === 'a' ? 'tens' : 'ones');
+const kindOf = (a: number, b: number, find: Spot, k?: string): string => (k && fits(k, a, b, find) ? k : find === 'sum' ? (b > 9 ? 'regroup' : 'build') : find === 'a' ? 'tens' : 'ones');
 
 const SAY: Record<string, string> = { count: 'count the blocks', build: 'build it', order: 'ones first', regroup: 'more than 9 ones', tens: 'how many tens', ones: 'how many ones', expanded: 'take it apart', digit: 'what is it worth', compare: 'which is bigger', tenMore: '10 more, 10 less' };
 const HARD: Record<string, 1 | 2 | 3> = { count: 1, build: 1, tens: 1, ones: 1, expanded: 2, digit: 2, tenMore: 2, order: 3, regroup: 3 };

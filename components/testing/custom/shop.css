@@ -96,20 +96,35 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
 .mt-few { display: inline-flex; align-items: center; gap: 0.12em; } .mt-few .mt-coin { width: auto; height: 1.35em; } .mt-dial { width: 1.45em; height: 1.45em; fill: #10161d; stroke: #8f9aa8; stroke-width: 1.6; } .mt-dial path { stroke-linecap: round; } .mt-dial .h { stroke: #7dd3fc; stroke-width: 2.4; } .mt-dial .m { stroke: #ffb066; stroke-width: 1.9; }
 .cs-shown:has(.mt-few, .mt-dial) { align-items: center; } .cs-shown .mt-say { font-size: 0.86em; font-weight: 800; color: #e6e9ee; white-space: normal; line-height: 1.12; } .mt-few .mt-coin { overflow: hidden; }
 /* (a row of coins always whole beside its stars: `--n`, how many letters wide it is, moneyRules.tsx) */
-.cs-it { container-type: inline-size; } .cs-it .cs-shown.is-coins { font-size: clamp(0.6rem, 100cqw / var(--n), 1.15rem) !important; gap: 0.3em; }
+.cs-it { container-type: inline-size; display: flex; align-items: center; } .cs-it .cs-shown.is-coins { font-size: clamp(0.6rem, 100cqw / var(--n), 1.15rem) !important; gap: 0.3em; }
 @container (max-width: 11.5rem) { .cs-it .cs-shown.is-coins > em, .cs-it .cs-shown.is-coins > .cs-q { display: none; } }
 
 /* ——— (it. 1252, First fractions) a top, a lying line, the bottom (the same in both): one column, as wide as its tab; in the list, in the kinds ——— */
-.cs-eq[data-op='frac'] { --gap: 0.95rem; --fp: 0.24rem; --fh: calc(2 * (var(--ts) + 2 * var(--fp) + 2px) + var(--gap)); --ts: clamp(1.85rem, 7cqw, 2.5rem); } .cs .cs-eq[data-op='frac'] .cs-in { padding: var(--fp); border-radius: 0.7rem; } .cs-eq[data-op='frac'] .cs-in .cs-tile { width: calc(var(--ts) * 1.15); } .cs-eq[data-op='frac'] > .cs-op { height: var(--fh); font-size: calc(var(--ts) * 0.8); }
+.cs-eq[data-fr] { --gap: 0.95rem; --fp: 0.24rem; --fh: calc(2 * (var(--ts) + 2 * var(--fp) + 2px) + var(--gap)); --ts: clamp(1.85rem, 7cqw, 2.5rem); } .cs .cs-eq[data-fr] .cs-in { padding: var(--fp); border-radius: 0.7rem; } .cs-eq[data-fr] .cs-in .cs-tile { width: calc(var(--ts) * 1.15); } .cs-eq[data-fr] > .cs-op { height: var(--fh); font-size: calc(var(--ts) * 0.8); }
 .cs-fr { display: flex; flex-direction: column; align-items: center; min-width: 0; width: 100%; } .cs-fr:nth-child(1) { grid-column: 1; } .cs-fr:nth-child(3) { grid-column: 2; } .cs-fr > .cs-box { width: auto; padding: 0; } .cs-fr > .is-word { padding-top: 0.3rem; }
+.cs-eq[data-fr] .cs-in:has(.cs-tile:nth-child(2)) .cs-tile { width: calc(var(--ts) * 0.78); }
 .cs-bar { flex: none; margin: calc(var(--gap) / 2 - 1.5px) 0; width: calc(var(--ts) * 1.6); height: 3px; border-radius: 2px; background: #c3d3dc; }
-.cs-eq[data-op='frac'] > .is-sum > .cs-in { min-height: var(--fh); align-items: center; min-width: calc(var(--ts) * 1.9); justify-content: center; border-color: transparent; background: none; box-shadow: none; } .cs-eq[data-op='frac'] > .is-sum.is-over > .cs-in { border-color: var(--c); } .cs .cs-eq[data-op='frac'] .is-given { width: auto; height: auto; font-size: calc(var(--ts) * 0.74); }
-.cs .cs-eq[data-op='frac'] small { white-space: nowrap; max-width: none; }
+.cs-eq[data-fr] > .is-sum > .cs-in { min-height: var(--fh); align-items: center; min-width: calc(var(--ts) * 1.9); justify-content: center; border-color: transparent; background: none; box-shadow: none; } .cs-eq[data-fr] > .is-sum.is-over > .cs-in { border-color: var(--c); } .cs .cs-eq[data-fr] .is-given { width: auto; height: auto; font-size: calc(var(--ts) * 0.74); }
+.cs .cs-eq[data-fr] small { white-space: nowrap; max-width: none; }
 /* (a tablet's columns are narrow: the lines never reach the signs) */
-@media (min-width: 48rem) and (min-height: 37.5rem) { .cs .cs-main .cs-eq[data-op='frac'] { --ts: min(5cqw, 2.9rem); } }
-@media (min-width: 48rem) and (min-height: 37.5rem) and (max-height: 52.99rem) { .cs .cs-main .cs-eq[data-op='frac'] { --ts: 1.95rem; --gap: 0.6rem; --fp: 0.16rem; } .cs-pen ~ .cs-made:not(:has(> :nth-child(7))) { grid-auto-rows: minmax(3.4rem, 6.2rem); } }
+@media (min-width: 48rem) and (min-height: 37.5rem) { .cs .cs-main .cs-eq[data-fr] { --ts: min(5cqw, 2.9rem); } }
+@media (min-width: 48rem) and (min-height: 37.5rem) and (max-height: 52.99rem) { .cs .cs-main .cs-eq[data-fr] { --ts: 1.95rem; --gap: 0.6rem; --fp: 0.16rem; } .cs-pen ~ .cs-made:not(:has(> :nth-child(7))) { grid-auto-rows: minmax(3.4rem, 6.2rem); } }
 .cs-f { display: inline-grid; justify-items: center; line-height: 1; } .cs-f > i { justify-self: stretch; min-width: 1.1em; height: 0.11em; margin: 0.13em 0; border-radius: 1px; background: currentColor; } .cs-f > b { padding: 0 0.12em; font-weight: inherit; } .cs-feg { display: inline-flex; align-items: center; gap: 0.28em; line-height: 1; }
 .cs-shown > .cs-f { display: inline-grid; } .cs-list .cs-shown.is-fr, .cs-few .cs-shown.is-fr { align-items: center; font-size: 0.98rem; } .cs-shown.is-fr .cs-f .cs-q { min-width: 1.05em; height: 1.05em; }
+
+/* ——— (it. 1253, Tenths & hundredths) 0. before the digits, where a box holds them both; the tenths and the hundredths as on the board (pics/thPics.tsx) ——— */
+.cs-pre0 { align-self: center; padding-left: 0.1rem; font-size: calc(var(--ts) * 0.5); font-style: normal; font-weight: 900; line-height: 1; color: #cfe3ea; } .cs .cs-eq[data-dec] .cs-in { align-items: center; gap: 0.1rem; padding-inline: 0.25rem; } .cs .cs-eq[data-dec] .cs-box:not(.is-sum) .cs-tile { width: calc(var(--ts) * 0.57); font-size: calc(var(--ts) * 0.46); border-radius: 0.45rem; } .cs-eq[data-dec] .cs-box { padding-inline: 0; }
+.cs-eq:is([data-dec], [data-op='equal']) .cs-op { font-size: calc(var(--ts) * 0.46); } .cs-eq[data-op='equal'] .cs-op { font-size: calc(var(--ts) * 0.66); }
+/* (a phone: no room for « or » between two decimals; they stand apart, and their words say which is which) */
+@container shop (max-width: 30rem) { .cs-eq[data-dec] .cs-op { visibility: hidden; } .cs .cs-eq[data-dec] .cs-box:not(.is-sum) .cs-tile { width: calc(var(--ts) * 0.54); } .cs .cs-eq[data-dec] .cs-in { padding-inline: 0.16rem; } .cs-pre0 { font-size: calc(var(--ts) * 0.44); } }
+/* (a tablet: two windows, so narrow columns, too) */
+@media (min-width: 48rem) and (min-height: 37.5rem) { @container shop (max-width: 61.9rem) { .cs-eq[data-dec] .cs-op { visibility: hidden; } .cs .cs-eq[data-dec] .cs-box:not(.is-sum) .cs-tile { width: min(calc(var(--ts) * 0.57), 2.75cqw); } .cs-pre0 { font-size: min(calc(var(--ts) * 0.5), 2.3cqw); } } }
+.th-t, .cs-eq[data-op='tenths']:not([data-dec]) .cs-box:nth-child(1) small { color: #7cc7ba; } .th-h, .cs-eq[data-op='tenths']:not([data-dec]) .cs-box:nth-child(3) small { color: #b3a7dd; } .cs-eq[data-op='tenths']:not([data-dec]) .cs-box:nth-child(1) .is-in { --t: #35786e; --m: #24524b; } .cs-eq[data-op='tenths']:not([data-dec]) .cs-box:nth-child(3) .is-in { --t: #5f5290; --m: #3f365f; }
+.th-sq { display: block; width: 1.5em; height: 1.5em; } .th-sq .t { fill: #5fb3a6; } .th-sq .h { fill: #9a8cc8; } .th-sq .l { fill: none; stroke: #7f8b99; stroke-width: 0.6; }
+@container (max-width: 10rem) { .cs-it .cs-shown:has(.th-t) { gap: 0.2em !important; } .cs-it .cs-shown:has(.th-t) small { font-size: 0.64em; letter-spacing: -0.01em; } }
+.cs-shown.is-fr > small, .cs-shown:has(.th-sq) { align-items: center; }
+/* (four digits in a box) */
+.cs-eq .cs-in:has(.cs-tile:nth-child(4)) { gap: 0.06rem; } .cs-eq .cs-in:has(.cs-tile:nth-child(4)) .cs-tile { font-size: calc(var(--ts) * 0.4); border-radius: 0.35rem; }
 
 /* ——— the test ——— */
 .cs-list { display: flex; flex-direction: column; } .cs-list ol { position: relative; flex: 1 1 0; min-height: 12rem; margin: 0; padding: 0 0.35rem 0 0; display: flex; flex-direction: column; gap: 0.4rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--c) 45%, #222) transparent; list-style: none; }
@@ -174,7 +189,7 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
   .cs-bench > .cs-pick { position: relative; z-index: 1; } .cs-pan { grid-area: 1 / 1 / 3 / 3; display: grid; gap: var(--bg) 0.9rem; justify-items: center; align-items: center; }
   .cs-own { grid-template: ". ways" var(--tab) "eq ways" auto "say ways" minmax(0, 1fr) "pen keys" auto / var(--c2); } .cs-pre { grid-template: ". kinds" var(--tab) "say kinds" minmax(0, 1fr) "keys kinds" auto / var(--c2); } .cs-pre:has(.cs-pen) { grid-template: ". kinds" var(--tab) "say kinds" minmax(0, 1fr) "pen kinds" auto "keys kinds" auto / var(--c2); } .cs-o { grid-template: ". set" var(--tab) "say set" minmax(0, 1fr) "time set" auto / var(--c2); }
   .cs-o > .cs-3 { margin-block: 0 !important; } .cs-pan > .cs-eq { grid-area: eq; } .cs-pan > .cs-say { grid-area: say; } .cs-pan > .cs-pen { grid-area: pen; } .cs-pan > .cs-ways { grid-area: ways; align-self: stretch; min-height: 8.4rem; } .cs-pan > .cs-row { grid-area: keys; } .cs-pan > .cs-made { grid-area: kinds; align-self: stretch; grid-auto-rows: minmax(0, 1fr); align-content: stretch; } .cs-pan > .cs-time { grid-area: time; } .cs-pan > .cs-set { grid-area: set; }
-  .cs-eq[data-op='frac'] { --ts: 1.8rem; --gap: 0.7rem; } .cs-eq { --ts: 2.5rem; } .cs-list ol { flex: none; min-height: 0; max-height: 12rem; } .cs-empty { min-height: 5rem; } .cs-sum .cs-total { display: none; }
+  .cs-eq[data-fr] { --ts: 1.8rem; --gap: 0.7rem; } .cs-eq { --ts: 2.5rem; } .cs-list ol { flex: none; min-height: 0; max-height: 12rem; } .cs-empty { min-height: 5rem; } .cs-sum .cs-total { display: none; }
 }
 .mxdr.fl .card:not(.back):has(.own) .mxf { margin-left: auto; }
 /* (a question in words on a phone: 3 tens 14 ones) closer, and on a narrow one without its « = ? », which says nothing more */
@@ -208,7 +223,7 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
 @media (max-height: 24rem) and (orientation: landscape) {
   .cs-made:has(> :nth-child(7)) .mxq { font-size: 0.76rem; line-height: 1.05; gap: 0.1rem; } .cs-made:has(> :nth-child(7)) em { font-size: 0.72rem; }
   /* (the window a little lower: the guide's words fit over it, its bar under it) */
-  .cs .cs-eq[data-op='frac'] { --ts: 1.42rem !important; --gap: 0.5rem; --fp: 0.12rem; } .cs-eq[data-op='frac'] .cs-fr > .is-word { padding-top: 0.12rem; } .cs-eq[data-op='frac'] .cs-box { gap: 0.12rem; } .cs-eq[data-op='frac'] small { line-height: 1.1; }
+  .cs .cs-eq[data-fr] { --ts: 1.42rem !important; --gap: 0.5rem; --fp: 0.12rem; } .cs-eq[data-fr] .cs-fr > .is-word { padding-top: 0.12rem; } .cs-eq[data-fr] .cs-box { gap: 0.12rem; } .cs-eq[data-fr] small { line-height: 1.1; }
   .cs .cs-main > .cs-bench { --bg: 0.22rem; padding: 0.4rem 0.6rem; } .cs .cs-eq { --ts: 2.1rem; } .cs .cs-in { padding: 0.3rem; } .cs-bench .cs-say { min-height: 1.25rem; } .cs-pan > .cs-ways { min-height: 7.4rem; }
   .is-guided * { scroll-margin-bottom: 3.9rem; }
 }
@@ -218,4 +233,5 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
   :root:has(.cs.is-guided) [data-say-text] > span { display: inline; }
   :root:has(.cs.is-guided) [data-explain-box] > div.flex-col { flex-direction: row; top: 50%; translate: 0 -50%; }
 }
-
+/* (it. 1253, every question test) a fraction inside what is asked: the marker's line goes under it, not through its bottom number */
+[data-ask]:has(.fr-in) { padding-block: 0.52em; }
