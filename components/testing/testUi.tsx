@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { KeyIcon } from '../ui/KeyIcon';
 import { InlineFrac, fracNodes } from '../math/inlineFrac';
-import { askText, decOf, exprText, fopOf, fracOf, isMul2, lineOf, mul2Widths, resultOf, type Question, dec4, sumFr } from './model/additionModel';
+import { behind, below, askText, decOf, exprText, fopOf, fracOf, isMul2, lineOf, mul2Widths, resultOf, type Question, dec4, sumFr } from './model/additionModel';
 
 // The addition test inside the test frame (Julian): set up (level, timer, start) → the questions one by one → the
 // result (score, every question; Retake / New Test). See useAdditionTest for the rules.
@@ -122,11 +122,11 @@ export const pointAt = (dec: number) => `${colCentre(dec - 1)} + ${PITCH} / 2 + 
 export const numFont = (_q: { da?: number }): string => 'font-sans';
 export const NUM = 'text-right tracking-[var(--tr)] pr-[calc(0.25rem+1px)]';
 export const numbersWidth = (cols: number): string => `calc(${cols} * ${PITCH} + 0.75rem + 0.3em + var(--pg))`;
-export const widestResult = (qs: Question[]): number => Math.max(1, ...qs.filter(q => !q.dl).map(q => String(resultOf(q)).length));
+export const widestResult = (qs: Question[]): number => Math.max(1, ...qs.filter(q => !q.dl && !q.ng).map(q => String(resultOf(q)).length));
 // (Julian, write) the numbers' room only as wide as the longest number of the test (3 digits in Beginner), so the line
 // under them is no longer than it needs: the box for the carry that comes out, and a 4-digit result, sit under the +
 // (multiplication by 2 digits: its rows are 2 longer than the first number — the 0 at the end and one digit more)
-export const widestOperand = (qs: Question[]): number => Math.max(1, ...qs.filter(q => !q.dl).map(q => (isMul2(q) && !q.choice ? mul2Widths(q).sum : Math.max(String(q.a).length, String(q.b).length))));
+export const widestOperand = (qs: Question[]): number => Math.max(1, ...qs.filter(q => !q.dl && !q.ng).map(q => (isMul2(q) && !q.choice ? mul2Widths(q).sum : Math.max(String(q.a).length, String(q.b).length))));
 export const colsFor = (qs: Question[], q: Question): number => (q.choice ? widestResult(qs) : widestOperand(qs));
 // The carry row above the first number (Julian; greenish edges with a little shadow): a square box above each column a
 // carry goes into (the tens, the hundreds, …, and the one past the numbers), centred over its column. The row is always
@@ -338,7 +338,11 @@ export const FindLine = ({ q, answer, pad = '0rem' }: { q: Question; answer: Rea
   if (q.dl) { const { sign } = lineOf(q), [x, y, r] = [q.a, q.b, resultOf({ ...q, find: 'sum' })].map(dec4), n = `${x}${y}${r}`.length + 4.6, at = (who: Question['find'], v: string) => (q.find === who ? answer : <span>{v}</span>); return (<>
     <div className="flex items-center gap-x-[0.34em] font-sans font-black leading-none text-[#cbe1e7] tabular-nums whitespace-nowrap" style={{ fontSize: `min(3rem, calc((100cqw - 1rem - ${pad}) / ${(n * 0.66).toFixed(2)}))` }}>{at('a', x)}<span className="text-cyan-400">{sign}</span>{at('b', y)}<span className="text-cyan-400">=</span>{at('sum', r)}</div>
     {q.hint && <p className="mt-[0.7rem] text-[1.05rem] font-bold text-zinc-400">Think: <b className="text-[#e9c46a]">{q.hint}</b></p>}</>); }
-  const { sign, r: sum } = lineOf(q), n = `${q.a}${q.b}${sum}`.length + 4.4, at = (who: Question['find'], v: number) => (q.find === who ? answer : <span>{v}</span>);
+  const { sign, r: sum } = lineOf(q), n = `${q.a}${q.b}${sum}`.length + 4.4, at = (who: Question['find'], v: number | string) => (q.find === who ? answer : <span>{v}</span>);
+  // (it. 1256) numbers below zero, the second one in parentheses; under them how to think of it
+  if (q.ng) return (<>
+    <div className="flex items-center gap-x-[0.34em] font-sans font-black leading-none text-[#cbe1e7] tabular-nums whitespace-nowrap" style={{ fontSize: `min(3rem, calc((100cqw - 1rem - ${pad}) / ${((n + 3.4) * 0.66).toFixed(2)}))` }}>{at('a', below(q.a))}<span className="text-cyan-400">{sign}</span>{at('b', behind(q.b))}<span className="text-cyan-400">=</span>{at('sum', below(sum))}</div>
+    {q.hint && <p className="mt-[0.7rem] text-[1.05rem] font-bold text-zinc-400">Think: <b className="text-[#e9c46a]">{q.hint}</b></p>}</>);
   return (
     <div className="flex items-center gap-x-[0.34em] font-sans font-black leading-none text-[#cbe1e7] tabular-nums whitespace-nowrap" style={{ fontSize: `min(3rem, calc((100cqw - 1rem - ${pad}) / ${(n * 0.66).toFixed(2)}))` }}>
       {at('a', q.a)}<span className="text-cyan-400">{sign}</span>{at('b', q.b)}<span className="text-cyan-400">=</span>{at('sum', sum)}
@@ -390,7 +394,7 @@ export const SFrac = ({ v, className = '', style }: { v: number; className?: str
 };
 export const FracLine = ({ q, answer, pad = '0rem' }: { q: Question; answer: ReactNode; pad?: string }) => {
   const [n1, d1, n2, d2] = q.fr ?? [0, 1, 0, 1];
-  const one = (k: 0 | 1) => { const f = (k ? d2 : d1) === 1 ? <span className="font-sans">{k ? n2 : n1}</span> : <Frac n={k ? n2 : n1} d={k ? d2 : d1} />; return q.fs ? <Signed s={q.fs[k]}>{f}</Signed> : f; };
+  const one = (k: 0 | 1) => { const f = (k ? d2 : d1) === 1 ? <span className="font-sans">{k ? n2 : n1}</span> : <Frac n={k ? n2 : n1} d={k ? d2 : d1} />; return q.fs && q.sh ? (q.fs[k] > 0 ? f : k ? <span className="inline-flex items-center gap-x-[0.08em]"><span className="font-sans font-normal text-[1.3em] text-zinc-400">(</span><span className="text-[#ff8f8f]">−</span>{f}<span className="font-sans font-normal text-[1.3em] text-zinc-400">)</span></span> : <span className="inline-flex items-center gap-x-[0.08em]"><span className="text-[#ff8f8f]">−</span>{f}</span>) : q.fs ? <Signed s={q.fs[k]}>{f}</Signed> : f; };
   return (<><FracBars q={q} />
     <div className="flex items-center gap-x-[0.35em] font-black leading-none text-[#cbe1e7] tabular-nums"
       style={{ fontSize: `min(2rem, calc((100cqw - 1rem - ${pad}) / ${q.fs ? 11 : 8}))` }}>

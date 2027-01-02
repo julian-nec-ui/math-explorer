@@ -7,8 +7,10 @@ import { type ProbQ, type Rng, freshRng } from './probModel';
 import { Fr } from '../pics/efPics';
 import { KC, PEq, PGraphPic, PpRow, PTable, XC, YC } from '../pics/ppPics';
 import { Ok, hlOf } from './askUi';
+import { Sheet } from './twoModel';
+import type { ReactNode } from 'react';
 
-export type PpKind = 'findK' | 'missY' | 'missX' | 'isProp' | 'graphK' | 'equation' | 'solve' | 'unitRate';
+export type PpKind = 'findK' | 'missY' | 'missX' | 'isProp' | 'graphK' | 'equation' | 'solve' | 'unitRate' | /** (it. 1256) only in Custom */ 'slip';
 const Hl = hlOf('bg-[#3cc4b4]/[0.2] shadow-[inset_0_-0.14em_0_rgba(60,196,180,0.8)]');
 const YES = 'Yes, proportional', NO = 'No, not proportional';
 const xsOf = (r: Rng, n = 4): number[] => { const a = r.int(1, 3); return Array.from({ length: n }, (_, i) => a + i * r.pick([1, 1, 2])).sort((x, y) => x - y).filter((v, i, s) => s.indexOf(v) === i); };
@@ -66,6 +68,15 @@ export function makePp(kind: PpKind, r: Rng = freshRng(), lv = 1): ProbQ {
           { text: <>The top went from {a} to {a * m}: times <KC>{m}</KC>.</>, pic: <PpRow><Fr n={a} d={b} big color={false} /></PpRow> },
           { text: <>The bottom by the same <KC>{m}</KC>: {b} × {m} = <Ok>{b * m}</Ok>.</>, pic: <PpRow><Fr n={a} d={b} big color={false} /> = <Fr n={a * m} d={b * m} big color={false} /></PpRow> },
         ], answerStep: 1 };
+    }
+    case 'slip': {
+      // (what goes wrong most often: adding instead of multiplying, dividing the wrong way round; or nothing at all)
+      const w = r.int(0, 2), k = r.int(3, 9), x = r.int(4, 9), a = r.int(2, 5), b = a + r.int(1, 4), m = r.int(2, 5), who = r.pick(['Mia', 'Leo', 'Ana', 'Sam', 'Zoe', 'Max'] as const), none = 'No mistake';
+      const [task, lines, bad, why]: [string, string[], number, ReactNode] = w === 0 ? [`the missing number in ${a} : ${b} = ${a * m} : ?`, [`${a * m} − ${a} = ${a * m - a}`, `${b} + ${a * m - a} = ${b + a * m - a}`], 0, <>Line 1 takes away. But we ask how many times as big it got: {a * m} ÷ {a} = <KC>{m}</KC>. So it is {b} × <KC>{m}</KC> = {b * m}.</>]
+        : w === 1 ? [`k, when y is ${k * x} and x is ${x}`, ['k = x ÷ y', `k = ${x} ÷ ${k * x}`], 0, <>In line 1 it must be the other way round: y ÷ x. So k is {k * x} ÷ {x} = <KC>{k}</KC>.</>]
+          : [`y, when k is ${k} and x is ${x}`, ['y = k · x', `y = ${k} · ${x}`, `y = ${k * x}`], -1, <>y is always k times x, and {k} × {x} is {k * x}. Every line is right.</>];
+      const v = bad < 0 ? none : `Line ${bad + 1}`;
+      return { kind, ask: <>{who} wanted to find {task}. <Hl>Where is the mistake?</Hl></>, pic: <Sheet lines={lines} />, ans: { t: 'choice', v, opts: [...lines.map((_, i) => `Line ${i + 1}`), none] }, answer: v, steps: [{ text: <>{why} <Ok>{v}</Ok>.</>, pic: <Sheet lines={lines} bad={bad < 0 ? undefined : bad} /> }] };
     }
     case 'unitRate': {
       const k = r.int(2, 9), n = r.int(2, 6), st = r.pick([['hours', 'miles', 'A car drives'], ['days', 'pages', 'Leo reads'], ['boxes', 'pencils', 'There are']] as const);

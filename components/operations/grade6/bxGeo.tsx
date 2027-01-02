@@ -133,13 +133,13 @@ export function FillFig({ e: [l, wd, hi], s, w, h, half = false, names }: { e: T
 // ════════ 2. a body, laid down or standing, filled up ════════
 /** `lie` 1: on its side; `f`: filled up to that part of its height; `bs`: its base in colour; `H`: how high */
 export type BodyLook = { lie?: number; f?: number; bs?: number; H?: number };
-export function BodyFig({ b, s, w, h, glass = false, water = false, B, note }: { b: Body; s: BodyLook; w: number; h: number; /** you see inside */ glass?: boolean; /** it is filled with water, not with layers */ water?: boolean; /** what is written on the base */ B?: string; note?: string }): ReactElement {
+export function BodyFig({ b, s, w, h, glass = false, water = false, B, under = false, note }: { b: Body; s: BodyLook; w: number; h: number; /** you see inside */ glass?: boolean; /** it is filled with water, not with layers */ water?: boolean; /** what is written on the base */ B?: string; /** (it. 1256) under it: nothing else is written there */ under?: boolean; note?: string }): ReactElement {
   const G = useGlide({ lie: s.lie ?? 0, f: s.f ?? 0, bs: s.bs ?? 0, H: s.H ?? b.h }, 1500), cm = cam(), f = fsOf(h), lie = soft(G.lie), dims = dimsAt(b, G.H, lie).map(d => (s.H !== undefined && d.c === H_C ? { ...d, t: d.t.replace(/[\d.]+$/, num(s.H)) } : d)), all = facesOf(b, G.H, lie), S = fit(cm, ptsOf(all), w, h, roomFor(dims, f), f * 1.7), [front, back] = split(all, cm), P = lieAt(lie), m = S(mid(ptsOf(all))), top = G.H * G.f, slabs: ReactElement[] = [];
   if (glass && top > 0.01) for (let z = 0, i = 0; z < top - 0.005; z = water ? top : z + 1, i++) { const z1 = water ? top : Math.min(top, z + 1); slabs.push(<Faces key={i} f={facesOf({ ...b, c: water ? b.c.map(() => '#74b3dc') : b.c.map(() => (i % 2 ? W_C : L_C)) }, z1, lie, [0, 0, 0], z)} S={S} cm={cm} lw={1.3} />); }
   const baseMid = S(P([...mid(b.base.map(q => [q[0], q[1], 0] as V3)).slice(0, 2), lie > 0.5 ? G.H : 0] as unknown as V3)), low = all[0], hi = all[all.length - 1];
   return <Frame w={w} h={h} label={note ?? `a prism, ${num(Math.round(G.H * 100) / 100)} high`}>
     {glass ? <><Glass f={back} S={S} back />{G.bs > 0.01 && <path d={path(S, (lie > 0.5 ? hi : low).p)} fill={B_C} fillOpacity={0.75 * G.bs * (1 - cl(G.f * 3))} stroke={B_C} strokeWidth={2.4} strokeLinejoin="round" />}{slabs}<Glass f={front} S={S} /></> : <Faces f={all} S={S} cm={cm} />}
-    {B && <T x={baseMid[0]} y={baseMid[1] + f * 0.36} f={f} c="#fff3cf" t={B} o={G.bs * (1 - cl(G.f * 3))} />}
+    {B && <T x={baseMid[0]} y={under ? Math.max(...low.p.map(q => S(q)[1])) + f * 1.25 : baseMid[1] + f * 0.36} f={f} c="#fff3cf" t={B} o={G.bs * (1 - cl(G.f * 3))} />}
     {dims.map((d, i) => <Size key={i} S={S} d={d} m={m} f={f} o={cl(Math.abs(lie - 0.5) * 6 - 2)} />)}
   </Frame>;
 }

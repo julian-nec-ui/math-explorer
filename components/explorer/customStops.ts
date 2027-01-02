@@ -32,6 +32,8 @@ const SHOW: Record<string, Tale> = {
   div5: { ...ADD, items: [q('t1', 48000, 6000, 'sum', 2), q('t2', 72000, 30000, 'b', 3), q('t3', 35000, 50000, 'sum', 2)], r: 'The answer, 8,', ask: '7.2 divided by what makes 2.4?', asked: /7.2 divided/, kind: 2, hand: '3.5 divided by 5', write: /3.5 divided/, shown: 'A hint can stand under the question: the same with whole numbers.', look: /with whole numbers/ },
   frac5: { items: [{ ...q('t1', 1, 1, 'sum', 2), k: 'add', d: 2, e: 3 }, { ...q('t2', 1, 2, 'b', 3), k: 'mul', d: 3, e: 5 }, { ...q('t3', 3, 2, 'sum', 1), k: 'mul', d: 1, e: 7 }], drag: BOXES, r: 'The answer, 5 sixths,', move: MOVE, ask: '', asked: /./, kind: 1, hand: '', write: /./, shown: 'The fractions stand alone, or with a picture.', look: /with a picture/ },
   // (its last one is a division: « Divide has whole numbers, too »)
+  // (it. 1256: a minus 3)
+  frac7: { items: [{ ...q('t1', 1, 1, 'sum', 2), k: 'add', d: 2, e: 3 }, { ...q('t2', 1, 2, 'b', 3), k: 'mul', d: 3, e: 5 }, { ...q('t3', -3, 2, 'sum', 2), k: 'div', d: 1, e: 7 }], drag: BOXES, r: 'The answer, 5 sixths,', move: MOVE, ask: '', asked: /./, kind: 1, hand: '', write: /./, shown: 'Only a minus is written, or every sign.', look: /or every sign/ },
   frac6: { items: [{ ...q('t1', 1, 1, 'sum', 2), k: 'add', d: 2, e: 3 }, { ...q('t2', 1, 2, 'b', 3), k: 'mul', d: 3, e: 5 }, { ...q('t3', 3, 2, 'sum', 2), k: 'div', d: 1, e: 7 }], drag: BOXES, r: 'The answer, 5 sixths,', move: MOVE, ask: '', asked: /./, kind: 1, hand: '', write: /./, shown: 'The fractions stand alone, or with a picture.', look: /with a picture/ },
   place: { items: [{ ...q('t1', 4, 7, 'sum', 1), k: 'build' }, { ...q('t2', 6, 2, 'b', 1), k: 'ones' }, { ...q('t3', 3, 5, 'sum', 1), k: 'build' }], drag: ['the tens', 'the ones'], r: 'The number, 47,', move: 'We can drag it onto the ones.', ask: 'how many ones are in 62?', asked: /how many ones/, kind: 2, hand: '35', write: /35/, shown: 'The blocks stand beside a question, or stay hidden.', look: /stay hidden/ },
   // (Money & Time: coins in place of the digits, a clock in place of the paper; its own stops below)
@@ -164,8 +166,8 @@ export const customStops = (op: COp): Stop[] => {
       kid: 'The question mark is what the student finds. We can drag it onto a top: 1 third times how many fifths makes 2 fifteenths?',
       act: async a => (await a.at(/We can drag/)) && (await carry(a, tile('q:'), box('b'))) && (await a.at(/how many fifths/)) && a.point(one('.cs-eq'), 0.3, 0.75) },
     { find: () => els(one('.cs-bench')), intro: bench, prep: ready([ONE, TWO], { way: 'tiles' }),
-      kid: rule?.sides?.[3] ? 'Divide has whole numbers, too. We tap 3, and a 1 under it: that is just 3. Then 2 sevenths.' : 'Multiply has whole numbers, too. We tap 3, and a 1 under it: that is just 3. Then 2 sevenths.',
-      act: async a => (await press(a, side(rule?.sides?.[3] ? 3 : 2))) && (await a.at(/We tap 3/)) && (await press(a, tile('d:3'))) && (await a.at(/a 1 under/)) && (await press(a, tile('d:1'))) && (await a.at(/Then 2/)) && (await press(a, box('b'))) && (await press(a, tile('d:2'))) && press(a, tile('d:7')) },
+      kid: rule?.neg ? 'Numbers can be below zero, too. On Divide we tap the minus and a 3, and a 1 under it: that is minus 3. Then 2 sevenths.' : rule?.sides?.[3] ? 'Divide has whole numbers, too. We tap 3, and a 1 under it: that is just 3. Then 2 sevenths.' : 'Multiply has whole numbers, too. We tap 3, and a 1 under it: that is just 3. Then 2 sevenths.',
+      act: async a => (await press(a, side(rule?.sides?.[3] ? 3 : 2))) && (await a.at(/[Ww]e tap/)) && (!rule?.neg || (await press(a, tile('d:−')))) && (await press(a, tile('d:3'))) && (await a.at(/a 1 under/)) && (await press(a, tile('d:1'))) && (await a.at(/Then 2/)) && (await press(a, box('b'))) && (await press(a, tile('d:2'))) && press(a, tile('d:7')) },
   ];
   // (decimals: as the sums, but the point has its key; the second number is tapped)
   const DEC2: Stop = { find: () => els(one('.cs-bench')), intro: bench, prep: ready([], { way: 'made' }),
@@ -174,16 +176,18 @@ export const customStops = (op: COp): Stop[] => {
   // (it. 1255) a subject of grade 6: two boxes, then the ? on one of them, then the other side
   const six = (t: Tour): Stop[] => {
     const put2 = async (a: Act, l: string, to: string | null): Promise<boolean> => { if (to && !(await press(a, box(to)))) return false; for (const d of l) if (!(await press(a, tile(`${t.list ? 'c' : 'd'}:${d}`)))) return false; return true; };
-    const at: Partial<Shop> = t.list ? { purse: [...`${t.a}${t.b}`] } : { a: t.a, b: t.b, d: t.d ?? '', on: t.d ? 'd' : 'b' };
+    const at: Partial<Shop> = t.list ? { purse: [...`${t.a}${t.b}`] } : { a: t.a, b: t.b, d: t.d ?? '', on: t.d ? 'd' : t.b ? 'b' : 'a' };
+    // (it. 1256: boxes of more than one digit are pressed one by one; the other side can have a third box when this one has none)
+    const own = !rule?.box, od = t.od ?? t.d ?? '', into = async (a: Act, l: readonly [string, string][]): Promise<boolean> => { for (const [n, to] of l) if (n && !(await put2(a, n, to))) return false; return true; };
     return [
       { find: () => els(one('.cs-bench')), intro: bench, prep: ready([], { way: 'made' }), kid: `Or we write our own, one question at a time. ${t.drag}${/We tap/.test(t.drag) ? '' : ' A tap works, too.'}`,
-        act: async a => { if (!(await press(a, way(1))) || !(await a.at(/We drag|We tap/))) return false; if (t.list) return (await carry(a, tile(`c:${t.a}`), box('purse'))) && (await a.at(/Then/)) && put2(a, t.b, null); if (t.d) return put2(a, t.a + t.b + t.d, null); return (await put(a, t.a, 'a')) && (await a.at(/Then/)) && put(a, t.b, 'b'); } },
+        act: async a => { if (!(await press(a, way(1))) || !(await a.at(/We drag|We tap/))) return false; if (t.list) return (await carry(a, tile(`c:${t.a}`), box('purse'))) && (await a.at(/Then/)) && put2(a, t.b, null); if (t.d) return own ? into(a, [[t.a, 'a'], [t.b, 'b'], [t.d, 'd']]) : put2(a, t.a + t.b + t.d, null); return (await put(a, t.a, 'a')) && (await a.at(/Then/)) && put(a, t.b, 'b'); } },
       { find: () => els(one('.cs-bench')), intro: bench, prep: ready([], at), kid: `${t.is} The stars say how hard it is. When we like the question, we add it to the test.`,
         act: async a => (await a.point(box(t.d ? 'd' : 'sum'))) && (await a.at(/stars/)) && (await a.point(one('.cs-own .cs-stars'))) && (await a.at(/add it/)) && press(a, one('[data-add]')) },
       { find: () => els(one('.cs-bench')), intro: bench, prep: ready([ONE], at), kid: `The question mark is what the student finds. ${t.move} ${t.ask}`,
         act: async a => (t.still ? (await a.point(box('sum'))) && a.at(t.asked) : (await a.at(/We can drag/)) && (await carry(a, tile('q:'), box(t.to ?? 'b'))) && (await a.at(t.asked)) && a.point(one('.cs-eq'), 0.3, 0.75)) },
       { find: () => els(one('.cs-bench')), intro: bench, prep: ready([ONE, TWO], { way: 'tiles' }), kid: t.other,
-        act: async a => (await press(a, side(1))) && (await a.at(/we write|we tap/)) && (await put2(a, t.oa, null)) && (!t.ob || (await put2(a, t.ob, t.d ? null : 'b'))) && (!t.d || (await put2(a, t.d, null))) && a.point(box(t.d ? 'd' : 'sum')) },
+        act: async a => (await press(a, side(1))) && (await a.at(/we write|we tap/)) && (own && od ? await into(a, [[t.oa, 'a'], [t.ob, 'b'], [od, 'd']]) : (await put2(a, t.oa, null)) && (!t.ob || (await put2(a, t.ob, od ? null : 'b'))) && (!od || (await put2(a, od, null)))) && a.point(box(od ? 'd' : 'sum')) },
     ];
   };
   const all10: Stop[] = [

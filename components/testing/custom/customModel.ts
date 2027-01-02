@@ -4,6 +4,7 @@ import { hasBorrow, hasCarry, hasMulCarry, makeChoices, type Find, type Question
 import { rand } from '../model/choices';
 import { gcd } from '../../math/num';
 import { hintOf, places } from './decRules';
+import { thinkOf } from './negRules';
 import type { COp, Look, Points, Rule, Spot } from './customRules';
 
 export type { COp, Points };
@@ -28,7 +29,7 @@ const key = (i: Pick<CustomItem, 'a' | 'b' | 'find' | 'k' | 'say' | 'd' | 'e'>):
 /** `count` of a kind, none that is there already (as long as there are others) */
 export const fill = (rule: Rule, k: string, count: number, have: readonly CustomItem[]): CustomItem[] => {
   const { one, hard } = rule, seen = new Set(have.map(key)), out: CustomItem[] = [];
-  for (let i = 0; i < count; i++) { const next = () => { const [a, b, find, kind, say, d, e] = one(k); return { a, b, find, ...(kind ? { k: kind } : {}), ...(say ? { say } : {}), ...(d ? { d } : {}), ...(e ? { e } : {}) }; }; let q = next(); for (let j = 0; j < 60 && seen.has(key(q)); j++) q = next(); seen.add(key(q)); out.push({ id: newId(), ...q, pts: hard(q).pts }); }
+  for (let i = 0; i < count; i++) { const next = () => { const [a, b, find, kind, say, d, e] = one(k); return { a, b, find, ...(kind ? { k: kind } : {}), ...(say ? { say } : {}), ...(d !== undefined ? { d } : {}), ...(e ? { e } : {}) }; }; let q = next(); for (let j = 0; j < 60 && seen.has(key(q)); j++) q = next(); seen.add(key(q)); out.push({ id: newId(), ...q, pts: hard(q).pts }); }
   return out;
 };
 
@@ -46,7 +47,10 @@ const asked = (t: CustomTest, { a, b, find: spot, pts, k, d = 2, e }: Omit<Custo
     const da = places(a), db = places(b), by = 10 ** (4 - Math.max(da, db)), x = a / by, y = b / by;
     return { a: x, b: y, da, db, pts, digits: Math.max(len(x), len(y)), carry: t.op === 'sub' ? hasBorrow(x, y) : hasCarry(x, y), ...own };
   }
-  if (t.op === 'frac' && e) { const fk = d === e ? 'same' : d % e === 0 || e % d === 0 ? 'multiple' : gcd(d, e) > 1 ? 'shared' : 'coprime', fop = k === 'sub' || k === 'mul' || k === 'div' ? k : 'add'; return { a, b, pts, op: 'frac', digits: 1, carry: k === 'sub', fop, fk, fr: [a, d, b, e], ...(t.view === 'column' ? { bars: true } : {}), ...(sum ? {} : { find }) }; }
+  // (it. 1256, grade 7) numbers below zero: always on one line
+  if (t.grade === 7 && (t.op === 'add' || t.op === 'sub' || t.op === 'mul' || t.op === 'div')) return { a, b, pts, digits: 1, carry: false, ng: true, find, ...(t.op !== 'add' ? { op: t.op } : {}), ...(t.view === 'column' && sum ? { hint: thinkOf(t.op, a, b) } : {}) };
+  if (t.op === 'frac' && e && (a < 0 || b < 0)) return { ...asked(t, { a: Math.abs(a), b: Math.abs(b), find, pts, k, d, e }), bars: undefined, fs: [a < 0 ? -1 : 1, b < 0 ? -1 : 1], ...(t.view === 'column' ? {} : { sh: true }) };
+  if (t.op === 'frac' && e) { const fk = d === e ? 'same' : d % e === 0 || e % d === 0 ? 'multiple' : gcd(d, e) > 1 ? 'shared' : 'coprime', fop = k === 'sub' || k === 'mul' || k === 'div' ? k : 'add'; return { a, b, pts, op: 'frac', digits: 1, carry: k === 'sub', fop, fk, fr: [a, d, b, e], ...(t.view === 'column' && t.grade !== 7 ? { bars: true } : {}), ...(sum ? {} : { find }) }; }
   if (t.op === 'mul') { const [x, y] = column && len(b) > len(a) ? [b, a] : [a, b]; return { a: x, b: y, pts, op: 'mul', digits: len(x), bd: len(y), carry: hasMulCarry(x, y), ...(column && (y < 10 || y % 10) ? {} : { find }) }; } // (in a column the longer one goes on top; 47 × 30 stays on a line: its first row would be a 0)
   if (t.op === 'div') return { a, b, pts, op: 'div', digits: len(a), bd: len(b), carry: a % b > 0, table: b < 11 && a <= 10 * b + 9 && len(a) < 3, ...(column ? { long: true } : {}), ...(sum ? {} : { find }) };
   if (t.op === 'frac') return { a, b, pts, op: 'frac', digits: 1, carry: k === 'sub', fop: k === 'sub' ? 'sub' : 'add', fk: 'same', same: true, fr: [a, d, b, d], ...(t.view === 'column' ? { bars: true } : {}), ...(sum ? {} : { find }) };

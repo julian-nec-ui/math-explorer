@@ -20,7 +20,7 @@ export const amt = (v: number, money = false): string => (money ? usd(v) : num(r
 /** 30/100 made shorter: 3/10 */
 export const short = (p: number, of = 100): string => { let a = p, b = of; while (b) [a, b] = [b, a % b]; return `${p / a}/${of / a}`; };
 /** words in the colours of the picture: [whole], <part>, {one piece}, ~away~, ^more^ */
-export const PcEl = ({ t, raw = false }: { t: string; /** inside a sentence that is said: its fractions are drawn later, with the sentence */ raw?: boolean }): ReactElement => <span className="whitespace-nowrap font-bold" style={{ fontFamily: SERIF, fontStyle: 'italic' }}>{t.split(/(\[[^\]]+\]|<[^>]+>|\{[^}]+\}|~[^~]+~|\^[^^]+\^)/).map((p, i) => (i % 2 ? <span key={i} style={{ color: MARK[p[0]] }}>{raw ? p.slice(1, -1) : fracNodes(p.slice(1, -1))}</span> : <span key={i}>{raw ? p : fracNodes(p)}</span>))}</span>;
+export const PcEl = ({ t, raw = false }: { t: string; /** inside a sentence that is said: its fractions are drawn later, with the sentence */ raw?: boolean }): ReactElement => <span className="whitespace-nowrap font-bold" style={{ fontFamily: SERIF, fontStyle: 'italic' }}>{t.split(/(\[[^\]]+\]|<(?! )[^>]+>|\{[^}]+\}|~[^~]+~|\^[^^]+\^)/).map((p, i) => (i % 2 ? <span key={i} style={{ color: MARK[p[0]] }}>{raw ? p.slice(1, -1) : fracNodes(p.slice(1, -1))}</span> : <span key={i}>{raw ? p : fracNodes(p)}</span>))}</span>;
 
 // ——— drawing ———
 const cl = (v: number, a = 0, b = 1): number => Math.max(a, Math.min(b, v)), soft = (v: number): number => { const t = cl(v); return t * t * (3 - 2 * t); }, mixN = (a: number, b: number, t: number): number => a + (b - a) * t;

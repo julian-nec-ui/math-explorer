@@ -1,0 +1,1 @@
+cd /home/claude/w/app2; pkill -f next-server; pkill -f "next build"; sleep 1; rm -f /tmp/bld.ok; npx next build > /tmp/build.txt 2>&1; (setsid npx next start -p 3210 > /tmp/start.txt 2>&1 &); sleep 3; grep -q "Static" /tmp/build.txt && echo OK > /tmp/bld.ok || tail -20 /tmp/build.txt > /tmp/bld.ok

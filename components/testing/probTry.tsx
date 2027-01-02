@@ -5,7 +5,7 @@
 // balloon (read aloud, Voice only too), the answer typed as a fraction (numerator over denominator) on the keypad — or
 // a choice (impossible … certain), or a number (a prediction). 3/6 is as right as 1/2
 import { KeyWords } from '../ui/KeyIcon';
-import { isValidElement, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { isValidElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { useVoiceOn, useVoiceOnly, useVoiceProg, voiceAllowed, voiceHush, voiceResume, voiceSay } from '../explorer/voice';
 import { VoiceControls, VoiceOnly } from '../explorer/VoiceControls';
 import { drawn } from './drawn';
@@ -92,7 +92,7 @@ function Balloon({ text, k }: { text: ReactNode; k: number }): ReactElement {
   return (
     <div data-prob-balloon className="relative self-center w-fit max-w-full sm:max-w-[36rem] rounded-xl border border-cyan-400/50 bg-linear-[160deg,#1c3440_0%,#14232c_100%] px-[0.68rem] sm:pr-[6.4rem] low:pr-[0.68rem]! py-[0.55rem] max-sm:pb-[2.4rem] low:pb-[2.3rem] text-[1rem] sm:text-[1.15rem] low:text-[0.95rem] leading-snug text-zinc-100 shadow-[0_0_18px_rgba(34,211,238,0.18),0_8px_20px_rgba(0,0,0,0.5)] [&_b:not([style])]:text-[#00ccff]" role="status" aria-live="polite">
       <VoiceControls words on={voiceOn} up onPicked={again} className="absolute max-sm:bottom-1 max-sm:right-1.5 sm:top-1.5 sm:right-1.5 low:top-auto! low:bottom-1 z-10" />
-      <span key={`${k}${only ? 'o' : 't'}`} className="animate-[fadeSlow_0.9s_ease-in-out_both] block [text-wrap:pretty]">{only ? <VoiceOnly k={k} say={again} /> : fracNodes(voiceOn ? markSaid(text, plain, saidMarker(plain, pg, k, voiceOn)) : text)}</span>
+      <span key={`${k}${only ? 'o' : 't'}`} className="animate-[fadeSlow_0.9s_ease-in-out_both] block [text-wrap:balance]">{only ? <VoiceOnly k={k} say={again} /> : fracNodes(voiceOn ? markSaid(text, plain, saidMarker(plain, pg, k, voiceOn)) : text)}</span>
     </div>
   );
 }
@@ -147,9 +147,17 @@ function Answer({ ans, done, mark, onCheck, next, late }: { ans: Ans; done: bool
   }, [ans.t]);
   // (it. 491) the Lessons tour's Try it stop finds the keys and the right one by these (as in TryIt)
   // (it. 1237: a fraction's top stood on the key's edge: where an answer is one, all the keys are higher)
+  // (it. 1256, Julian: nothing alone on the last row) four answers stand four in a row, or two and two, never three and one
+  const opts = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = opts.current; if (!el || ans.t !== 'choice' || ans.opts.length < 4) return;
+    const fit = () => { el.style.maxWidth = ''; const ks = [...el.querySelectorAll<HTMLElement>(':scope > button')], tops = ks.map(b => b.offsetTop), last = tops.filter(t => t === tops[tops.length - 1]).length; if (last > 1 || new Set(tops).size !== 2) return;
+      const gap = parseFloat(getComputedStyle(el).columnGap) || 0, w = ks.map(b => b.offsetWidth).sort((a, b) => b - a), n = Math.ceil(ks.length / 2); el.style.maxWidth = `${Math.ceil(w.slice(0, n).reduce((a, b) => a + b, 0) + (n - 1) * gap + 2)}px`; };
+    fit(); window.addEventListener('resize', fit); return () => window.removeEventListener('resize', fit);
+  }, [ans]);
   const tall = ans.t === 'choice' && ans.opts.some(o => /\d\/\d/.test(o));
   if (ans.t === 'choice') return (
-    <div data-try-choices data-expect={ans.opts.indexOf(ans.v)} className="flex flex-wrap justify-center gap-(--k-gap) side:max-w-[14rem]">
+    <div ref={opts} data-try-choices data-expect={ans.opts.indexOf(ans.v)} className="flex flex-wrap justify-center gap-(--k-gap) side:max-w-[14rem]">
       {ans.opts.map(o => {
         const picked = chosen === o, right = done && o === ans.v;
         return (

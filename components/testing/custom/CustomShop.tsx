@@ -9,7 +9,7 @@ import { KeyWords } from '../../ui/KeyIcon';
 import SevenSeg from '../../math/SevenSeg';
 import { useGrade } from '../../roadmap/grades';
 import { dropCustom, loadCustom, loadDraft, saveCustom, saveDraft } from '../../../lib/testStore';
-import { CUSTOM } from '../model/additionModel';
+import { CUSTOM, behind, below } from '../model/additionModel';
 import { CHECK, NEXT, SHOW_ME, START_TEST, Stepper } from '../testUi';
 import { TestDialog } from '../ui/dialogs';
 import { clock, EACH, emptyTest, fill, MOST_DIGITS, MOST_ITEMS, newId, pointsOf, timeSay, WHOLE, type COp, type CustomItem, type CustomTest, type Points } from './customModel';
@@ -18,16 +18,19 @@ import { HowToUseButton } from '../../explorer/HowToUseButton';
 import { shopTour } from './shopTour';
 import { HandPad } from './HandPad';
 import { useTiles } from './useTiles';
+import { fracNodes } from '../../math/inlineFrac';
 
 type Box = 'a' | 'b' | /** (it. 1252) the bottom of both fractions */ 'd' | /** (it. 1253) the second one's own */ 'e';
 const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
 const Star = ({ on }: { on: boolean }): ReactElement => <svg viewBox="0 0 24 24" aria-hidden="true" className={on ? 'on' : ''}><path d="M12 2.900l2.800 5.900 6.400.8-4.700 4.400 1.200 6.400L12 17.300l-5.700 3.100 1.200-6.400-4.700-4.400 6.400-.8z" /></svg>;
+/** (it. 1256) « x + » between two boxes: the x as in an equation */
+const withX = (t: string): ReactNode => (/\bx\b/.test(t) ? <span>{t.split(/\b(x)\b/).map((p, i) => (p === 'x' ? <i key={i} className="cs-x">x</i> : p))}</span> : t);
 /** two or three things to choose from, one of them lit */
 function Pick<T extends string>({ name, label = name, value, of, set }: { name: string; label?: string; value: T; of: readonly (readonly [T, ReactNode, string?])[]; set: (v: T) => void }): ReactElement {
   return <div className="cs-pick"><span>{name}</span><div className="mxp-tray" role="radiogroup" aria-label={label}>{of.map(([v, say, title]) => <button key={v} type="button" role="radio" aria-checked={v === value} title={title} className={`mxp ${v === value ? 'is-on' : ''}`} onClick={() => set(v)}>{say}</button>)}</div></div>;
 }
 /** 7 + [?] = 12, as it stands in the list */
-const Shown = ({ i, R }: { i: CustomItem; R: Rule }): ReactElement => { const own = R.shown; if (own) return <>{own(i)}</>; const n = (w: Spot, v: number) => (i.find === w ? <i className="cs-q">?</i> : <b>{w === 'sum' ? R.total?.(i.a, i.b) ?? R.of(i.a, i.b) : R.dec ? R.open!(v, 0) : v}</b>); return <span className={`cs-shown ${R.dec ? 'is-dec' : ''}`} style={R.dec ? ({ '--n': ([i.a, i.b].reduce((l, v) => l + R.open!(v, 0).length, 0) + (i.find === 'sum' ? 1 : String(R.total?.(i.a, i.b)).length)) * 0.58 + 3.4 } as CSSProperties) : undefined}>{n('a', i.a)}<em>{R.sign}</em>{n('b', i.b)}<em>=</em>{n('sum', 0)}</span>; };
+const Shown = ({ i, R }: { i: CustomItem; R: Rule }): ReactElement => { const own = R.shown; if (own) return <>{own(i)}</>; const n = (w: Spot, v: number) => (i.find === w ? <i className="cs-q">?</i> : <b>{w === 'sum' ? R.total?.(i.a, i.b) ?? R.of(i.a, i.b) : R.dec ? R.open!(v, 0) : R.neg ? (w === 'b' ? behind : below)(v) : v}</b>); return <span className={`cs-shown ${R.dec ? 'is-dec' : R.neg ? 'is-ng' : ''}`} style={R.dec ? ({ '--n': ([i.a, i.b].reduce((l, v) => l + R.open!(v, 0).length, 0) + (i.find === 'sum' ? 1 : String(R.total?.(i.a, i.b)).length)) * 0.58 + 3.4 } as CSSProperties) : R.neg ? ({ '--n': ([['a', below(i.a)], ['b', behind(i.b)], ['sum', String(R.total?.(i.a, i.b))]] as const).reduce((l, [w, t]) => l + (w === i.find ? 0 : t.length), 0) * 0.57 + 3.8 } as CSSProperties) : undefined}>{n('a', i.a)}<em>{R.sign}</em>{n('b', i.b)}<em>=</em>{n('sum', 0)}</span>; };
 
 /** the test it is made for: the five operations' (useAdditionTest.ts), or a question test's (probTry.tsx) */
 export type ShopHost = { op: string; /** its subject's, in this grade */ rule: Rule; making: false | 'new' | 'list'; startCustom: (t: CustomTest) => void; newTest: () => void };
@@ -39,10 +42,11 @@ export function CustomShop({ t }: { t: ShopHost }): ReactElement {
   const [way, setWay] = useState<'tiles' | 'hand' | 'made' | 'opts'>('made'), [kind, setKind] = useState<string>(R.kinds[0].id), [many, setMany] = useState(5), [word, setWord] = useState(''), [fresh, setFresh] = useState<string[]>([]), [ask, setAsk] = useState<string | null>(null);
   // (it. 1251) a subject with two sides (Money, Clocks): which one is in front, in both tabs; the coins in the box
   const [side, setSide] = useState(0), [purse, setPurse] = useState<string[]>([]), C = R.sides && (side === 0 || R.coins?.kinds) ? R.coins : undefined, minus = (v: string) => Number(v.replace('−', '-'));
-  const k2 = R.signs && R.kindOf?.(0, 0, 'sum', '', side), sign = R.signs?.[side] ?? R.sign, line: readonly Box[] = R.order?.(side, find) ?? (R.under ? ['a', 'd', 'b'] : ['a', 'b']), next = (k: Box): Box => line[Math.min(line.length - 1, line.indexOf(k) + 1)]; // (fractions: the sign of this side, the boxes as they are filled)
+  const T3 = typeof R.three === 'function' ? R.three(side) : !!R.three, solo = !!R.solo?.(side); // (it. 1256: three boxes, or only one, on this side)
+  const k2 = R.signs && R.kindOf?.(0, 0, 'sum', '', side), sign = R.signs?.[side] ?? R.sign, line: readonly Box[] = solo ? ['a'] : R.order?.(side, find) ?? (R.under ? ['a', 'd', 'b'] : T3 ? ['a', 'b', 'd'] : ['a', 'b']), next = (k: Box): Box => line[Math.min(line.length - 1, line.indexOf(k) + 1)]; // (fractions: the sign of this side, the boxes as they are filled)
   const turn = (s: number) => { setSide(s); if (R.ask && s !== side) { clean(s); } const k = R.kinds.find(x => x.side === s); if (k) setKind(k.id); };
   const tab = way === 'made' || way === 'opts' ? way : 'own'; // (the three tabs; on « Write your own » the digits or the paper)
-  const root = useRef<HTMLDivElement>(null), list = useRef<HTMLOListElement>(null), { items } = test, val = { a, b, d, e }, room = (k: Box) => R.box?.(k, side) ?? (k === 'd' ? 'low' : undefined), both = line.every(k => val[k] !== ''), wait = !C && (!!R.wait?.(b) || (!!R.dec && (a.endsWith('.') || b.endsWith('.'))) || (!!R.neg && (a === '−' || b === '−')) || line.some(k => room(k) === 'low' && val[k] === '1')),
+  const root = useRef<HTMLDivElement>(null), list = useRef<HTMLOListElement>(null), { items } = test, val = { a, b, d, e }, room = (k: Box) => R.box?.(k, side) ?? (k === 'd' && !T3 ? 'low' : undefined), both = line.every(k => val[k] !== ''), wait = !C && (!!R.wait?.(b) || (!!R.dec && (a.endsWith('.') || b.endsWith('.'))) || (!!R.neg && (a === '−' || b === '−')) || line.some(k => room(k) === 'low' && val[k] === '1')),
     num = (k: Box): number => R.pack?.(val[k], side) ?? minus(val[k]), typed = { a: num('a'), b: num('b'), d: num('d'), e: num('e') }, no = C ? C.no(purse, side) : both && !wait ? R.no(typed.a, typed.b, find, typed.d, k2, typed.e) : '', /* (one digit of a longer number: said softly, there may be more to come) */ soft = (!!C?.kinds && purse.length < 3) || (!!R.tour && !C && val[line[line.length - 1]].replace('−', '').length < 2) || !!R.solve && room(line[line.length - 1]) === 'two' && val[line[line.length - 1]].length < 2,
     full4 = both && !no && !wait && !C ? R.solve?.(typed, find, side) ?? typed : typed, ready = C ? purse.length > 0 && !no : both && !no && !wait, full = items.length >= MOST_ITEMS;
   const put = (f: (x: CustomTest) => Partial<CustomTest>) => setTest(x => ({ ...x, ...f(x) }));
@@ -50,12 +54,14 @@ export function CustomShop({ t }: { t: ShopHost }): ReactElement {
   useEffect(() => { if (items.length && !shopTour.on) saveDraft(op, grade, test); }, [op, grade, test, items.length]);
   useEffect(() => { if (!word) return; const id = window.setTimeout(() => setWord(''), 2600); return () => window.clearTimeout(id); }, [word]);
 
-  const setOf = { a: setA, b: setB, d: setD, e: setE }, size = (k: Box, i: number) => (room(k) === 'one' ? 1 : room(k) ? 2 : R.most?.[i] ?? MOST_DIGITS), most = { a: size('a', 0), b: size('b', 1), d: 2, e: 2 };
+  const setOf = { a: setA, b: setB, d: setD, e: setE }, size = (k: Box, i: number) => (room(k) === 'one' ? 1 : room(k) ? 2 : R.most?.[i] ?? MOST_DIGITS), most = { a: size('a', 0), b: size('b', 1), d: T3 && !R.box ? R.most3 ?? 2 : 2, e: 2 };
   const type = (d: string, to: Box = on) => {
     // (it. 1254, a decimal: one point, up to two digits after it, four in all; a 0 before the point comes by itself)
     if (R.dec) { setWord(''); const v = val[to]; if (d === '.') { if (v.includes('.')) setWord('One point is enough.'); else setOf[to](v ? `${v}.` : '0.'); } else if ((v.split('.')[1]?.length ?? 0) >= (R.places ?? 2)) setWord(R.places ? 'Three digits after the point.' : 'Two digits after the point.'); else if (v.replace('.', '').length >= (R.most?.[0] ?? 4)) setWord(`Up to ${R.most?.[0] ?? 4} digits here.`); else setOf[to](v === '0' ? d : v + d); setOn(to); return; }
     // (it. 1255, below zero: the minus goes in front, and away again)
-    if (R.neg) { setWord(''); const v = val[to], n = v.replace('−', ''), less = v.startsWith('−'); if (d === '−') setOf[to](less ? n : `−${v}`); else if (n.length >= most[to] && n !== '0') setWord(`Up to ${most[to]} digits here.`); else setOf[to](`${less ? '−' : ''}${n === '0' ? d : n + d}`); setOn(to); return; }
+    // (it. 1256, fractions: on a bottom it is the sign of the top; a digit keeps the sign that stands there)
+    if (R.neg && room(to)) { const top: Box = to === 'd' ? 'a' : to === 'e' ? 'b' : to, v = val[top]; if (d === '−') { setWord(''); setOf[top](v.startsWith('−') ? v.slice(1) : `−${v}`); if (v === '') setOn(top); return; } if (top === to) { setWord(''); setOf[to](`${v.startsWith('−') ? '−' : ''}${d}`); setOn(next(to)); return; } }
+    if (R.neg && !room(to)) { setWord(''); const v = val[to], n = v.replace('−', ''), less = v.startsWith('−'); if (d === '−') setOf[to](less ? n : `−${v}`); else if (n.length >= most[to] && n !== '0') setWord(`Up to ${most[to]} digits here.`); else setOf[to](`${less ? '−' : ''}${n === '0' ? d : n + d}`); setOn(to); return; }
     // (the bottom, 2 to 12: after a 1 one more digit can come; any other fills it)
     setWord(''); if (!line.includes(to)) to = line[line.length - 1]; // (the one that is worked out is not typed)
     if (room(to) === 'low') { const n = val[to] === '1' && '012'.includes(d) ? `1${d}` : d; if (n === '0') return; setOf[to](n); setOn(n === '1' ? to : next(to)); return; }
@@ -74,7 +80,7 @@ export function CustomShop({ t }: { t: ShopHost }): ReactElement {
     if (R.solve && find !== 'sum' && ready) setOf[find](String(full4[find])); setFind(p); if (R.solve && on === p) setOn(find === 'sum' ? line[0] : find); return true;
   };
   const turnAsk = () => { const can = R.spots?.(side) ?? (['sum', 'b', 'a'] as const), to = can[(can.indexOf(find) + 1) % can.length]; if (to !== find) askAt(to); };
-  const item: Omit<CustomItem, 'id' | 'pts'> | null = C ? (ready ? { a: C.code(purse), b: 0, find: 'sum', k: C.kinds?.[side] ?? C.kind } : null) : ready ? { a: full4.a, b: full4.b, find, ...(R.kindOf ? { k: R.kindOf(full4.a, full4.b, find, was, side) } : {}), ...(R.under || R.three ? { d: full4.d } : {}), ...(R.four ? { e: full4.e } : {}) } : null, hard = item && R.hard(item);
+  const item: Omit<CustomItem, 'id' | 'pts'> | null = C ? (ready ? { a: C.code(purse), b: 0, find: 'sum', k: C.kinds?.[side] ?? C.kind } : null) : ready ? { a: full4.a, b: full4.b, find, ...(R.kindOf ? { k: R.kindOf(full4.a, full4.b, find, was, side) } : {}), ...(R.under || T3 ? { d: full4.d } : {}), ...(R.four ? { e: full4.e } : {}) } : null, hard = item && R.hard(item);
   const add = () => {
     if (!item || !hard) return;
     if (edit) { put(x => ({ items: x.items.map(i => (i.id === edit ? { ...i, ...item, pts: i.a === item.a && i.b === item.b && i.find === item.find && i.k === item.k && i.d === item.d && i.e === item.e ? i.pts : hard.pts } : i)) })); setFresh([edit]); clean(); return; }
@@ -88,8 +94,8 @@ export function CustomShop({ t }: { t: ShopHost }): ReactElement {
     // (two numbers to compare, 10 more: not for the two boxes. Another one like it comes in its place)
     if (i.k && R.coins && (i.k === R.coins.kind || R.coins.kinds?.includes(i.k))) { clean(); setSide(Math.max(0, R.coins.kinds?.indexOf(i.k) ?? 0)); setPurse(R.coins.open(i.a)); setEdit(i.id); if (tab !== 'own') setWay('tiles'); return; }
     if (i.k && R.boxed && !R.boxed(i.k, i)) { const [n] = fill(R, i.k, 1, items); if (n) { put(x => ({ items: x.items.map(z => (z.id === i.id ? { ...n, id: i.id } : z)) })); setFresh([i.id]); setWord('Here is another one like it.'); } return; }
-    if (R.sides) { setSide(R.sideOf?.(i.k ?? '') ?? 1); setPurse([]); } setD(i.d ? String(i.d) : ''); setE(i.e ? String(i.e) : '');
-    setWas(i.k); const s = R.sideOf?.(i.k ?? '') ?? side, text = (n: number) => R.open?.(n, s) ?? (n < 0 ? `−${-n}` : String(n)); setA(text(i.a)); setB(text(i.b)); setFind(i.find); setEdit(i.id); setOn('a'); if (tab !== 'own') setWay('tiles'); };
+    if (R.sides) { setSide(R.sideOf?.(i.k ?? '') ?? 1); setPurse([]); } setE(i.e ? String(i.e) : '');
+    setWas(i.k); const s = R.sideOf?.(i.k ?? '') ?? side, text = (n: number) => R.open?.(n, s) ?? (n < 0 ? `−${-n}` : String(n)); setA(text(i.a)); setB(R.solo?.(s) ? '' : text(i.b)); setD(i.d !== undefined ? (R.under ? String(i.d) : text(i.d)) : ''); setFind(i.find); setEdit(i.id); setOn('a'); if (tab !== 'own') setWay('tiles'); };
   const drop1 = (id: string) => { put(x => ({ items: x.items.filter(i => i.id !== id) })); if (edit === id) clean(); };
 
   // (How to use: explorer/customStops.ts)
@@ -116,12 +122,13 @@ export function CustomShop({ t }: { t: ShopHost }): ReactElement {
   });
 
   // ——— the keyboard: 7 + 5 (7 - 5), Enter ———
-  const keys = useRef({ type, back, add, setOn, turnAsk, page, way, sign: R.key, under: R.under, dec: R.dec, neg: R.neg });
-  useEffect(() => { keys.current = { type, back, add, setOn, turnAsk, page, way, sign: R.key, under: R.under, dec: R.dec, neg: R.neg }; });
+  const onward = () => setOn(T3 && on === 'b' ? 'd' : 'b');
+  const keys = useRef({ type, back, add, setOn, onward, turnAsk, page, way, sign: R.key, under: R.under, dec: R.dec, neg: R.neg });
+  useEffect(() => { keys.current = { type, back, add, setOn, onward, turnAsk, page, way, sign: R.key, under: R.under, dec: R.dec, neg: R.neg }; });
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const k = keys.current; if (k.page !== 'make' || k.way === 'made' || k.way === 'opts' || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest('input, [role="dialog"]')) return;
-      if (/^\d$/.test(e.key)) k.type(e.key); else if (k.neg && (e.key === '-' || e.key === '−')) k.type('−'); else if (k.dec && (e.key === '.' || e.key === ',')) k.type('.'); else if (k.under && e.key === '/') k.setOn('d'); else if (e.key.length === 1 && k.sign.includes(e.key)) k.setOn('b'); else if (e.key === 'Backspace') k.back(); else if (e.key === '?') k.turnAsk(); else if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement && !e.target.matches('.cs .mxp, .cs-tile'))) k.add(); /* (the tab or the digit just pressed still has the focus: Enter adds) */ else return;
+      if (/^\d$/.test(e.key)) k.type(e.key); else if (k.neg && (e.key === '-' || e.key === '−')) k.type('−'); else if (k.dec && (e.key === '.' || e.key === ',')) k.type('.'); else if (k.under && e.key === '/') k.setOn('d'); else if (e.key.length === 1 && k.sign.includes(e.key)) k.onward(); else if (e.key === 'Backspace') k.back(); else if (e.key === '?') k.turnAsk(); else if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement && !e.target.matches('.cs .mxp, .cs-tile'))) k.add(); /* (the tab or the digit just pressed still has the focus: Enter adds) */ else return;
       e.preventDefault();
     };
     window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
@@ -148,7 +155,7 @@ export function CustomShop({ t }: { t: ShopHost }): ReactElement {
   useLayoutEffect(() => { const q = window.matchMedia('(min-width: 48rem) and (min-height: 37.5rem)'), f = () => setSlot(q.matches ? document.querySelector<HTMLElement>('[data-frame-row]') : null); f(); q.addEventListener('change', f); return () => q.removeEventListener('change', f); }, []);
 
   const gone = mine.find(m => m.id === ask);
-  const names = R.named?.(side) ?? R.boxes, seen = (k: Box): string => (R.solve && find === k ? (ready ? String(full4[k]) : '') : val[k]), words = (k: Box) => <small>{find === k ? (seen(k) ? `it is ${seen(k)}` : R.solve ? 'to find' : 'type its number') : k === 'a' ? names?.[0] ?? 'first number' : k === 'd' && R.three ? (names as readonly string[])[2] : names?.[1] ?? 'second number'}</small>;
+  const names = R.named?.(side) ?? R.boxes, seen = (k: Box): string => (R.solve && find === k ? (ready ? String(full4[k]) : '') : val[k]), words = (k: Box) => <small>{find === k ? (seen(k) ? `it is ${seen(k)}` : R.solve ? 'to find' : 'type its number') : k === 'a' ? names?.[0] ?? 'first number' : k === 'd' && T3 ? (names as readonly string[])[2] : names?.[1] ?? 'second number'}</small>;
   const number = (k: Box) => {
     const v = seen(k), hid = find === k, pre = R.pre?.(side);
     return (
@@ -203,14 +210,14 @@ export function CustomShop({ t }: { t: ShopHost }): ReactElement {
             <div className={`cs-pan cs-pre ${tab === 'made' ? '' : 'is-off'}`} inert={tab !== 'made'}>
               <p className="cs-say" role="status">{word ? <b>{word}</b> : 'Choose a kind, and how many.'}</p>
               {sides}
-              <div className="cs-3 cs-made" role="radiogroup" aria-label="What kind of questions">{R.kinds.filter(k => !R.sides || k.side === side).map(k => <button key={k.id} type="button" role="radio" aria-checked={k.id === kind} className={`mxq is-row ${k.id === kind ? 'is-on' : ''}`} onClick={() => setKind(k.id)}><span>{k.say}</span><em>{k.eg}</em></button>)}</div>
+              <div className="cs-3 cs-made" role="radiogroup" aria-label="What kind of questions">{R.kinds.filter(k => !R.sides || k.side === side).map(k => <button key={k.id} type="button" role="radio" aria-checked={k.id === kind} className={`mxq is-row ${k.id === kind ? 'is-on' : ''}`} onClick={() => setKind(k.id)}><span>{k.say}</span><em>{typeof k.eg === 'string' ? fracNodes(k.eg) : k.eg}</em></button>)}</div>
               <div className="cs-3 cs-row"><div className="cs-many"><Stepper label="One less" onClick={() => setMany(n => n - 1)} disabled={many <= 1}>−</Stepper><b>{many}</b><Stepper label="One more" onClick={() => setMany(n => n + 1)} disabled={many >= 20}>+</Stepper></div><button type="button" data-made className={CHECK} disabled={full} onClick={addMade}><KeyWords n="plus" t={`Add ${many} of these`} /></button></div>
             </div>
             <div className={`cs-pan cs-own ${tab === 'own' ? '' : 'is-off'}`} inert={tab !== 'own'}>
-              <div className="cs-eq" data-op={op} data-fr={R.under ? '' : undefined} data-dec={R.pre?.(side) ? '' : undefined} data-pt={R.dec ? '' : undefined} data-pow={R.pow?.(side) ? '' : undefined} data-six={R.tour ? '' : undefined}>{C ? <div className="cs-box cs-purse is-on" data-drop="purse"><div className="cs-in">{purse.length ? purse.map((c, i) => <button key={`${i}${c}`} type="button" data-tile={`in:purse:${i}`} className="cs-coin" aria-label={`Take out a ${C.name(c)}`} onClick={() => setPurse(l => l.filter((_, j) => j !== i))}>{C.pic(c)}</button>) : <span className="cs-tile is-empty" />}</div><small>{C.word ?? 'the coins'}</small></div> : <>{R.under ? fraction('a') : number('a')}<span className={`cs-op ${sign.length > 1 ? 'is-w' : ''}`}>{sign}</span>{R.under ? fraction('b') : number('b')}</>}{R.three ? <><span className="cs-op">{sign}</span>{number('d')}</> : <><span className="cs-op">{R.after?.[side] ?? '='}</span>
+              <div className="cs-eq" data-op={op} data-fr={R.under ? '' : undefined} data-dec={R.pre?.(side) ? '' : undefined} data-pt={R.dec ? '' : undefined} data-pow={R.pow?.(side) ? '' : undefined} data-six={R.tour ? '' : undefined} data-solo={solo ? '' : undefined} data-t3={T3 && R.most3 ? '' : undefined}>{C ? <div className="cs-box cs-purse is-on" data-drop="purse"><div className="cs-in">{purse.length ? purse.map((c, i) => <button key={`${i}${c}`} type="button" data-tile={`in:purse:${i}`} className="cs-coin" aria-label={`Take out a ${C.name(c)}`} onClick={() => setPurse(l => l.filter((_, j) => j !== i))}>{C.pic(c)}</button>) : <span className="cs-tile is-empty" />}</div><small>{C.word ?? 'the coins'}</small></div> : <>{R.under ? fraction('a') : number('a')}{!solo && <span className={`cs-op ${sign.length > 1 ? 'is-w' : ''}`}>{withX(sign)}</span>}{R.under ? fraction('b') : !solo && number('b')}</>}{T3 ? <><span className={`cs-op ${(R.signs3?.[side] ?? sign).length > 1 ? 'is-w' : ''}`}>{withX(R.signs3?.[side] ?? sign)}</span>{number('d')}{R.tail?.[side] && <span className="cs-op is-tail">{R.tail[side]}</span>}</> : <><span className="cs-op">{R.after?.[side] ?? '='}</span>
                 <div className={`cs-box is-sum ${find === 'sum' ? 'is-hid' : ''}`} data-drop="sum"><div className="cs-in">{find === 'sum' ? <span className="cs-tile is-ask">?</span> : <span className="cs-tile is-given">{sum ?? ''}</span>}</div><small>{find === 'sum' ? (sum === null || !told ? third : `it is ${told}`) : third}</small></div></>}
               </div>
-              <p className="cs-say" role="status">{word || (no && !soft) ? <b>{word || no}</b> : no ? no : hard ? <>{hard.say[0].toUpperCase() + hard.say.slice(1)}<span className="cs-stars">{[1, 2, 3].map(n => <Star key={n} on={n <= hard.pts} />)}</span></> : C ? C.hint ?? 'Drag or tap the coins.' : way === 'hand' ? (R.boxes ? 'Write a number on the paper.' : 'Write a question on the paper.') : 'Drag or tap the digits.'}</p>
+              <p className="cs-say" role="status">{word || (no && !soft) ? <b>{word || no}</b> : no ? no : hard ? <>{/^[a-z] /.test(hard.say) && !/^a /.test(hard.say) ? hard.say : hard.say[0].toUpperCase() + hard.say.slice(1)}<span className="cs-stars">{[1, 2, 3].map(n => <Star key={n} on={n <= hard.pts} />)}</span></> : C ? C.hint ?? 'Drag or tap the coins.' : way === 'hand' ? (R.boxes ? 'Write a number on the paper.' : 'Write a question on the paper.') : 'Drag or tap the digits.'}</p>
               {sides || <div className="cs-pen"><Pick name="" label="Digits or by hand" value={way === 'hand' ? 'hand' : 'tiles'} set={setWay} of={[['tiles', 'Digits'], ['hand', 'By hand']]} /></div>}
               <div className="cs-ways">
                 {R.coins && <div className={`cs-tray is-coins ${R.coins.kinds ? 'is-nums' : ''} ${C ? '' : 'is-off'}`} inert={!C}>

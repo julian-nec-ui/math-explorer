@@ -1,5 +1,9 @@
 # Journal, iterations 1054 on (moved word for word out of NOTES-CLAUDE.md; newest first)
 
+### 1241 — Testing: a fifth level, Custom: a parent or a tutor makes the test (Addition, grade 1)
+The rules: R48.
+- Seen at 320, 390, 820, 844 × 390, 1280 × 720: the shield, its back, the workshop, a test run to its end (on a line, in a column, picked, each question with its time, the time run out), the result, the PDF's window, My tests. Grade 2 and Subtraction keep their four levels.
+
 ### 1240 — Write it for Division, grades 3 and 4: 12 ÷ 3 =, the long one, the remainder
 Julian wrote the signs (51, all of them), then: „Poți să-i dai drumul”. The rules: R47.
 - Seen: a row and a long one at 320, 390, 820, 844, 1280; right, wrong, almost, by 0, too long, no points; « Step by step » to the big board; « ? » and How to use.

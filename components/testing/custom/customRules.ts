@@ -4,13 +4,16 @@ import { hasBorrow, hasCarry, hasMulCarry, type Find } from '../model/additionMo
 import { rand } from '../model/choices';
 import { savedTopic } from '../../roadmap/grades';
 import { decRule } from './decRules';
+import { negRule } from './negRules';
 import type { ReactNode } from 'react';
 
-export type COp = 'add' | 'sub' | 'mul' | 'div' | 'frac' | 'place' | 'money' | 'equal' | 'tenths' | Six;
+export type COp = 'add' | 'sub' | 'mul' | 'div' | 'frac' | 'place' | 'money' | 'equal' | 'tenths' | Six | Seven;
 /** (it. 1255) grade 6's subjects (six/) */
 export type Six = 'powers' | 'gcflcm' | 'ratios' | 'percents' | 'numline' | 'plane' | 'data' | 'shapes' | 'boxes' | 'onestep';
+/** (it. 1256) grade 7's (seven/) */
+export type Seven = 'twostep' | 'twoineq' | 'simplify' | 'angles' | 'circles' | 'prisms' | 'pchange' | 'scaledraw' | 'samples' | 'proportions' | 'probability' | 'lines';
 /** what How to use says and does in the workshop of such a subject (explorer/customStops.ts) */
-export type Tour = { /** the kind pressed first */ kind: number; drag: string; a: string; b: string; is: string; move: string; ask: string; asked: RegExp; to?: 'a' | 'b' | 'd'; /** the third box */ d?: string; /** the other side, its two numbers */ other: string; oa: string; ob: string; items: readonly { a: number; b: number; find: Spot; k: string; pts: 1 | 2 | 3; d?: number }[]; /** the ? can’t be moved here */ still?: boolean; /** numbers dragged into one box, not two */ list?: boolean };
+export type Tour = { /** the kind pressed first */ kind: number; drag: string; a: string; b: string; is: string; move: string; ask: string; asked: RegExp; to?: 'a' | 'b' | 'd'; /** the third box */ d?: string; /** the other side, its two numbers */ other: string; oa: string; ob: string; /** (it. 1256) its third box, if the two sides have not as many ('' = two boxes there) */ od?: string; items: readonly { a: number; b: number; find: Spot; k: string; pts: 1 | 2 | 3; d?: number }[]; /** the ? can’t be moved here */ still?: boolean; /** numbers dragged into one box, not two */ list?: boolean };
 /** (it. 1253) where the ? can stand: on a number, on the answer, on a bottom */
 export type Spot = Find | 'd' | 'e';
 /** the four numbers of two fractions: a over d, b over e */
@@ -39,7 +42,7 @@ export type Rule = {
   // ——— (it. 1253) what each side asks for itself: two fractions with their own bottoms, two decimals ———
   /** the second fraction has a bottom of its own, `e` */ four?: boolean; /** the boxes as they are filled */ order?: (side: number, find: Spot) => readonly ('a' | 'b' | 'd' | 'e')[];
   /** what a box holds: one digit (then on to the next); a bottom, 2 to 12; two digits */ box?: (to: 'a' | 'b' | 'd' | 'e', side: number) => 'one' | 'low' | 'two' | /** (it. 1254) a bottom, 1 to 12: a 1 is a whole number */ 'whole';
-  /** (it. 1255) the second box is an exponent: a little higher */ pow?: (side: number) => boolean; /** numbers below zero: the keypad has a minus */ neg?: boolean; /** a third number, `d`, in the place of the answer, which is said in the words below */ three?: boolean; tour?: Tour;
+  /** (it. 1255) the second box is an exponent: a little higher */ pow?: (side: number) => boolean; /** numbers below zero: the keypad has a minus */ neg?: boolean; /** a third number, `d`, in the place of the answer, which is said in the words below; (it. 1256) on one side only */ three?: boolean | ((side: number) => boolean); /** the sign before the third box, if it is another one; what stands after it */ signs3?: readonly string[]; tail?: readonly string[]; /** the most digits in it */ most3?: number; /** (it. 1256) one box only */ solo?: (side: number) => boolean; tour?: Tour;
   /** (it. 1254) decimals: the keypad and the paper have a point */ dec?: boolean; /** (it. 1255) digits after the point, if not two */ places?: number;
   /** the number that the student finds, worked out of the others; null: there is none */ solve?: (v: Box4, find: Spot, side: number) => Box4 | null;
   /** where the ? stands to begin with, where it can go, what is said when it can't */ ask?: (side: number) => Spot; spots?: (side: number) => readonly Spot[]; spotNo?: string;
@@ -215,7 +218,8 @@ const div4: Rule = {
   },
 };
 /** the rules of a sum, in its grade. The other subjects bring theirs (fracRules.tsx, placeTest.ts, moneyTest.ts, equalTest.ts, tenthsTest.ts), so this file stays light */
-export const sumRule = (op: string, grade: number | null): Rule => (grade === 5 || grade === 6 ? decRule(op, grade) : op === 'mul' ? (grade === 4 ? mul4 : mul) : op === 'div' ? (grade === 4 ? div4 : div) : op === 'sub' ? (grade === 2 ? sub2 : sub) : grade === 2 ? add2 : add);
+export const sumRule = (op: string, grade: number | null): Rule => (grade === 7 ? negRule(op) : grade === 5 || grade === 6 ? decRule(op, grade) : op === 'mul' ? (grade === 4 ? mul4 : mul) : op === 'div' ? (grade === 4 ? div4 : div) : op === 'sub' ? (grade === 2 ? sub2 : sub) : grade === 2 ? add2 : add);
 /** the subjects with a Custom level, and the grades it is ready for */
-const READY: Record<COp, readonly number[]> = { add: [1, 2, 5, 6], sub: [1, 2, 5, 6], mul: [3, 4, 5, 6], div: [3, 4, 5, 6], frac: [3, 5, 6], place: [1], money: [2], equal: [4], tenths: [4], powers: [6], gcflcm: [6], ratios: [6], percents: [6], numline: [6], plane: [6], data: [6], shapes: [6], boxes: [6], onestep: [6] };
-export const hasCustom = (op: string, grade: number | null): op is COp => op in READY && grade !== null && READY[op as COp].includes(grade) && ((grade !== 5 && grade !== 6) || !['add', 'sub', 'mul', 'div'].includes(op) || savedTopic() === 'decimals'); // (the sums of the 5th and the 6th grade are those of Decimals)
+const READY: Record<COp, readonly number[]> = { add: [1, 2, 5, 6, 7], sub: [1, 2, 5, 6, 7], mul: [3, 4, 5, 6, 7], div: [3, 4, 5, 6, 7], frac: [3, 5, 6, 7], place: [1], money: [2], equal: [4], tenths: [4], powers: [6], gcflcm: [6], ratios: [6], percents: [6], numline: [6], plane: [6], data: [6], shapes: [6], boxes: [6], onestep: [6],
+  twostep: [7], twoineq: [7], simplify: [7], angles: [7], circles: [7], prisms: [7], pchange: [7], scaledraw: [7], samples: [7], proportions: [7], probability: [7], lines: [7] };
+export const hasCustom = (op: string, grade: number | null): op is COp => op in READY && grade !== null && READY[op as COp].includes(grade) && (grade < 5 || !['add', 'sub', 'mul', 'div'].includes(op) || savedTopic() === (grade === 7 ? 'negatives' : 'decimals')); // (the sums of the 5th and the 6th grade are those of Decimals, of the 7th those of Negative Numbers)

@@ -58,7 +58,7 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
 .cs-copy { box-shadow: 0 14px 24px -6px rgba(0, 0, 0, 0.75) !important; scale: 1.08; opacity: 1 !important; animation: none !important; }
 .cs-dragging, .cs-dragging * { cursor: grabbing !important; }
 
-.cs-say { display: flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 1.5rem; margin: 0; font-size: 0.92rem; color: #a9b0ba; text-align: center; } .cs-say b { color: #ffc24d; }
+.cs-say { display: flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 1.5rem; margin: 0; font-size: 0.92rem; color: #a9b0ba; text-align: center; text-wrap: balance; } .cs-say b { color: #ffc24d; }
 .cs-stars { display: inline-flex; gap: 0.06rem; } .cs-stars svg { width: 1.1rem; height: 1.1rem; fill: #2a303b; stroke: #444c5a; stroke-width: 1.2; transition: fill 0.25s, stroke 0.25s; } .cs-stars svg.on { fill: #e9c46a; stroke: #f6dc97; }
 .cs-pick { display: flex; align-items: center; gap: 0.6rem; } .cs-pick > span:empty { display: none; } .cs-pick > span { font-size: 0.9rem; font-weight: 800; color: #c9cdd4; }
 :is(.cs, .cs-top) .mxp { padding: 0 0.8rem; }
@@ -92,6 +92,8 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
 .mt-coin { display: block; width: 100%; height: 100%; overflow: visible; }
 .cs-box.cs-purse { grid-column: 1 / 3; width: calc(100% - 1.5rem); padding-inline: 0; cursor: default; } .cs-purse .cs-in { width: 100%; height: calc(var(--ts) + 0.9rem); align-items: center; justify-content: center; gap: 0.15rem; padding: 0.2rem 0.5rem !important; }
 .cs-coin { flex: 0 1 calc(var(--ts) * 0.82); min-width: 0; height: calc(var(--ts) * 0.82); cursor: pointer; animation: cs-pop 0.32s cubic-bezier(0.3, 1.4, 0.5, 1) backwards; } .cs-coin:has([data-coin='dollar']) { flex-basis: calc(var(--ts) * 1.5); } .cs-coin .mt-coin { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5)); } .cs-coin:focus-visible { outline: 2px solid #dbe6f0; outline-offset: 1px; border-radius: 0.5rem; }
+/* (it. 1256) one box only; what stands after the third one: « ) » */
+.cs-eq[data-solo] > .cs-box:nth-child(1) { grid-column: 1 / 3; } .cs-eq[data-solo] > .cs-op { grid-column: 2 / 4; } .cs-eq[data-solo] > .is-sum { grid-column: 3; } .cs-eq > .cs-op.is-tail { grid-column: 3; justify-self: end; }
 .cs-eq:has(.cs-purse) > .cs-op { grid-column: 2 / 4; } .cs-eq:has(.cs-purse) > .is-sum { grid-column: 3; }
 .cs .cs-tray.is-coins { --g: 0.5rem; --k: min(4.9rem, calc((100cqh - var(--g)) / 2)); grid-template-columns: repeat(3, minmax(0, 1fr)); } .cs-tile.is-coin { --m: #20262f; --t: #353d4a; } .cs-tile.is-coin svg { stroke: none; stroke-width: 1; fill: revert; } .cs-tile.is-coin .mt-coin { width: auto; height: min(calc(var(--k) * 0.8), 3.7rem); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.55)); } .cs-tile.is-coin .mt-coin[data-coin='dollar'] { height: min(calc(var(--k) * 0.62), 2.9rem); max-width: 92%; } .cs-tray.is-coins .is-key svg { width: 1.7rem; } .cs-copy.is-coin svg { max-width: 92%; }
 .mt-few { display: inline-flex; align-items: center; gap: 0.12em; } .mt-few .mt-coin { width: auto; height: 1.35em; } .mt-dial { width: 1.45em; height: 1.45em; fill: #10161d; stroke: #8f9aa8; stroke-width: 1.6; } .mt-dial path { stroke-linecap: round; } .mt-dial .h { stroke: #7dd3fc; stroke-width: 2.4; } .mt-dial .m { stroke: #ffb066; stroke-width: 1.9; }
@@ -130,7 +132,8 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
 /* ——— (it. 1254, grade 5) Decimals: the point, a narrow tile low in its box; on the keypad 0 and the point share one column. Fractions: three sides on the tabs' own three columns ——— */
 .cs-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; min-width: 0; }
 .cs .cs-eq[data-pt] .cs-box .cs-tile.is-dot { width: calc(var(--ts) * 0.2); flex: none; align-items: end; padding-bottom: 0.1em; border-color: transparent; background: none; box-shadow: none; font-size: calc(var(--ts) * 0.62) !important; } .cs-eq[data-pt] .cs-in:has(.cs-tile:nth-child(5)) { gap: 0; }
-.cs-it .cs-shown.is-dec { gap: 0.24em; font-size: min(1.15rem, 100cqw / var(--n)); }
+.cs .cs-it .cs-shown.is-sg { gap: 0.25em; font-size: min(0.98rem, 100cqw / var(--n)); }
+.cs .cs-it .cs-shown:is(.is-dec, .is-ng) { gap: 0.24em; font-size: min(1.15rem, 100cqw / var(--n)); }
 .cs-tray .cs-tile.is-dot { align-items: start; font-size: calc(var(--ts1) * 0.82); line-height: 0.62; }
 /* (a low laptop: the six kinds a little lower, so Start test is whole in sight) */
 @media (min-width: 48rem) and (min-height: 37.5rem) and (max-height: 47rem) { .cs-say ~ .cs-made:not(:has(> :nth-child(7))) { grid-auto-rows: minmax(3.4rem, 6.9rem); } .cs-pen ~ .cs-made:not(:has(> :nth-child(7))) { grid-auto-rows: minmax(3.4rem, 6.2rem); } }
@@ -143,7 +146,7 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
 .cs[data-tone] .cs-q { background: #7f4d35; color: #ffe9db; }
 /* (an exponent: its box a little higher, its digit smaller) */
 .cs-eq[data-pow] .cs-box:nth-child(3) .cs-in { scale: 0.84; transform-origin: 50% 0; }
-.cs-eq[data-six] .cs-op.is-w { font-size: min(calc(var(--ts) * 0.43), 1.12rem); white-space: nowrap; } .cs .cs-eq[data-six] .cs-box:not(.is-sum, .cs-purse) .cs-in:has(.cs-tile:nth-child(2)) .cs-tile { width: calc(var(--ts) * 0.66); font-size: calc(var(--ts) * 0.5); } .cs .cs-eq[data-six] .cs-box:not(.is-sum, .cs-purse) .cs-in:has(.cs-tile:nth-child(3)) .cs-tile { width: calc(var(--ts) * 0.5); font-size: calc(var(--ts) * 0.44); } .cs-eq .is-given:has(+ *), .cs-eq[data-six] .cs-tile.is-given { min-width: max-content; }
+.cs-eq[data-six] .cs-op.is-w { font-size: min(calc(var(--ts) * 0.43), 1.12rem); white-space: nowrap; } .cs .cs-eq[data-six] .cs-box:not(.is-sum, .cs-purse) .cs-in:has(.cs-tile:nth-child(2)) .cs-tile { width: calc(var(--ts) * 0.66); font-size: calc(var(--ts) * 0.5); } .cs .cs-eq[data-six] .cs-box:not(.is-sum, .cs-purse) .cs-in:has(.cs-tile:nth-child(3)) .cs-tile { width: calc(var(--ts) * 0.5); font-size: calc(var(--ts) * 0.44); } .cs-eq[data-six] small { white-space: nowrap; } .cs .cs-eq[data-six] .cs-box:not(.is-sum, .cs-purse) .cs-in:has(.cs-tile:nth-child(4)) .cs-tile { width: calc(var(--ts) * 0.39); font-size: calc(var(--ts) * 0.4); } .cs-eq .is-given:has(+ *), .cs-eq[data-six] .cs-tile.is-given { min-width: max-content; }
 /* (a tablet: two windows, narrow columns: smaller digits, so the words between them have room) */
 @media (min-width: 48rem) and (min-height: 37.5rem) { @container shop (max-width: 61.9rem) { .cs .cs-main .cs-eq[data-six] { --ts: 2.35rem; } .cs-eq[data-six] .cs-op.is-w { font-size: 0.86rem; } } }
 .cs .cs-eq[data-pt] .cs-box:not(.is-sum) .cs-in:has(.cs-tile:nth-child(6)) .cs-tile:not(.is-dot) { font-size: calc(var(--ts) * 0.33); }
@@ -154,7 +157,7 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
 .cs .cs-it .cs-shown.is-six:has(.cs-nums) { font-size: clamp(0.86rem, 100cqw / var(--n), 1.15rem); white-space: normal; } .cs-shown .cs-nums { min-width: 0; line-height: 1.15; } .cs .cs-tray.is-coins.is-nums { --g: 0.5rem; --k: min(var(--cap, 2.75rem), calc((100cqh - 3 * var(--g)) / 4)); } @container ways (max-height: 9.9rem) { .cs .cs-tray.is-coins.is-nums { --k: min(var(--cap, 2.75rem), calc((100cqh - 2 * var(--g)) / 3)); grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .cs .cs-tray.is-nums .cs-tile.is-coin { --t: #5b6c80; --m: #364252; font-size: calc(var(--k) * 0.56); } .cs-purse .cs-coin > b { display: grid; place-items: center; height: 100%; border-radius: 0.45rem; background: linear-gradient(180deg, #5b6c80, #364252); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.28), 0 2px 0 #20272f; color: #fff; font-size: calc(var(--ts) * 0.42); font-weight: 900; line-height: 1; }
 .cs-it .cs-shown.is-six:not(.is-said) { font-size: min(1.15rem, 100cqw / var(--n)); gap: 0.3em; } .cs-dot { align-self: center; width: 1.35em; height: 1.35em; fill: none; stroke: #7b8796; stroke-width: 1.6; } .cs-dot circle { fill: #dda27c; stroke: none; }
-.cs-shown.is-said .mt-say { white-space: normal; }
+.cs-shown.is-said .mt-say { white-space: normal; text-wrap: balance; }
 
 /* ——— the test ——— */
 .cs-list { display: flex; flex-direction: column; } .cs-list ol { position: relative; flex: 1 1 0; min-height: 12rem; margin: 0; padding: 0 0.35rem 0 0; display: flex; flex-direction: column; gap: 0.4rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--c) 45%, #222) transparent; list-style: none; }
@@ -206,7 +209,7 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
 @media (min-width: 62rem) and (min-height: 37.5rem) and (max-height: 52.99rem) {
   .cs-main .cs-own { display: grid; grid-template: "eq" auto "pen" auto "ways" minmax(0, 1fr) "keys" auto / minmax(0, 1fr); justify-items: center; align-items: center; }
   .cs-own > .cs-eq { grid-area: eq; } .cs-own > .cs-pen { grid-area: pen; } .cs-own > .cs-ways { grid-area: ways; align-self: stretch; }
-  .cs-pan.cs-own > .cs-row { grid-area: keys; grid-template-columns: repeat(3, minmax(0, 1fr)); } .cs-own > .cs-say { grid-area: keys; width: calc((var(--w3) - 6px - 0.8rem) / 3); margin-left: calc((var(--w3) - 6px + 0.4rem) * 2 / 3); font-size: 0.85rem; line-height: 1.2; gap: 0.35rem; }
+  .cs-pan.cs-own > .cs-row { grid-area: keys; grid-template-columns: repeat(3, minmax(0, 1fr)); } .cs-own > .cs-say { grid-area: keys; width: calc((var(--w3) - 6px - 0.8rem) / 3); margin-left: calc((var(--w3) - 6px + 0.4rem) * 2 / 3); font-size: 0.8rem; line-height: 1.15; gap: 0.3rem; margin-block: -0.7rem; text-wrap: balance; } .cs-own > .cs-say .cs-stars { gap: 0; } .cs-own > .cs-say .cs-stars svg { width: 0.88rem; height: 0.88rem; }
 }
 /* (a tall window: bigger digits and coins, too) */
 @media (min-width: 48rem) and (min-height: 53rem) { .cs-main > .cs-bench { --bg: 0.9rem; } .cs .cs-eq { --ts: 3.4rem; } .cs .cs-tray { --cap: 3.3rem; --g: 0.8rem; } .cs-made .mxq { font-size: 1rem; } .cs-made { grid-auto-rows: minmax(3.4rem, 10rem); } .cs-made:has(> :nth-child(7)) { grid-auto-rows: minmax(3.4rem, 7.2rem); } .cs .cs-tray.is-coins { --g: 0.7rem; --k: min(6.4rem, calc((100cqh - var(--g)) / 2)); } .cs-tile.is-coin .mt-coin { height: min(calc(var(--k) * 0.8), 4.6rem); } .cs-set { row-gap: 1rem; } .cs-o > .cs-set { margin-top: 2rem; } }
@@ -265,3 +268,7 @@ button.cs-tile:active:not(:disabled) { translate: 0 2px; box-shadow: inset 0 1.5
 }
 /* (it. 1253, every question test) a fraction inside what is asked: the marker's line goes under it, not through its bottom number */
 [data-ask]:has(.fr-in) { padding-block: 0.52em; }
+/* (it. 1256) on a phone held upright the first question took the place of « The test is empty » and was lower: the keys under it jumped */
+@media (width < 48rem) and (orientation: portrait) { .cs .cs-list ol, .cs .cs-list .cs-empty { box-sizing: border-box; min-height: 9.4rem; flex: none; } }
+@media (max-height: 30rem) and (orientation: landscape) { .cs .cs-list ol, .cs .cs-list .cs-empty { box-sizing: border-box; min-height: 8.4rem; } }
+@media (width < 48rem) and (orientation: landscape) { .cs-made em { font-size: 0.74rem; letter-spacing: -0.015em; } }

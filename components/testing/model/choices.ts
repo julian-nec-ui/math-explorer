@@ -136,8 +136,16 @@ const sameChoices = (q: { a: number; b: number; carry: boolean; fr?: [number, nu
   for (const [n, m] of l) { const v = fracVal(n, m); if (n > 0 && n * d !== t * m && !wrong.some(w => { const [x, y] = fracOf(w); return x * m === n * y; }) && wrong.length < 3) wrong.push(v); }
   return shuffle([fracVal(t, d), ...wrong]);
 };
-export function makeChoices(q: { find?: Find; same?: boolean; dl?: boolean; a: number; b: number; carry: boolean; digits: number; da?: number; db?: number; op?: Op; dm?: boolean; fr?: [number, number, number, number]; fop?: FOp; fs?: [number, number] }): number[] {
+/** (it. 1256) numbers below zero: the other sign, the signs not looked at (−7 + 4 = 11, 4 − (−7) = −3), one too many */
+const negChoices = (q: { a: number; b: number; find?: Find; op?: Op }): number[] => {
+  const r = resultOf({ ...q, ng: true } as Parameters<typeof resultOf>[0]), { a, b } = q, x = Math.abs(a), y = Math.abs(b), wrong: number[] = [], sum = q.find === 'sum';
+  const l = [-r, ...(sum && (q.op === 'add' || !q.op) ? [x + y, a - b, -(x + y)] : sum && q.op === 'sub' ? [a + b, -(a + b), x + y] : sum ? [] : [a + b, a - b]), ...shuffle([r + 1, r - 1, -r + 1, -r - 1]), r + 2, r - 2, r + 3];
+  for (const v of l) if (v !== r && !wrong.includes(v) && wrong.length < 3) wrong.push(v === 0 ? 0 : v);
+  return shuffle([r, ...new Set(wrong)]);
+};
+export function makeChoices(q: { ng?: boolean; find?: Find; same?: boolean; dl?: boolean; a: number; b: number; carry: boolean; digits: number; da?: number; db?: number; op?: Op; dm?: boolean; fr?: [number, number, number, number]; fop?: FOp; fs?: [number, number] }): number[] {
   if (q.dl) return decChoices(q);
+  if (q.ng) return negChoices(q);
   if (q.find === 'a' || q.find === 'b' || (q.find && (q.op ?? 'add') !== 'mul')) return nearChoices(q);
   if (q.same) return sameChoices(q);
   if (q.op === 'frac') return fracChoices(q);

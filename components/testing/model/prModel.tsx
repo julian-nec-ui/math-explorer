@@ -17,7 +17,7 @@ import { hlOf } from './askUi';
 
 export type PrKind = 'base' | 'bh' | 'tri' | 'trap' | 'cut' | 'peri' | 'back' | 'parts' | 'surf' | 'backb' | 'pool' | 'stair' | 'cloth' | 'twice' | 'slip';
 const Hl = hlOf('bg-[#c5a5e4]/[0.2] shadow-[inset_0_-0.14em_0_rgba(197,165,228,0.8)]');
-const Prm = ({ e, s, glass = false, B, water = false, bare = false }: { e: Prism; s: BodyLook; glass?: boolean; B?: string; water?: boolean; /** its height is not said */ bare?: boolean }): ReactElement => { const b = prismBody(e); return <BodyFig glass={glass} water={water} b={bare ? { ...b, dims: b.dims.filter(d => d.c !== H_C) } : b} s={s} B={B} {...bxRoom()} />; };
+const Prm = ({ e, s, glass = false, B, water = false, bare = false, only = false }: { e: Prism; s: BodyLook; glass?: boolean; B?: string; water?: boolean; /** its height is not said */ bare?: boolean; /** (it. 1256) only its height is said: the area of the base is given, whatever its sides are */ only?: boolean }): ReactElement => { const b = prismBody(e); return <BodyFig glass={glass} water={water} b={bare ? { ...b, dims: b.dims.filter(d => d.c !== H_C) } : only ? { ...b, dims: b.dims.filter(d => d.c === H_C) } : b} under={only} s={s} B={B} {...bxRoom()} />; };
 /** a prism unrolled */
 export const Around = ({ e, s }: { e: Prism; s: NetLook }): ReactElement => { const W = wallsOf(e), n = W.length, B = num(baseOf(e)); return <NetFig roll b={prismBody(e)} s={s} areas={{ 0: B, [n + 1]: B, ...Object.fromEntries(W.map((v, i) => [i + 1, `${v * e.h}`])) }} nd={wallNd(e)} {...bxRoom()} />; };
 const Hut = ({ e, s }: { e: House; s: PairLook }): ReactElement => <PairFig e={housePair(e)} s={s} {...bxRoom()} />;
@@ -51,8 +51,8 @@ export function makePrQ(kind: PrKind, r: Rng = freshRng(), lv = 1): ProbQ {
     }
     case 'bh': {
       const e = tri(r, hard ? 12 : 9), B = r.int(3, 20), v = B * e.h;
-      return { kind, ask: <>The base of a prism has an area of {B} square inches. The prism is {e.h} inches high. <Hl>How many cubic inches is its volume?</Hl></>, pic: <Prm e={e} glass bare s={{ bs: 1 }} B={`B = ${B}`} />, ans: { t: 'num', v }, answer: `V = ${B} · ${e.h} = ${v}`,
-        steps: [{ text: <>A layer 1 inch high has {B} cubic inches. There are {e.h} layers: {B} times {e.h} is <V>{v}</V>.</>, pic: <Prm e={e} glass bare s={{ f: 1 }} />, work: [bn('V = B · h', 'layer'), bn(`V = ${B} · ${e.h} = ${v}`, 'is', true)] }] };
+      return { kind, ask: <>The base of a prism has an area of {B} square inches. The prism is {e.h} inches high. <Hl>How many cubic inches is its volume?</Hl></>, pic: <Prm e={e} glass only s={{ bs: 1 }} B={`B = ${B}`} />, ans: { t: 'num', v }, answer: `V = ${B} · ${e.h} = ${v}`,
+        steps: [{ text: <>A layer 1 inch high has {B} cubic inches. There are {e.h} layers: {B} times {e.h} is <V>{v}</V>.</>, pic: <Prm e={e} glass only s={{ f: 1 }} />, work: [bn('V = B · h', 'layer'), bn(`V = ${B} · ${e.h} = ${v}`, 'is', true)] }] };
     }
     case 'tri': case 'trap': {
       const e = kind === 'tri' ? tri(r, hard ? 12 : 9) : trap(r, hard ? 11 : 8), B = baseOf(e), v = B * e.h, w = baseWork(e);

@@ -2,7 +2,7 @@
 
 Read this file first in a new conversation. It replaces the long history of the earlier ones.
 
-## >>> START HERE — current state, all rules, how to resume (updated 2 Jan 2027, after iteration 1255) <<<
+## >>> START HERE — current state, all rules, how to resume (updated 2 Jan 2027, after iteration 1256) <<<
 This file is the truth. If notes/reference.md or notes/history-*.md contradict it, this file wins (§8 says what is
 where). The newest entries are in the Journal at the very bottom.
 
@@ -386,6 +386,20 @@ mai facem, unde e în cod. Cele mai noi sus.
 - The child moves it: the last tower (The mean), the frame over the crowd (Fair or not?), both ends of the line (A line: how far off it is, on average); a slider for the rest.
 - The numbers are made, not free: a mean, a median and a mean distance are always whole (`UNEVEN`, `DEVS`, `AROUND`), one number comes most often (`COUNTS`), the five numbers of a box never touch (`eleven`), the good line is clearly the best of the three.
 - A percent is worked out with `pct(k, n)`, never `k / n * 100` (55.00000000000001).
+
+### R56 — ⚠ CUSTOM IN GRADE 7: all seventeen subjects (it. 1256, 2 Jan 2027)
+- All of R48, R50 to R55 holds: three tabs, columns, keys, stars, metals. Negative Numbers (+ − × ÷), Fractions with a minus, and twelve subjects.
+- **Files.** The twelve: `custom/seven/` (one file each, `SEVEN` in index.ts), on the engine of grade 6 (`custom/six/subject.tsx`). Negatives: `custom/negRules.ts` (`negRule(op)`, only where the topic is `negatives`). Fractions: `custom/frac7Rules.tsx` (`frac7`).
+- **The two sides:** Two-Step Equations (Two steps | Parentheses), Two-Step Inequalities (Greater than | At most), Simplify (Open it | Factor it), Angles (The other part | The third one), Circles (Around it | Inside it), Prisms (Base and height | A triangle), Percent Change (Less | More), Scale Drawings (A drawing | A map), Samples (In the sample | For everyone), Proportions (y = k · x | For one), Probability (A jar | How often), Slope & Lines (A line | Find y). Negatives: Work it out | What is missing. Fractions: Plus | Minus | Times | Divide.
+- **New in the workshop** (`Rule`, all optional): `three` may depend on the side, `signs3` (the sign before the third box), `most3`, `tail`, `solo(side)` (one box only: Circles), `Tour.od` (the third box of the other side). An x between two boxes is written as in an equation (`withX`).
+- **⚠ The sign of an answer, one way everywhere:** a round key before the box, green + or red −, as in Fractions; the box holds only the digits, and a − typed on a keyboard turns the key. Never the sign twice.
+- **⚠ The second number below zero is in parentheses everywhere:** 4 − (−7), also in the list and in « Saved ».
+- **⚠ Nothing alone on a last row:** the words of a question are balanced over their lines (`text-wrap: balance`, probTry.tsx), and four answers to pick from stand four in a row or two and two, never three and one (`Answer`, a layout effect).
+- **⚠ What a picture says must be what the question says.** Prisms, « the base has an area of 12 »: the picture had the sides of another triangle. Now it has only its height, and B under the base (`only`, `under`).
+- **Wide texts in an angle** ((2x + 15)°) go as far out between the arms as they need, or past their ends (`Wedge`, `room`).
+- Answers to pick from are never below zero where things are measured or counted (`PLUS`, subject.tsx).
+- **On a phone** the empty list is as high as the list with its first question, so the keys under it don't jump (end of shop.css).
+- **The checks live in `claude-tools/custom/`** (a cloud computer is thrown away between sessions): `al7` (layout: out, over, touching, one word alone, moved, cut), `full7` and `sums7` (whole tests, right and wrong, the exact score), `tour7` (How to use to its last stop, a pretend voice), `ang` (texts on no arm), `layers` (memory of the painted layers), `g7.test.tsx.txt` (every answer worked out again). (`shoploop.cjs`, `loop.sh`, `full6.cjs` of R55 were lost with the cloud computer.) They want the built site on port 3210, and RequireSignIn.tsx open in the copy only.
 
 ### R55 — ⚠ CUSTOM IN GRADE 6: all twelve subjects, one engine, new metals (it. 1255, 2 Jan 2027)
 - All of R48, R50 to R54 holds: the same three tabs, columns, keys, stars.
@@ -1132,7 +1146,7 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
 
 ## Open items
 - **What is missing, in the order proposed to Julian (1 Jan 2027, he asked "what else?"):** 1. real accounts on a server (everything else waits for it); 2. « What now? »: which level or subject comes next; 3. the mistakes used: done right after a test (R49), not yet kept and given again days later; 4. a page for the parent; then word problems in the lower grades, ten quiet minutes a day, the question read aloud in tests. Also proposed: a test sent by a link. He has not decided on these. (A simpler Custom: done, it. 1249.)
-- **Custom tests (R48) go on (Julian, 1 Jan 2027: "putem să începem cu prima lecție de la clasa 1 și de acolo să urmăm un exemplu").** Done: all of grades 1 to 6 (R48, R50 to R55). **Next, after he has looked at it:** grade 7 (the same engine, `custom/six/subject.tsx`), then grade by grade; proposed to him: Cloudflare first. Not tried: a real finger.
+- **Custom tests (R48) go on (Julian, 1 Jan 2027: "putem să începem cu prima lecție de la clasa 1 și de acolo să urmăm un exemplu").** Done: all of grades 1 to 7 (R48, R50 to R56). **Next, after he has looked at it:** grade 8, the American one, never the Romanian one (the same engine, `custom/six/subject.tsx`, a folder `custom/eight/`), then grade by grade; proposed to him: Cloudflare first. Not tried: a real finger.
 - **Hosting: off GitHub Pages, soon (Julian, 1 Jan 2027: "in curând"; not begun).** Why: free Pages needs the repository public; he wants the source hidden. Proposed: Cloudflare Pages (free, private repositories, publishes on every push). Order: Cloudflare up and seen working, THEN the repository private (that takes the Pages site down). He makes the account and the link to GitHub; here: the static export's settings (today only in `.github/workflows/nextjs.yml`; no base path there). Before real users: the test accounts' password (lib/accounts.ts).
 - **(Julian, 29 Dec 2026, "maybe, in the future")** no texts to read in grades 1 and 2 anywhere, only the voice; reading from grade 3 on. Not decided for the rest; today: Write it, and Explain to Me in grade 1's Addition and Subtraction (it. 1175, `heard`).
 - **⚠ The American curriculum, grades 6–8 (31 Dec 2026; Common Core; proposed to Julian, he begins with what he picks).** Step 1, what we have, at the right grade: **Two-Step Equations in grade 7: done (it. 1209, R33); One-Step Equations in grade 6: done (it. 1210, R34); Two-Step Inequalities in grade 7: done (it. 1217, R36); Like Terms in grade 7, as Simplify Expressions: done (it. 1218, R37); Circles in grade 7: done (it. 1219, R38; grade 6's Flat Shapes keeps its circle, said to be an extra); Volume and Areas of boxes and prisms, as Boxes (6) and Prisms (7): done (it. 1220, 1221, R39). Step 1 is done. Step 2: Percents (6) and Percent Change (7): done (it. 1222, 1223, R40); Number Line and Coordinate Plane (6): done (it. 1224, 1225, R41); Angles (7) and Parallel Lines (8): done (it. 1226, 1227, R42); Scale Drawings (7) and Transformations (8): done (it. 1228, 1229, R43); Powers (6) and Scientific Notation (8): done (it. 1230, 1231, R44). Data (6), Samples (7) and Scatter Plots (8): done (it. 1234–1236, R45). GCF & LCM (6): done (it. 1237, R46). Step 2 is done.** Step 2, new boards, in this order: Percents (6, 7), Number Line & Coordinate Plane (6), Angles (7, 8), Transformations with scale drawings (7, 8), Powers & Scientific Notation (6, 8), Data (6, 7), Scatter Plots (8), GCF & LCM (6). Quadratics, algebraic fractions, factoring and geometry in space are high school there: also to be shown in 9–10. Grade 8's Equations: done (it. 1207, 1208); its Pro test is harder now: done (it. 1238, R46). **The whole plan is done; Julian says what comes next.** After step 1: Write it for equations (first x with every left and right side, number or expression, then parentheses and fractions, then systems; about 10 x and 10 y drawn by Julian). The Romanian grade 8 subjects and lessons stay as they are.
@@ -1172,6 +1186,13 @@ Aprobat de Julian. Se schimbă doar dacă cere el.
   (acceptă și importurile lazy, it. 333).
 
 ## Journal — the last 15 iterations, newest first (older ones: notes/history-*.md)
+
+### 1256 — Custom in grade 7: all seventeen subjects
+- Julian: "let's finish grade 7, flawless: drawings, motion, keys well placed, nothing over anything, no line with one word alone, on phone, tablet, laptop and desktop, both ways; good hard tests". R56.
+- Checked: 561,000 questions, each answer worked out again, one right among those to pick from. The workshop of all seventeen on 412 × 860, 360 × 740, 340 × 740, 740 × 340, 915 × 412, 768 × 1024, 1180 × 820, 1280 × 720, 1440 × 900, several on 844 × 390, 820 × 1180 and 1920 × 1080: nothing out, over or touching, no list cut, no key that moves. Whole tests, every kind, right and wrong by turns, written and picked, told at once and at the end, the score exact each time. How to use of all seventeen to the last stop.
+- The painted layers take as much as in grade 6 (measured clean there), so no new frames were traced.
+- Found and mended, also in the ordinary tests: Prisms with the sides of another triangle; the total over the percent in Samples; (x + 30)° on an arm in Angles; three answers in a row and one alone under them; −61° to pick from; the minus written twice. In grade 6, Number Line: −4 < −1 < 6 was shown as −4 −1 < <6 (the < taken for a colour mark, `NlEl`, `PcEl`: a < with a space after it is « less than »), and two numbers a step apart were written into one another (the middle one stands a row higher now).
+- To check by Julian: a real phone.
 
 ### 1255 — Custom in grade 6: twelve subjects, one engine, new metals
 - Julian: "in the same pattern; new metallic colours, complementary, smooth; excellent on desktop, tablet, laptop, phone, both ways; no overlapping". And: a sample after each. R55.
@@ -1255,8 +1276,3 @@ Julian: in Lessons and Testing they looked as if already hovered over, turned ro
 - Custom's two keys: their pictures one under the other.
 - « Build a test », not « Make a test » (Julian).
 - Custom is turquoise, #58b7b0 (shown: copper, sand, silver, turquoise).
-
-### 1241 — Testing: a fifth level, Custom: a parent or a tutor makes the test (Addition, grade 1)
-The rules: R48.
-- Seen at 320, 390, 820, 844 × 390, 1280 × 720: the shield, its back, the workshop, a test run to its end (on a line, in a column, picked, each question with its time, the time run out), the result, the PDF's window, My tests. Grade 2 and Subtraction keep their four levels.
-

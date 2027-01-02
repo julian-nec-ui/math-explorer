@@ -16,6 +16,7 @@ import { CustomShop } from './custom/CustomShop';
 import { sumRule } from './custom/customRules';
 import { frac as fracRule } from './custom/fracRules';
 import { frac5, frac6 } from './custom/frac5Rules';
+import { frac7 } from './custom/frac7Rules';
 import { useGrade } from '../roadmap/grades';
 export { LeaveTestDialog, ResumeTestDialog, TestDialog, NEXT, START_TEST, SHOW_ME } from './testUi';
 export { Demo, markSaid, nodeText, saidMarker, type DemoLesson } from './TestDemo';
@@ -31,5 +32,5 @@ export function AdditionTestView({ t: test }: { t: AdditionTest }): ReactElement
   const [seen, setSeen] = useState(view);
   const [back, setBack] = useState(false);
   if (seen !== view) { setSeen(view); setBack(view === 'setup'); }
-  return view === 'make' ? <CustomShop t={{ ...t, rule: t.op === 'frac' ? (grade === 6 ? frac6 : grade === 5 ? frac5 : fracRule) : sumRule(t.op, grade) }} /> : view === 'demo' ? <Demo t={t} /> : view === 'setup' ? <Setup t={t} back={back} /> : view === 'running' ? <Running t={t} /> : <Done t={t} />;
+  return view === 'make' ? <CustomShop t={{ ...t, rule: t.op === 'frac' ? (grade === 7 ? frac7 : grade === 6 ? frac6 : grade === 5 ? frac5 : fracRule) : sumRule(t.op, grade) }} /> : view === 'demo' ? <Demo t={t} /> : view === 'setup' ? <Setup t={t} back={back} /> : view === 'running' ? <Running t={t} /> : <Done t={t} />;
 }

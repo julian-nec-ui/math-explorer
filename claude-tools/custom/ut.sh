@@ -1,0 +1,1 @@
+cd /home/claude/w/app2; sed 's/"jsx": *"preserve"/"jsx":"react-jsx"/' tsconfig.json > ts3.json; NODE_OPTIONS="-r /tmp/nocss.cjs" timeout ${TO:-110} npx --no-install tsx --tsconfig ts3.json $1; rm -f ts3.json

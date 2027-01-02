@@ -4,8 +4,8 @@
 import { cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
 import { POWER, plainPower } from './power';
 
-// a fraction in a text: digits / digits, not part of a longer run (a date, a path, 1/2/3)
-const RE = /(?<![\d/.])(\d+)\/(\d+)(?![\d/])/g;
+// a fraction in a text: digits / digits, not part of a longer run (a date, a path, 1/2/3); (it. 1256) its bottom may be asked: 15/?
+const RE = /(?<![\d/.])(\d+)\/(\d+|\?)(?![\d/])/g;
 
 export function InlineFrac({ n, d, className }: { n: string; d: string; className?: string }): ReactElement {
   return (

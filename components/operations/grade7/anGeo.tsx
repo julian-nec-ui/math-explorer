@@ -18,10 +18,10 @@ export const kindOf = (a: number): Kind4 => (a < 90 ? 'acute' : a === 90 ? 'righ
 export const deg = (v: number): string => `${v}°`;
 
 /** what lies between two arms, from one direction to another (degrees, against the clock), and its size, where there is room for it */
-function Wedge({ x, y, from, to, r, c, t = '', f, o = 1 }: { x: number; y: number; from: number; to: number; r: number; c: string; t?: string; f: number; o?: number }): ReactElement | null {
+function Wedge({ x, y, from, to, r, c, t = '', f, o = 1, room = 0 }: { /** (it. 1256) how long the arms are: a wide text, (2x + 15)°, goes as far out as it needs, or past their ends */ room?: number; x: number; y: number; from: number; to: number; r: number; c: string; t?: string; f: number; o?: number }): ReactElement | null {
   const d = to - from; if (o < 0.01 || d < 0.6) return null;
   const [x0, y0] = at(x, y, r, from), [x1, y1] = at(x, y, r, to), mid = (from + to) / 2, sq = Math.abs(d - 90) < 0.3, W = [...t].reduce((k, z) => k + (/[ ()°]/.test(z) ? 0.17 : 0.31), 0) * f, cs = Math.abs(Math.cos(mid * RAD)), sn = Math.abs(Math.sin(mid * RAD)), q = r * 0.72, [a, b, e] = [at(x, y, q, from), at(x, y, q * Math.SQRT2, mid), at(x, y, q, to)];
-  const along = W * cs + f * 0.36 * sn, far = Math.max((sq ? q * 1.4 : r) + along + f * 0.32, d < 120 ? Math.min(f * 5, along + (W * sn + f * 0.36 * cs) / Math.tan((d / 2) * RAD)) : 0), [tx, ty] = at(x, y, far, mid);
+  const along = W * cs + f * 0.36 * sn, need = along + (W * sn + f * (0.36 * cs + (room ? 0.3 : 0))) / Math.tan((d / 2) * RAD), far = Math.max((sq ? q * 1.4 : r) + along + f * 0.32, d < 120 ? (need <= f * 5 || !room ? Math.min(f * 5, need) : need <= room * 0.94 ? need : room + along + f * 0.35) : 0), [tx, ty] = at(x, y, far, mid);
   return <g opacity={o}>{sq ? <><path d={`M${x} ${y} L${a} L${b} L${e}Z`} fill={c} opacity={0.26} /><path d={`M${a} L${b} L${e}`} fill="none" stroke={c} strokeWidth={3} strokeLinejoin="round" /></>
     : <><path d={`M${x} ${y} L${x0} ${y0} A${r} ${r} 0 ${d > 180 ? 1 : 0} 0 ${x1} ${y1}Z`} fill={c} opacity={0.26} /><path d={`M${x0} ${y0} A${r} ${r} 0 ${d > 180 ? 1 : 0} 0 ${x1} ${y1}`} fill="none" stroke={c} strokeWidth={3} strokeLinecap="round" /></>}
     {t && <T x={tx} y={ty + f * 0.36} f={f} c={c} t={t} />}</g>;
@@ -52,7 +52,7 @@ export function RaysFig({ e, s, w, h, onTurn }: { e: OnRays; s: RayLook; w: numb
   return <Frame w={w} h={h} label={`angles: ${parts.map(deg).join(', ')}`} svg={g.svg}>
     {G.dial > 0.01 && <g opacity={G.dial} data-wand-skip>{Array.from({ length: 19 }, (_, i) => i * 10).map(v => { const [x0, y0] = at(cx, cy, L * (v % 30 ? 0.95 : 0.91), v), [x1, y1] = at(cx, cy, L, v), [tx, ty] = at(cx, cy, L + f * 0.9, v); return <g key={v}><line x1={x0} y1={y0} x2={x1} y2={y1} stroke="#5b6d82" strokeWidth={v % 30 ? 1.6 : 2.6} strokeLinecap="round" />{v % 30 === 0 && <T x={tx} y={ty + f * 0.3} f={f * 0.78} c="#8fa0b3" t={`${v}`} />}</g>; })}</g>}
     {total > 0 && !round && G.all > 0.01 && (() => { const [x0, y0] = at(cx, cy, R, 0), k = total * soft(G.all), [x1, y1] = at(cx, cy, R, Math.max(k, 0.5)), [tx, ty] = at(cx, cy, R + f * (total === 90 ? 1.5 : 0.9), [0, -22, 22, -38, 38].map(z => total / 2 + z).find(z => ends.every((v, i) => (i === parts.length || !i) || Math.abs(v - z) > 13)) ?? total / 2); return <g><path d={`M${x0} ${y0} A${R} ${R} 0 0 0 ${x1} ${y1}`} fill="none" stroke={Z_C} strokeWidth={2.6} strokeDasharray="7 6" strokeLinecap="round" /><T x={tx} y={ty + f * 0.3} f={f * 1.1} c={Z_C} t={deg(total)} o={cl(G.all * 4 - 3)} /></g>; })()}
-    {parts.map((_, i) => <Wedge key={i} x={cx} y={cy} from={way(i)} to={way(i + 1)} r={r * (1 + (parts.length > 2 ? 0 : i * 0.12))} c={CS[i]} t={size(i)} f={f} o={marks[i]} />)}
+    {parts.map((_, i) => <Wedge key={i} x={cx} y={cy} from={way(i)} to={way(i + 1)} r={r * (1 + (parts.length > 2 ? 0 : i * 0.12))} c={CS[i]} t={size(i)} f={f} o={marks[i]} room={total && e.t?.[i] ? L : 0} />)}
     <Arm p={O} q={at(cx, cy, L, 0)} />{parts.map((_, i) => (round && i === parts.length - 1 ? null : <Arm key={i} p={O} q={at(cx, cy, L, way(i + 1))} />))}
     {total === 90 && <path d={`M${cx + 13} ${cy} v-13 h-13`} fill="none" stroke={Z_C} strokeWidth={2.4} />}
     <Ball x={cx} y={cy} r={5.5} c={LINE} />{onTurn && G.turn > 0.6 && <Knob x={arm[0]} y={arm[1]} g={g} />}

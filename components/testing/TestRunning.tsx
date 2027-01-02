@@ -4,7 +4,7 @@ import { KeyWords } from '../ui/KeyIcon';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { RunClock } from './reel/timeBits';
 import { TimerBubble } from './TimerBubble';
-import { dec4, answerRight, carryBoxes, carryExpectedText, carryText, decOf, isRight, resultOf, dropsCarry, answerText, askText, exprText, fracOf, groupLabel, isMul2, levelOf, markBoxes, mul2Widths, showOperand, type Question } from './model/additionModel';
+import { answerRight, carryBoxes, carryExpectedText, carryText, decOf, isRight, resultOf, dropsCarry, answerText, askText, exprText, fracOf, groupLabel, isMul2, levelOf, markBoxes, mul2Widths, showOperand, type Question } from './model/additionModel';
 import { type AdditionTest } from './useAdditionTest';
 import { AnswerRow, CHECK, CarryRow, ChoicePill, Column, DivLine, FindLine, Fit, Frac, FracLine, LABEL, LongDiv, LongDone, askNode, Mul2Column, NEXT, NavButton, Num, SFrac, Steady, colsFor, gapsOf, numFont, opWord, signOf, widestOperand, zeroShown } from './testUi';
 // (it. 494, refactor) UnansweredDialog: ./ui/dialogs.tsx
@@ -99,7 +99,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
     for (let k = 0; k < last; k++) if (!dd[k]) return '';
     return String(whole * 1000 + Number(dd.map(x => x || '0').join('')));
   };
-  const answerValue = q?.choice ? value : isLine ? (q?.dl ? (/\d/.test(ln) ? String(Math.round(Number(ln) * 1e6) / 100) : '') : noLead(ln)) : q?.op === 'div' ? divValue() : q?.op === 'frac' ? (fn && !fd && !fneg && q && q.fr && resultOf(q) === Number(fn) * 1000 + 1 ? resultOf(q).toString() /* (it. 1254: 6 × 2/3 = 4 needs no bottom) */ : fn && fd && Number(fd) > 0 && Number(fn) > 0 ? String((fneg ? -1 : 1) * (Number(fn) * 1000 + Number(fd))) : '') : noLead(cellsRaw);
+  const answerValue = q?.choice ? value : isLine ? (q?.dl ? (/\d/.test(ln) ? String(Math.round(Number(ln) * 1e6) / 100) : '') : q?.ng ? (/\d/.test(ln) ? String(Number(ln.replace('−', '-')) || 0) : '') : noLead(ln)) : q?.op === 'div' ? divValue() : q?.op === 'frac' ? (fn && !fd && !fneg && q && q.fr && resultOf(q) === Number(fn) * 1000 + 1 ? resultOf(q).toString() /* (it. 1254: 6 × 2/3 = 4 needs no bottom) */ : fn && fd && Number(fd) > 0 && Number(fn) > 0 ? String((fneg ? -1 : 1) * (Number(fn) * 1000 + Number(fd))) : '') : noLead(cellsRaw);
   // (2 digits: the rows as written — the second with its 0; what is kept in place of the carries)
   const pVal = (k: number): string => {
     const r = pRows[k] ?? [];
@@ -171,9 +171,9 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
   const given = t.answers[t.index];
   useEffect(() => {
     const g = given === null || given === undefined ? '' : String(given);
-    setValue(g); setLn(g && q?.dl ? dec4(Number(g)) : g);
+    setValue(g); setLn(g && (q?.dl || q?.ng) ? answerText(q, Number(g)) : g);
     setCells(Array.from({ length: nCells }, (_, k) => g[g.length - 1 - k] ?? ''));
-  }, [t.index, given, nCells, q?.dl]);
+  }, [t.index, given, nCells, q]);
   useEffect(() => {
     const qq = t.questions[t.index];
     if (!qq || qq.op !== 'frac' || qq.choice) return;
@@ -241,7 +241,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
   // (Julian) Check is on as soon as anything is written — a digit of the answer or a carry — and stays on, also while
   // the last carry comes down (pressed then: kept as soon as it has landed). Off only with nothing written, or with an
   // answer already kept and unchanged
-  const anyWritten = q.choice ? value !== '' : isLine ? ln !== '' : isFrac ? fn !== '' || fd !== '' || fneg : isDiv ? dq.some(Boolean) || dd.some(Boolean) || drm !== '' : cells.some(Boolean) || work.some(Boolean);
+  const anyWritten = q.choice ? value !== '' : isLine ? /\d/.test(ln) : isFrac ? fn !== '' || fd !== '' || fneg : isDiv ? dq.some(Boolean) || dd.some(Boolean) || drm !== '' : cells.some(Boolean) || work.some(Boolean);
   const { send, fracBox, divBoxes, longBoxes, rowBox, cellBox, zeroBox, carryBox } = runningBoxes({ anyWritten, changed, drop, commitAfter, drops, carry, boxes, cellsRaw, columns, cells, dropT, setDrop, answerValue, isFrac, setMissing, fRefs, fn, isDiv, dq, dRefs, divW, dd, writable, focusCell, commit, cellRefs, q, setFocusK, setCells, carryInputs, landed, missing, focusK, zeroRefs, zs, setFocusZ, setZeros, gaps, t, focusZ, fd, setFocusP, setFd, setFn, focusP, drm, setDq, setDd, setDrm, pRefs, pRows, setPRows, mw, setFocusC, setCarry, setLanded, afterCarry, focusC, dropEl });
   return (
     // (Julian, phone) compact, so that everything fits above the keyboard: smaller gaps; the clocks on their own lines
@@ -284,7 +284,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
       </div>
       <form ref={form} className="flex flex-wrap items-end gap-x-3 sm:gap-x-4 gap-y-2 sm:gap-y-3" onSubmit={e => { e.preventDefault(); send(); }}>
         {q.choice ? (<>
-          {q.find ? <div className="basis-full"><FindLine q={q} answer={<span className={`inline-flex min-w-[1.3em] justify-center rounded-[0.16em] border border-dashed border-zinc-600 px-[0.14em] transition-colors ${value ? 'text-cyan-200' : 'text-zinc-600'}`}>{value ? (q.dl ? dec4(Number(value)) : value) : '?'}</span>} /></div> : q.op === 'frac' ? <div className="basis-full"><FracLine q={q} answer={value ? <SFrac v={Number(value)} className="text-cyan-200" /> : <span className="font-sans text-zinc-600">?</span>} /></div> : q.op === 'div' && q.long ? <div className="basis-full">{value ? <LongDone q={q} text={answerText(q, Number(value))} color="#a5f3fc" /> : <LongDiv q={q} top={k => (k === String(Math.floor(q.a / q.b)).length - 1 ? <span className="text-zinc-600">?</span> : null)} />}</div> : q.op === 'div' ? <div className="basis-full"><DivLine q={q} answer={<span className={`font-sans transition-colors ${value ? 'text-cyan-200' : 'text-zinc-600'}`}>{value ? answerText(q, Number(value)) : '?'}</span>} /></div> :
+          {q.find ? <div className="basis-full"><FindLine q={q} answer={<span className={`inline-flex min-w-[1.3em] justify-center rounded-[0.16em] border border-dashed border-zinc-600 px-[0.14em] transition-colors ${value ? 'text-cyan-200' : 'text-zinc-600'}`}>{value ? answerText(q, Number(value)) : '?'}</span>} /></div> : q.op === 'frac' ? <div className="basis-full"><FracLine q={q} answer={value ? <SFrac v={Number(value)} className="text-cyan-200" /> : <span className="font-sans text-zinc-600">?</span>} /></div> : q.op === 'div' && q.long ? <div className="basis-full">{value ? <LongDone q={q} text={answerText(q, Number(value))} color="#a5f3fc" /> : <LongDiv q={q} top={k => (k === String(Math.floor(q.a / q.b)).length - 1 ? <span className="text-zinc-600">?</span> : null)} />}</div> : q.op === 'div' ? <div className="basis-full"><DivLine q={q} answer={<span className={`font-sans transition-colors ${value ? 'text-cyan-200' : 'text-zinc-600'}`}>{value ? answerText(q, Number(value)) : '?'}</span>} /></div> :
           <Column q={q} cols={colsFor(t.questions, q)} dense={dense} ghost={k => zeroShown(q, k)} answer={<Num text={value || '?'} dense={dense} dec={decOf(q)} className={`block transition-colors ${value ? 'text-cyan-200' : 'text-zinc-600'}`} />} />}
           {/* (Julian) on a phone one under the other (four in one line don't fit there, not even half the size: the
               smallest font the browser draws is too big for that); from sm up side by side, as many in a row as fit.
@@ -308,7 +308,7 @@ export function Running({ t }: { t: AdditionTest }): ReactElement {
           <span className="basis-full h-0" aria-hidden="true" />
         </>) : (
         // (Fit: on a phone a long one — Pro with decimals — zooms down rather than run off the edge, "Carry" with it)
-        isLine ? <Fit dep={t.index}><FindLine q={q} pad="1rem" answer={<input ref={lnRef} value={ln} inputMode={q.dl ? 'decimal' : 'numeric'} enterKeyHint="go" autoComplete="off" maxLength={q.dl ? 8 : 5} aria-label={`${askText(q)} The number that is missing`} onChange={e => setLn(q.dl ? e.target.value.replace(/,/g, '.').replace(/[^\d.]/g, '').replace(/^\./, '0.').replace(/(\..*)\./g, '$1').slice(0, 8) : e.target.value.replace(/\D/g, '').slice(0, 5))} onFocus={e => e.currentTarget.select()} className={`h-[1.3em] ${q.dl ? 'w-[3.1em]' : q.find === 'sum' && resultOf(q) > 9999 ? 'w-[3.7em]' : q.find === 'sum' && resultOf(q) > 999 ? 'w-[3.1em]' : 'w-[2.5em]'} rounded-[0.16em] border border-zinc-600 bg-zinc-950 p-0 text-center font-black leading-none text-amber-200 outline-none [font-family:inherit] focus:border-amber-400`} />} /></Fit>
+        isLine ? <Fit dep={t.index}><FindLine q={q} pad="1rem" answer={<span className="inline-flex items-center gap-x-[0.14em]">{/* (it. 1256) the sign of the answer: a phone’s digits have no minus */}{q.ng && <button type="button" aria-label={ln.startsWith('−') ? 'The answer is below zero: make it positive' : 'The answer is positive: make it below zero'} aria-pressed={ln.startsWith('−')} onClick={() => { setLn(v => (v.startsWith('−') ? v.slice(1) : `−${v}`)); lnRef.current?.focus({ preventScroll: true }); }} className={`flex items-center justify-center w-[1.15em] h-[1.15em] rounded-full border-2 font-sans text-[0.7em] leading-none cursor-pointer transition-colors ${ln.startsWith('−') ? 'border-[#ff6b6b] text-[#ff6b6b] bg-[#ff6b6b]/10' : 'border-[#6be83f] text-[#6be83f] bg-[#6be83f]/10'}`}>{ln.startsWith('−') ? '−' : '+'}</button>}<input ref={lnRef} value={q.ng ? ln.replace('−', '') : ln} inputMode={q.dl ? 'decimal' : 'numeric'} enterKeyHint="go" autoComplete="off" maxLength={q.dl ? 8 : q.ng ? 6 : 5} aria-label={`${askText(q)} The number that is missing`} onChange={e => setLn(q.dl ? e.target.value.replace(/,/g, '.').replace(/[^\d.]/g, '').replace(/^\./, '0.').replace(/(\..*)\./g, '$1').slice(0, 8) : q.ng ? `${/[-−]/.test(e.target.value) !== ln.startsWith('−') ? '−' : ''}${e.target.value.replace(/\D/g, '').slice(0, 5)}` : e.target.value.replace(/\D/g, '').slice(0, 5))} onFocus={e => e.currentTarget.select()} className={`h-[1.3em] ${q.dl ? 'w-[3.1em]' : q.find === 'sum' && resultOf(q) > 9999 ? 'w-[3.7em]' : q.find === 'sum' && resultOf(q) > 999 ? 'w-[3.1em]' : 'w-[2.5em]'} rounded-[0.16em] border border-zinc-600 bg-zinc-950 p-0 text-center font-black leading-none text-amber-200 outline-none [font-family:inherit] focus:border-amber-400`} /></span>} /></Fit>
         : isFrac ? <Fit dep={t.index}><FracLine q={q} pad="1rem" answer={<span className="inline-flex items-center gap-x-[0.15em]">
           {q.fs && (
             // (the answer's sign: + or −, a tap changes it)
